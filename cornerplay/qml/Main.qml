@@ -693,7 +693,7 @@ ApplicationWindow {
                                         { i: "tv", t: qsTr("Play on another screen"), k: "", run: () => win.need(streamBoxLoader).show() },
                                         { i: "check", t: qsTr("Health check"), k: "", alert: true, run: () => healthBox.show() },
                                         { i: "eye-off", t: qsTr("Hidden games"), k: "", hidden: true,
-                                          run: () => { library.storeFilter = ""; library.shelf = ""; library.showHidden = !library.showHidden } },
+                                          run: () => { library.installedOnly = false; library.storeFilter = ""; library.shelf = ""; library.showHidden = !library.showHidden } },
                                         { i: "keyboard", t: qsTr("Keyboard shortcuts"), k: "F1", run: () => keysBox.open() }
                                     ].concat(app.pluginActions.map(a => ({ i: "puzzle", t: a.label, k: "", run: () => app.runPluginAction(a.id) })))
                                     Rectangle {
@@ -893,7 +893,7 @@ ApplicationWindow {
                         dim: !modelData.loggedIn && modelData.count === 0
                         count: modelData.refreshing ? "…" : modelData.count
                         active: library.storeFilter === modelData.id && !library.showHidden && library.shelf === "" && !win.smartActive
-                        onPicked: { library.showHidden = false; library.shelf = ""; library.storeFilter = modelData.id }
+                        onPicked: { library.showHidden = false; library.installedOnly = false; library.shelf = ""; library.storeFilter = modelData.id }
                     }
                 }
 
@@ -913,7 +913,7 @@ ApplicationWindow {
                         label: modelData.label
                         icon: modelData.icon
                         active: library.shelf === modelData.id && !library.showHidden && !win.smartActive
-                        onPicked: { storePage.close(); library.showHidden = false; library.storeFilter = ""; library.shelf = modelData.id }
+                        onPicked: { storePage.close(); library.showHidden = false; library.installedOnly = false; library.storeFilter = ""; library.shelf = modelData.id }
                     }
                 }
                 NavItem {
@@ -963,7 +963,7 @@ ApplicationWindow {
                         count: modelData.count
                         removable: modelData.id !== "fav"
                         active: library.shelf === modelData.id && !library.showHidden
-                        onPicked: { library.showHidden = false; library.storeFilter = ""; library.shelf = modelData.id }
+                        onPicked: { library.showHidden = false; library.installedOnly = false; library.storeFilter = ""; library.shelf = modelData.id }
                         onRemove: { removeColl.name = modelData.name; removeColl.open() }
                     }
                 }
@@ -975,7 +975,7 @@ ApplicationWindow {
                         icon: ({ "s:playing": "gamepad-2", "s:want": "clock", "s:finished": "check", "s:dropped": "x" })[modelData.id] || "bookmark"
                         count: modelData.count
                         active: library.shelf === modelData.id && !library.showHidden
-                        onPicked: { library.showHidden = false; library.storeFilter = ""; library.shelf = modelData.id }
+                        onPicked: { library.showHidden = false; library.installedOnly = false; library.storeFilter = ""; library.shelf = modelData.id }
                     }
                 }
 
@@ -1094,12 +1094,11 @@ ApplicationWindow {
                     on: win.showFilters || ((library && library.tags) || []).length > 0
                     onPicked: win.showFilters = !win.showFilters
                 }
-                // View: covers or list, sort, installed only, cover size.
+                // View: covers or list, sort, cover size.
                 TopButton {
                     id: viewButton
                     icon: ({ list: "list", logos: "tv", boxes: "library", shelves: "bookmark" })[app.settingsMap.view] || "layout-grid"; tip: qsTr("View")
                     label: win.topLabels ? qsTr("View") : ""
-                    badge: library.installedOnly ? 1 : 0
                     onPicked: viewMenu.opened ? viewMenu.close() : viewMenu.open()
                     Popup {
                         id: viewMenu
@@ -1133,10 +1132,6 @@ ApplicationWindow {
                                     Chip2 { required property var modelData; label: modelData.t
                                             on: library.sortMode === modelData.v; onPicked: library.sortMode = modelData.v }
                                 }
-                            }
-                            RowLayout {
-                                Text { Layout.fillWidth: true; text: qsTr("Installed only"); color: theme.onSurface; font.pixelSize: 13 }
-                                Switch { checked: library.installedOnly; onToggled: library.installedOnly = checked }
                             }
                             Text { visible: ["list", "shelves"].indexOf(app.settingsMap.view || "grid") === -1; text: qsTr("Cover size"); color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold }
                             KSlider { visible: ["list", "shelves"].indexOf(app.settingsMap.view || "grid") === -1; theme: win.theme; Layout.fillWidth: true; unit: " px"
@@ -1215,8 +1210,7 @@ ApplicationWindow {
                 spacing: 8
                 Repeater {
                     model: [
-                        { t: qsTr("Installed"), i: "download", on: library.installedOnly, run: () => { library.installedOnly = !library.installedOnly } },
-                        { t: qsTr("Favourites"), i: "star", on: library.shelf === "fav", run: () => { library.shelf = library.shelf === "fav" ? "" : "fav" } },
+                        { t: qsTr("Favourites"), i: "star", on: library.shelf === "fav", run: () => { library.installedOnly = false; library.shelf = library.shelf === "fav" ? "" : "fav" } },
                         { t: qsTr("Not played yet"), i: "sparkles", tag: "unplayed" },
                         { t: qsTr("Play together"), i: "users", tag: "couch" },
                         { t: qsTr("Controller"), i: "gamepad-2", tag: "controller" }
@@ -2117,7 +2111,7 @@ ApplicationWindow {
                                 TapHandler {
                                     onTapped: {
                                         if (shelfRow.modelData.tag) { library.shelf = ""; library.tags = [shelfRow.modelData.tag] }
-                                        else { library.tags = []; library.storeFilter = ""; library.shelf = shelfRow.modelData.id }
+                                        else { library.tags = []; library.installedOnly = false; library.storeFilter = ""; library.shelf = shelfRow.modelData.id }
                                         app.setSetting("view", "grid")
                                     }
                                 }
@@ -2746,8 +2740,8 @@ ApplicationWindow {
             { t: qsTr("Accounts"), i: "user-round", k: "", run: () => accounts.open() },
             { t: qsTr("TV mode"), i: "tv", k: "F11", run: () => { win.tv = true } },
             { t: qsTr("Refresh every store"), i: "refresh-cw", k: "Ctrl+R", run: () => app.refresh("", true) },
-            { t: qsTr("Installed games only"), i: "download", k: "", run: () => { library.installedOnly = !library.installedOnly } },
-            { t: qsTr("All games"), i: "library", k: "", run: () => { library.showHidden = false; library.storeFilter = ""; library.shelf = "" } },
+            { t: qsTr("Installed"), i: "hard-drive", k: "", run: () => { library.showHidden = false; library.storeFilter = ""; library.shelf = ""; library.installedOnly = true } },
+            { t: qsTr("All games"), i: "library", k: "", run: () => { library.showHidden = false; library.installedOnly = false; library.storeFilter = ""; library.shelf = "" } },
             { t: qsTr("View: Covers"), i: "layout-grid", k: "", run: () => app.setSetting("view", "grid") },
             { t: qsTr("View: List"), i: "list", k: "", run: () => app.setSetting("view", "list") },
             { t: qsTr("View: Logos"), i: "tv", k: "", run: () => app.setSetting("view", "logos") },
@@ -2759,7 +2753,7 @@ ApplicationWindow {
         function actionHits(q) {
             const qw = fold(q).split(" ").filter(w => w)
             const stores = app.storesInfo.filter(x => x.count > 0).map(x => ({ t: qsTr("Show ") + x.name, store: x.id, color: x.color,
-                run: () => { library.showHidden = false; library.shelf = ""; library.storeFilter = x.id } }))
+                run: () => { library.showHidden = false; library.installedOnly = false; library.shelf = ""; library.storeFilter = x.id } }))
             const smart = app.smartLists.map(f => ({ t: f.name, i: "filter", k: "", run: () => win.applySmart(f) }))
             const all = jump.actions.concat(stores, smart)
             if (!qw.length) return all.slice(0, 6)
