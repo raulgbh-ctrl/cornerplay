@@ -393,6 +393,11 @@ def main():
     # argv[0] and the application name; started as "python3 -m cornerplay" both were wrong.
     from PySide6.QtWidgets import QApplication  # QApplication, not QGuiApplication: the tray menu is a widget
     app = QApplication(["cornerplay"])
+    # Qt Quick lists move 24 px per wheel line, so the default 3 lines is 72 px a notch: a
+    # third of a cover, and long libraries took dozens of notches. Twice that reads like a
+    # browser. A desktop that sets its own line count (KDE's setting) is left alone.
+    if app.styleHints().wheelScrollLines() == 3:
+        app.styleHints().setWheelScrollLines(6)
     from . import tray
     if (args.overlay or args.quick) and not args.demo:
         if tray.hand_over("quick" if args.quick else "overlay"):
