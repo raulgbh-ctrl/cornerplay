@@ -164,7 +164,10 @@ def latest(force=False):
 # GitHub: a release file is installed only when its .sig matches this public key, so a GitHub
 # account or release page taken over cannot ship an update. The SHA-256 GitHub lists is checked too.
 SIGNER = "cornerplay-release"
-PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDAZPt3vmpJOzn8rfES7yCq7XXRi80NcY9+K2ygLw74S"
+# 0.28.0 and later are signed with a new key, because the private half of the earlier one
+# (ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDAZPt3vmpJOzn8rfES7yCq7XXRi80NcY9+K2ygLw74S) was lost. No copy
+# of 0.27.0 or older can verify a 0.28.0 file, so 0.28.0 is installed by hand once; updates go on from there.
+PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDPw0qSYrJ2s+yIoVzs0criaC82/ycullv5Lo+u/TPur"
 SIGNED_FROM = (0, 19, 1)
 
 
