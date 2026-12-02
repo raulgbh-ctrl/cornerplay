@@ -260,7 +260,8 @@ def test_title_bar_colours():
 def _rows(monkeypatch, cards, vulkan, xinput=(), devices=(), pads=(), sdl=True):
     """health.checks() as Windows would answer it: this PC's graphics cards, Vulkan GPUs, the
     controllers XInput, SDL and the Plug and Play list know of."""
-    from cornerplay import health, userns
+    from cornerplay import health, pkgs, userns
+    monkeypatch.setattr(pkgs, "install_command", lambda thing: f"sudo apt-get install {thing}")  # an Ubuntu test PC: no fix for Windows
     monkeypatch.setattr(userns, "restricted", lambda: True)  # an Ubuntu test PC: its row must still not show on Windows
     monkeypatch.setattr(osinfo, "windows_gpus", lambda: list(cards))
     monkeypatch.setattr(runner, "_vulkan_gpus", lambda: vulkan)
@@ -310,3 +311,5 @@ def test_health_has_no_linux_only_rows_on_windows(windows, monkeypatch):
     assert not {"umu", "proton", "vulkan", "userns", "mangohud32", "ntsync", "flatpak32", "nofile", "maxmap", "splitlock"} & set(rows)
     for r in rows.values():
         assert "sudo" not in r["fix"].get("command", ""), r
+    from cornerplay import health
+    assert health._install("webengine") == {} and health._install("steam") == {}  # an apt/pacman command is no Windows fix

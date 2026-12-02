@@ -15,6 +15,8 @@ from .runner import StoreError
 def _install(thing):
     """A fix that installs `thing` the way this distribution does it (pkgs.py), or none."""
     cmd = pkgs.install_command(thing)
+    if osinfo.WINDOWS and cmd.startswith(("sudo", "flatpak")):
+        cmd = ""  # a Linux package manager's command is no fix on Windows (its build brings WebEngine, PyYAML and SDL2 along)
     return {"kind": "command", "command": cmd} if cmd else {}
 
 
