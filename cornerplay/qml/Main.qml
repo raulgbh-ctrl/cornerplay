@@ -861,8 +861,16 @@ ApplicationWindow {
                     label: qsTr("All games")
                     icon: "library"
                     count: app.totalCount
-                    active: library.storeFilter === "" && !library.showHidden && library.shelf === "" && !win.smartActive && !storePage.opened
-                    onPicked: { storePage.close(); library.showHidden = false; library.storeFilter = ""; library.shelf = "" }
+                    active: library.storeFilter === "" && !library.installedOnly && !library.showHidden && library.shelf === "" && !win.smartActive && !storePage.opened
+                    onPicked: { storePage.close(); library.showHidden = false; library.installedOnly = false; library.storeFilter = ""; library.shelf = "" }
+                }
+                // Installed: the games on this PC, from every store (the same filter as "Installed only" in the View menu).
+                NavItem {
+                    label: qsTr("Installed")
+                    icon: "hard-drive"
+                    count: app.installedCount
+                    active: library.installedOnly && library.storeFilter === "" && !library.showHidden && library.shelf === "" && !win.smartActive && !storePage.opened
+                    onPicked: { storePage.close(); library.showHidden = false; library.installedOnly = true; library.storeFilter = ""; library.shelf = "" }
                 }
                 // The Store: free games, wishlist sales and bundles from every store on one page.
                 NavItem {

@@ -1343,6 +1343,10 @@ class AioLaunch(QObject):
     refreshing = Property(bool, lambda s: bool(s._pending), notify=refreshingChanged)
     totalCount = Property(int, lambda s: len(s.model.groups) - s._once_per_change("hidden", s._hidden_count),
                           notify=storesChanged)
+    # The sidebar's "Installed" tab: games with a copy on this PC (hidden ones are not counted, as in totalCount).
+    installedCount = Property(int, lambda s: s._once_per_change(
+        "installed", lambda: sum(1 for grp in s.model.groups if any(g.installed for g in grp) and not s.model.is_hidden(grp))),
+        notify=storesChanged)
 
     @Slot()
     @Slot(str)
@@ -1638,9 +1642,10 @@ class AioLaunch(QObject):
         runner.forget_vulkan_check()
         gp = getattr(self, "gamepad", None)
         pad = gp.property("available") if gp is not None else True
+        pads = list(gp.property("pads") or []) if gp is not None else []  # read here, on the main thread
 
         def work():
-            rows = health.checks(self.stores, pad)
+            rows = health.checks(self.stores, pad, pads)
             from . import toastsi18n
             for r in rows:  # in the interface language (the templates come from health.py, see toastsi18n)
                 r["name"], r["detail"] = toastsi18n.translate(r["name"]), toastsi18n.translate(r["detail"])

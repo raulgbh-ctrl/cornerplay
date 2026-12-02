@@ -233,7 +233,7 @@ def _vulkan_gpus() -> int:
     switched off (a laptop's second GPU) or has no driver does not count."""
     import ctypes
     try:
-        vk = ctypes.CDLL("libvulkan.so.1")
+        vk = ctypes.CDLL("vulkan-1.dll" if WINDOWS else "libvulkan.so.1")  # the loader ships with the GPU driver on Windows
     except OSError:
         return -1
 
@@ -263,6 +263,8 @@ _vulkan_cache = None
 def vulkan_problem() -> str:
     """"" when Vulkan has a GPU to draw with, else what is wrong and what to install."""
     global _vulkan_cache
+    if WINDOWS:
+        return ""  # games run natively on the driver; nothing to install, health.py reports the GPU
     if _vulkan_cache is not None:
         return _vulkan_cache
     import glob

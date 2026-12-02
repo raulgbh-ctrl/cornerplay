@@ -254,3 +254,58 @@ def test_title_bar_colours():
     assert wintitle._colorref("#ff102030") == 0x302010
     assert wintitle._colorref("") is None and wintitle._colorref("nope") is None
     wintitle.paint(None, {"dark": True})  # nothing to paint: no error
+
+
+# --- the health check on Windows -------------------------------------------------------------
+def _rows(monkeypatch, cards, vulkan, xinput=(), devices=(), pads=(), sdl=True):
+    """health.checks() as Windows would answer it: this PC's graphics cards, Vulkan GPUs, the
+    controllers XInput, SDL and the Plug and Play list know of."""
+    from cornerplay import health
+    monkeypatch.setattr(osinfo, "windows_gpus", lambda: list(cards))
+    monkeypatch.setattr(runner, "_vulkan_gpus", lambda: vulkan)
+    monkeypatch.setattr(health, "_xinput_slots", lambda: list(xinput))
+    monkeypatch.setattr(health, "_windows_pad_devices", lambda: list(devices))
+    return {r["id"]: r for r in health.checks({}, sdl, list(pads))}
+
+
+def test_health_graphics_on_windows(windows, monkeypatch):
+    rows = _rows(monkeypatch, [("NVIDIA GeForce RTX 3060", 12.0)], vulkan=1)
+    assert "vulkan" not in rows  # the Linux row, with its "sudo pacman -S vulkan-..." fix
+    assert rows["gpu"]["ok"] is True and rows["gpu"]["detail"] == "NVIDIA GeForce RTX 3060 (12 GB)"
+    # a driver without Vulkan still runs DirectX games: fine, with a note
+    row = _rows(monkeypatch, [("Intel UHD Graphics", 0.0)], vulkan=-1)["gpu"]
+    assert row["ok"] is True and row["detail"].startswith("Intel UHD Graphics (no Vulkan")
+    # a driver whose Vulkan finds no GPU, and no driver at all (the basic display adapter): both say what to do
+    for cards, vk in (([("AMD Radeon RX 580", 8.0)], 0), ([], -1)):
+        row = _rows(monkeypatch, cards, vulkan=vk)["gpu"]
+        assert row["ok"] is False and row["fix"]["command"] == "ms-settings:windowsupdate"
+        assert "sudo" not in row["detail"]
+
+
+def test_vulkan_warning_is_not_shown_before_a_windows_game(windows, monkeypatch):
+    """vulkan_problem() looked for libvulkan.so.1 and told every Epic/GOG player that Vulkan was missing."""
+    monkeypatch.setattr(runner, "_vulkan_gpus", lambda: -1)
+    monkeypatch.setattr(runner, "_vulkan_cache", None)
+    assert runner.vulkan_problem() == ""
+
+
+def test_health_controllers_on_windows(windows, monkeypatch):
+    # nothing plugged in: no row (as on Linux when /dev/uinput works)
+    assert "padperm" not in _rows(monkeypatch, [("GPU", 4.0)], 1)
+    # an Xbox pad through XInput, a PlayStation pad through SDL
+    assert _rows(monkeypatch, [("GPU", 4.0)], 1, xinput=[0])["padperm"]["detail"] == "1 controller ready"
+    row = _rows(monkeypatch, [("GPU", 4.0)], 1, pads=[{"name": "DualSense"}, {"name": "Xbox"}], xinput=[0])["padperm"]
+    assert row["ok"] is True and row["detail"] == "2 controllers ready"
+    # Windows sees a DualSense, nothing can read it (DS4Windows has it): the Windows version of "not allowed to read"
+    row = _rows(monkeypatch, [("GPU", 4.0)], 1, devices=["HID-compliant game controller"])["padperm"]
+    assert row["ok"] is False and "DS4Windows" in row["detail"]
+    assert not row["fix"] and "uinput" not in row["detail"] and "udev" not in str(row)
+    # SDL itself missing is the "Controller support (SDL2)" row's to say
+    assert "padperm" not in _rows(monkeypatch, [("GPU", 4.0)], 1, devices=["Pad"], sdl=False)
+
+
+def test_health_has_no_linux_only_rows_on_windows(windows, monkeypatch):
+    rows = _rows(monkeypatch, [("GPU", 4.0)], 1)
+    assert not {"umu", "proton", "vulkan", "userns", "mangohud32", "ntsync", "flatpak32", "nofile", "maxmap", "splitlock"} & set(rows)
+    for r in rows.values():
+        assert "sudo" not in r["fix"].get("command", ""), r

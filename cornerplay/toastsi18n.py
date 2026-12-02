@@ -7,10 +7,12 @@ import re
 from PySide6.QtCore import QCoreApplication
 
 TEMPLATES = [
+    '%1 (no Vulkan driver: games that need Vulkan will not start)',
     '%1 GPU%2 ready for Windows games',
     '%1 added to Favourites',
     '%1 available',
     '%1 can no longer stream from this PC',
+    '%1 controller%2 ready',
     '%1 controller(s) ready',
     '%1 does not offer %2 yet: on it, open Cornerplay > Settings > Advanced > Add Cornerplay to Sunshine',
     '%1 files',
@@ -44,6 +46,7 @@ TEMPLATES = [
     '%1: %2 save files from your other PC are in place',
     '%1: saves not uploaded (%2)',
     '%1: the DLC install starts when the current job finishes',
+    '%1: the driver is installed, but Vulkan finds no GPU to use. Update it',
     '32-bit support (Flatpak)',
     'A Linux library is missing',
     'A USB drive: test its speed in Storage before installing big games.',
@@ -130,6 +133,7 @@ TEMPLATES = [
     'Get GE-Proton',
     'Good for games',
     'Graphics (Vulkan)',
+    'Graphics card',
     'Hi %1: your favourites, collections and stats',
     'Imported %1',
     'Install %1 on %2 first, then its DLC',
@@ -289,6 +293,8 @@ TEMPLATES = [
     'Ubuntu stops the container Proton runs games in. Allowing it once fixes every game.',
     'Update available: %1',
     'Uploading saves for %1…',
+    'Windows has no driver for your graphics card (only the basic display adapter): games run very slowly',
+    'Windows sees %1, but nothing can read it. Close DS4Windows, Steam Input or whatever else holds it, then plug it in again',
     'Woke %1 (it can take a few seconds to start)',
     'Wrong code for %1: it is under Settings > People & sync on that PC',
     'Your library, settings and sign-ins are here. Cornerplay restarts to load them…',
@@ -297,10 +303,12 @@ TEMPLATES = [
 
 def _names():
     """Never called: lists the templates for lupdate."""
-    return (QCoreApplication.translate("toast", '%1 GPU%2 ready for Windows games'),
+    return (QCoreApplication.translate("toast", '%1 (no Vulkan driver: games that need Vulkan will not start)'),
+            QCoreApplication.translate("toast", '%1 GPU%2 ready for Windows games'),
             QCoreApplication.translate("toast", '%1 added to Favourites'),
             QCoreApplication.translate("toast", '%1 available'),
             QCoreApplication.translate("toast", '%1 can no longer stream from this PC'),
+            QCoreApplication.translate("toast", '%1 controller%2 ready'),
             QCoreApplication.translate("toast", '%1 controller(s) ready'),
             QCoreApplication.translate("toast", '%1 does not offer %2 yet: on it, open Cornerplay > Settings > Advanced > Add Cornerplay to Sunshine'),
             QCoreApplication.translate("toast", '%1 files'),
@@ -334,6 +342,7 @@ def _names():
             QCoreApplication.translate("toast", '%1: %2 save files from your other PC are in place'),
             QCoreApplication.translate("toast", '%1: saves not uploaded (%2)'),
             QCoreApplication.translate("toast", '%1: the DLC install starts when the current job finishes'),
+            QCoreApplication.translate("toast", '%1: the driver is installed, but Vulkan finds no GPU to use. Update it'),
             QCoreApplication.translate("toast", '32-bit support (Flatpak)'),
             QCoreApplication.translate("toast", 'A Linux library is missing'),
             QCoreApplication.translate("toast", 'A USB drive: test its speed in Storage before installing big games.'),
@@ -420,6 +429,7 @@ def _names():
             QCoreApplication.translate("toast", 'Get GE-Proton'),
             QCoreApplication.translate("toast", 'Good for games'),
             QCoreApplication.translate("toast", 'Graphics (Vulkan)'),
+            QCoreApplication.translate("toast", 'Graphics card'),
             QCoreApplication.translate("toast", 'Hi %1: your favourites, collections and stats'),
             QCoreApplication.translate("toast", 'Imported %1'),
             QCoreApplication.translate("toast", 'Install %1 on %2 first, then its DLC'),
@@ -579,6 +589,8 @@ def _names():
             QCoreApplication.translate("toast", 'Ubuntu stops the container Proton runs games in. Allowing it once fixes every game.'),
             QCoreApplication.translate("toast", 'Update available: %1'),
             QCoreApplication.translate("toast", 'Uploading saves for %1…'),
+            QCoreApplication.translate("toast", 'Windows has no driver for your graphics card (only the basic display adapter): games run very slowly'),
+            QCoreApplication.translate("toast", 'Windows sees %1, but nothing can read it. Close DS4Windows, Steam Input or whatever else holds it, then plug it in again'),
             QCoreApplication.translate("toast", 'Woke %1 (it can take a few seconds to start)'),
             QCoreApplication.translate("toast", 'Wrong code for %1: it is under Settings > People & sync on that PC'),
             QCoreApplication.translate("toast", 'Your library, settings and sign-ins are here. Cornerplay restarts to load them…'))

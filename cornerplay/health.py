@@ -5,8 +5,9 @@ fix kinds: {"kind": "command", "command": "sudo apt-get install ..."}  (shown, c
            {"kind": "action", "action": "<app slot name>", "arg": "...", "label": "..."}
 """
 import os
+import re
 
-from . import host, pkgs, runner, storage
+from . import host, osinfo, pkgs, runner, storage
 from .config import find_tool, settings
 from .runner import StoreError
 
@@ -57,16 +58,96 @@ def _controller_hidraws():
     return out
 
 
-def checks(stores, gamepad_available=True):
+# Pad makers whose devices are never keyboards or mice: a Windows PC that has one plugged in
+# but that no program can read points at another app having taken it over.
+WINDOWS_PAD_ONLY = {"054C", "057E", "2DC8", "28DE", "20D6", "0F0D"}
+
+
+def _xinput_slots():
+    """Windows: which of the four XInput slots hold a controller ([] when none, None when XInput
+    itself is not there). Xbox pads, and every pad a driver (Steam Input, DS4Windows) shows as one."""
+    import ctypes
+    lib = None
+    for dll in ("xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll"):
+        try:
+            lib = ctypes.WinDLL(dll)
+            break
+        except (OSError, AttributeError):
+            continue
+    if lib is None:
+        return None
+
+    class State(ctypes.Structure):  # XINPUT_STATE: the packet number, then the pad's 12 bytes
+        _fields_ = [("packet", ctypes.c_uint32), ("pad", ctypes.c_byte * 12)]
+    state = State()
+    return [i for i in range(4) if lib.XInputGetState(i, ctypes.byref(state)) == 0]
+
+
+def _windows_pad_devices():
+    """Windows: the names of plugged-in PlayStation, Nintendo, 8BitDo, Valve... controllers, as
+    the Plug and Play list has them (what the Linux check reads from /sys/class/hidraw)."""
+    import subprocess
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                            "Get-PnpDevice -PresentOnly -Class HIDClass | ForEach-Object { $_.InstanceId + '|' + $_.FriendlyName }"],
+                           capture_output=True, text=True, errors="replace", timeout=15, **osinfo.no_window())
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    out = []
+    for line in (r.stdout or "").splitlines():
+        iid, _, name = line.partition("|")
+        m = re.search(r"VID_([0-9A-F]{4})", iid.upper())
+        if m and m.group(1) in WINDOWS_PAD_ONLY:
+            out.append(name.strip() or "Controller")
+    return out
+
+
+def _windows_graphics(add):
+    """Windows: the graphics card(s) with a driver, and whether Vulkan works on them. Games run
+    on the driver directly, so there is no Vulkan package to install, as on Linux."""
+    cards = osinfo.windows_gpus()
+    if not cards:
+        add("gpu", "Graphics card", False,
+            "Windows has no driver for your graphics card (only the basic display adapter): games run very slowly",
+            {"kind": "command", "command": "ms-settings:windowsupdate"})  # pasted into Win+R: Windows Update's driver page
+        return
+    names = ", ".join(f"{n} ({g:.0f} GB)" if g >= 1 else n for n, g in cards)
+    vulkan = runner._vulkan_gpus()
+    if vulkan == 0:
+        add("gpu", "Graphics card", False, f"{names}: the driver is installed, but Vulkan finds no GPU to use. Update it",
+            {"kind": "command", "command": "ms-settings:windowsupdate"})
+    elif vulkan < 0:
+        add("gpu", "Graphics card", True, f"{names} (no Vulkan driver: games that need Vulkan will not start)")
+    else:
+        add("gpu", "Graphics card", True, names)
+
+
+def _windows_controllers(add, pads, gamepad_available):
+    """Windows needs no udev rules or /dev/uinput: a controller is readable unless another program
+    (DS4Windows, Steam Input, a game with exclusive access) has taken it."""
+    slots = _xinput_slots() or []
+    usable = max(len(pads or []), len(slots))
+    seen = _windows_pad_devices()
+    if usable:
+        add("padperm", "Controller access", True, f"{usable} controller{'s' if usable != 1 else ''} ready")
+    elif seen and gamepad_available:
+        add("padperm", "Controller access", False,
+            "Windows sees " + ", ".join(seen) + ", but nothing can read it. Close DS4Windows, Steam Input or "
+            "whatever else holds it, then plug it in again")
+
+
+def checks(stores, gamepad_available=True, pads=None):
     rows = []
 
     def add(cid, name, ok, detail, fix=None):
         rows.append({"id": cid, "name": name, "ok": ok, "detail": detail, "fix": fix or {}})
 
-    # Graphics: Vulkan with a GPU that is on
+    # Graphics: Vulkan with a GPU that is on (Windows: the card's driver, see _windows_graphics)
     gpus = runner._vulkan_gpus()
     vk = runner.vulkan_problem()
-    if gpus > 0:
+    if osinfo.WINDOWS:
+        _windows_graphics(add)
+    elif gpus > 0:
         add("vulkan", "Graphics (Vulkan)", True, f"{gpus} GPU{'s' if gpus > 1 else ''} ready for Windows games")
     else:
         cmd = vk.split("sudo ", 1)[1] if "sudo " in vk else ""
@@ -84,14 +165,15 @@ def checks(stores, gamepad_available=True):
             {} if not missing else {"kind": "command", "command": "flatpak install --user flathub "
                                     + " ".join(f"{e}//{host.FLATPAK_BASE}" for e in missing)})
 
-    # Proton runner
-    try:
-        kind, path = runner.compat()
-        add("umu", "Proton runner (umu-launcher)", True, f"{os.path.basename(path)} found" + ("" if kind == "umu" else " (plain Wine)"))
-    except StoreError as e:
-        # Packaged on Arch; elsewhere a portable copy downloads like the store tools.
-        add("umu", "Proton runner (umu-launcher)", False, str(e),
-            _install("umu-launcher") or {"kind": "action", "action": "fetchBackends", "label": "Download"})
+    # Proton runner (Windows runs games itself)
+    if not osinfo.WINDOWS:
+        try:
+            kind, path = runner.compat()
+            add("umu", "Proton runner (umu-launcher)", True, f"{os.path.basename(path)} found" + ("" if kind == "umu" else " (plain Wine)"))
+        except StoreError as e:
+            # Packaged on Arch; elsewhere a portable copy downloads like the store tools.
+            add("umu", "Proton runner (umu-launcher)", False, str(e),
+                _install("umu-launcher") or {"kind": "action", "action": "fetchBackends", "label": "Download"})
 
     # Ubuntu 23.10+: Proton's container needs an AppArmor profile to start (userns.py)
     from . import userns
@@ -102,9 +184,10 @@ def checks(stores, gamepad_available=True):
             {} if ok else {"kind": "action", "action": "allowUserns", "label": "Allow"})
 
     # Proton version
-    versions = runner.proton_versions()
-    add("proton", "Proton versions", bool(versions), f"{len(versions)} available" if versions else "None found",
-        {} if versions else {"kind": "action", "action": "downloadGe", "label": "Get GE-Proton"})
+    if not osinfo.WINDOWS:
+        versions = runner.proton_versions()
+        add("proton", "Proton versions", bool(versions), f"{len(versions)} available" if versions else "None found",
+            {} if versions else {"kind": "action", "action": "downloadGe", "label": "Get GE-Proton"})
 
     # MangoHud's 32-bit half: without it a 32-bit game (Mafia II, say) starts with no FPS counter
     # and the log fills with "libMangoHud_shim.so ... cannot be preloaded".
@@ -133,9 +216,9 @@ def checks(stores, gamepad_available=True):
     # Steam client
     steam = stores.get("steam")
     has_steam = bool(steam and steam.client())
-    where = pkgs.note("steam") if pkgs.install_command("steam").startswith("sudo") else ""
+    where = "" if osinfo.WINDOWS else pkgs.note("steam") if pkgs.install_command("steam").startswith("sudo") else ""
     add("steam", "Steam", has_steam, "Installed" if has_steam else "Not installed" + (f" (install it {where})" if where else ""),
-        {} if has_steam else _install("steam"))
+        {} if has_steam else {"kind": "command", "command": "winget install --id Valve.Steam -e"} if osinfo.WINDOWS else _install("steam"))
 
     # Sign-ins
     for sid in ("steam", "epic", "gog", "amazon", "battlenet", "humble"):
@@ -190,53 +273,58 @@ def checks(stores, gamepad_available=True):
             f"{p['how']} is here, but nothing takes a snapshot when you update: install {need}",
             {} if p["ok"] or not need else {"kind": "command", "command": pkgs.install_command(need)})
 
-    # Open-file limit: esync (and Proton's fallbacks) open a file per waitable object; a low limit
-    # makes some Windows games crash at start. Steam asks for 524288; systemd's default is that.
-    try:
-        import resource
-        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
-        ok = hard == resource.RLIM_INFINITY or hard >= 524288
-        add("nofile", "Open-file limit (Proton)", ok,
-            f"{hard} files" if ok else f"Only {hard} open files allowed: some Windows games crash at start",
-            {} if ok else {"kind": "command", "command": "echo 'DefaultLimitNOFILE=1024:524288' | sudo tee /etc/systemd/user.conf.d/90-cornerplay-nofile.conf "
-                                   "/etc/systemd/system.conf.d/90-cornerplay-nofile.conf"})
-    except (ImportError, ValueError, OSError):
-        pass
-    # Memory maps: a few big games (Hogwarts Legacy, CS2, Star Citizen) crash below about a million.
-    try:
-        maps = int(open("/proc/sys/vm/max_map_count").read())
-        add("maxmap", "Memory-map limit (big games)", maps >= 1048576, f"{maps}",
-            {} if maps >= 1048576 else {"kind": "command", "command":
-                "echo 'vm.max_map_count = 2147483642' | sudo tee /etc/sysctl.d/80-cornerplay-games.conf && sudo sysctl --system"})
-    except (OSError, ValueError):
-        pass
-    # Split locks: newer Intel CPUs let the kernel slow down a program doing split-lock memory
-    # access on purpose; some games do, and stutter. SteamOS turns the slowdown off.
-    try:
-        has_sld = "split_lock_detect" in open("/proc/cpuinfo").read()
-        mitigate = open("/proc/sys/kernel/split_lock_mitigate").read().strip()
-        if has_sld:
-            add("splitlock", "Split-lock slowdown (Intel)", mitigate == "0",
-                "Off, as on SteamOS" if mitigate == "0" else "On: games that do split locks are slowed on purpose",
-                {} if mitigate == "0" else {"kind": "command", "command":
-                    "echo 'kernel.split_lock_mitigate = 0' | sudo tee /etc/sysctl.d/80-cornerplay-splitlock.conf && sudo sysctl --system"})
-    except OSError:
-        pass
+    # Linux kernel settings that Proton games care about (Windows has none of them)
+    if not osinfo.WINDOWS:
+        # Open-file limit: esync (and Proton's fallbacks) open a file per waitable object; a low limit
+        # makes some Windows games crash at start. Steam asks for 524288; systemd's default is that.
+        try:
+            import resource
+            soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+            ok = hard == resource.RLIM_INFINITY or hard >= 524288
+            add("nofile", "Open-file limit (Proton)", ok,
+                f"{hard} files" if ok else f"Only {hard} open files allowed: some Windows games crash at start",
+                {} if ok else {"kind": "command", "command": "echo 'DefaultLimitNOFILE=1024:524288' | sudo tee /etc/systemd/user.conf.d/90-cornerplay-nofile.conf "
+                                       "/etc/systemd/system.conf.d/90-cornerplay-nofile.conf"})
+        except (ImportError, ValueError, OSError):
+            pass
+        # Memory maps: a few big games (Hogwarts Legacy, CS2, Star Citizen) crash below about a million.
+        try:
+            maps = int(open("/proc/sys/vm/max_map_count").read())
+            add("maxmap", "Memory-map limit (big games)", maps >= 1048576, f"{maps}",
+                {} if maps >= 1048576 else {"kind": "command", "command":
+                    "echo 'vm.max_map_count = 2147483642' | sudo tee /etc/sysctl.d/80-cornerplay-games.conf && sudo sysctl --system"})
+        except (OSError, ValueError):
+            pass
+        # Split locks: newer Intel CPUs let the kernel slow down a program doing split-lock memory
+        # access on purpose; some games do, and stutter. SteamOS turns the slowdown off.
+        try:
+            has_sld = "split_lock_detect" in open("/proc/cpuinfo").read()
+            mitigate = open("/proc/sys/kernel/split_lock_mitigate").read().strip()
+            if has_sld:
+                add("splitlock", "Split-lock slowdown (Intel)", mitigate == "0",
+                    "Off, as on SteamOS" if mitigate == "0" else "On: games that do split locks are slowed on purpose",
+                    {} if mitigate == "0" else {"kind": "command", "command":
+                        "echo 'kernel.split_lock_mitigate = 0' | sudo tee /etc/sysctl.d/80-cornerplay-splitlock.conf && sudo sysctl --system"})
+        except OSError:
+            pass
     # Controllers: Steam Input and controller-as-keyboard need /dev/uinput; a plugged-in controller's
     # raw device (hidraw) needs the udev rules from Steam's steam-devices.
-    pads = _controller_hidraws()
-    blocked = [n for n, ok in pads if not ok]
-    uinput = os.access("/dev/uinput", os.W_OK)
-    if pads or not uinput:
-        ok = not blocked and uinput
-        add("padperm", "Controller access", ok,
-            (f"{len(pads)} controller(s) ready" if pads else "Ready") if ok
-            else ("Not allowed to read: " + ", ".join(blocked)) if blocked else "Not allowed to use /dev/uinput",
-            {} if ok else (_install("steam-devices") or {"kind": "command", "command":
-                "sudo curl -fsSL -o /etc/udev/rules.d/60-steam-input.rules https://raw.githubusercontent.com/ValveSoftware/steam-devices/master/60-steam-input.rules && sudo udevadm control --reload && sudo udevadm trigger"}))
+    if osinfo.WINDOWS:
+        _windows_controllers(add, pads, gamepad_available)
+    else:
+        hidraws = _controller_hidraws()
+        blocked = [n for n, ok in hidraws if not ok]
+        uinput = os.access("/dev/uinput", os.W_OK)
+        if hidraws or not uinput:
+            ok = not blocked and uinput
+            add("padperm", "Controller access", ok,
+                (f"{len(hidraws)} controller(s) ready" if hidraws else "Ready") if ok
+                else ("Not allowed to read: " + ", ".join(blocked)) if blocked else "Not allowed to use /dev/uinput",
+                {} if ok else (_install("steam-devices") or {"kind": "command", "command":
+                    "sudo curl -fsSL -o /etc/udev/rules.d/60-steam-input.rules https://raw.githubusercontent.com/ValveSoftware/steam-devices/master/60-steam-input.rules && sudo udevadm control --reload && sudo udevadm trigger"}))
 
     # NTSYNC (Linux 6.14+): Windows games' synchronisation done in the kernel
-    if os.path.exists("/dev/ntsync"):
+    if not osinfo.WINDOWS and os.path.exists("/dev/ntsync"):
         nt_ok = runner.ntsync_ok()
         add("ntsync", "NTSYNC (smoother Windows games)", nt_ok,
             "On for Proton games" if nt_ok else "The kernel has it, but /dev/ntsync is not open to you",
