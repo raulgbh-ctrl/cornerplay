@@ -177,7 +177,7 @@ def checks(stores, gamepad_available=True, pads=None):
 
     # Ubuntu 23.10+: Proton's container needs an AppArmor profile to start (userns.py)
     from . import userns
-    if userns.restricted():
+    if not osinfo.WINDOWS and userns.restricted():
         ok = not userns.blocked()
         add("userns", "Proton game container (Ubuntu)", ok,
             "Allowed" if ok else "Blocked by Ubuntu: Windows games crash at start",

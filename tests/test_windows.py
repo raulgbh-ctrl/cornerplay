@@ -260,7 +260,8 @@ def test_title_bar_colours():
 def _rows(monkeypatch, cards, vulkan, xinput=(), devices=(), pads=(), sdl=True):
     """health.checks() as Windows would answer it: this PC's graphics cards, Vulkan GPUs, the
     controllers XInput, SDL and the Plug and Play list know of."""
-    from cornerplay import health
+    from cornerplay import health, userns
+    monkeypatch.setattr(userns, "restricted", lambda: True)  # an Ubuntu test PC: its row must still not show on Windows
     monkeypatch.setattr(osinfo, "windows_gpus", lambda: list(cards))
     monkeypatch.setattr(runner, "_vulkan_gpus", lambda: vulkan)
     monkeypatch.setattr(health, "_xinput_slots", lambda: list(xinput))
