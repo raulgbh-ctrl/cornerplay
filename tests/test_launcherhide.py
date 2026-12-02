@@ -59,6 +59,43 @@ def test_hider_hides_while_the_game_runs_and_brings_it_back_after(monkeypatch):
     assert moves[0] == ("p", spec.place) and moves[-1] == ("p", "2")
 
 
+def test_hiding_goes_on_until_the_games_window_is_up(monkeypatch):
+    """Steam raised its window when the game's process was up but its window not yet, after the
+    5 s the hider kept watch for: the Steam window showed right before the game."""
+    import time
+    spec = lh.get("steam")
+    wins = []
+    moves, _closed = _fake(monkeypatch, wins)
+    monkeypatch.setattr(lh, "AFTER_UP", 0.05)
+    monkeypatch.setattr(lh, "WINDOW_SETTLE", 0.1)
+    monkeypatch.setattr(lh, "WINDOW_WAIT", 10)
+    up = {"process": False, "window": False}
+    h = lh.Hider(spec, started=lambda: up["process"], shown=lambda: up["window"], poll=0.01).start()
+    up["process"] = True
+    time.sleep(0.4)  # well past AFTER_UP: without a window to wait for, the hider would have stopped
+    assert h._thread.is_alive()
+    wins.append({"address": "late", "class": "steam", "title": "Steam", "workspace": {"name": "1"}})
+    for _ in range(200):
+        if moves:
+            break
+        time.sleep(0.01)
+    assert moves and moves[0] == ("late", spec.place)  # hidden, though the process had been up for a while
+    up["window"] = True
+    h._thread.join(timeout=5)
+    assert not h._thread.is_alive()  # and it stops a moment after the game's window
+    h.finish()
+
+
+def test_hider_without_a_window_to_watch_stops_soon_after_the_game_is_up(monkeypatch):
+    spec = lh.get("steam")
+    _fake(monkeypatch, [])
+    monkeypatch.setattr(lh, "AFTER_UP", 0.05)
+    h = lh.Hider(spec, started=lambda: True, poll=0.01).start()  # Windows, or a game whose window cannot be seen
+    h._thread.join(timeout=5)
+    assert not h._thread.is_alive()
+    h.finish()
+
+
 def test_steam_download_state():
     from cornerplay.stores.steam import download_state
     assert download_state({"StateFlags": "4"}) == {}
@@ -89,3 +126,34 @@ def test_windows_hides_by_program(monkeypatch):
     assert lh.rule(spec, True) is False
     lh.put_away(spec)
     assert closed == [1]
+
+
+def test_steam_games_started_from_the_app_get_a_hider(monkeypatch):
+    """Steam is not started through session.py, so nothing hid its "Launching..." window: the app does."""
+    import types
+    from cornerplay import app
+    holder = next(c for c in vars(app).values() if isinstance(c, type) and "_hide_steam" in vars(c))
+    made = []
+
+    class FakeHider:
+        def __init__(self, spec, started=None, on_need=None, shown=None, **kw):
+            made.append((spec.store, started, on_need, shown))
+            self.finished = False
+
+        def start(self):
+            return self
+
+        def finish(self):
+            self.finished = True
+    monkeypatch.setattr(lh, "Hider", FakeHider)
+    monkeypatch.setattr(lh, "available", lambda: True)
+    toasts = []
+    me = types.SimpleNamespace(_worker_toast=types.SimpleNamespace(emit=toasts.append))
+    game = types.SimpleNamespace(store="steam", id="620", title="Portal 2")
+    holder._hide_steam(me, game)
+    assert [m[0] for m in made] == ["steam"] and made[0][3] is not None  # a window to wait for (Linux)
+    made[0][2]("Steam Guard")
+    assert toasts == ["Steam needs you (Steam Guard) before Portal 2 can start"]
+    holder._hide_steam(me, types.SimpleNamespace(store="epic", id="x", title="E"))   # other stores: session.py's job
+    holder._hide_steam(me, types.SimpleNamespace(store="steam", id="abc", title="Shortcut"))  # not a Steam app id
+    assert len(made) == 1

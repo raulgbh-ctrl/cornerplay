@@ -6831,8 +6831,31 @@ class AioLaunch(QObject):
             return lambda: self._start(g, cmd, saves.enabled_for(g))
         self._bg(work)
 
+    def _hide_steam(self, g):
+        """Hyprland / Windows: Steam's own windows ("Launching...", its main window) stay out of
+        sight until its game is up (launcherhide.py). Steam games are not started through
+        session.py (no saves to sync, no playtime to time), so this is where that happens."""
+        import threading
+        from . import launcherhide
+        from .osinfo import WINDOWS
+        if g.store != "steam" or not str(g.id).isdigit() or not settings.get("launchers_hide"):
+            return
+        spec = launcherhide.get("steam")
+        if not spec or not launcherhide.available():
+            return
+
+        def need(title):  # a sign-in, Steam Guard or an error: its window is in front
+            if title:
+                what = f" ({title})" if title != spec.name else ""
+                self._worker_toast.emit(f"{spec.name} needs you{what} before {g.title} can start")
+        hider = launcherhide.Hider(
+            spec, started=lambda: g.id in steamrun.running(), on_need=need,
+            shown=None if WINDOWS else (lambda: launcherhide.has_window(f"steam_app_{g.id}"))).start()
+        threading.Thread(target=hider.finish, daemon=True).start()  # puts Steam's windows away when the game is up
+
     def _start(self, g, cmd, sync):
         self._log_once = ""  # a Proton log was asked for this start only
+        self._hide_steam(g)  # before Steam gets the order: the window rule is in place when it opens
         if settings.get("game_workspace") and not self._now_playing():
             from . import hypr  # Hyprland: the game opens on an empty workspace; back after
             if hypr.running():

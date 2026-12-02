@@ -126,9 +126,12 @@ def clients() -> list:
 
 def move_window(address: str, workspace: str, silent: bool = True) -> bool:
     """Send one window (by address) to a workspace ("special:x", "3"); silent: stay where you are."""
-    ws = workspace + (" silent" if silent and lua() else "")
     if lua():
-        return ctl("dispatch", f"hl.dsp.window.move({{ workspace = {json.dumps(ws)}, window = {json.dumps('address:' + address)} }})") is not None
+        # Lua takes "silent" as `follow = false`; " silent" after the name became part of the
+        # workspace's name ("special:x silent"), so hidden windows were never seen as hidden.
+        follow = "false" if silent else "true"
+        return ctl("dispatch", f"hl.dsp.window.move({{ workspace = {json.dumps(workspace)}, "
+                               f"window = {json.dumps('address:' + address)}, follow = {follow} }})") is not None
     return ctl("dispatch", "movetoworkspacesilent" if silent else "movetoworkspace", f"{workspace},address:{address}") is not None
 
 

@@ -94,15 +94,18 @@ def _hider(game, out, started, pid):
     (launcherhide.py; Battle.net has its own watch in _battlenet). None when not wanted."""
     from . import launcherhide
     from .config import settings
+    from .osinfo import WINDOWS
     spec = launcherhide.get(game.store)
     if not spec or game.store == "battlenet" or not settings.get("launchers_hide") or not launcherhide.available():
         return None
-    started_fn = None
+    started_fn = shown_fn = None
     if game.store == "steam":
         if not game.id.isdigit():
             return None
         from . import steamrun
         started_fn = lambda: game.id in steamrun.running()
+        if not WINDOWS:  # Steam raises its own window about when the game's comes up: hide until then
+            shown_fn = lambda: launcherhide.has_window(f"steam_app_{game.id}")
     elif game.store == "xbox":
         from .stores.xbox import NEXUS_ID
         if game.id == NEXUS_ID or game.id.startswith("xb-"):
@@ -111,7 +114,7 @@ def _hider(game, out, started, pid):
     def need(title):
         write_json(out, {"key": game.key, "state": "playing", "since": started, "title": game.title,
                          "pid": pid["pid"], "needs": title, "needs_app": spec.name})
-    return launcherhide.Hider(spec, started=started_fn, on_need=need).start()
+    return launcherhide.Hider(spec, started=started_fn, on_need=need, shown=shown_fn).start()
 
 
 def _norm(path):

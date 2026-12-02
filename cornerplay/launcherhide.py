@@ -19,6 +19,9 @@ from . import hypr, winwindows
 from .osinfo import WINDOWS
 
 ASK_WAIT = 10  # seconds a sign-in window may show before it counts as waiting for you
+AFTER_UP = 5        # seconds hiding goes on after the game is up (no way to see its window)
+WINDOW_WAIT = 30    # ... or, when its window can be seen: at most this long for it to appear
+WINDOW_SETTLE = 3   # ... and this long after it did (the store app tends to raise itself right then)
 
 
 class Launcher:
@@ -63,6 +66,12 @@ def get(store_id):
     the Xbox app, which is left alone)."""
     spec = LAUNCHERS.get(store_id)
     return spec if spec and (spec.programs or not WINDOWS) else None
+
+
+def has_window(window_class) -> bool:
+    """Hyprland: a window of this class (Steam's games are steam_app_<id>) is on screen."""
+    window_class = window_class.lower()
+    return any(str(c.get("class") or "").lower() == window_class for c in hypr.clients())
 
 
 def windows(spec) -> list:
@@ -157,10 +166,12 @@ class Hider:
     """Keeps one store app out of sight while a game starts, on a thread of its own.
 
     started(): the game is up (then hiding stops a few seconds later); None hides until
-    finish(). on_need(title): a window wants you ("" once it is gone)."""
+    finish(). on_need(title): a window wants you ("" once it is gone). shown(): the game's own
+    window is up; hiding then goes on until a moment after it, as the store app raises its window
+    about when the game starts (the process is up well before its window is)."""
 
-    def __init__(self, spec, started=None, on_need=None, start_wait=180.0, poll=0.4):
-        self.spec, self.started, self.on_need = spec, started, on_need
+    def __init__(self, spec, started=None, on_need=None, start_wait=180.0, poll=0.4, shown=None):
+        self.spec, self.started, self.on_need, self.shown = spec, started, on_need, shown
         self.start_wait, self.poll = start_wait, poll
         self.keep = {w.get("address") for w in windows(spec) if not hidden(spec, w)}
         self.was_open = bool(self.keep)
@@ -184,7 +195,7 @@ class Hider:
                     pass
 
     def _loop(self):
-        t0, up_at, ask_since, gave_up = time.time(), None, None, False
+        t0, up_at, shown_at, ask_since, gave_up = time.time(), None, None, None, False
         while not self._stop.is_set():
             now = time.time()
             if self.started and up_at is None:
@@ -193,12 +204,23 @@ class Hider:
                         up_at = now
                 except Exception:
                     pass
-            if up_at is not None and now - up_at > 5:
-                break  # the game is up: its store app has nothing more to show
+            if up_at is not None and self.shown and shown_at is None:
+                try:
+                    if self.shown():
+                        shown_at = now
+                except Exception:
+                    pass
+            if up_at is not None:
+                # The game is up: its store app has nothing more to show. With its window to look
+                # for, wait for that (a few seconds more), else a few seconds after the process.
+                if not self.shown and now - up_at > AFTER_UP:
+                    break
+                if self.shown and (now - up_at > WINDOW_WAIT or (shown_at is not None and now - shown_at > WINDOW_SETTLE)):
+                    break
             if self.started and up_at is None and now - t0 > self.start_wait:
                 break
             if not gave_up:
-                park(self.spec, self.keep)
+                park(self.spec)  # open before Play too: hidden now, back where it was in finish()
             ask = asking(self.spec) if up_at is None else {}
             # A sign-in window shows for a few seconds even when it signs in by itself: only
             # one that is still there after ASK_WAIT really waits for you.
