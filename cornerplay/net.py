@@ -80,7 +80,11 @@ def download_checked(url, dest, sha256="", mode=0o644, progress=None):
     """Download url to dest (atomically). With sha256, a mismatch deletes the file and raises."""
     import hashlib
     import os
-    tmp = f"{dest}.part"
+    import threading
+    # Own name per call: two downloads of one file at once (the Download button while the
+    # installer's run is still going) shared "x.part", and the second one to finish found it
+    # already renamed away: "No such file or directory: .../nile.part".
+    tmp = f"{dest}.{os.getpid()}.{threading.get_ident()}.part"
     digest = hashlib.sha256()
     with requests.get(url, stream=True, timeout=120) as r:
         r.raise_for_status()

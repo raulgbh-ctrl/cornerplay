@@ -101,10 +101,39 @@ def test_download_checked_rejects_mismatch(tmp_path, monkeypatch):
     monkeypatch.setattr(net.requests, "get", lambda *a, **k: R(), raising=False)
     with pytest.raises(RuntimeError):
         net.download_checked("https://x/y", tmp_path / "y", sha256="00" * 32)
-    assert not (tmp_path / "y").exists() and not (tmp_path / "y.part").exists()
+    assert not (tmp_path / "y").exists() and not list(tmp_path.glob("*.part"))
     import hashlib
     net.download_checked("https://x/y", tmp_path / "y", sha256=hashlib.sha256(b"payload").hexdigest(), mode=0o755)
     assert (tmp_path / "y").read_bytes() == b"payload"
+
+
+def test_download_checked_two_at_once_do_not_share_a_temp_file(tmp_path, monkeypatch):
+    """The Download button during the installer's own run: both end well, none finds its .part gone."""
+    import threading
+    gate = threading.Barrier(2, timeout=10)
+
+    class R:
+        headers = {}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def raise_for_status(self): pass
+        def iter_content(self, n):
+            yield b"pay"
+            gate.wait()  # both have written their first chunk before either finishes
+            yield b"load"
+    monkeypatch.setattr(net.requests, "get", lambda *a, **k: R(), raising=False)
+    errors = []
+
+    def run():
+        try:
+            net.download_checked("https://x/y", tmp_path / "y")
+        except Exception as e:
+            errors.append(e)
+    threads = [threading.Thread(target=run) for _ in range(2)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert not errors
+    assert (tmp_path / "y").read_bytes() == b"payload" and not list(tmp_path.glob("*.part"))
 
 
 def test_host_import_only_writes_inside_its_folders(tmp_path):
