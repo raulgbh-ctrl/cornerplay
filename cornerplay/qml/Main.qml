@@ -98,6 +98,13 @@ ApplicationWindow {
     property var tvPlayBox: null
     property var picker: null
     property var logBox: null
+    property var newColl: null
+    property var collPick: null
+    property var smartName: null
+    property var keysBox: null
+    property var savesBox: null
+    property var changesBox: null
+    property var keysEdit: null
     property var friendsPage: null
     property var dlc: null
     property var pairBox: null
@@ -244,16 +251,34 @@ ApplicationWindow {
     // Quick ways to the tools in the sidebar; F1 (or ?) lists every key.
     Shortcut { sequence: "Ctrl+,"; enabled: !win.tv; onActivated: prefs.open() }
     // --smoke-test (CI): open what start-up alone never builds, so its QML errors show too.
+    // Every dialog turned into a Loader (win.need) is listed here, so a typo in one cannot hide.
+    function smokeLazy() {
+        return [
+            { name: "keysBox", dialog: () => win.keysBox, open: k => win.need(keysBoxLoader).open() },
+            { name: "keysEdit", dialog: () => win.keysEdit, open: k => win.need(keysEditLoader).show() },
+            { name: "savesBox", dialog: () => win.savesBox, open: k => win.need(savesBoxLoader).show(k, "Smoke") },
+            { name: "changesBox", dialog: () => win.changesBox, open: k => win.need(changesBoxLoader).show(k, "Smoke") },
+            { name: "smartName", dialog: () => win.smartName, open: k => win.need(smartNameLoader).ask() },
+            { name: "collPick", dialog: () => win.collPick, open: k => win.need(collPickLoader).show(k, "Smoke") },
+            { name: "newColl", dialog: () => win.newColl, open: k => win.need(newCollLoader).ask(k) }
+        ]
+    }
     function smokeStep(step, key) {
         if (step < 5) { prefs.tab = step; if (!prefs.visible) prefs.open() }
         else if (step === 5) { prefs.close(); if (key) win.need(gameOptsLoader).show(key) }
-        else (win.gameOpts && win.gameOpts.close())
+        else if (step === 6) (win.gameOpts && win.gameOpts.close())
+        else {  // then each dialog that is built only when first opened (win.need): one at a time
+            for (const d of win.smokeLazy().map(l => l.dialog())) if (d && d.visible) d.close()
+            const l = win.smokeLazy()[step - 7]
+            if (l) l.open(key)
+            return "lazy " + (l ? l.name + " " + !!(l.dialog() && l.dialog().visible) : "(done)")
+        }
         return "settings " + (prefs.opened || prefs.visible) + " tab " + prefs.tab + ", options " + (!!win.gameOpts && (win.gameOpts.opened || win.gameOpts.visible)) + " " + (win.gameOpts ? win.gameOpts.key : "")
     }
     Shortcut { sequence: "Ctrl+P"; enabled: !win.tv; onActivated: win.need(pickerLoader).show() }
     Shortcut { sequence: "Ctrl+I"; enabled: !win.tv; onActivated: win.need(statsBoxLoader).show() }
     Shortcut { sequence: "Ctrl+N"; enabled: !win.tv; onActivated: win.need(addBoxLoader).show() }
-    Shortcut { sequence: "F1"; enabled: !win.tv; onActivated: keysBox.open() }
+    Shortcut { sequence: "F1"; enabled: !win.tv; onActivated: win.need(keysBoxLoader).open() }
     Shortcut { sequences: ["Ctrl+K", "Ctrl+G"]; enabled: !win.tv; onActivated: jump.show() }
     Shortcut { sequence: "Ctrl+Shift+S"; enabled: !win.tv; onActivated: win.need(shotsPageLoader).show() }
     // The in-game panel: Guide + Y on a controller, `cornerplay --overlay`, or Ctrl+Shift+G here.
@@ -272,7 +297,7 @@ ApplicationWindow {
     }
     Connections { target: app; function onQuickAccessRequested() { gameQuick.toggle() } }
     Shortcut { sequence: "Ctrl+Shift+A"; onActivated: gameQuick.toggle() }
-    Shortcut { sequence: "?"; enabled: !win.tv && !search.activeFocus && !win.popupOpen; onActivated: keysBox.open() }
+    Shortcut { sequence: "?"; enabled: !win.tv && !search.activeFocus && !win.popupOpen; onActivated: win.need(keysBoxLoader).open() }
 
     // The smart list whose filters the library shows right now, if any.
     readonly property var smartActive: {
@@ -695,7 +720,7 @@ ApplicationWindow {
                                         { i: "check", t: qsTr("Health check"), k: "", alert: true, run: () => healthBox.show() },
                                         { i: "eye-off", t: qsTr("Hidden games"), k: "", hidden: true,
                                           run: () => { library.installedOnly = false; library.storeFilter = ""; library.shelf = ""; library.showHidden = !library.showHidden } },
-                                        { i: "keyboard", t: qsTr("Keyboard shortcuts"), k: "F1", run: () => keysBox.open() }
+                                        { i: "keyboard", t: qsTr("Keyboard shortcuts"), k: "F1", run: () => win.need(keysBoxLoader).open() }
                                     ].concat(app.pluginActions.map(a => ({ i: "puzzle", t: a.label, k: "", run: () => app.runPluginAction(a.id) })))
                                     Rectangle {
                                         id: tm
@@ -943,7 +968,7 @@ ApplicationWindow {
                         color: addHover.hovered ? theme.surfaceContainerHigh : "transparent"
                         Icon { anchors.centerIn: parent; name: "plus"; size: 15; color: theme.onSurfaceVariant }
                         HoverHandler { id: addHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: newColl.ask("") }
+                        TapHandler { onTapped: win.need(newCollLoader).ask("") }
                         ToolTip.visible: addHover.hovered; ToolTip.text: qsTr("New collection"); ToolTip.delay: 400
                     }
                 }
@@ -1292,7 +1317,7 @@ ApplicationWindow {
                 }
                 Chip2 { visible: ((library && library.tags) || []).length > 0; label: qsTr("Clear filters"); icon: "x"; onPicked: library.tags = [] }
                 Chip2 { visible: ((library && library.tags) || []).length > 0 && !win.smartActive; label: qsTr("Save as a list"); icon: "bookmark"
-                        onPicked: smartName.ask() }
+                        onPicked: win.need(smartNameLoader).ask() }
             }
             Text {
                 Layout.leftMargin: 22; Layout.bottomMargin: 6
@@ -2760,7 +2785,7 @@ ApplicationWindow {
             { t: qsTr("View: List"), i: "list", k: "", run: () => app.setSetting("view", "list") },
             { t: qsTr("View: Logos"), i: "tv", k: "", run: () => app.setSetting("view", "logos") },
             { t: qsTr("View: Shelves"), i: "bookmark", k: "", run: () => app.setSetting("view", "shelves") },
-            { t: qsTr("Keyboard shortcuts"), i: "keyboard", k: "F1", run: () => keysBox.open() }
+            { t: qsTr("Keyboard shortcuts"), i: "keyboard", k: "F1", run: () => win.need(keysBoxLoader).open() }
         ]
         // Actions whose words all start with what was typed ("set" -> Settings, "v li" -> View: List).
         function fold(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim() }
@@ -2890,69 +2915,76 @@ ApplicationWindow {
     }
 
     // Every keyboard shortcut on one card: F1, ? or the keyboard icon in the sidebar.
-    KDialog {
-        id: keysBox
-        theme: win.theme
-        heading: qsTr("Keyboard shortcuts")
-        headingIcon: "keyboard"
-        width: Math.min(win.width - 80, 760)
-        readonly property var groups: [
-            { title: qsTr("Library"), keys: [
-                ["Ctrl+F", qsTr("Search (or just start typing)")],
-                ["Enter", qsTr("Play the selected game")],
-                ["\u2190 \u2191 \u2192 \u2193", qsTr("Move between covers")],
-                ["Ctrl+R / F5", qsTr("Refresh every store")],
-                ["Ctrl+N", qsTr("Add a game")],
-                ["Esc", qsTr("Close a page or pop-up")] ] },
-            { title: qsTr("Tools"), keys: [
-                ["Ctrl+K", qsTr("Jump to a game or an action")],
-                ["Ctrl+P", qsTr("What should I play?")],
-                ["Ctrl+I", qsTr("Stats")],
-                ["Ctrl+Shift+S", qsTr("Screenshots")],
-                ["Ctrl+,", qsTr("Settings")],
-                ["Ctrl+Tab", qsTr("Next tab in Settings")],
-                ["F1 / ?", qsTr("This list")],
-                ["Ctrl+Q", qsTr("Quit")] ] },
-            { title: qsTr("TV mode"), keys: [
-                ["F11", qsTr("Open or leave TV mode")],
-                ["F10", qsTr("Main menu (the Guide button)")],
-                ["F9", qsTr("Quick access")],
-                ["F2", qsTr("A game\u2019s options")],
-                ["Esc", qsTr("Back")] ] }
-        ]
-        contentItem: GridLayout {
-            columns: keysBox.width > 640 ? 2 : 1
-            columnSpacing: 36
-            rowSpacing: 18
-            Repeater {
-                model: keysBox.groups
-                ColumnLayout {
-                    required property var modelData
-                    Layout.alignment: Qt.AlignTop
-                    Layout.fillWidth: true
-                    spacing: 8
-                    Text { text: modelData.title; color: theme.primary; font.pixelSize: 13; font.weight: Font.Bold
-                           font.letterSpacing: 1.2; font.capitalization: Font.AllUppercase }
+    Loader {
+        id: keysBoxLoader
+        active: false
+        onLoaded: win.keysBox = item
+        sourceComponent: Component {
+            KDialog {
+                id: keysBox
+                theme: win.theme
+                heading: qsTr("Keyboard shortcuts")
+                headingIcon: "keyboard"
+                width: Math.min(win.width - 80, 760)
+                readonly property var groups: [
+                    { title: qsTr("Library"), keys: [
+                        ["Ctrl+F", qsTr("Search (or just start typing)")],
+                        ["Enter", qsTr("Play the selected game")],
+                        ["\u2190 \u2191 \u2192 \u2193", qsTr("Move between covers")],
+                        ["Ctrl+R / F5", qsTr("Refresh every store")],
+                        ["Ctrl+N", qsTr("Add a game")],
+                        ["Esc", qsTr("Close a page or pop-up")] ] },
+                    { title: qsTr("Tools"), keys: [
+                        ["Ctrl+K", qsTr("Jump to a game or an action")],
+                        ["Ctrl+P", qsTr("What should I play?")],
+                        ["Ctrl+I", qsTr("Stats")],
+                        ["Ctrl+Shift+S", qsTr("Screenshots")],
+                        ["Ctrl+,", qsTr("Settings")],
+                        ["Ctrl+Tab", qsTr("Next tab in Settings")],
+                        ["F1 / ?", qsTr("This list")],
+                        ["Ctrl+Q", qsTr("Quit")] ] },
+                    { title: qsTr("TV mode"), keys: [
+                        ["F11", qsTr("Open or leave TV mode")],
+                        ["F10", qsTr("Main menu (the Guide button)")],
+                        ["F9", qsTr("Quick access")],
+                        ["F2", qsTr("A game\u2019s options")],
+                        ["Esc", qsTr("Back")] ] }
+                ]
+                contentItem: GridLayout {
+                    columns: keysBox.width > 640 ? 2 : 1
+                    columnSpacing: 36
+                    rowSpacing: 18
                     Repeater {
-                        model: modelData.keys
-                        RowLayout {
+                        model: keysBox.groups
+                        ColumnLayout {
                             required property var modelData
+                            Layout.alignment: Qt.AlignTop
                             Layout.fillWidth: true
-                            spacing: 12
-                            Text { Layout.fillWidth: true; text: modelData[1]; color: theme.onSurface; font.pixelSize: 14; elide: Text.ElideRight }
-                            Row {
-                                spacing: 4
-                                Repeater {
-                                    model: modelData[0].split(" / ")
-                                    Rectangle {
-                                        required property string modelData
-                                        height: 24; width: Math.max(24, keyText.implicitWidth + 14); radius: 6
-                                        color: theme.surfaceContainerHigh
-                                        border.width: 1; border.color: theme.outlineVariant
-                                        Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                                                    height: 2; radius: 6; color: Qt.alpha(theme.onSurface, 0.10) }
-                                        Text { id: keyText; anchors.centerIn: parent; text: modelData; color: theme.onSurface
-                                               font.pixelSize: 12; font.weight: Font.DemiBold }
+                            spacing: 8
+                            Text { text: modelData.title; color: theme.primary; font.pixelSize: 13; font.weight: Font.Bold
+                                   font.letterSpacing: 1.2; font.capitalization: Font.AllUppercase }
+                            Repeater {
+                                model: modelData.keys
+                                RowLayout {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    spacing: 12
+                                    Text { Layout.fillWidth: true; text: modelData[1]; color: theme.onSurface; font.pixelSize: 14; elide: Text.ElideRight }
+                                    Row {
+                                        spacing: 4
+                                        Repeater {
+                                            model: modelData[0].split(" / ")
+                                            Rectangle {
+                                                required property string modelData
+                                                height: 24; width: Math.max(24, keyText.implicitWidth + 14); radius: 6
+                                                color: theme.surfaceContainerHigh
+                                                border.width: 1; border.color: theme.outlineVariant
+                                                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                                            height: 2; radius: 6; color: Qt.alpha(theme.onSurface, 0.10) }
+                                                Text { id: keyText; anchors.centerIn: parent; text: modelData; color: theme.onSurface
+                                                       font.pixelSize: 12; font.weight: Font.DemiBold }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -3436,9 +3468,9 @@ ApplicationWindow {
                             contentItem: Column {
                                 spacing: 2
                                 MenuRow { icon: "bookmark"; text: (win.selected.collections || []).length ? qsTr("Collections · ") + win.selected.collections.length : qsTr("Add to a collection")
-                                          onPicked: { moreMenu.close(); collPick.show(win.selectedKey, win.selected.title) } }
+                                          onPicked: { moreMenu.close(); win.need(collPickLoader).show(win.selectedKey, win.selected.title) } }
                                 MenuRow { icon: "settings-2"; text: qsTr("Options"); onPicked: { moreMenu.close(); win.need(gameOptsLoader).show(win.selectedKey) } }
-                                MenuRow { icon: "cloud"; text: qsTr("Save backups"); onPicked: { moreMenu.close(); savesBox.show(win.selectedKey, win.selected.title) } }
+                                MenuRow { icon: "cloud"; text: qsTr("Save backups"); onPicked: { moreMenu.close(); win.need(savesBoxLoader).show(win.selectedKey, win.selected.title) } }
                                 MenuRow { icon: win.selected.hidden ? "eye" : "eye-off"; text: win.selected.hidden ? qsTr("Unhide") : qsTr("Hide")
                                           onPicked: { moreMenu.close(); app.setHidden(win.selectedKey, !win.selected.hidden); detail.close() } }
                                 MenuRow {
@@ -4828,12 +4860,12 @@ ApplicationWindow {
                 onPicked: { app.toggleFavourite(gameMenu.key); gameMenu.close() }
             }
             MenuRow { icon: "bookmark"; text: qsTr("Add to a collection")
-                      onPicked: { const k = gameMenu.key, t = gameMenu.g.title; gameMenu.close(); collPick.show(k, t) } }
+                      onPicked: { const k = gameMenu.key, t = gameMenu.g.title; gameMenu.close(); win.need(collPickLoader).show(k, t) } }
             MenuRow { visible: gameMenu.g.store === "prism"; icon: "folder-open"; text: qsTr("Open in Prism Launcher (mods, worlds)")
                       onPicked: { const k = gameMenu.key; gameMenu.close(); app.openInPrism(k) } }
             MenuRow { icon: "settings-2"; text: qsTr("Options"); onPicked: { const k = gameMenu.key; gameMenu.close(); win.need(gameOptsLoader).show(k) } }
             MenuRow { icon: "cloud"; text: qsTr("Save backups")
-                      onPicked: { const k = gameMenu.key, t = gameMenu.g.title; gameMenu.close(); savesBox.show(k, t) } }
+                      onPicked: { const k = gameMenu.key, t = gameMenu.g.title; gameMenu.close(); win.need(savesBoxLoader).show(k, t) } }
             MenuRow {
                 visible: !!gameMenu.g.installed && !!gameMenu.g.installPath
                 icon: "folder-open"; text: qsTr("Open folder")
@@ -4862,7 +4894,7 @@ ApplicationWindow {
             MenuRow {
                 visible: !app.onWindows && !!gameMenu.g.installed && gameMenu.g.store !== "retro"
                 icon: "history"; text: qsTr("Broke after a system update?")
-                onPicked: { const k = gameMenu.key, t = gameMenu.g.title; gameMenu.close(); changesBox.show(k, t) }
+                onPicked: { const k = gameMenu.key, t = gameMenu.g.title; gameMenu.close(); win.need(changesBoxLoader).show(k, t) }
             }
             // btrfs: the safety copy from before the last update goes back (safety.py).
             MenuRow {
@@ -5152,133 +5184,147 @@ ApplicationWindow {
     }
 
     // -------------------------------------------------------------------- save backups
-    KDialog {
-        id: savesBox
-        theme: win.theme
-        property string key: ""
-        property var meta: ({})
-        property var rows: []
-        property string armed: ""
-        heading: qsTr("Save backups")
-        headingIcon: "cloud"
-        width: Math.min(win.width - 60, 560)
-        function show(k, title) { key = k; heading = qsTr("Save backups \u00B7 ") + title; rows = []; meta = {}; armed = ""; app.loadSaveBackups(k); open() }
-        Connections { target: app; function onSavesReady(key, list) { if (key !== savesBox.key) return
-                                                                     savesBox.meta = list[0] || {}; savesBox.rows = list.slice(1) } }
-        contentItem: ColumnLayout {
-            spacing: 12
-            Text {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 13
-                text: !savesBox.meta.indexed ? qsTr("Cornerplay is still fetching where games keep their saves; try again in a minute.")
-                      : !savesBox.meta.known ? qsTr("Cornerplay does not know where this game keeps its saves (it is not in Ludusavi's list).")
-                      : savesBox.meta.found ? qsTr("Backed up before each start (the last ") + app.settingsMap.backup_keep + qsTr(" are kept). Restoring keeps a copy of what is there now.")
-                      : qsTr("No saves on this PC yet: they are backed up once the game has made some.")
-            }
-            Repeater {
-                model: savesBox.rows
-                Rectangle {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    height: 52; radius: 12
-                    color: theme.surfaceContainerHigh
-                    Column {
-                        x: 14; anchors.verticalCenter: parent.verticalCenter
-                        Text { text: modelData.when; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold }
-                        Text { text: modelData.reason + "  \u00B7  " + modelData.files + (modelData.files === 1 ? qsTr(" file, ") : qsTr(" files, ")) + modelData.sizeText
-                               color: theme.onSurfaceVariant; font.pixelSize: 12 }
+    Loader {
+        id: savesBoxLoader
+        active: false
+        onLoaded: win.savesBox = item
+        sourceComponent: Component {
+            KDialog {
+                id: savesBox
+                theme: win.theme
+                property string key: ""
+                property var meta: ({})
+                property var rows: []
+                property string armed: ""
+                heading: qsTr("Save backups")
+                headingIcon: "cloud"
+                width: Math.min(win.width - 60, 560)
+                function show(k, title) { key = k; heading = qsTr("Save backups \u00B7 ") + title; rows = []; meta = {}; armed = ""; app.loadSaveBackups(k); open() }
+                Connections { target: app; function onSavesReady(key, list) { if (key !== savesBox.key) return
+                                                                             savesBox.meta = list[0] || {}; savesBox.rows = list.slice(1) } }
+                contentItem: ColumnLayout {
+                    spacing: 12
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 13
+                        text: !savesBox.meta.indexed ? qsTr("Cornerplay is still fetching where games keep their saves; try again in a minute.")
+                              : !savesBox.meta.known ? qsTr("Cornerplay does not know where this game keeps its saves (it is not in Ludusavi's list).")
+                              : savesBox.meta.found ? qsTr("Backed up before each start (the last ") + app.settingsMap.backup_keep + qsTr(" are kept). Restoring keeps a copy of what is there now.")
+                              : qsTr("No saves on this PC yet: they are backed up once the game has made some.")
                     }
-                    KButton {
-                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                        theme: win.theme
-                        text: savesBox.armed === modelData.name ? qsTr("Really put back?") : qsTr("Restore")
-                        iconName: "refresh-cw"
-                        onClicked: { if (savesBox.armed !== modelData.name) { savesBox.armed = modelData.name; return }
-                                     savesBox.armed = ""; app.restoreSaves(savesBox.key, modelData.name) }
+                    Repeater {
+                        model: savesBox.rows
+                        Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            height: 52; radius: 12
+                            color: theme.surfaceContainerHigh
+                            Column {
+                                x: 14; anchors.verticalCenter: parent.verticalCenter
+                                Text { text: modelData.when; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold }
+                                Text { text: modelData.reason + "  \u00B7  " + modelData.files + (modelData.files === 1 ? qsTr(" file, ") : qsTr(" files, ")) + modelData.sizeText
+                                       color: theme.onSurfaceVariant; font.pixelSize: 12 }
+                            }
+                            KButton {
+                                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                theme: win.theme
+                                text: savesBox.armed === modelData.name ? qsTr("Really put back?") : qsTr("Restore")
+                                iconName: "refresh-cw"
+                                onClicked: { if (savesBox.armed !== modelData.name) { savesBox.armed = modelData.name; return }
+                                             savesBox.armed = ""; app.restoreSaves(savesBox.key, modelData.name) }
+                            }
+                        }
+                    }
+                    RowLayout {
+                        spacing: 8
+                        KButton { theme: win.theme; primary: true; text: qsTr("Back up now"); iconName: "download"; enabled: !!savesBox.meta.known
+                                  onClicked: app.backupSavesNow(savesBox.key) }
+                        KButton { theme: win.theme; text: qsTr("Open folder"); iconName: "folder-open"; onClicked: app.openSaveBackups(savesBox.key) }
                     }
                 }
-            }
-            RowLayout {
-                spacing: 8
-                KButton { theme: win.theme; primary: true; text: qsTr("Back up now"); iconName: "download"; enabled: !!savesBox.meta.known
-                          onClicked: app.backupSavesNow(savesBox.key) }
-                KButton { theme: win.theme; text: qsTr("Open folder"); iconName: "folder-open"; onClicked: app.openSaveBackups(savesBox.key) }
             }
         }
     }
 
     // -------------------------------------------------------------------- health check
     // What changed on the system since a game last worked, and how to undo it (syschanges.py).
-    KDialog {
-        id: changesBox
-        objectName: "changesBox"
-        theme: win.theme
-        headingIcon: "history"
-        property var r: ({ groups: [] })
-        function show(k, title) { heading = qsTr("What changed · ") + (title || app.game(k).title || ""); r = app.whatChanged(k); open() }
-        function showKey(k) { show(k, "") }
-        width: Math.min(win.width - 60, 680)
-        height: Math.min(win.height - 60, 640)
-        contentItem: Flickable {
-            clip: true
-            contentHeight: chCol.implicitHeight
-            ScrollBar.vertical: KScrollBar { }
-            ColumnLayout {
-                id: chCol
-                width: parent.width
-                spacing: 10
-                Text {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 13
-                    text: !(changesBox.r.groups || []).length
-                          ? qsTr("Nothing that games depend on has changed since %1. The cause is more likely the game itself: try Repair files or another Proton version.").replace("%1", changesBox.r.since || qsTr("a month ago"))
-                          : changesBox.r.since ? qsTr("Updated since you last played it on %1:").replace("%1", changesBox.r.since)
-                                               : qsTr("Updated in the last month:")
-                }
-                Repeater {
-                    model: changesBox.r.groups || []
-                    delegate: Rectangle {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        implicitHeight: Math.max(52, gcol.implicitHeight + 16)
-                        radius: 12; color: theme.surfaceContainerHigh
-                        Column {
-                            id: gcol
-                            x: 14; anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 28 - undoBtn.width
-                            spacing: 2
-                            Text { width: parent.width; elide: Text.ElideRight; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold
-                                   text: modelData.name + (modelData.pkgs.length > 1 ? qsTr(" and %1 more").replace("%1", modelData.pkgs.length - 1) : "") }
-                            Text { width: parent.width; elide: Text.ElideRight; color: theme.onSurfaceVariant; font.pixelSize: 12
-                                   text: (modelData.old.replace(/^\d+:/, "") || "–") + "  →  " + (modelData.new.replace(/^\d+:/, "") || qsTr("removed")) + "  ·  " + modelData.whenText }
-                        }
-                        KButton {
-                            id: undoBtn
-                            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                            theme: win.theme
-                            visible: modelData.canUndo && changesBox.r.pacman
-                            text: qsTr("Put back %1").replace("%1", modelData.old.replace(/^\d+:/, ""))
-                            onClicked: app.undoSystemUpdate(modelData.pkgs)
-                        }
-                    }
-                }
-                Text { visible: (changesBox.r.more || 0) > 0; color: theme.outline; font.pixelSize: 12
-                       text: qsTr("%1 more updates, less likely to matter").replace("%1", changesBox.r.more || 0) }
-                // The whole system as it was: the snapshot from before these updates
-                Rectangle {
-                    visible: !!(changesBox.r.snapshot && changesBox.r.snapshot.number) && (changesBox.r.groups || []).length > 0
-                    Layout.fillWidth: true; radius: 12; color: Qt.alpha(theme.primary, 0.1)
-                    implicitHeight: snapCol.implicitHeight + 24
+    Loader {
+        id: changesBoxLoader
+        active: false
+        onLoaded: win.changesBox = item
+        sourceComponent: Component {
+            KDialog {
+                id: changesBox
+                objectName: "changesBox"
+                theme: win.theme
+                headingIcon: "history"
+                property var r: ({ groups: [] })
+                function show(k, title) { heading = qsTr("What changed · ") + (title || app.game(k).title || ""); r = app.whatChanged(k); open() }
+                function showKey(k) { show(k, "") }
+                width: Math.min(win.width - 60, 680)
+                height: Math.min(win.height - 60, 640)
+                contentItem: Flickable {
+                    clip: true
+                    contentHeight: chCol.implicitHeight
+                    ScrollBar.vertical: KScrollBar { }
                     ColumnLayout {
-                        id: snapCol
-                        x: 14; y: 12; width: parent.width - 28
-                        spacing: 8
-                        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold
-                               text: qsTr("Snapshot %1, from %2, is the system before these updates").replace("%1", (changesBox.r.snapshot || {}).number || "").replace("%2", (changesBox.r.snapshot || {}).whenText || "") }
-                        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 12
-                               text: (changesBox.r.bootMenu ? qsTr("To try it: restart and pick it under Snapshots in the boot menu. Nothing changes until you restore it. ") : "")
-                                     + (changesBox.r.tool ? qsTr("To keep it, restore it in %1.").replace("%1", changesBox.r.tool === "timeshift" ? "Timeshift" : "Btrfs Assistant") : "") }
-                        KButton { visible: !!changesBox.r.tool; theme: win.theme
-                                  text: changesBox.r.tool === "timeshift" ? qsTr("Open Timeshift") : qsTr("Open Btrfs Assistant")
-                                  onClicked: app.openSnapshotTool(changesBox.r.tool) }
+                        id: chCol
+                        width: parent.width
+                        spacing: 10
+                        Text {
+                            Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 13
+                            text: !(changesBox.r.groups || []).length
+                                  ? qsTr("Nothing that games depend on has changed since %1. The cause is more likely the game itself: try Repair files or another Proton version.").replace("%1", changesBox.r.since || qsTr("a month ago"))
+                                  : changesBox.r.since ? qsTr("Updated since you last played it on %1:").replace("%1", changesBox.r.since)
+                                                       : qsTr("Updated in the last month:")
+                        }
+                        Repeater {
+                            model: changesBox.r.groups || []
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: Math.max(52, gcol.implicitHeight + 16)
+                                radius: 12; color: theme.surfaceContainerHigh
+                                Column {
+                                    id: gcol
+                                    x: 14; anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width - 28 - undoBtn.width
+                                    spacing: 2
+                                    Text { width: parent.width; elide: Text.ElideRight; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold
+                                           text: modelData.name + (modelData.pkgs.length > 1 ? qsTr(" and %1 more").replace("%1", modelData.pkgs.length - 1) : "") }
+                                    Text { width: parent.width; elide: Text.ElideRight; color: theme.onSurfaceVariant; font.pixelSize: 12
+                                           text: (modelData.old.replace(/^\d+:/, "") || "–") + "  →  " + (modelData.new.replace(/^\d+:/, "") || qsTr("removed")) + "  ·  " + modelData.whenText }
+                                }
+                                KButton {
+                                    id: undoBtn
+                                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                                    theme: win.theme
+                                    visible: modelData.canUndo && changesBox.r.pacman
+                                    text: qsTr("Put back %1").replace("%1", modelData.old.replace(/^\d+:/, ""))
+                                    onClicked: app.undoSystemUpdate(modelData.pkgs)
+                                }
+                            }
+                        }
+                        Text { visible: (changesBox.r.more || 0) > 0; color: theme.outline; font.pixelSize: 12
+                               text: qsTr("%1 more updates, less likely to matter").replace("%1", changesBox.r.more || 0) }
+                        // The whole system as it was: the snapshot from before these updates
+                        Rectangle {
+                            visible: !!(changesBox.r.snapshot && changesBox.r.snapshot.number) && (changesBox.r.groups || []).length > 0
+                            Layout.fillWidth: true; radius: 12; color: Qt.alpha(theme.primary, 0.1)
+                            implicitHeight: snapCol.implicitHeight + 24
+                            ColumnLayout {
+                                id: snapCol
+                                x: 14; y: 12; width: parent.width - 28
+                                spacing: 8
+                                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold
+                                       text: qsTr("Snapshot %1, from %2, is the system before these updates").replace("%1", (changesBox.r.snapshot || {}).number || "").replace("%2", (changesBox.r.snapshot || {}).whenText || "") }
+                                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 12
+                                       text: (changesBox.r.bootMenu ? qsTr("To try it: restart and pick it under Snapshots in the boot menu. Nothing changes until you restore it. ") : "")
+                                             + (changesBox.r.tool ? qsTr("To keep it, restore it in %1.").replace("%1", changesBox.r.tool === "timeshift" ? "Timeshift" : "Btrfs Assistant") : "") }
+                                KButton { visible: !!changesBox.r.tool; theme: win.theme
+                                          text: changesBox.r.tool === "timeshift" ? qsTr("Open Timeshift") : qsTr("Open Btrfs Assistant")
+                                          onClicked: app.openSnapshotTool(changesBox.r.tool) }
+                            }
+                        }
                     }
                 }
             }
@@ -6425,198 +6471,226 @@ ApplicationWindow {
     // -------------------------------------------------------------------- my keyboard layout
     // Controller as keyboard and mouse, your own layout (padkeys.py): each button's key or click,
     // and what each stick does. Starts from a template.
-    KDialog {
-        id: keysEdit
-        objectName: "keysEdit"
-        theme: win.theme
-        heading: qsTr("My layout: controller as keyboard and mouse")
-        headingIcon: "gamepad-2"
-        width: Math.min(win.width - 60, 640)
-        height: Math.min(win.height - 60, 760)
-        property var info: ({})
-        property var lay: ({ buttons: {} })
-        function show() {
-            info = app.padKeysInfo()
-            const c = info.custom || {}
-            lay = c.buttons ? JSON.parse(JSON.stringify(c)) : JSON.parse(JSON.stringify(info.layouts.wasd))
-            open()
-        }
-        function put(name, v) {
-            const l = JSON.parse(JSON.stringify(lay))
-            if (["left", "right", "lt", "rt"].indexOf(name) !== -1) l[name] = v; else l.buttons[name] = v
-            lay = l
-            app.setSetting("pad_keys_custom", lay)
-        }
-        readonly property var names: ({ a: "A", b: "B", x: "X", y: "Y", lb: "LB", rb: "RB", lt: "LT", rt: "RT", back: qsTr("View / Select"),
-                                        start: qsTr("Menu / Start"), ls: qsTr("Left stick click"), rs: qsTr("Right stick click"),
-                                        up: qsTr("D-pad up"), down: qsTr("D-pad down"), left: qsTr("D-pad left"), right: qsTr("D-pad right") })
-        contentItem: ColumnLayout {
-            spacing: 10
-            Text {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap
-                visible: keysEdit.info.available === false
-                text: qsTr("/dev/uinput is not writable here, so the layout cannot be used yet. Steam's udev rules (the steam-devices package) allow it.")
-                color: theme.error; font.pixelSize: 12
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 8
-                Text { height: 36; verticalAlignment: Text.AlignVCenter; text: qsTr("Start from"); color: theme.onSurfaceVariant; font.pixelSize: 13 }
-                Repeater {
-                    model: keysEdit.info.templates || []
-                    KButton { required property var modelData; theme: win.theme; text: modelData.name
-                              onClicked: { keysEdit.lay = JSON.parse(JSON.stringify(keysEdit.info.layouts[modelData.id])); app.setSetting("pad_keys_custom", keysEdit.lay) } }
+    Loader {
+        id: keysEditLoader
+        active: false
+        onLoaded: win.keysEdit = item
+        sourceComponent: Component {
+            KDialog {
+                id: keysEdit
+                objectName: "keysEdit"
+                theme: win.theme
+                heading: qsTr("My layout: controller as keyboard and mouse")
+                headingIcon: "gamepad-2"
+                width: Math.min(win.width - 60, 640)
+                height: Math.min(win.height - 60, 760)
+                property var info: ({})
+                property var lay: ({ buttons: {} })
+                function show() {
+                    info = app.padKeysInfo()
+                    const c = info.custom || {}
+                    lay = c.buttons ? JSON.parse(JSON.stringify(c)) : JSON.parse(JSON.stringify(info.layouts.wasd))
+                    open()
                 }
-            }
-            Flickable {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                contentHeight: keyGrid.implicitHeight
-                ScrollBar.vertical: KScrollBar { }
-                GridLayout {
-                    id: keyGrid
-                    width: parent.width - 14
-                    columns: 2; columnSpacing: 14; rowSpacing: 6
-                    Repeater {
-                        model: [{ id: "left", stick: true }, { id: "right", stick: true }].concat((keysEdit.info.order || []).map(n => ({ id: n })))
-                        delegate: RowLayout {
-                            required property var modelData
-                            Layout.columnSpan: 2
-                            Layout.fillWidth: true
-                            spacing: 10
-                            Row {
-                                Layout.preferredWidth: 200
-                                spacing: 8
-                                PadButton { visible: !modelData.stick && ["a", "b", "x", "y", "lb", "rb", "lt", "rt", "back", "start"].indexOf(modelData.id) !== -1
-                                            anchors.verticalCenter: parent.verticalCenter; button: modelData.id; style: pad.style; size: 24 }
-                                Text { anchors.verticalCenter: parent.verticalCenter; color: theme.onSurface; font.pixelSize: 13
-                                       text: modelData.stick ? (modelData.id === "left" ? qsTr("Left stick") : qsTr("Right stick")) : (keysEdit.names[modelData.id] || modelData.id) }
-                            }
-                            KCombo {
-                                theme: win.theme; Layout.fillWidth: true
-                                readonly property string cur: modelData.stick || modelData.id === "lt" || modelData.id === "rt"
-                                                              ? (keysEdit.lay[modelData.id] || "") : ((keysEdit.lay.buttons || {})[modelData.id] || "")
-                                model: modelData.stick
-                                       ? [{ label: qsTr("Nothing"), value: "" }, { label: "W A S D", value: "wasd" }, { label: qsTr("Arrow keys"), value: "arrows" },
-                                          { label: qsTr("Mouse"), value: "mouse" }, { label: qsTr("Scroll wheel"), value: "scroll" }]
-                                       : (keysEdit.info.actions || []).map(a => ({ label: a || qsTr("Nothing"), value: a }))
-                                onCurChanged: select(cur)
-                                Component.onCompleted: select(cur)
-                                onActivated: keysEdit.put(modelData.id, currentValue)
+                function put(name, v) {
+                    const l = JSON.parse(JSON.stringify(lay))
+                    if (["left", "right", "lt", "rt"].indexOf(name) !== -1) l[name] = v; else l.buttons[name] = v
+                    lay = l
+                    app.setSetting("pad_keys_custom", lay)
+                }
+                readonly property var names: ({ a: "A", b: "B", x: "X", y: "Y", lb: "LB", rb: "RB", lt: "LT", rt: "RT", back: qsTr("View / Select"),
+                                                start: qsTr("Menu / Start"), ls: qsTr("Left stick click"), rs: qsTr("Right stick click"),
+                                                up: qsTr("D-pad up"), down: qsTr("D-pad down"), left: qsTr("D-pad left"), right: qsTr("D-pad right") })
+                contentItem: ColumnLayout {
+                    spacing: 10
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        visible: keysEdit.info.available === false
+                        text: qsTr("/dev/uinput is not writable here, so the layout cannot be used yet. Steam's udev rules (the steam-devices package) allow it.")
+                        color: theme.error; font.pixelSize: 12
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Text { height: 36; verticalAlignment: Text.AlignVCenter; text: qsTr("Start from"); color: theme.onSurfaceVariant; font.pixelSize: 13 }
+                        Repeater {
+                            model: keysEdit.info.templates || []
+                            KButton { required property var modelData; theme: win.theme; text: modelData.name
+                                      onClicked: { keysEdit.lay = JSON.parse(JSON.stringify(keysEdit.info.layouts[modelData.id])); app.setSetting("pad_keys_custom", keysEdit.lay) } }
+                        }
+                    }
+                    Flickable {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        contentHeight: keyGrid.implicitHeight
+                        ScrollBar.vertical: KScrollBar { }
+                        GridLayout {
+                            id: keyGrid
+                            width: parent.width - 14
+                            columns: 2; columnSpacing: 14; rowSpacing: 6
+                            Repeater {
+                                model: [{ id: "left", stick: true }, { id: "right", stick: true }].concat((keysEdit.info.order || []).map(n => ({ id: n })))
+                                delegate: RowLayout {
+                                    required property var modelData
+                                    Layout.columnSpan: 2
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Row {
+                                        Layout.preferredWidth: 200
+                                        spacing: 8
+                                        PadButton { visible: !modelData.stick && ["a", "b", "x", "y", "lb", "rb", "lt", "rt", "back", "start"].indexOf(modelData.id) !== -1
+                                                    anchors.verticalCenter: parent.verticalCenter; button: modelData.id; style: pad.style; size: 24 }
+                                        Text { anchors.verticalCenter: parent.verticalCenter; color: theme.onSurface; font.pixelSize: 13
+                                               text: modelData.stick ? (modelData.id === "left" ? qsTr("Left stick") : qsTr("Right stick")) : (keysEdit.names[modelData.id] || modelData.id) }
+                                    }
+                                    KCombo {
+                                        theme: win.theme; Layout.fillWidth: true
+                                        readonly property string cur: modelData.stick || modelData.id === "lt" || modelData.id === "rt"
+                                                                      ? (keysEdit.lay[modelData.id] || "") : ((keysEdit.lay.buttons || {})[modelData.id] || "")
+                                        model: modelData.stick
+                                               ? [{ label: qsTr("Nothing"), value: "" }, { label: "W A S D", value: "wasd" }, { label: qsTr("Arrow keys"), value: "arrows" },
+                                                  { label: qsTr("Mouse"), value: "mouse" }, { label: qsTr("Scroll wheel"), value: "scroll" }]
+                                               : (keysEdit.info.actions || []).map(a => ({ label: a || qsTr("Nothing"), value: a }))
+                                        onCurChanged: select(cur)
+                                        Component.onCompleted: select(cur)
+                                        onActivated: keysEdit.put(modelData.id, currentValue)
+                                    }
+                                }
                             }
                         }
                     }
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.outline; font.pixelSize: 12
+                           text: qsTr("Pick My layout for a game under its Options (or in TV mode's game menu). Guide, Guide + A and Guide + Y stay Cornerplay's.") }
                 }
             }
-            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.outline; font.pixelSize: 12
-                   text: qsTr("Pick My layout for a game under its Options (or in TV mode's game menu). Guide, Guide + A and Guide + Y stay Cornerplay's.") }
         }
     }
 
     // -------------------------------------------------------------------- collections
     // Which collections a game is in: one row per collection, tap to add or remove.
-    KDialog {
-        id: collPick
-        theme: win.theme
-        property string key: ""
-        property var inList: []
-        heading: qsTr("Collections")
-        headingIcon: "bookmark"
-        width: Math.min(win.width - 60, 420)
-        function show(k, title) { key = k; heading = title; inList = app.game(k).collections || []; open() }
-        Connections { target: app; function onCollectionsChanged() { if (collPick.opened) collPick.inList = app.game(collPick.key).collections || [] } }
-        contentItem: ColumnLayout {
-            spacing: 8
-            Text {
-                visible: app.collections.length === 0
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                text: qsTr("No collections yet. Make one for the games you play together, a backlog, anything.")
-                color: theme.onSurfaceVariant; font.pixelSize: 13
-            }
-            Repeater {
-                model: app.collections
-                Rectangle {
-                    required property string modelData
-                    readonly property bool on: collPick.inList.indexOf(modelData) !== -1
-                    Layout.fillWidth: true
-                    height: 44; radius: 10
-                    color: collRowHover.hovered ? theme.surfaceContainerHigh : "transparent"
-                    Rectangle {
-                        x: 12; anchors.verticalCenter: parent.verticalCenter
-                        width: 20; height: 20; radius: 6
-                        color: parent.on ? theme.primary : "transparent"
-                        border.width: parent.on ? 0 : 2; border.color: theme.outline
-                        Icon { anchors.centerIn: parent; visible: parent.parent.on; name: "check"; size: 14; color: theme.onPrimary }
+    Loader {
+        id: collPickLoader
+        active: false
+        onLoaded: win.collPick = item
+        sourceComponent: Component {
+            KDialog {
+                id: collPick
+                theme: win.theme
+                property string key: ""
+                property var inList: []
+                heading: qsTr("Collections")
+                headingIcon: "bookmark"
+                width: Math.min(win.width - 60, 420)
+                function show(k, title) { key = k; heading = title; inList = app.game(k).collections || []; open() }
+                Connections { target: app; function onCollectionsChanged() { if (collPick.opened) collPick.inList = app.game(collPick.key).collections || [] } }
+                contentItem: ColumnLayout {
+                    spacing: 8
+                    Text {
+                        visible: app.collections.length === 0
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: qsTr("No collections yet. Make one for the games you play together, a backlog, anything.")
+                        color: theme.onSurfaceVariant; font.pixelSize: 13
                     }
-                    Text { x: 44; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData; color: theme.onSurface; font.pixelSize: 14 }
-                    HoverHandler { id: collRowHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: app.setInCollection(collPick.key, parent.modelData, !parent.on) }
+                    Repeater {
+                        model: app.collections
+                        Rectangle {
+                            required property string modelData
+                            readonly property bool on: collPick.inList.indexOf(modelData) !== -1
+                            Layout.fillWidth: true
+                            height: 44; radius: 10
+                            color: collRowHover.hovered ? theme.surfaceContainerHigh : "transparent"
+                            Rectangle {
+                                x: 12; anchors.verticalCenter: parent.verticalCenter
+                                width: 20; height: 20; radius: 6
+                                color: parent.on ? theme.primary : "transparent"
+                                border.width: parent.on ? 0 : 2; border.color: theme.outline
+                                Icon { anchors.centerIn: parent; visible: parent.parent.on; name: "check"; size: 14; color: theme.onPrimary }
+                            }
+                            Text { x: 44; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData; color: theme.onSurface; font.pixelSize: 14 }
+                            HoverHandler { id: collRowHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: app.setInCollection(collPick.key, parent.modelData, !parent.on) }
+                        }
+                    }
+                    KButton {
+                        theme: win.theme
+                        Layout.fillWidth: true
+                        text: qsTr("New collection")
+                        iconName: "plus"
+                        onClicked: { const k = collPick.key; collPick.close(); win.need(newCollLoader).ask(k) }
+                    }
                 }
             }
-            KButton {
+        }
+    }
+    Loader {
+        id: smartNameLoader
+        active: false
+        onLoaded: win.smartName = item
+        sourceComponent: Component {
+            KDialog {
+                id: smartName
                 theme: win.theme
-                Layout.fillWidth: true
-                text: qsTr("New collection")
-                iconName: "plus"
-                onClicked: { const k = collPick.key; collPick.close(); newColl.ask(k) }
+                heading: qsTr("Save these filters as a list")
+                headingIcon: "filter"
+                width: Math.min(win.width - 60, 440)
+                function ask() { smartField.text = ""; open() }
+                onOpened: smartField.forceActiveFocus()
+                function save() { if (app.saveSmartList(smartField.text)) close() }
+                contentItem: ColumnLayout {
+                    spacing: 14
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        color: theme.onSurfaceVariant; font.pixelSize: 13
+                        text: qsTr("The list sits in the sidebar and always shows the games these filters find, new ones included.")
+                    }
+                    KField {
+                        id: smartField
+                        theme: win.theme
+                        Layout.fillWidth: true
+                        placeholderText: qsTr("Name, e.g. Short and unplayed")
+                        Keys.onReturnPressed: smartName.save()
+                        Keys.onEnterPressed: smartName.save()
+                    }
+                    KButton { theme: win.theme; primary: true; Layout.fillWidth: true; text: qsTr("Save"); enabled: smartField.text.trim() !== ""; onClicked: smartName.save() }
+                }
             }
         }
     }
-    KDialog {
-        id: smartName
-        theme: win.theme
-        heading: qsTr("Save these filters as a list")
-        headingIcon: "filter"
-        width: Math.min(win.width - 60, 440)
-        function ask() { smartField.text = ""; open() }
-        onOpened: smartField.forceActiveFocus()
-        function save() { if (app.saveSmartList(smartField.text)) close() }
-        contentItem: ColumnLayout {
-            spacing: 14
-            Text {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap
-                color: theme.onSurfaceVariant; font.pixelSize: 13
-                text: qsTr("The list sits in the sidebar and always shows the games these filters find, new ones included.")
-            }
-            KField {
-                id: smartField
+    Loader {
+        id: newCollLoader
+        active: false
+        onLoaded: win.newColl = item
+        sourceComponent: Component {
+            KDialog {
+                id: newColl
                 theme: win.theme
-                Layout.fillWidth: true
-                placeholderText: qsTr("Name, e.g. Short and unplayed")
-                Keys.onReturnPressed: smartName.save()
-                Keys.onEnterPressed: smartName.save()
+                property string addKey: ""   // a game to put in the new collection straight away
+                heading: qsTr("New collection")
+                headingIcon: "bookmark"
+                width: Math.min(win.width - 60, 420)
+                function ask(k) { addKey = k; collName.text = ""; open() }
+                onOpened: collName.forceActiveFocus()
+                function create() {
+                    const made = app.createCollection(collName.text)
+                    if (!made) { collName.text = ""; return }
+                    if (addKey) app.setInCollection(addKey, made, true)
+                    close()
+                }
+                contentItem: ColumnLayout {
+                    spacing: 14
+                    KField {
+                        id: collName
+                        theme: win.theme
+                        Layout.fillWidth: true
+                        placeholderText: qsTr("Name, e.g. Co-op nights")
+                        Keys.onReturnPressed: newColl.create()
+                        Keys.onEnterPressed: newColl.create()
+                    }
+                    KButton { theme: win.theme; primary: true; Layout.fillWidth: true; text: qsTr("Create"); enabled: collName.text.trim() !== ""; onClicked: newColl.create() }
+                }
             }
-            KButton { theme: win.theme; primary: true; Layout.fillWidth: true; text: qsTr("Save"); enabled: smartField.text.trim() !== ""; onClicked: smartName.save() }
-        }
-    }
-    KDialog {
-        id: newColl
-        theme: win.theme
-        property string addKey: ""   // a game to put in the new collection straight away
-        heading: qsTr("New collection")
-        headingIcon: "bookmark"
-        width: Math.min(win.width - 60, 420)
-        function ask(k) { addKey = k; collName.text = ""; open() }
-        onOpened: collName.forceActiveFocus()
-        function create() {
-            const made = app.createCollection(collName.text)
-            if (!made) { collName.text = ""; return }
-            if (addKey) app.setInCollection(addKey, made, true)
-            close()
-        }
-        contentItem: ColumnLayout {
-            spacing: 14
-            KField {
-                id: collName
-                theme: win.theme
-                Layout.fillWidth: true
-                placeholderText: qsTr("Name, e.g. Co-op nights")
-                Keys.onReturnPressed: newColl.create()
-                Keys.onEnterPressed: newColl.create()
-            }
-            KButton { theme: win.theme; primary: true; Layout.fillWidth: true; text: qsTr("Create"); enabled: collName.text.trim() !== ""; onClicked: newColl.create() }
         }
     }
     KDialog {
@@ -9205,7 +9279,7 @@ ApplicationWindow {
                                          model: [{ label: qsTr("Off"), value: "default" }].concat((app.padKeysInfo().templates || []).map(t => ({ label: t.name, value: t.id })))
                                                 .concat([{ label: qsTr("My layout"), value: "custom" }])
                                          onActivated: app.setGameOption(gameOpts.key, "pad_keys", currentValue) }
-                                KButton { theme: win.theme; text: qsTr("Edit my layout"); iconName: "gamepad-2"; onClicked: keysEdit.show() }
+                                KButton { theme: win.theme; text: qsTr("Edit my layout"); iconName: "gamepad-2"; onClicked: win.need(keysEditLoader).show() }
                             }
                         }
                         // Sound output: this game's sound on headphones, speakers or the TV (audioout.py).

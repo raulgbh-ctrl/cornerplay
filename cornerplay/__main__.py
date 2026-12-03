@@ -553,7 +553,7 @@ def main():
         # A tour of what start-up alone never builds: every Settings tab, then a game's Options
         # (an Epic game's, where the Proton rows live; hidden on Windows).
         key = next((g.key for g in cornerplay.model.games if g.store == "epic"), "")
-        for step in range(7):
+        for step in range(7 + 7):  # settings tabs, a game's options, then each lazily built dialog (Main.qml smokeLazy)
             QTimer.singleShot(1500 + 600 * step, lambda step=step: print("smoke step", step, QMetaObject.invokeMethod(
                 window, "smokeStep", Q_RETURN_ARG("QVariant"), Q_ARG("QVariant", step), Q_ARG("QVariant", key))))
 
@@ -562,7 +562,7 @@ def main():
                 print("smoke test warning:", w.toString(), file=sys.stderr)
             print("smoke test:", "QML warnings" if failed else "ok")
             app.exit(3 if failed else 0)
-        QTimer.singleShot(7000, finish)
+        QTimer.singleShot(1500 + 600 * 14 + 1000, finish)
     _phase("event loop starts")
     code = app.exec()
     ui.unload(now=True)
