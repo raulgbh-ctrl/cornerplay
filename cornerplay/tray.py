@@ -53,16 +53,35 @@ def hand_over(message: str) -> bool:
 class Instance(QObject):
     """Listens for later starts and passes their message on."""
 
-    def __init__(self, on_message, parent=None):
+    def __init__(self, on_message=None, parent=None):
         super().__init__(parent)
+        # Made right at start (before the window, which takes seconds): a start during those seconds
+        # hands over instead of running a second copy. Messages wait here until ready() is called.
         self._on_message = on_message
+        self._pending = []
+        self.elsewhere = False  # another live Cornerplay holds the socket
         self.server = QLocalServer(self)
         self.server.setSocketOptions(QLocalServer.UserAccessOption)
         path = _socket_path()
+        # Ask first: with UserAccessOption, Qt's listen() replaces a socket that is there, even a
+        # live copy's, so a failed listen() never told us another Cornerplay was running.
+        probe = QLocalSocket()
+        probe.connectToServer(path)
+        if probe.waitForConnected(300):  # a live copy: never take its socket away
+            probe.disconnectFromServer()
+            self.elsewhere = True
+            return
         if not self.server.listen(path):
             QLocalServer.removeServer(path)  # left over from a copy that crashed
             self.server.listen(path)
         self.server.newConnection.connect(self._accept)
+
+    def ready(self, on_message):
+        """The window is up: deliver what came in meanwhile, then pass messages straight on."""
+        self._on_message = on_message
+        pending, self._pending = self._pending, []
+        for msg in pending:
+            on_message(msg)
 
     def _accept(self):
         while self.server.hasPendingConnections():
@@ -73,7 +92,10 @@ class Instance(QObject):
         for line in bytes(conn.readAll()).decode("utf-8", "replace").splitlines():
             msg = line.strip()
             if msg in ("show", "tv", "overlay", "quick", "launcher") or msg.startswith("nxm:nxm://"):  # nxm: a Nexus Mods download link
-                self._on_message(msg)
+                if self._on_message:
+                    self._on_message(msg)
+                else:
+                    self._pending.append(msg)
         conn.disconnectFromServer()
 
 

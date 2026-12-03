@@ -425,6 +425,13 @@ def main():
         return 0  # the running Cornerplay installs it
     if not args.demo and tray.hand_over("tv" if args.tv else "show"):
         return 0  # Cornerplay was already running (perhaps in the tray): it shows its window instead
+    # Listen for later starts now, not after the window is built: a start in those seconds would
+    # otherwise run a second copy (and that copy took the first one's socket away).
+    instance = None
+    if not args.demo:
+        instance = tray.Instance(None, app)
+        if instance.elsewhere:  # another copy got there between the check above and now
+            return 0 if tray.hand_over("tv" if args.tv else "show") else 1
     _note_screen_size(app)
     _load_translation(app)
     app.setApplicationName("cornerplay")
@@ -533,7 +540,7 @@ def main():
                 ui.run(lambda: cornerplay.openNxm(msg[4:]))
             else:
                 the_tray.show_window(tv=msg == "tv")
-        instance = tray.Instance(on_message, app)  # noqa: F841 (kept alive)
+        instance.ready(on_message)  # made at start (kept alive there)
     elif args.background and window is not None:
         window.setProperty("hiddenAtStart", False)
     if args.launcher:
