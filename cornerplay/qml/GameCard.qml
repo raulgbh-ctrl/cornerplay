@@ -39,6 +39,7 @@ Item {
     property bool showTitle: false
     property int gap: 8   // around the cover (Settings > Appearance > Density)
     property bool dim: true
+    property string animated: ""  // animated cover art (SteamGridDB) to play over the still one while pointed at
     property string trailer: ""   // a trailer to play inside the cover (the main window sets it while pointed at)
     signal opened()
     signal activated()
@@ -323,6 +324,19 @@ Item {
                     GradientStop { position: 0.0; color: Qt.alpha("white", 0.22) }
                     GradientStop { position: 1.0; color: "transparent" }
                 }
+            }
+
+            // Animated cover art over the still one (a trailer, when there is one, goes over both).
+            AnimatedImage {
+                id: animCover
+                anchors.fill: parent
+                visible: card.animated !== "" && card.trailer === ""
+                source: visible ? card.animated : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                playing: visible && status === AnimatedImage.Ready
+                opacity: status === AnimatedImage.Ready ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 220 } }
             }
 
             // The trailer, muted, inside the cover (fades in once it plays).

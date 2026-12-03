@@ -397,7 +397,10 @@ def add_backup_art(games):
 # --- animated art (TV mode) ------------------------------------------------------------
 ANIMATED_FILE = CACHE_DIR / "animated_art.json"
 ANIMATED_TTL = 14 * 86400
-ANIMATED_MIMES = "image/webp,image/gif"  # what Qt can play (APNG and WebM it cannot)
+# What Qt can play (APNG and WebM it cannot) and SteamGridDB serves: it refuses "image/gif" for
+# grids and heroes with 400 "Invalid mime type", which once made every lookup come back empty.
+ANIMATED_MIMES = "image/webp"
+ANIMATED_V = 2  # entries from before that fix are looked up again
 
 
 def _sgdb_game_id(title, appid, h):
@@ -416,7 +419,8 @@ def _sgdb_game_id(title, appid, h):
 
 def animated_cached(key):
     hit = (read_json(ANIMATED_FILE) or {}).get(key)
-    return hit if hit and time.time() - hit.get("t", 0) < ANIMATED_TTL else None
+    fresh = hit and hit.get("v") == ANIMATED_V and time.time() - hit.get("t", 0) < ANIMATED_TTL
+    return hit if fresh else None
 
 
 def animated(key, title, appid, sgdb_key):
@@ -431,13 +435,14 @@ def animated(key, title, appid, sgdb_key):
                                       ("hero", "heroes", {})):
                 r = requests.get(f"{SGDB}/{path}/game/{gid}", headers=h, timeout=15,
                                  params=dict(extra, types="animated", mimes=ANIMATED_MIMES, nsfw="false"))
-                if r.status_code == 200:
-                    items = r.json().get("data") or []
-                    out[kind] = items[0]["url"] if items else ""
+                if r.status_code != 200:  # refused or failed: not known, so not remembered as "none"
+                    return None
+                items = r.json().get("data") or []
+                out[kind] = items[0]["url"] if items else ""
     except (requests.RequestException, ValueError, KeyError, PermissionError):
         return None
     with _lock:
         data = read_json(ANIMATED_FILE) or {}
-        data[key] = dict(out, t=time.time())
+        data[key] = dict(out, t=time.time(), v=ANIMATED_V)
         write_json(ANIMATED_FILE, data)
     return out
