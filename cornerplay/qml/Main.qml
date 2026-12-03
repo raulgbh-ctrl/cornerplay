@@ -126,6 +126,45 @@ ApplicationWindow {
                                               primaryContainer: Qt.tint(win.theme.surfaceContainerHigh, Qt.alpha(accent, 0.3)) })
     }
 
+    // Slate: the sidebar's own icons sit on coloured tiles like the stores' logos, each a colour that
+    // suits it and stays clear of the stores' own (all dark enough for a white glyph).
+    readonly property var navTileColours: ({ "library": "#4b55c8", "hard-drive": "#4d6070", "history": "#b0741c",
+                                             "sparkles": "#b8407e", "gamepad-2": "#c2502e", "user-round": "#2b8a6b",
+                                             "tv": "#556a8a", "eye-off": "#5f646b", "filter": "#4d6070",
+                                             "plus": "#2f8f84", "refresh-cw": "#556a8a", "layout-grid": "#8455c4", "list": "#8455c4",
+                                             "bookmark": "#8455c4" })
+    readonly property var navTiles: ["#4f6bd8", "#2f8f84", "#b9503a", "#8455c4", "#b07a22", "#3483b8", "#b4456f", "#55803a"]
+    function navColour(name) {
+        if (navTileColours[name]) return navTileColours[name]
+        let h = 0
+        for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0
+        return navTiles[Math.abs(h) % navTiles.length]
+    }
+
+    // Settings > Appearance > Sidebar: the stores in your order, and the entries you hid.
+    readonly property var sideHidden: app.settingsMap.sidebar_hidden || []
+    function sideOn(id) { return sideHidden.indexOf(id) === -1 }
+    function storeShown(s) { return s.count > 0 || (s.loggedIn && s.id !== "humble" && (s.inAccounts || s.id === "prism")) }
+    readonly property var orderedStores: {
+        const o = app.settingsMap.sidebar_order || []
+        const at = id => { const i = o.indexOf(id); return i < 0 ? 999 : i }
+        const all = app.storesInfo || []
+        // ties keep the usual order (Qt's sort is not stable)
+        return all.map((x, i) => ({ x: x, i: i })).sort((a, b) => (at(a.x.id) - at(b.x.id)) || (a.i - b.i)).map(e => e.x)
+    }
+    function moveStore(id, delta) {
+        const shown = win.orderedStores.filter(win.storeShown).map(x => x.id)
+        const i = shown.indexOf(id), j = i + delta
+        if (i < 0 || j < 0 || j >= shown.length) return
+        shown.splice(i, 1); shown.splice(j, 0, id)
+        app.setSetting("sidebar_order", shown.concat(win.orderedStores.map(x => x.id).filter(x => shown.indexOf(x) === -1)))
+    }
+    function toggleSide(id) {
+        const h = win.sideHidden.slice(), i = h.indexOf(id)
+        if (i < 0) h.push(id); else h.splice(i, 1)
+        app.setSetting("sidebar_hidden", h)
+    }
+
     // Theme presets are stored by their English name; this is what the interface shows.
     function themeName(n) {
         return ({ Midnight: qsTr("Midnight"), Graphite: qsTr("Graphite"), Forest: qsTr("Forest"), Ember: qsTr("Ember"),
@@ -316,7 +355,9 @@ ApplicationWindow {
     }
 
     // A narrow window folds the sidebar into a rail of icons (names show as tooltips).
-    readonly property bool rail: width < 1080
+    // The Slate skin always uses the narrow icon rail (labels are tooltips).
+    readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate" && !tv
+    readonly property bool rail: width < 1080 || slate
 
     // TV mode is built the first time it is opened (it costs ~45 ms at start otherwise), then kept.
     property bool tvUsed: startTv
@@ -807,6 +848,8 @@ ApplicationWindow {
                     property string icon: ""
                     property string glyph: ""           // an icon on a coloured tile, like a store's (the Store)
                     property color tint: "transparent"
+                    // Slate puts plain icons on a tile too, so they match the stores'.
+                    readonly property string tileGlyph: glyph !== "" ? glyph : win.slate && dot === "" ? icon : ""
                     property string count: ""
                     property bool active: false
                     property bool dim: false
@@ -830,9 +873,10 @@ ApplicationWindow {
                         color: theme.primary
                     }
                     StoreTile {
-                        visible: nav.dot !== "" || nav.glyph !== ""
-                        glyph: nav.glyph
-                        tint: nav.tint
+                        visible: nav.dot !== "" || nav.tileGlyph !== ""
+                        glyph: nav.tileGlyph
+                        tint: nav.glyph === "" && nav.tileGlyph !== "" ? win.navColour(nav.icon) : nav.tint
+                        border.width: win.slate && nav.active ? 2 : 0; border.color: theme.primary  // Slate: the page you are on
                         x: win.rail ? Math.round((parent.width - size) / 2) : 10; anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: navHover.hovered && !app.light ? -1 : 0
                         size: 22
@@ -843,7 +887,7 @@ ApplicationWindow {
                         Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 140 } }
                     }
                     Icon {
-                        visible: nav.dot === "" && nav.glyph === "" && nav.icon !== ""
+                        visible: nav.dot === "" && nav.tileGlyph === "" && nav.icon !== ""
                         x: win.rail ? Math.round((parent.width - size) / 2) : 13; anchors.verticalCenter: parent.verticalCenter
                         name: nav.icon; size: 17
                         color: nav.active ? theme.primary : theme.onSurfaceVariant
@@ -900,6 +944,7 @@ ApplicationWindow {
                 }
                 // Installed: the games on this PC, from every store (the same filter as "Installed only" in the View menu).
                 NavItem {
+                    visible: win.sideOn("installed")
                     label: qsTr("Installed")
                     icon: "hard-drive"
                     count: app.installedCount
@@ -908,6 +953,7 @@ ApplicationWindow {
                 }
                 // The Store: free games, wishlist sales and bundles from every store on one page.
                 NavItem {
+                    visible: win.sideOn("store")
                     label: qsTr("Store")
                     glyph: "gift"
                     tint: "#a32020"  // Humble's red: the Store took over its place
@@ -915,12 +961,12 @@ ApplicationWindow {
                     onPicked: storePage.opened ? storePage.close() : storePage.open()
                 }
                 Repeater {
-                    model: app.storesInfo
+                    model: win.orderedStores
                     NavItem {
                         required property var modelData
                         // Prism Launcher shows as soon as it is on the PC, even before its first instance.
                         // Humble Bundle shows only with games of yours: its Choice and bundles are in the Store.
-                        visible: modelData.count > 0 || (modelData.loggedIn && modelData.id !== "humble" && (modelData.inAccounts || modelData.id === "prism"))
+                        visible: win.storeShown(modelData) && win.sideOn(modelData.id)
                         label: modelData.name
                         dot: modelData.color
                         store: modelData.id
@@ -944,6 +990,7 @@ ApplicationWindow {
                             { id: "together", label: qsTr("Play together"), icon: "gamepad-2" }]
                     NavItem {
                         required property var modelData
+                        visible: win.sideOn(modelData.id)
                         label: modelData.label
                         icon: modelData.icon
                         active: library.shelf === modelData.id && !library.showHidden && !win.smartActive
@@ -951,6 +998,7 @@ ApplicationWindow {
                     }
                 }
                 NavItem {
+                    visible: win.sideOn("friends")
                     label: qsTr("Play with friends")
                     icon: "user-round"
                     onPicked: win.need(friendsPageLoader).show()
@@ -1053,7 +1101,8 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 0
                 z: -1
-                visible: !app.light && GraphicsInfo.api !== GraphicsInfo.Software && !!win.heroInfo.key
+                // Slate keeps the page a flat near-black: no warm haze from the game's art.
+                visible: !app.light && !win.slate && GraphicsInfo.api !== GraphicsInfo.Software && !!win.heroInfo.key
                 Rectangle {  // over the wallpaper backdrop, the art fades out by transparency
                     id: ambientFade
                     width: parent.width; height: 620
@@ -1229,9 +1278,10 @@ ApplicationWindow {
                 Rectangle {
                     width: 38; height: 38; radius: 19
                     color: rfHover.hovered ? theme.surfaceContainerHigh : "transparent"
+                    Rectangle { visible: win.slate; anchors.centerIn: parent; width: 24; height: 24; radius: 7; color: win.navColour("refresh-cw") }
                     Icon {
                         id: rfIcon
-                        anchors.centerIn: parent; name: "refresh-cw"; size: 17; color: theme.onSurfaceVariant
+                        anchors.centerIn: parent; name: "refresh-cw"; size: win.slate ? 14 : 17; color: win.slate ? "white" : theme.onSurfaceVariant
                         RotationAnimation on rotation { running: app.refreshing && !app.still; from: 0; to: 360; duration: 1100; loops: Animation.Infinite
                                                         onRunningChanged: if (!running) rfIcon.rotation = 0 }
                     }
@@ -1585,7 +1635,7 @@ ApplicationWindow {
                                 property var info: win.heroInfo
                                 property var game: info.key ? app.game(info.key) : ({})
                                 property string accent: info.key ? app.gameColour(info.key) : ""
-                                readonly property var tint: win.tinted(accent)
+                                readonly property var tint: win.slate ? win.theme : win.tinted(accent)  // Slate: one accent everywhere
                                 onInfoChanged: { accent = info.key ? app.gameColour(info.key) : ""; heroFade.restart() }
                                 // Cross-fade to the next game.
                                 ParallelAnimation {
@@ -1603,7 +1653,7 @@ ApplicationWindow {
                                 width: parent.width - 16
                                 // A short window (a laptop) keeps the banner low, so the library still shows under it.
                                 // About a quarter of the window, so a full row of covers shows under it.
-                                height: win.showcase ? Math.round(Math.max(240, Math.min(420, width * 0.30, win.height * 0.40)))
+                                height: win.showcase || win.slate ? Math.round(Math.max(240, Math.min(win.slate ? 360 : 420, width * 0.30, win.height * 0.40)))
                                                      : Math.round(Math.max(180, Math.min(290, width * 0.22, win.height * 0.27)))
                                 Behavior on height { enabled: !app.still; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
@@ -1667,7 +1717,7 @@ ApplicationWindow {
                                         }
                                     }
                                 }
-                                Rectangle { id: heroMask; anchors.fill: parent; radius: 18; layer.enabled: true; visible: false }
+                                Rectangle { id: heroMask; anchors.fill: parent; radius: win.slate ? 8 : 18; layer.enabled: true; visible: false }
                                 Rectangle {  // fold the banner away
                                     z: 2  // above the cover, which starts close to this corner
                                     anchors { left: parent.left; top: parent.top; margins: 12 }
@@ -1681,7 +1731,7 @@ ApplicationWindow {
                                 }
                                 HoverHandler { id: heroHover }
                                 Rectangle {
-                                    anchors.fill: parent; radius: 18; color: "transparent"
+                                    anchors.fill: parent; radius: win.slate ? 8 : 18; color: "transparent"
                                     border.width: 1; border.color: theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.07)
                                 }
                                 // Dots: which of the recent games is showing; click one to jump to it.
@@ -1850,7 +1900,7 @@ ApplicationWindow {
                                     id: recentRow
                                     visible: !win.homeFolded("continue")
                                     width: parent.width
-                                    height: win.lkWide ? 200 : 132
+                                    height: win.lkWide ? 200 : win.slate ? 96 : 132  // Slate: a slim row, more library in view
                                     orientation: ListView.Horizontal
                                     spacing: 14
                                     clip: true
@@ -1860,10 +1910,12 @@ ApplicationWindow {
                                     id: recentTile
                                     required property var modelData
                                     // The tiles share the row: few games get wider tiles, not an empty half-row.
-                                    readonly property int fits: Math.max(1, Math.floor((recentRow.width + recentRow.spacing) / ((win.lkWide ? 400 : 270) + recentRow.spacing)))
-                                    width: Math.max(win.lkWide ? 400 : 270, (recentRow.width - recentRow.spacing * (Math.min(fits, recentRow.count) - 1)) / Math.min(fits, recentRow.count))
-                                    height: win.lkWide ? 200 : 132
-                                    radius: win.lkWide ? 18 : 14
+                                    readonly property int minW: win.lkWide ? 400 : win.slate ? 230 : 270
+                                    readonly property int coverW: win.lkWide ? 134 : win.slate ? 64 : 88  // keeps the cover's shape in the slim Slate row
+                                    readonly property int fits: Math.max(1, Math.floor((recentRow.width + recentRow.spacing) / (minW + recentRow.spacing)))
+                                    width: Math.max(minW, (recentRow.width - recentRow.spacing * (Math.min(fits, recentRow.count) - 1)) / Math.min(fits, recentRow.count))
+                                    height: recentRow.height
+                                    radius: win.lkWide ? 18 : win.slate ? 8 : 14
                                     color: theme.surfaceContainerHigh
                                     readonly property var g: app.game(modelData.key)
                                     scale: recentHover.hovered && !app.still ? 1.02 : 1
@@ -1895,7 +1947,7 @@ ApplicationWindow {
                                         }
                                         ArtImage {
                                             id: recentCover
-                                            width: win.lkWide ? 134 : 88; height: parent.height
+                                            width: recentTile.coverW; height: parent.height
                                             sources: recentTile.modelData.covers || []
                                             sourceSize.width: 268
                                         }
@@ -1904,7 +1956,7 @@ ApplicationWindow {
                                     Rectangle {
                                         visible: !win.lkWide && (recentTile.g.achieved || 0) > 0
                                         z: 2
-                                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 88 + 16; rightMargin: 14; bottomMargin: 10 }
+                                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: recentTile.coverW + 16; rightMargin: 14; bottomMargin: 10 }
                                         height: 3; radius: 2
                                         color: Qt.alpha(theme.onSurface, 0.12)
                                         Rectangle { width: parent.width * Math.min(1, recentTile.g.achieved || 0); height: parent.height; radius: 2
@@ -1917,7 +1969,7 @@ ApplicationWindow {
                                                       : theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.07)
                                     }
                                     Column {
-                                        anchors { left: parent.left; leftMargin: (win.lkWide ? 134 : 88) + 16; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                                        anchors { left: parent.left; leftMargin: recentTile.coverW + 16; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                                         spacing: win.lkWide ? 8 : 6
                                         Text {
                                             width: parent.width
@@ -1987,8 +2039,11 @@ ApplicationWindow {
                                       : library.shelf.startsWith("s:") ? ((app.statusNames.find(s => "s:" + s.id === library.shelf) || {}).name || "")
                                       : library.shelf.replace(/^c:/, ""))
                                 color: theme.onSurface
-                                font.pixelSize: win.bigTitles ? 22 : 15; font.weight: win.bigTitles ? Font.Bold : Font.DemiBold
-                                font.family: win.bigTitles ? app.titleFamily : Qt.application.font.family
+                                font.pixelSize: win.slate ? 14 : win.bigTitles ? 22 : 15
+                                font.weight: win.slate ? Font.DemiBold : win.bigTitles ? Font.Bold : Font.DemiBold
+                                font.capitalization: win.slate ? Font.AllUppercase : Font.MixedCase
+                                font.letterSpacing: win.slate ? 2 : 0
+                                font.family: win.slate || win.bigTitles ? app.titleFamily : Qt.application.font.family
                             }
                         }
                         HumbleShop {
@@ -2017,7 +2072,7 @@ ApplicationWindow {
                         style: grid.cardStyle
                         caption: win.richCovers && grid.cardStyle === "cover"
                         captionSub: caption ? app.playedText(app.game(key).playtime || 0, app.game(key).lastPlayed || 0) : ""
-                        greyWhenOff: win.richCovers
+                        greyWhenOff: win.richCovers && !win.slate  // Slate keeps every cover in colour
                         shimmer: win.lkSkeleton
                         playRing: win.lkPlayring
                         glow: win.ambientOn || win.deskSkin === "arcade"
@@ -3223,12 +3278,12 @@ ApplicationWindow {
                 RectangularShadow {
                     anchors.fill: parent
                     visible: !app.light
-                    radius: 14; blur: detail.rich ? 48 : 34; offset.y: 14
+                    radius: win.slate ? 8 : 14; blur: detail.rich ? 48 : 34; offset.y: 14
                     color: detail.rich && detail.accent ? Qt.alpha(detail.accent, 0.6) : Qt.alpha("black", 0.55)
                 }
                 RoundedArt {
                 anchors.fill: parent
-                radius: 14
+                radius: win.slate ? 8 : 14
                 Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
                 Text {
                     anchors.centerIn: parent
@@ -3248,7 +3303,7 @@ ApplicationWindow {
                 }
                 }
                 Rectangle {
-                    anchors.fill: parent; radius: 14; color: "transparent"
+                    anchors.fill: parent; radius: win.slate ? 8 : 14; color: "transparent"
                     border.width: 1; border.color: Qt.alpha("white", 0.12)
                 }
             }
@@ -3262,7 +3317,7 @@ ApplicationWindow {
                 readonly property string folder: win.selected.installed ? (win.selected.installPath || "") : ""
                 Layout.fillWidth: true
                 implicitHeight: glanceCol.implicitHeight + 28
-                radius: 14
+                radius: win.slate ? 8 : 14
                 color: Qt.alpha(theme.surfaceContainer, 0.75)
                 border.width: 1; border.color: theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.06)
                 component GlanceRow: ColumnLayout {
@@ -7320,7 +7375,7 @@ ApplicationWindow {
         Component.onCompleted: if (linuxOnly && app.onWindows) visible = false
         Layout.fillWidth: true
         implicitHeight: r2col.implicitHeight + 32
-        radius: 16
+        radius: win.slate ? 8 : 16
         color: theme.surfaceContainerHigh
         // A faint hairline so the cards read as soft, separate pieces; the search hit stays bold.
         border.width: hit ? 2 : 1; border.color: hit ? theme.primary : Qt.alpha(theme.onSurface, 0.06)
@@ -7328,7 +7383,11 @@ ApplicationWindow {
             id: r2col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
             spacing: 8
-            Text { visible: r2.label !== ""; text: r2.label; color: r2.theme.onSurface; font.pixelSize: 13; font.weight: Font.DemiBold }
+            Text { visible: r2.label !== ""; text: r2.label; color: r2.theme.onSurface; font.pixelSize: 13; font.weight: Font.DemiBold
+                   // Slate: the same tracked label as Home's sections
+                   font.capitalization: win.slate ? Font.AllUppercase : Font.MixedCase
+                   font.letterSpacing: win.slate ? 1.6 : 0
+                   font.family: win.slate ? app.titleFamily : Qt.application.font.family }
             ColumnLayout { id: slot; Layout.fillWidth: true }
             Text {
                 visible: r2.hint !== ""
@@ -7442,7 +7501,13 @@ ApplicationWindow {
             id: tbRow
             anchors.centerIn: parent
             spacing: 7
-            Icon { anchors.verticalCenter: parent.verticalCenter; name: tb.icon; size: 16; color: tb.on ? app.theme.onPrimaryContainer : app.theme.onSurfaceVariant }
+            Item {  // Slate: the icon on a coloured tile, like the sidebar's
+                anchors.verticalCenter: parent.verticalCenter
+                width: win.slate ? 24 : 16; height: width
+                Rectangle { anchors.fill: parent; visible: win.slate; radius: 7; color: win.navColour(tb.icon) }
+                Icon { anchors.centerIn: parent; name: tb.icon; size: win.slate ? 14 : 16
+                       color: win.slate ? "white" : tb.on ? app.theme.onPrimaryContainer : app.theme.onSurfaceVariant }
+            }
             Text { visible: tb.label !== ""; anchors.verticalCenter: parent.verticalCenter; text: tb.label; font.pixelSize: 13; color: tb.on ? app.theme.onPrimaryContainer : app.theme.onSurface }
             Rectangle { visible: tb.badge > 0; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 9; color: app.theme.primary
                         Text { anchors.centerIn: parent; text: tb.badge; color: app.theme.onPrimary; font.pixelSize: 10; font.weight: Font.Bold } }
@@ -7519,8 +7584,13 @@ ApplicationWindow {
         width: parent ? parent.width : 0
         spacing: 8
         Icon { visible: sh.icon !== ""; name: sh.icon; size: 15; color: app.theme.primary }
-        Text { text: sh.title; color: app.theme.onSurface; font.pixelSize: win.bigTitles ? 22 : 15; font.weight: win.bigTitles ? Font.Bold : Font.DemiBold
-               font.family: win.bigTitles ? app.titleFamily : Qt.application.font.family }
+        Text { text: sh.title; color: app.theme.onSurface
+               // Slate: a small tracked-out label in the heading font, the same on every shelf.
+               font.pixelSize: win.slate ? 14 : win.bigTitles ? 22 : 15
+               font.weight: win.slate ? Font.DemiBold : win.bigTitles ? Font.Bold : Font.DemiBold
+               font.capitalization: win.slate ? Font.AllUppercase : Font.MixedCase
+               font.letterSpacing: win.slate ? 2 : 0
+               font.family: win.slate || win.bigTitles ? app.titleFamily : Qt.application.font.family }
         Text { visible: sh.folded !== "" && win.homeFolded(sh.sid); text: "\u00B7  " + sh.folded; color: app.theme.outline; font.pixelSize: 13 }
         Icon { name: win.homeFolded(sh.sid) ? "chevron-right" : "chevron-down"; size: 14; color: app.theme.outline }
         Item { Layout.fillWidth: true }
@@ -7583,7 +7653,7 @@ ApplicationWindow {
         signal picked()
         implicitWidth: chipText.implicitWidth + (dot || icon ? 42 : 26)
         implicitHeight: 32
-        radius: 16
+        radius: win.slate ? 8 : 16
         color: active ? theme.primaryContainer : chipHover.hovered ? theme.surfaceContainerHighest : theme.surfaceContainerHigh
         border.width: 1
         border.color: active ? theme.primary : theme.outlineVariant
@@ -7693,8 +7763,14 @@ ApplicationWindow {
                 id: prefsScroll
                 transform: Translate { id: prefsSlide }
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(prefsStack.implicitHeight, win.height - 220)
-                contentHeight: prefsStack.implicitHeight
+                // A StackLayout is as tall as its tallest page, so the scroll range is the current page's own
+                // height: a short tab (Advanced) must end where its content ends, not scroll on into blank.
+                readonly property real pageHeight: {
+                    const stack = prefsStack.item
+                    return stack && stack.children.length > prefs.tab ? stack.children[prefs.tab].implicitHeight : prefsStack.implicitHeight
+                }
+                Layout.preferredHeight: Math.min(pageHeight, win.height - 220)
+                contentHeight: pageHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: KScrollBar { }
@@ -7743,6 +7819,12 @@ ApplicationWindow {
                                             Accessible.role: Accessible.Button
                                             Accessible.name: packTile.modelData.name
                                         }
+                                    }
+                                    Chip {  // back to how it looked before the first pack pick
+                                        visible: Object.keys(app.settingsMap.pack_undo || {}).length > 0
+                                        label: qsTr("Undo pack")
+                                        icon: "history"
+                                        onPicked: app.undoPack()
                                     }
                                 }
                             }
@@ -7866,6 +7948,50 @@ ApplicationWindow {
                                 }
                             }
                             Row2 {
+                                label: qsTr("Sidebar")
+                                hint: qsTr("Put the stores in your own order with the arrows, and hide what you do not use with the eye. All games always stays.")
+                                Repeater {
+                                    model: [{ id: "installed", name: qsTr("Installed"), icon: "hard-drive" },
+                                            { id: "store", name: qsTr("Store"), icon: "gift" }]
+                                            .concat(win.orderedStores.filter(win.storeShown).map(x => ({ id: x.id, name: x.name, store: x.id, movable: true })))
+                                            .concat([{ id: "playing", name: qsTr("Recently played"), icon: "history" },
+                                                     { id: "added", name: qsTr("Recently added"), icon: "sparkles" },
+                                                     { id: "together", name: qsTr("Play together"), icon: "gamepad-2" },
+                                                     { id: "friends", name: qsTr("Play with friends"), icon: "user-round" }])
+                                    RowLayout {
+                                        id: sideRow
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        spacing: 10
+                                        readonly property bool shown: win.sideOn(modelData.id)
+                                        StoreTile { size: 22; store: sideRow.modelData.store || ""; glyph: sideRow.modelData.icon || ""
+                                                    tint: sideRow.modelData.icon ? win.navColour(sideRow.modelData.icon) : "transparent"
+                                                    opacity: sideRow.shown ? 1 : 0.35 }
+                                        Text { Layout.fillWidth: true; text: sideRow.modelData.name; color: theme.onSurface; opacity: sideRow.shown ? 1 : 0.5; font.pixelSize: 13 }
+                                        Repeater {
+                                            model: sideRow.modelData.movable ? [{ i: "chevron-up", d: -1, t: qsTr("Up") }, { i: "chevron-down", d: 1, t: qsTr("Down") }] : []
+                                            Rectangle {
+                                                required property var modelData
+                                                width: 28; height: 28; radius: 7
+                                                color: arrowHover.hovered ? theme.surfaceContainerHighest : "transparent"
+                                                Icon { anchors.centerIn: parent; name: parent.modelData.i; size: 15; color: theme.onSurfaceVariant }
+                                                HoverHandler { id: arrowHover; cursorShape: Qt.PointingHandCursor }
+                                                TapHandler { onTapped: win.moveStore(sideRow.modelData.id, parent.modelData.d) }
+                                                Accessible.role: Accessible.Button; Accessible.name: parent.modelData.t + " " + sideRow.modelData.name
+                                            }
+                                        }
+                                        Rectangle {
+                                            width: 28; height: 28; radius: 7
+                                            color: eyeHover.hovered ? theme.surfaceContainerHighest : "transparent"
+                                            Icon { anchors.centerIn: parent; name: sideRow.shown ? "eye" : "eye-off"; size: 15; color: sideRow.shown ? theme.onSurfaceVariant : theme.outline }
+                                            HoverHandler { id: eyeHover; cursorShape: Qt.PointingHandCursor }
+                                            TapHandler { onTapped: win.toggleSide(sideRow.modelData.id) }
+                                            Accessible.role: Accessible.Button; Accessible.name: (sideRow.shown ? qsTr("Hide ") : qsTr("Show ")) + sideRow.modelData.name
+                                        }
+                                    }
+                                }
+                            }
+                            Row2 {
                                 label: qsTr("Desktop skin")
                                 Flow {
                                     Layout.fillWidth: true
@@ -7874,7 +8000,8 @@ ApplicationWindow {
                                         model: [{ id: "", name: qsTr("None") },
                                                 { id: "phosphor", name: qsTr("Phosphor"), theme: "Phosphor", font: "pixel", radius: 2 },
                                                 { id: "gallery", name: qsTr("Gallery"), theme: "Gallery", font: "serif", radius: 4 },
-                                                { id: "arcade", name: qsTr("Arcade Night"), theme: "Arcade", font: "condensed", radius: 8 }]
+                                                { id: "arcade", name: qsTr("Arcade Night"), theme: "Arcade", font: "condensed", radius: 8 },
+                                                { id: "slate", name: qsTr("Slate"), theme: "Slate", font: "condensed", radius: 8 }]
                                         Chip { required property var modelData; label: modelData.name
                                                active: (app.settingsMap.desk_skin || "") === modelData.id
                                                onPicked: {
@@ -7882,7 +8009,7 @@ ApplicationWindow {
                                                    if (modelData.theme) {
                                                        app.setSetting("card_radius", modelData.radius)
                                                        app.setSetting("title_font", modelData.font)
-                                                       app.setSetting("theme_mode", modelData.theme)
+                                                       app.pickTheme(modelData.theme)  // also the dark/light choice when those follow the desktop
                                                    }
                                                } }
                                     }
@@ -8093,11 +8220,12 @@ ApplicationWindow {
                         Toggle { label: qsTr("TV mode: ask \"Who's playing?\" at start (when several people use this PC)"); settingKey: "tv_who" }
                         Row2 {
                             label: qsTr("TV mode's look")
-                            hint: qsTr("Phosphor: an old screen's scanlines and pixel titles. Gallery: calm and flat, bigger covers, no moving art. Arcade Night: a dark room with a neon glow around the game in focus.")
+                            hint: qsTr("Phosphor: an old screen's scanlines and pixel titles. Gallery: calm and flat, bigger covers, no moving art. Arcade Night: a dark room with a neon glow around the game in focus. Slate: condensed titles and a crisp outline in your accent around the game in focus.")
                             KCombo {
                                 theme: win.theme; Layout.fillWidth: true
                                 model: [{ label: qsTr("Cornerplay"), value: "" }, { label: qsTr("Phosphor"), value: "phosphor" },
-                                        { label: qsTr("Gallery"), value: "gallery" }, { label: qsTr("Arcade Night"), value: "arcade" }]
+                                        { label: qsTr("Gallery"), value: "gallery" }, { label: qsTr("Arcade Night"), value: "arcade" },
+                                        { label: qsTr("Slate"), value: "slate" }]
                                 Component.onCompleted: select(app.settingsMap.tv_skin || "")
                                 onActivated: app.setSetting("tv_skin", currentValue)
                             }

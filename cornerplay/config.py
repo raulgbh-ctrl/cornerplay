@@ -180,6 +180,9 @@ DEFAULTS = {
     "card_size": 196,
     "seasonal": False,         # a seasonal touch: empty screens, the splash, behind the library, a hint in the accent (Seasonal.qml)
     "theme_pack": "",          # the last theme pack picked (theme.PACKS): colours, font, corners and spacing together
+    "pack_undo": {},
+    "sidebar_order": [],       # the stores' order in the sidebar (store ids; the rest follow in the usual order)
+    "sidebar_hidden": [],      # sidebar entries you hid (Settings > Appearance > Sidebar): store ids, installed, store, shelves, friends           # what the first pack pick replaced (setting -> old value), so Undo pack can put it back
     "density": "comfortable",  # space between covers: "compact", "comfortable", "roomy"
     "title_font": "",          # game titles: "" (rounded, Nunito), "condensed", "serif", "pixel"
     "card_radius": 14,

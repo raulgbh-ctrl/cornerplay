@@ -851,7 +851,7 @@ class AioLaunch(QObject):
         from . import wallpaper
         self._wall_watch = QFileSystemWatcher(wallpaper.watch_paths(), self)
         self._wall_pending = QTimer(self, singleShot=True, interval=800)
-        self._wall_pending.timeout.connect(lambda: settings.get("theme_mode") == "ryoku" and (self._load_theme(), self._find_wallpaper()))
+        self._wall_pending.timeout.connect(lambda: themes.follows_wallpaper() and (self._load_theme(), self._find_wallpaper()))
         self._wall_files = [p for p in wallpaper.watch_paths() if not os.path.isdir(p)]
         self._wall_watch.fileChanged.connect(lambda _: self._wall_changed())
         self._wall_watch.directoryChanged.connect(lambda _: self._wall_changed())
@@ -1038,7 +1038,7 @@ class AioLaunch(QObject):
             poll.stop()
 
     def _poll_wallpaper(self):
-        if settings.get("theme_mode") != "ryoku":
+        if not themes.follows_wallpaper():
             return
         from . import wallpaper
         _source, path = wallpaper.find()
@@ -3491,7 +3491,7 @@ class AioLaunch(QObject):
     @Slot()
     def windowActivated(self):
         """Cheap catch-up when the window gets focus: wallpaper (for desktops without a watched file)."""
-        if settings.get("theme_mode") == "ryoku":
+        if themes.follows_wallpaper():
             self._wall_pending.start()
         self.refreshLocal()
 
@@ -8617,10 +8617,19 @@ class AioLaunch(QObject):
             self.settingsChanged.emit()
 
     themePacks = Property("QVariantList", lambda s: [
-        {"name": n, "settings": p, "colours": themes.PRESETS.get(p.get("theme_mode"), ("", "")),
+        {"name": n, "settings": p, "colours": s._pack_colours(p.get("theme_mode")),
          "font": s.TITLE_FONTS.get(p.get("title_font") or "", "Nunito"),
          "ink": "#1b1b1f" if themes.luminance(themes.PRESETS[p["theme_mode"]][0]) > 0.5 else "#f4efe8"}
         for n, p in themes.PACKS.items()], constant=True)
+
+    @staticmethod
+    def _pack_colours(mode):
+        """A pack tile's [background, accent], as a list (QML reads a tuple as undefined); a preset that
+        takes the wallpaper's accent previews that accent."""
+        bg, accent = themes.PRESETS.get(mode, ("", ""))
+        if mode in themes.WALL_ACCENT:
+            accent = themes.wallpaper_accent()[0] or accent
+        return [bg, accent]
 
     @Slot(str)
     def applyPack(self, name):
@@ -8628,9 +8637,44 @@ class AioLaunch(QObject):
         pack = themes.PACKS.get(name)
         if not pack:
             return
-        for key, value in pack.items():
+        if not settings.get("pack_undo"):
+            # remember how it looked before the first pick, so Undo pack can go all the way back
+            snapshot = {k: settings.get(k) for k in [*pack, "theme_pack", "theme_dark", "theme_light"]}
+            for p in themes.PACKS.values():
+                snapshot.update({k: settings.get(k) for k in p})
+            settings.set("pack_undo", snapshot)
+        changes = dict(pack)
+        changes.update(self._auto_pair(pack.get("theme_mode")))
+        for key, value in changes.items():
             self.setSetting(key, value)
         self.setSetting("theme_pack", name)
+        self.settingsChanged.emit()
+
+    @staticmethod
+    def _auto_pair(mode):
+        """With light and dark following the desktop or the clock, theme_mode is not what shows: a
+        picked preset becomes the dark (or light) choice too, or the pick would look like nothing."""
+        if settings.get("theme_auto") not in ("system", "sunset") or mode not in themes.PRESETS:
+            return {}
+        out = {"theme_light" if themes.luminance(themes.PRESETS[mode][0]) > 0.5 else "theme_dark": mode}
+        if mode in themes.LIGHT_TWIN:  # its own daytime version, not some other light theme
+            out["theme_light"] = themes.LIGHT_TWIN[mode]
+        return out
+
+    @Slot(str)
+    def pickTheme(self, mode):
+        """A look's theme (Settings > Appearance > Desktop skin): shown at once, whatever light and dark do."""
+        for key, value in {"theme_mode": mode, **self._auto_pair(mode)}.items():
+            self.setSetting(key, value)
+
+    @Slot()
+    def undoPack(self):
+        """Put back everything the theme pack picks changed (the snapshot applyPack took)."""
+        snapshot = settings.get("pack_undo") or {}
+        for key, value in snapshot.items():
+            self.setSetting(key, value)  # through setSetting: a theme key reloads the colours at once
+        settings.set("pack_undo", {})
+        self.settingsChanged.emit()
 
     @Slot(str, "QVariant")
     def setSetting(self, key, value):

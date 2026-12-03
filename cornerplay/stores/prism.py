@@ -122,8 +122,8 @@ def prism_argv(kind):
 class Prism(Store):
     id = "prism"
     name = "Prism Launcher"
-    color = "#4ea064"
-    tile = "#2f7a46"
+    color = "#3fb8c9"
+    tile = "#13889c"  # cyan-teal: its old green looked like Xbox's
     login_kind = "none"
     in_accounts = False
     external_installs = True

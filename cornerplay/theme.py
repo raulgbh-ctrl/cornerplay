@@ -18,6 +18,8 @@ PRESETS = {
     "Catppuccin": ("#1e1e2e", "#cba6f7"),
     "Neon": ("#0a0a12", "#3dffa8"),
     "Phosphor": ("#040a06", "#4dff88"),
+    "Slate": ("#0c0e12", "#5ad1f0"),  # cool near-black with one ice-blue accent: sharp, quiet, no glow
+    "Slate Light": ("#f2f3f5", "#1f6fd1"),  # Slate's daytime twin: paper-white, the same structure
     "Arcade": ("#0b0614", "#ff3df2"),
     "Gallery": ("#f3efe7", "#2a2a2a"),
     "Paper": ("#f6f3ee", "#6750a4"),
@@ -37,6 +39,12 @@ PACKS = {
               "card_shadow": "none", "desk_skin": "phosphor", "tv_skin": "phosphor"},
     "Gallery": {"theme_mode": "Gallery", "title_font": "serif", "card_radius": 10, "density": "roomy",
                 "card_shadow": "soft", "desk_skin": "gallery", "tv_skin": "gallery"},
+    # Slate: a sharp, quiet look. Icon rail instead of the wide sidebar, condensed headings with small
+    # tracked section labels, near-black with one ice-blue accent. Light settings only (no blur, aurora or glow).
+    "Slate": {"theme_mode": "Slate", "title_font": "condensed", "card_radius": 8, "density": "comfortable",
+              "card_shadow": "soft", "desk_skin": "slate", "tv_skin": "slate", "look_titles": True,
+              "look_welcome": True, "look_rich": True, "look_coverglow": True,
+              "evening_warmth": False},
 }
 ACCENTS = ["#d2bcfd", "#8ab4f8", "#7fd0ff", "#8fd6a4", "#d7e075", "#ffd166", "#ffb59c", "#ff8a80",
            "#ffb1c8", "#e0e0e0"]
@@ -194,8 +202,36 @@ def sunset_dark(hour):
     return hour >= 19 or hour < 7
 
 
+# Presets whose accent comes from the desktop wallpaper (their background stays their own).
+WALL_ACCENT = {"Slate", "Slate Light"}
+# A pack's dark theme and its light twin, for light and dark that follow the desktop or the clock.
+LIGHT_TWIN = {"Slate": "Slate Light"}
+
+
+def follows_wallpaper():
+    """True when the colours change with the wallpaper: Follow wallpaper, or a wallpaper-accent preset
+    picked as the theme or as the automatic light/dark choice."""
+    picks = {settings.get("theme_mode"), settings.get("theme_dark"), settings.get("theme_light")}
+    return settings.get("theme_mode") == "ryoku" or bool(picks & WALL_ACCENT)
+
+
+def wallpaper_accent():
+    """(accent, extra) from the wallpaper: Ryoku's palette when there is one, else picked from the
+    wallpaper itself; (None, {}) when neither is there."""
+    ryoku = read_json(RYOKU_PALETTE) or {}
+    if valid(ryoku.get("primary") or ""):
+        return ryoku["primary"], {}
+    wall = from_wallpaper()
+    if wall and valid(wall.get("primary") or ""):
+        return wall["primary"], {k: wall[k] for k in ("wallpaper", "wallpaperSource") if k in wall}
+    return None, {}
+
+
 def current(dark=None):
     mode = auto_mode(dark) or settings.get("theme_mode")
+    if mode in WALL_ACCENT:
+        accent, extra = wallpaper_accent()
+        return dict(build(PRESETS[mode][0], accent or PRESETS[mode][1]), **extra)
     if mode == "custom":
         bg, accent = settings.get("theme_bg"), settings.get("theme_accent")
         if valid(bg) and valid(accent):

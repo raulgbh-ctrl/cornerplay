@@ -22,11 +22,12 @@ FocusScope {
     // CRT's scanlines and glow with pixel titles; "gallery" calm and flat, bigger covers, no
     // moving art; "arcade" a dark room with a neon glow around the game in focus.
     readonly property string skin: app.settingsMap.tv_skin || ""
-    readonly property string skinFamily: ({ phosphor: "Silkscreen", gallery: "Lora", arcade: "Barlow Condensed" })[skin] || app.titleFamily
+    readonly property string skinFamily: ({ phosphor: "Silkscreen", gallery: "Lora", arcade: "Barlow Condensed", slate: "Barlow Condensed" })[skin] || app.titleFamily
 
     // The focused game's own colour (from its cover) tints the glow and the active tab.
     property string gameAccent: ""
-    property color accent: gameAccent || theme.primary
+    // Slate: one accent (the theme's, which follows the wallpaper) instead of each game's.
+    property color accent: skin === "slate" ? theme.primary : gameAccent || theme.primary
     onGameAccentChanged: if (gameAccent && tv.visible) app.lightsFor(gameAccent)  // room lights (lights.py)
     Behavior on accent { enabled: !app.still; ColorAnimation { duration: 450 } }
     readonly property var tint: {
@@ -826,12 +827,22 @@ FocusScope {
                 // A glow in the game's own colour around the cover in focus (Arcade Night: a neon one).
                 RectangularShadow {
                     z: -1
-                    visible: tvCard.current && GraphicsInfo.api !== GraphicsInfo.Software && tv.skin !== "gallery"
+                    visible: tvCard.current && GraphicsInfo.api !== GraphicsInfo.Software && tv.skin !== "gallery" && tv.skin !== "slate"
                     anchors.fill: parent; anchors.margins: 8
                     scale: tvCard.focusScale
                     radius: app.settingsMap.card_radius
                     blur: tv.skin === "arcade" ? 40 : 28; spread: tv.skin === "arcade" ? 6 : 2
                     color: Qt.alpha(tv.accent, tv.skin === "arcade" ? 0.85 : 0.5)
+                }
+                // Slate: a crisp outline in the accent around the game in focus, thick enough for a TV.
+                Rectangle {
+                    z: 5
+                    visible: tvCard.current && tv.skin === "slate"
+                    anchors.fill: parent; anchors.margins: 4
+                    scale: tvCard.focusScale
+                    radius: app.settingsMap.card_radius + 4
+                    color: "transparent"
+                    border.width: 4; border.color: tv.accent
                 }
                 // The focused game's animated cover, over its still one.
                 RoundedArt {

@@ -38,7 +38,7 @@ Button {
         }
     }
     background: Rectangle {
-        radius: 12
+        radius: (app.settingsMap.desk_skin || "") === "slate" ? 8 : 12  // Slate: sharper
         color: b.primary ? (b.enabled ? b.theme.primary : b.theme.surfaceContainerHighest)
                          : b.quiet ? (b.hovered ? Qt.alpha(b.theme.onSurface, 0.10) : "transparent")
                          : (b.hovered ? b.theme.surfaceContainerHighest : b.theme.surfaceContainerHigh)
