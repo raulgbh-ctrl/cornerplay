@@ -779,6 +779,7 @@ class AioLaunch(QObject):
         self.tvNextProxy = LibraryProxy(self.model)  # the shelf below, shown as a preview under TV mode's row
         self.tvAllProxy = LibraryProxy(self.model, "tv_library_sort")  # TV mode's Library page: every game, off the home screen
         self.pool = ThreadPoolExecutor(min(4, os.cpu_count() or 2))
+        self.anim_pool = ThreadPoolExecutor(2)  # animated covers: lookups, downloads and sheets
         # TV mode's system controls (syscontrol.py): one worker, so presses apply in order.
         self._sys_pool = ThreadPoolExecutor(1)
         self._system = {}
@@ -3235,23 +3236,33 @@ class AioLaunch(QObject):
 
     @Slot(str, result="QVariantMap")
     def animatedArt(self, key):
-        """Animated cover and banner (SteamGridDB, needs its key); {} until known."""
+        """Animated cover and banner (SteamGridDB, needs its key); {} until known. With the library's
+        animated covers on, the cover also comes as "sheet" (covers.animated_sheet), made once in
+        the background; animatedArtReady follows either."""
         sgdb = settings.get("steamgriddb_key").strip()
         g = self.model.find(key)
         if not sgdb or not g or g.id == "battlenet-app" or not (settings.get("tv_animated") or settings.get("desk_animated")):
             return {}
         hit = covers.animated_cached(key)
+        sheets = bool(settings.get("desk_animated"))
         if hit is not None:
-            return hit
+            if not sheets or not hit.get("grid") or hit["grid"] in covers.SHEET_FAILED:
+                return hit
+            sheet = covers.animated_sheet_cached(hit["grid"])
+            if sheet:
+                return dict(hit, sheet=sheet)
         pend = "anim:" + key
         if pend not in self._details_pending:
             self._details_pending.add(pend)
 
             def work():
-                d = covers.animated(key, g.title, _appid(g), sgdb) or {}
+                d = hit if hit is not None else (covers.animated(key, g.title, _appid(g), sgdb) or {})
+                sheet = covers.animated_sheet(d["grid"]) if sheets and d.get("grid") else None
+                if sheet:
+                    d = dict(d, sheet=sheet)
                 return lambda: (self._details_pending.discard(pend), self.animatedArtReady.emit(key, d))
-            self._bg(work)
-        return {}
+            self._bg(work, self.anim_pool)  # two at a time: a screen of covers is asked for at once
+        return hit or {}
 
     # --- achievements (Steam) --------------------------------------------------
     @Slot(str, result="QVariantMap")
@@ -3768,8 +3779,9 @@ class AioLaunch(QObject):
             self.toast.emit(f"{len(new)} game updates available")
 
     # --- sign-in ---------------------------------------------------------
-    def _bg(self, fn):
-        """Run fn on a worker; it returns a callable to run back on the UI thread."""
+    def _bg(self, fn, pool=None):
+        """Run fn on a worker (of pool, else the shared one); it returns a callable to run back on
+        the UI thread."""
         def work():
             try:
                 done = fn()
@@ -3779,7 +3791,7 @@ class AioLaunch(QObject):
                 done = lambda msg=f"{type(e).__name__}: {e}": self.toast.emit(msg)
             if done:
                 self._after.emit(done)
-        self.pool.submit(work)
+        (pool or self.pool).submit(work)
 
     web_login = False  # set by __main__ when Qt's web engine is available
 

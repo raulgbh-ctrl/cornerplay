@@ -2153,6 +2153,7 @@ ApplicationWindow {
                         glow: win.ambientOn || win.deskSkin === "arcade"
                         glowOnFocus: !!app.settingsMap.look_coverglow
                         Component.onCompleted: {
+                            if (wantsAnim) win.askAnim(key)
                             if (Date.now() > grid.waveUntil) return
                             const col = index % grid.columns, row = Math.floor(index / grid.columns)
                             enterAnim.delay = Math.min(450, (col + row) * 40)
@@ -2173,7 +2174,9 @@ ApplicationWindow {
                         interactive: win.cardsLive
                         current: GridView.isCurrentItem && grid.activeFocus && grid.keyed && grid.hoverIndex < 0
                         trailer: win.trailerKey === key ? win.trailerUrl : ""
-                        animated: win.animKey === key ? win.animUrl : ""
+                        sheet: win.animOk ? (win.animSheets[key] || null) : null
+                        readonly property bool wantsAnim: win.animOk
+                        onWantsAnimChanged: if (wantsAnim) win.askAnim(key)
                         onHoveredChanged: {
                             grid.hoverIndex = hovered ? index : (grid.hoverIndex === index ? -1 : grid.hoverIndex)
                             if (hovered) { win.hoverKey = key; win.hoverAccent = app.gameColour(key); previewTimer.restart() }
@@ -8313,7 +8316,7 @@ ApplicationWindow {
                             }
                             Toggle { visible: app.settingsMap.theme_mode === "ryoku"; label: qsTr("Show the wallpaper behind Cornerplay (blurred)"); settingKey: "wallpaper_backdrop" }
                             Toggle { label: qsTr("Play a game's trailer inside its cover while pointed at"); settingKey: "hover_trailers" }
-                            Toggle { label: qsTr("Animated covers: a cover pointed at moves, when SteamGridDB has animated art for it (needs its key, under Advanced)"); settingKey: "desk_animated" }
+                            Toggle { label: qsTr("Animated covers: the covers on screen move, when SteamGridDB has animated art for them (needs its key, under Advanced)"); settingKey: "desk_animated" }
                             Toggle { label: qsTr("Warmer colours in the evening and at night"); settingKey: "evening_warmth" }
                             Toggle { label: qsTr("TV mode: covers reflected on the shelf"); settingKey: "tv_reflection" }
                             Toggle { label: qsTr("A card with the game's details when the pointer rests on a cover"); settingKey: "hover_preview" }
@@ -10019,34 +10022,26 @@ ApplicationWindow {
     // Pointing at a cover for a moment plays its trailer inside it, muted (Settings > Appearance).
     property string trailerKey: ""
     property string trailerUrl: ""
-    // Animated covers (Settings > Appearance): the cover pointed at turns into its SteamGridDB
-    // animated art, only while Cornerplay is in front and motion is not reduced.
-    property string animKey: ""
-    property string animUrl: ""
+    // Animated covers (Settings > Appearance): every cover on screen with SteamGridDB animated art
+    // moves, only while Cornerplay is in front and motion is not reduced. A cover asks for its art
+    // when it is made; the art comes as a sheet of frames (app.animatedArt), false when there is none.
+    property var animSheets: ({})
     readonly property bool animOk: !!app.settingsMap.desk_animated && !app.still && !win.tv && win.active
-    onAnimOkChanged: if (!animOk) { animWait.stop(); animKey = ""; animUrl = "" }
-    Connections {
-        target: win
-        function onHoverKeyChanged() { win.animKey = ""; win.animUrl = ""; if (win.hoverKey && win.animOk) animWait.restart(); else animWait.stop() }
+    function askAnim(key) {
+        if (!key || animSheets[key] !== undefined) return
+        const d = app.animatedArt(key)   // {} until looked up; animatedArtReady follows
+        if (d.sheet) putAnim(key, d.sheet)
+        else if (d.grid === "") putAnim(key, false)
     }
-    Timer {
-        id: animWait
-        interval: 500
-        onTriggered: {
-            if (!win.hoverKey || win.popupOpen) return
-            const d = app.animatedArt(win.hoverKey)   // {} until looked up; animatedArtReady follows
-            if (d.grid) win.showAnim(win.hoverKey, d.grid)
-        }
+    // A cover with animated art plays that instead of its trailer (which took over before the art
+    // had loaded, so it was never seen).
+    function putAnim(key, sheet) {
+        const m = Object.assign({}, animSheets); m[key] = sheet; animSheets = m
+        if (sheet && trailerKey === key) { trailerKey = ""; trailerUrl = "" }
     }
     Connections {
         target: app
-        function onAnimatedArtReady(key, d) { if (key === win.hoverKey && win.animOk && d.grid) win.showAnim(key, d.grid) }
-    }
-    // A cover with animated art plays that instead of its trailer: the trailer used to take over after
-    // a second, before the animated art had loaded, so it was never seen.
-    function showAnim(key, url) {
-        animKey = key; animUrl = url
-        if (trailerKey === key) { trailerKey = ""; trailerUrl = "" }
+        function onAnimatedArtReady(key, d) { win.putAnim(key, d.sheet || (d.grid === "" ? false : undefined)) }
     }
     // Only while Cornerplay is the window in front: a trailer left playing behind other windows
     // costs a tenth of a CPU core and its video memory for nothing.
@@ -10059,7 +10054,7 @@ ApplicationWindow {
         id: trailerWait
         interval: 1200
         onTriggered: {
-            if (!win.hoverKey || grid.hoverIndex < 0 || win.popupOpen || win.animKey === win.hoverKey) return
+            if (!win.hoverKey || grid.hoverIndex < 0 || win.popupOpen || (win.animOk && win.animSheets[win.hoverKey])) return
             const d = app.gameDetails(win.hoverKey)   // {} until fetched; detailsReady follows
             if (d.trailer) { win.trailerKey = win.hoverKey; win.trailerUrl = d.trailerSmall || d.trailer }
         }
@@ -10067,7 +10062,7 @@ ApplicationWindow {
     Connections {
         target: app
         function onDetailsReady(key, d) {
-            if (key === win.hoverKey && grid.hoverIndex >= 0 && !trailerWait.running && win.trailersOk && d.trailer && win.animKey !== key) {
+            if (key === win.hoverKey && grid.hoverIndex >= 0 && !trailerWait.running && win.trailersOk && d.trailer && !(win.animOk && win.animSheets[key])) {
                 win.trailerKey = key; win.trailerUrl = d.trailerSmall || d.trailer
             }
         }

@@ -39,7 +39,7 @@ Item {
     property bool showTitle: false
     property int gap: 8   // around the cover (Settings > Appearance > Density)
     property bool dim: true
-    property string animated: ""  // animated cover art (SteamGridDB) to play over the still one while pointed at
+    property var sheet: null  // animated cover art (SteamGridDB) as small frames on one picture: {src, cols, n, w, h, fps}
     property string trailer: ""   // a trailer to play inside the cover (the main window sets it while pointed at)
     signal opened()
     signal activated()
@@ -327,16 +327,38 @@ Item {
             }
 
             // Animated cover art over the still one (a trailer, when there is one, goes over both).
-            AnimatedImage {
+            // It plays by moving the picture of frames (nothing is decoded while it plays), so every
+            // cover on screen can move at once.
+            Item {
                 id: animCover
                 anchors.fill: parent
-                visible: card.animated !== "" && card.trailer === ""
-                source: visible ? card.animated : ""
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                playing: visible && status === AnimatedImage.Ready
-                opacity: status === AnimatedImage.Ready ? 1 : 0
+                clip: true
+                visible: !!card.sheet && card.trailer === ""
+                readonly property int cols: card.sheet ? card.sheet.cols : 1
+                readonly property int count: card.sheet ? card.sheet.n : 1
+                readonly property real k: card.sheet ? Math.max(width / card.sheet.w, height / card.sheet.h) : 1
+                readonly property real fw: card.sheet ? card.sheet.w * k : 0
+                readonly property real fh: card.sheet ? card.sheet.h * k : 0
+                property int frame: 0
+                opacity: sheetImg.status === Image.Ready ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 220 } }
+                Image {
+                    id: sheetImg
+                    source: animCover.visible ? card.sheet.src : ""
+                    asynchronous: true
+                    cache: false
+                    smooth: true
+                    width: sourceSize.width * animCover.k
+                    height: sourceSize.height * animCover.k
+                    x: (animCover.width - animCover.fw) / 2 - (animCover.frame % animCover.cols) * animCover.fw
+                    y: (animCover.height - animCover.fh) / 2 - Math.floor(animCover.frame / animCover.cols) * animCover.fh
+                }
+                Timer {
+                    interval: card.sheet ? 1000 / card.sheet.fps : 100
+                    repeat: true
+                    running: animCover.visible && sheetImg.status === Image.Ready
+                    onTriggered: animCover.frame = (animCover.frame + 1) % animCover.count
+                }
             }
 
             // The trailer, muted, inside the cover (fades in once it plays).

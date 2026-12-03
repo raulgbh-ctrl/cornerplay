@@ -11,6 +11,7 @@ fall through to the next source when one fails to load: Steam's own asset list
 for the matching Steam app (looked up by title for other stores' games, cached),
 the store's wide art, and SteamGridDB heroes when a key is set.
 """
+import hashlib
 import json
 import re
 import threading
@@ -446,3 +447,101 @@ def animated(key, title, appid, sgdb_key):
         data[key] = dict(out, t=time.time(), v=ANIMATED_V)
         write_json(ANIMATED_FILE, data)
     return out
+
+
+# --- animated covers in the library: a sheet of small frames per game ---------------------------
+# SteamGridDB's animated covers are 15 to 50 MB of WebP at 600x900, 30 to 50 frames a second:
+# decoding one costs about 3.5 ms a frame on the UI thread, so a screen of them froze the window.
+# Each is turned once, in the background, into one still picture of small frames that the card
+# steps through by moving it (the GPU does the rest), kept in the cache folder.
+ANIMATED_DIR = CACHE_DIR / "animated"
+SHEET_W, SHEET_H = 180, 270   # a frame (covers are 2:3)
+SHEET_FPS = 12
+SHEET_MAX = 96                # 8 s at most, so the sheet stays a small texture
+SHEET_COLS = 8
+SHEET_KEEP = 400 * 1024 * 1024  # the folder is trimmed, oldest first, past this
+SHEET_FAILED = set()          # art that could not be made into a sheet this run (not tried again)
+
+
+def _sheet_base(url):
+    return ANIMATED_DIR / hashlib.sha1(url.encode()).hexdigest()
+
+
+def animated_sheet_cached(url):
+    """The sheet made from animated art at url: {"src", "cols", "n", "w", "h", "fps"}, or None."""
+    if not url:
+        return None
+    base = _sheet_base(url)
+    meta, img = read_json(base.with_suffix(".json")), base.with_suffix(".jpg")
+    if not meta or not img.is_file():
+        return None
+    from PySide6.QtCore import QUrl
+    return dict(meta, src=QUrl.fromLocalFile(str(img)).toString())
+
+
+def build_sheet(src, dest):
+    """Animated art (any format Qt reads) as one picture of small frames, SHEET_COLS wide, one every
+    1/SHEET_FPS s of the animation; returns its meta, or None when it has no frames."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QImage, QImageReader, QPainter
+    r = QImageReader(str(src))
+    frames, t, due = [], 0.0, 0.0
+    while len(frames) < SHEET_MAX:
+        img = r.read()
+        if img.isNull():
+            break
+        if t >= due:
+            frames.append(img.scaled(SHEET_W, SHEET_H, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation))
+            due += 1000 / SHEET_FPS
+        t += max(r.nextImageDelay(), 10)
+    if not frames:
+        return None
+    rows = (len(frames) + SHEET_COLS - 1) // SHEET_COLS
+    sheet = QImage(SHEET_W * SHEET_COLS, SHEET_H * rows, QImage.Format_RGB32)
+    sheet.fill(Qt.black)
+    p = QPainter(sheet)
+    for i, f in enumerate(frames):
+        p.drawImage((i % SHEET_COLS) * SHEET_W, (i // SHEET_COLS) * SHEET_H, f,
+                    (f.width() - SHEET_W) // 2, (f.height() - SHEET_H) // 2, SHEET_W, SHEET_H)
+    p.end()
+    if not sheet.save(str(dest), "JPG", 85):
+        return None
+    return {"cols": SHEET_COLS, "n": len(frames), "w": SHEET_W, "h": SHEET_H, "fps": SHEET_FPS}
+
+
+def _trim_sheets():
+    files = sorted((f for f in ANIMATED_DIR.glob("*.jpg")), key=lambda f: f.stat().st_mtime, reverse=True)
+    total = 0
+    for f in files:
+        total += f.stat().st_size
+        if total > SHEET_KEEP:
+            f.unlink(missing_ok=True)
+            f.with_suffix(".json").unlink(missing_ok=True)
+
+
+def animated_sheet(url):
+    """Download animated art and make its sheet (or reuse the one made before); None when it fails."""
+    hit = animated_sheet_cached(url)
+    if hit or not url or url in SHEET_FAILED:
+        return hit
+    ANIMATED_DIR.mkdir(parents=True, exist_ok=True)
+    base = _sheet_base(url)
+    part = base.with_suffix(".part")
+    meta = None
+    try:
+        r = requests.get(url, stream=True, timeout=30)
+        if r.status_code == 200:
+            with open(part, "wb") as f:
+                for chunk in r.iter_content(1 << 16):
+                    f.write(chunk)
+            meta = build_sheet(part, base.with_suffix(".jpg"))
+    except (requests.RequestException, OSError):
+        return None  # the network: tried again next time
+    finally:
+        part.unlink(missing_ok=True)
+    if not meta:
+        SHEET_FAILED.add(url)
+        return None
+    write_json(base.with_suffix(".json"), meta)
+    _trim_sheets()
+    return animated_sheet_cached(url)
