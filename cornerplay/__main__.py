@@ -445,6 +445,8 @@ def main():
         icon.addFile(str(png))
     app.setWindowIcon(icon)
     signal.signal(signal.SIGINT, signal.SIG_DFL)
+    from . import hangs
+    hangs.start(app)  # a freeze writes every thread's stack to logs/threads.txt (also kill -USR1)
 
     try:   # a stream that never said it ended (Sunshine crashed) must not leave this screen dark
         from . import stream as _stream
@@ -516,9 +518,16 @@ def main():
         return 1
     window = ui.window
     _phase("interface loaded" if window is not None else "in the tray (no interface built)")
-    if window is not None and os.environ.get("CORNERPLAY_DEBUG"):
+    if window is not None:  # how long start-up took, for Health check's Start-up row
+        from . import health
         drawn = []
-        window.frameSwapped.connect(lambda: drawn or (drawn.append(1), _phase("first frame drawn")))
+
+        def first_frame():
+            if not drawn:
+                drawn.append(1)
+                health.STARTUP["first_frame"] = time.perf_counter() - _T0
+                _phase("first frame drawn")
+        window.frameSwapped.connect(first_frame)
     from . import wintitle
     wintitle.follow(app, cornerplay)  # Windows: the title bar takes the app's colours
     the_tray = tray.Tray(app, ui, cornerplay, start_hidden=args.background)

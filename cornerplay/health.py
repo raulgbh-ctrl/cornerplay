@@ -138,6 +138,21 @@ def _windows_controllers(add, pads, gamepad_available):
             "whatever else holds it, then plug it in again")
 
 
+# Seconds from Cornerplay starting to load to the window's first frame (set by __main__; None in
+# the tray or before the window has drawn). Shown as the Start-up row.
+STARTUP = {"first_frame": None}
+SLOW_START = 6.0  # past this, the row says so
+
+
+def startup_row(add):
+    t = STARTUP.get("first_frame")
+    if t is None:
+        return
+    slow = t > SLOW_START
+    add("startup", "Start-up", not slow,
+        f"Window ready {t:.1f} s after start" + (": slow. Run cornerplay with CORNERPLAY_DEBUG=1 to see where it goes" if slow else ""))
+
+
 def checks(stores, gamepad_available=True, pads=None):
     rows = []
 
@@ -354,4 +369,5 @@ def checks(stores, gamepad_available=True, pads=None):
         "Ready" if gamepad_available else
         ("Being set up (downloading a private SDL2)" if sdl.can_fetch() else "SDL2 missing: controllers do nothing"),
         {} if gamepad_available or sdl.can_fetch() else _install("sdl2"))
+    startup_row(add)
     return rows
