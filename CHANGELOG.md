@@ -1,0 +1,65 @@
+# Changelog
+
+What changed in each Cornerplay release, newest first. Add to **Unreleased** as you go;
+`tools/release.sh X.Y.Z` turns it into the release's notes. Older releases: see GitHub releases.
+
+## Unreleased
+
+**New**
+- **Save look / Load look** (Settings > Appearance > Theme pack): your whole look in one file (theme, colours, corners, fonts, spacing, skins, the look switches, the sidebar's order), to keep or give to someone. Undo puts back how it was before a load.
+- **A to Z down the side of a big library** (over 60 games, sorted by name): only the letters you have games for, the one you are at lit; a click scrolls there.
+- **Slate: each game's own colour**, an option under Desktop skin: Home's banner and TV mode in the game's colours instead of your wallpaper's accent everywhere.
+- **Health check > Start-up**: how long the window took to be ready, and what to do when it is slow.
+- When the window stops answering for 10 seconds, what every part of Cornerplay was doing is written to `logs/threads.txt` (also any time with `kill -USR1`), so a freeze can be pinned down.
+
+**Better**
+- Slate: the Tools, Accounts and Settings buttons on coloured tiles like the rest of the sidebar, sharper corners on dialogs, and TV mode's shelf names in Slate's lettering.
+- Theme pack tiles show a glimpse of each pack's layout: its corners, and Slate's icon rail.
+- The sidebar's tooltips say "Steam · 42 games".
+- Settings: type right away to find a setting, and Ctrl+F there goes to Settings' own search.
+
+## 0.29.0 (2026-12-03)
+
+**New**
+- **Slate**, a new look (Settings > Appearance > Theme pack, or Desktop skin): cool near-black with your wallpaper's accent colour (ice blue without one), and **Slate Light** for the day when light and dark follow your desktop or the clock. Narrow icon sidebar, condensed headings, the sidebar's and toolbar's icons on coloured tiles like the stores', an accent ring on the page you are on, an accent outline on the cover under the pointer, a thin store-colour strip under each cover, a slimmer Continue playing row, and sharper buttons and cards. TV mode has a Slate look too (Settings > TV mode's look).
+- **Undo pack**: picking a theme pack remembers what it changed, and Undo pack puts it all back.
+- **Sidebar** (Settings > Appearance): put the stores in your own order, and hide what you do not use. All games always stays.
+- **Health check > Copy a report**: Cornerplay's version, your PC and every check, ready to paste into a bug report.
+- **Proton log > Copy a report**: the game, your PC, how it was started and what the log says. Paths and your user name are shortened, and a game's environment values are never included.
+
+**Better**
+- Theme pack tiles show their colours (they were plain white).
+- A theme pack or desktop skin now shows at once when light and dark follow your desktop or the clock. Before, the pick could look like it did nothing.
+- Prism Launcher has its own cyan-teal tile; its green looked like Xbox's.
+- Screen readers can now reach the game cards, the sidebar and the icon-only buttons, each with a name.
+- Missing artwork is remembered for a week, so it is not asked for again on every start.
+- A little less memory and a slightly quicker start: seven rarely used dialogs are built the first time you open them.
+
+**Fixed**
+- Starting Cornerplay a second time while the first copy was still opening ran two copies at once, sharing the same settings. A second start now always hands over to the copy that is running.
+- Settings tabs scrolled on into empty space past their last setting.
+- Windows: closing a game could freeze the window for a moment.
+- The Mods page could freeze for a few seconds when checking Nexus Mods links.
+
+## 0.28.0 (2026-12-02)
+
+### Install this one by hand
+
+**0.28.0 is signed with a new key, so the updater in 0.27.0 and older will refuse it** ("not signed by Cornerplay's key"). The old key was lost. Download `cornerplay.run` (Linux) or `cornerplay-windows-setup.exe` (Windows) below and install it over your current copy once. Settings and games are kept. From 0.28.0 on, updates work as before.
+
+You can check a download by hand (the key is `PUBLIC_KEY` in `cornerplay/updates.py`, also in `tools/sign-release.sh`).
+
+**New**
+- **Installed** tab in the sidebar: the games on this PC, from every store. It is the only place for that filter now; the "Installed only" switch is gone from View, the search chips and the command palette.
+- **Health check on Windows**: a Graphics card row (driver, and whether Vulkan finds a GPU) and Controller access (XInput, SDL and Windows' device list instead of udev and /dev/uinput). Linux-only rows (Proton, umu, NTSYNC, file and memory limits) no longer show.
+
+**Better**
+- Mouse wheel scrolls 6 lines a notch instead of 3 (a desktop that sets its own count is left alone).
+- Windows: no "Vulkan has no GPU" warning before every Epic or GOG game.
+
+**Fixed**
+- Steam's "Launching..." window showed up right before the game. Steam games started from Cornerplay are now kept out of sight until the game's own window is there.
+- Hyprland (Lua): hidden windows were never seen as hidden (" silent" had become part of the workspace's name).
+- Two store-tool downloads at once (the Download button during the installer's run) could fail with "No such file or directory: nile.part".
+
+
