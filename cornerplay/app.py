@@ -8676,6 +8676,53 @@ class AioLaunch(QObject):
         settings.set("pack_undo", {})
         self.settingsChanged.emit()
 
+    # A look file (Settings > Appearance > Theme pack > Save look / Load look): what makes up the look,
+    # and nothing tied to this PC (a background picture's path, the interface size).
+    LOOK_PREFIXES = ("look_", "theme_", "card_")
+    LOOK_KEYS = ("title_font", "density", "home_layout", "desk_skin", "tv_skin", "seasonal", "bg_mode",
+                 "sidebar_order", "sidebar_hidden", "slate_game_accent")
+
+    @classmethod
+    def _look_keys(cls):
+        return sorted(k for k in DEFAULTS if k.startswith(cls.LOOK_PREFIXES) or k in cls.LOOK_KEYS)
+
+    @Slot(str)
+    def exportLook(self, file):
+        file = QUrl(file).toLocalFile() if file.startswith("file:") else file
+        look = {k: settings.get(k) for k in self._look_keys()}
+        if look.get("bg_mode") == "picture":
+            look["bg_mode"] = ""  # the picture is a file on this PC
+        try:
+            with open(file, "w", encoding="utf-8") as f:
+                json.dump({"cornerplay_look": 1, "settings": look}, f, indent=2, sort_keys=True)
+        except OSError as e:
+            self.toast.emit(_t("Could not save the look: %1").replace("%1", str(e)))
+            return
+        self.toast.emit(_t("Look saved to %1").replace("%1", os.path.basename(file)))
+
+    @Slot(str)
+    def importLook(self, file):
+        file = QUrl(file).toLocalFile() if file.startswith("file:") else file
+        try:
+            with open(file, encoding="utf-8") as f:
+                data = json.load(f)
+            look = data["settings"] if data.get("cornerplay_look") == 1 else None
+            if not isinstance(look, dict):
+                raise ValueError("not a Cornerplay look file")
+        except (OSError, ValueError, KeyError, AttributeError, TypeError) as e:
+            self.toast.emit(_t("Could not load the look: %1").replace("%1", str(e)))
+            return
+        keys = set(self._look_keys())
+        look = {k: v for k, v in look.items() if k in keys and isinstance(v, type(DEFAULTS[k]))}
+        snapshot = dict(settings.get("pack_undo") or {})  # Undo goes back to before the load
+        for k in look:
+            snapshot.setdefault(k, settings.get(k))
+        settings.set("pack_undo", snapshot)
+        for k, v in look.items():
+            self.setSetting(k, v)
+        self.settingsChanged.emit()
+        self.toast.emit(_t("Look loaded"))
+
     @Slot(str, "QVariant")
     def setSetting(self, key, value):
         if key not in DEFAULTS:

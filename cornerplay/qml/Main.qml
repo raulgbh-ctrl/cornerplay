@@ -129,7 +129,7 @@ ApplicationWindow {
     // Slate: the sidebar's own icons sit on coloured tiles like the stores' logos, each a colour that
     // suits it and stays clear of the stores' own (all dark enough for a white glyph).
     readonly property var navTileColours: ({ "library": "#4b55c8", "hard-drive": "#4d6070", "history": "#b0741c",
-                                             "sparkles": "#b8407e", "gamepad-2": "#c2502e", "user-round": "#2b8a6b",
+                                             "sparkles": "#b8407e", "gamepad-2": "#c2502e", "user-round": "#2b8a6b", "sliders-horizontal": "#5b6878",
                                              "tv": "#556a8a", "eye-off": "#5f646b", "filter": "#4d6070",
                                              "plus": "#2f8f84", "refresh-cw": "#556a8a", "layout-grid": "#8455c4", "list": "#8455c4",
                                              "bookmark": "#8455c4" })
@@ -281,7 +281,9 @@ ApplicationWindow {
     Binding { target: win; property: "protonSafe"; value: !!app.theme.colourSafe }
     property bool protonSafe: false
     onProtonSafeChanged: ProtonDB.colourSafe = protonSafe
-    Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
+    // Ctrl+F: the library's search, or Settings' own while Settings is open (one shortcut: two on
+    // the same keys cancel each other out).
+    Shortcut { sequence: "Ctrl+F"; onActivated: prefs.visible ? prefsFind.forceActiveFocus() : search.forceActiveFocus() }
     Shortcut { sequence: "Ctrl+R"; onActivated: app.refresh("", true) }
     Shortcut { sequence: "F5"; onActivated: app.refresh("", true) }
     Shortcut { sequence: "F11"; onActivated: win.tv = !win.tv }
@@ -726,12 +728,14 @@ ApplicationWindow {
                         implicitWidth: win.rail ? 28 : toolsRow.implicitWidth + 20
                         Layout.alignment: Qt.AlignHCenter
                         color: toolsMenu.visible ? theme.primaryContainer : toolsHover.hovered ? theme.surfaceContainerHigh : "transparent"
+                        // Slate (always the rail, so only the icon shows): on a coloured tile
+                        Rectangle { visible: win.slate; anchors.centerIn: parent; width: 24; height: 24; radius: 7; color: win.navColour("layout-grid") }
                         Row {
                             id: toolsRow
                             anchors.centerIn: parent
                             spacing: 7
-                            Icon { anchors.verticalCenter: parent.verticalCenter; name: "layout-grid"; size: 16
-                                   color: toolsMenu.visible ? theme.onPrimaryContainer : theme.onSurfaceVariant }
+                            Icon { anchors.verticalCenter: parent.verticalCenter; name: "layout-grid"; size: win.slate ? 14 : 16
+                                   color: win.slate ? "white" : toolsMenu.visible ? theme.onPrimaryContainer : theme.onSurfaceVariant }
                             Text { visible: !win.rail; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Tools")
                                    color: toolsMenu.visible ? theme.onPrimaryContainer : theme.onSurfaceVariant; font.pixelSize: 13 }
                         }
@@ -921,7 +925,9 @@ ApplicationWindow {
                     Accessible.focusable: true
                     Accessible.onPressAction: nav.picked()
                     ToolTip.visible: win.rail && navHover.hovered
-                    ToolTip.text: nav.label + (nav.count !== "" && nav.count !== "0" ? "  \u00B7  " + nav.count : "")
+                    // "Steam · 42 games"; a shortcut (TV mode's F11) as it is
+                    ToolTip.text: nav.label + (nav.count === "" || nav.count === "0" ? ""
+                                  : "  \u00B7  " + (/^\d+$/.test(nav.count) ? (nav.count === "1" ? qsTr("1 game") : qsTr("%1 games").arg(nav.count)) : nav.count))
                     ToolTip.delay: 250
                     // Remove (collections): an x where the count was, while pointed at.
                     Rectangle {
@@ -1078,7 +1084,10 @@ ApplicationWindow {
                     implicitWidth: 28; implicitHeight: 32; radius: 9
                     Layout.alignment: Qt.AlignHCenter
                     color: on ? theme.primaryContainer : tiHover.hovered ? theme.surfaceContainerHigh : "transparent"
-                    Icon { anchors.centerIn: parent; name: ti.icon; size: 17; color: ti.on ? theme.onPrimaryContainer : theme.onSurfaceVariant }
+                    // Slate: on a coloured tile, like the sidebar's other icons
+                    Rectangle { visible: win.slate; anchors.centerIn: parent; width: 24; height: 24; radius: 7; color: win.navColour(ti.icon) }
+                    Icon { anchors.centerIn: parent; name: ti.icon; size: win.slate ? 14 : 17
+                           color: win.slate ? "white" : ti.on ? theme.onPrimaryContainer : theme.onSurfaceVariant }
                     Rectangle { visible: ti.alert; width: 8; height: 8; radius: 4; color: theme.error; anchors { right: parent.right; top: parent.top; margins: 4 } }
                     HoverHandler { id: tiHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: ti.picked() }
@@ -1487,6 +1496,64 @@ ApplicationWindow {
                     NumberAnimation { target: grid; property: "opacity"; from: 0.2; to: 1; duration: 260; easing.type: Easing.OutCubic }
                     NumberAnimation { target: gridSlide; property: "y"; from: 22; to: 0; duration: 300; easing.type: Easing.OutCubic }
                 }
+                // A to Z down the right side, for a big library sorted by name (as TV mode has):
+                // only letters that have games, the one you are at lit, a click scrolls there.
+                Column {
+                    id: azStrip
+                    z: 5
+                    // available: room is kept for it (steady, so the covers never reflow while scrolling);
+                    // shown only once the covers fill the view (Home's banner and rows scroll above them)
+                    readonly property bool available: grid.visible && library.sortMode === "name" && grid.count > 60 && !library.search && letters.length > 2
+                    property bool inGames: false
+                    visible: available
+                    opacity: inGames ? 1 : 0
+                    enabled: inGames
+                    Behavior on opacity { NumberAnimation { duration: 160 } }
+                    anchors { right: grid.right; rightMargin: 3; verticalCenter: parent.verticalCenter }
+                    property var letters: []
+                    property string at: ""
+                    readonly property real step: Math.min(22, Math.max(12, (parent.height - 40) / Math.max(1, letters.length)))
+                    function initial(i) { const t = (app.game(library.keyAt(i)).title || "").trim().toUpperCase(); return /^[A-Z]/.test(t) ? t[0] : "#" }
+                    function scan() {
+                        const seen = []
+                        for (let i = 0; i < grid.count; i++) { const l = initial(i); if (seen[seen.length - 1] !== l) seen.push(l) }
+                        letters = seen
+                        follow()
+                    }
+                    function follow() {
+                        if (!available) return
+                        const i = grid.indexAt(grid.width / 2, grid.contentY + grid.height / 3)
+                        inGames = i >= 0
+                        if (i >= 0) at = initial(i)
+                    }
+                    function jump(letter) {
+                        for (let i = 0; i < grid.count; i++) if (initial(i) === letter) {
+                            grid.positionViewAtIndex(i, GridView.Beginning); grid.currentIndex = i; at = letter; return }
+                    }
+                    Timer { id: azScan; interval: 300; onTriggered: azStrip.scan() }
+                    Connections { target: library; function onFilterChanged() { azScan.restart() } }
+                    Connections { target: grid; function onCountChanged() { azScan.restart() } function onContentYChanged() { azStrip.follow() } }
+                    Component.onCompleted: azScan.restart()
+                    Repeater {
+                        model: azStrip.letters
+                        Text {
+                            required property string modelData
+                            readonly property bool on: azStrip.at === modelData
+                            width: 18; height: azStrip.step
+                            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                            text: modelData
+                            color: on ? theme.primary : azHover.hovered ? theme.onSurface : theme.onSurfaceVariant
+                            opacity: on || azHover.hovered ? 1 : 0.6
+                            font.family: win.slate ? app.titleFamily : Qt.application.font.family
+                            font.pixelSize: Math.min(on ? 14 : 12, azStrip.step * 0.8)
+                            font.weight: on ? Font.Bold : Font.DemiBold
+                            HoverHandler { id: azHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: azStrip.jump(parent.modelData) }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Jump to %1").arg(modelData)
+                        }
+                    }
+                }
                 GridView {
                     id: grid
                     objectName: "libraryGrid"
@@ -1495,17 +1562,18 @@ ApplicationWindow {
                     readonly property string cardStyle: ({ logos: "logo", boxes: "box" })[win.libView] || "cover"
                     anchors.fill: parent
                     anchors.leftMargin: 12
-                    anchors.rightMargin: 12
+                    anchors.rightMargin: 12  // KScrollBar widens this once for its lane (an assignment: no binding here)
                     clip: true
                     focus: true
                     model: library
+                    readonly property real azRoom: azStrip.available ? 24 : 0  // the A to Z strip's lane, inside the grid
                     readonly property int columns: Math.max(2,
-                                                            Math.floor(width / (app.settingsMap.card_size * (cardStyle === "logo" ? 1.8 : 1))))
+                                                            Math.floor((width - azRoom) / (app.settingsMap.card_size * (cardStyle === "logo" ? 1.8 : 1))))
                     property int hoverIndex: -1
                     // Only show the keyboard selection once the keys (or a controller) are used.
                     property bool keyed: false
                     Keys.onPressed: (event) => { keyed = true; event.accepted = false }
-                    cellWidth: Math.floor(width / columns)
+                    cellWidth: Math.floor((width - azRoom) / columns)
                     cellHeight: cardStyle === "logo" ? Math.round(cellWidth * 0.52) : Math.round(cellWidth * 1.46) + (cardStyle === "box" ? 18 : 0)
                                 + (win.richCovers && cardStyle === "cover" ? 46 : 0)
                     // Look > Motion: covers made in this window come in one after another (the first
@@ -1635,7 +1703,7 @@ ApplicationWindow {
                                 property var info: win.heroInfo
                                 property var game: info.key ? app.game(info.key) : ({})
                                 property string accent: info.key ? app.gameColour(info.key) : ""
-                                readonly property var tint: win.slate ? win.theme : win.tinted(accent)  // Slate: one accent everywhere
+                                readonly property var tint: win.slate && !app.settingsMap.slate_game_accent ? win.theme : win.tinted(accent)  // Slate: one accent everywhere, unless asked
                                 onInfoChanged: { accent = info.key ? app.gameColour(info.key) : ""; heroFade.restart() }
                                 // Cross-fade to the next game.
                                 ParallelAnimation {
@@ -4756,6 +4824,20 @@ ApplicationWindow {
         nameFilters: [qsTr("Windows programs (*.exe *.msi *.bat)"), qsTr("All files (*)")]
         onAccepted: app.runInPrefix(key, selectedFile.toString())
     }
+    FileDialog {  // Settings > Appearance > Theme pack > Save look
+        id: lookSave
+        title: qsTr("Save your look as")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "json"
+        nameFilters: [qsTr("Cornerplay looks (*.json)")]
+        onAccepted: app.exportLook(selectedFile.toString())
+    }
+    FileDialog {
+        id: lookLoad
+        title: qsTr("Load which look?")
+        nameFilters: [qsTr("Cornerplay looks (*.json)"), qsTr("All files (*)")]
+        onAccepted: app.importLook(selectedFile.toString())
+    }
     FileDialog {
         id: restoreFile
         title: qsTr("Restore which Cornerplay backup?")
@@ -7725,6 +7807,7 @@ ApplicationWindow {
         onClosed: { query = ""; prefsFind.text = "" }
         property bool wasOpened: false
         onAboutToShow: { wasOpened = true; app.refreshSunshine() }
+        onOpened: prefsFind.forceActiveFocus()  // type right away to find a setting
 
         contentItem: ColumnLayout {
             spacing: 18
@@ -7807,6 +7890,31 @@ ApplicationWindow {
                                                 radius: Math.min(7, packTile.modelData.settings.card_radius / 2)
                                                 color: packTile.modelData.colours[1]
                                             }
+                                            // a glimpse of the layout: the icon rail (Slate) and three covers with
+                                            // the pack's own corners; the first one lit the way the pack lights it
+                                            readonly property bool railed: modelData.settings.desk_skin === "slate"
+                                            readonly property color shade: Qt.tint(modelData.colours[0], Qt.alpha(modelData.ink, 0.16))
+                                            Rectangle {
+                                                visible: packTile.railed
+                                                x: 3; y: 3; width: 5; height: parent.height - 6
+                                                radius: 2
+                                                color: packTile.shade
+                                            }
+                                            Row {
+                                                anchors { right: parent.right; top: parent.top; margins: 10 }
+                                                spacing: 4
+                                                Repeater {
+                                                    model: 3
+                                                    Rectangle {
+                                                        required property int index
+                                                        width: 15; height: 21
+                                                        radius: Math.max(1, Math.min(5, packTile.modelData.settings.card_radius / 4))
+                                                        color: index === 0 ? Qt.tint(packTile.shade, Qt.alpha(packTile.modelData.colours[1], 0.35)) : packTile.shade
+                                                        border.width: index === 0 && packTile.railed ? 1.5 : 0
+                                                        border.color: packTile.modelData.colours[1]
+                                                    }
+                                                }
+                                            }
                                             Text {
                                                 x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 10
                                                 text: ({ Cozy: qsTr("Cozy"), Console: qsTr("Console"), Retro: qsTr("Retro"),
@@ -7826,6 +7934,9 @@ ApplicationWindow {
                                         icon: "history"
                                         onPicked: app.undoPack()
                                     }
+                                    // your whole look in one file: to keep, or to give to someone
+                                    Chip { label: qsTr("Save look…"); icon: "download"; onPicked: lookSave.open() }
+                                    Chip { label: qsTr("Load look…"); icon: "folder-open"; onPicked: lookLoad.open() }
                                 }
                             }
                             Row2 {
@@ -8014,6 +8125,11 @@ ApplicationWindow {
                                                } }
                                     }
                                 }
+                            }
+                            Toggle {
+                                visible: (app.settingsMap.desk_skin || "") === "slate"
+                                label: qsTr("Slate: each game's own colour on Home's banner and in TV mode (off: your wallpaper's accent everywhere)")
+                                settingKey: "slate_game_accent"
                             }
                             // Look > Complete themes: colours, corners and the title font, set together.
                             Row2 {

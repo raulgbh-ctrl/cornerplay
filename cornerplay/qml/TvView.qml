@@ -27,7 +27,7 @@ FocusScope {
     // The focused game's own colour (from its cover) tints the glow and the active tab.
     property string gameAccent: ""
     // Slate: one accent (the theme's, which follows the wallpaper) instead of each game's.
-    property color accent: skin === "slate" ? theme.primary : gameAccent || theme.primary
+    property color accent: skin === "slate" && !app.settingsMap.slate_game_accent ? theme.primary : gameAccent || theme.primary
     onGameAccentChanged: if (gameAccent && tv.visible) app.lightsFor(gameAccent)  // room lights (lights.py)
     Behavior on accent { enabled: !app.still; ColorAnimation { duration: 450 } }
     readonly property var tint: {
@@ -737,8 +737,12 @@ FocusScope {
             text: (tvLibrary.search !== "" ? qsTr("Results for \u201c") + tvLibrary.search + "\u201d" : tv.shelf.name)
                   + (tvLibrary.installedOnly ? "  \u00B7  " + qsTr("Installed only") : "")
             color: theme.onSurfaceVariant
-            font.pixelSize: 20
+            font.pixelSize: tv.skin === "slate" ? 19 : 20
             font.weight: Font.DemiBold
+            // Slate: the desktop's condensed, tracked capitals
+            font.family: tv.skin === "slate" ? tv.skinFamily : Qt.application.font.family
+            font.capitalization: tv.skin === "slate" ? Font.AllUppercase : Font.MixedCase
+            font.letterSpacing: tv.skin === "slate" ? 2.2 : 0
         }
 
         // One row of covers along the bottom; left / right to browse.

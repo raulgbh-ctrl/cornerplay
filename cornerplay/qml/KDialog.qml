@@ -50,7 +50,7 @@ Popup {
         Rectangle { anchors.fill: parent; color: d.theme.dark === false ? Qt.alpha(d.theme.onSurface, 0.16) : Qt.alpha("black", 0.5) }
     }
     background: Rectangle {
-        radius: 22
+        radius: (app.settingsMap.desk_skin || "") === "slate" ? 10 : 22  // Slate: sharper, like its cards
         color: Qt.alpha(d.theme.surfaceContainer, 0.96)
         border.width: 1
         border.color: d.theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.08)
