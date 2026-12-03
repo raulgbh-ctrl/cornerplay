@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.31.2 (2026-12-03)
+
 **Better**
 - **Animated covers move on their own** (Settings > Appearance): every cover on screen with SteamGridDB animated art plays, not only the one you point at. Each game's art is made once into a small set of frames in the cache folder (at most 400 MB), and they all step together on one clock, only while they are on screen and the library is in view: a whole screen of them costs a few percent of one CPU core.
 
