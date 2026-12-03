@@ -144,6 +144,7 @@ Window {
             clip: true
             visible: !!qa.info.key && !app.light
             sources: qa.info.heroes && qa.info.heroes.length ? qa.info.heroes : (qa.info.covers || [])
+            sourceSize.width: 960  // a 190 px band at 0.3 opacity: not the 4K original
             fillMode: Image.PreserveAspectCrop
             opacity: 0.3
         }

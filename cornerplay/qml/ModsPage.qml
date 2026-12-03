@@ -342,8 +342,9 @@ KDialog {
                             text: handled ? qsTr("Nexus downloads open in Cornerplay") : qsTr("Open Nexus downloads in Cornerplay")
                             iconName: handled ? "check" : "external-link"
                             enabled: !handled
-                            Component.onCompleted: handled = app.nxmHandled()
-                            onClicked: { app.handleNxmLinks(); handled = app.nxmHandled() }
+                            Component.onCompleted: app.checkNxm()  // answered as nxmState (xdg-mime is not asked on the UI thread)
+                            onClicked: app.handleNxmLinks()
+                            Connections { target: app; function onNxmState(on) { nxmButton.handled = on } }
                         }
                         Item { Layout.fillWidth: true; visible: !!(page.v.nexus && page.v.nexus.hasKey) }
                         KButton {

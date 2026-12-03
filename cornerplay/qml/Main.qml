@@ -412,6 +412,7 @@ ApplicationWindow {
             id: wallImage
             anchors.fill: parent
             source: win.wallOn && !win.bgOn ? win.fileUrl(app.wallpaperPath) : ""
+            sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio)  // a 6K wallpaper is held at the screen's size, not its own
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
@@ -5339,6 +5340,8 @@ ApplicationWindow {
                             spacing: 8
                             KButton { theme: win.theme; text: qsTr("Open the whole log"); iconName: "folder-open"; onClicked: app.openProtonLog(logBox.key) }
                             KButton { theme: win.theme; text: qsTr("Copy its path"); onClicked: app.copyText(logBox.r.path || "") }
+                            KButton { theme: win.theme; text: qsTr("Copy a report"); iconName: "copy"; primary: !logBox.r.cause
+                                      onClicked: app.copyReport(logBox.key) }
                         }
                     }
                 }
@@ -9993,6 +9996,7 @@ ApplicationWindow {
                 id: full
                 anchors.fill: parent; anchors.margins: 70
                 source: parent.shot.full || ""
+                sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio)
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
             }

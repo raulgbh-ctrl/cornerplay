@@ -1453,7 +1453,7 @@ FocusScope {
                     required property var modelData
                     // three across, sized to the column (none cut off at the edge)
                     width: Math.floor((ListView.view.width - 24) / 3); height: Math.round(width * 9 / 16); radius: 16
-                    Image { anchors.fill: parent; source: modelData.thumb || ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                    Image { anchors.fill: parent; source: modelData.thumb || ""; sourceSize.width: Math.ceil(width * Screen.devicePixelRatio); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 }
             }
         }

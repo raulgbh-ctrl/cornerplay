@@ -4,7 +4,17 @@ import os
 import shutil
 import signal
 import sys
+import time
 from pathlib import Path
+
+_T0 = time.perf_counter()
+
+
+def _phase(label):
+    """CORNERPLAY_DEBUG=1: how far into start-up each point is (seconds since this code was
+    loaded, on stderr), to see where a slow start goes. Costs nothing otherwise."""
+    if os.environ.get("CORNERPLAY_DEBUG"):
+        print(f"startup {time.perf_counter() - _T0:6.3f}s  {label}", file=sys.stderr)
 
 
 def load_fonts(app):
@@ -359,7 +369,9 @@ def main():
         """Gives QML images an on-disk HTTP cache so covers load once."""
 
         def create(self, parent):
+            from . import deadart
             nam = QNetworkAccessManager(parent)
+            deadart.watch(nam)  # art the server says is not there is remembered between runs
             cache = QNetworkDiskCache(nam)
             cache.setCacheDirectory(str(CACHE_DIR / "covers"))
             cache.setMaximumCacheSize(1 << 30)
@@ -393,6 +405,7 @@ def main():
     # argv[0] and the application name; started as "python3 -m cornerplay" both were wrong.
     from PySide6.QtWidgets import QApplication  # QApplication, not QGuiApplication: the tray menu is a widget
     app = QApplication(["cornerplay"])
+    _phase("Qt application created")
     # Qt Quick lists move 24 px per wheel line, so the default 3 lines is 72 px a notch: a
     # third of a cover, and long libraries took dozens of notches. Twice that reads like a
     # browser. A desktop that sets its own line count (KDE's setting) is left alone.
@@ -434,6 +447,7 @@ def main():
     from .ui import limit_malloc_arenas
     limit_malloc_arenas()
     cornerplay = AioLaunch(demo=args.demo)
+    _phase("library and stores read")
     cornerplay.session_mode = bool(args.session)
     cornerplay.web_login = web_login
     gamepad = Gamepad(app)
@@ -457,6 +471,8 @@ def main():
         ctx.setContextProperty("pad", gamepad)
         ctx.setContextProperty("startTv", bool(getattr(cornerplay, "_tv_active", False)) if ui.built_once else bool(args.tv))
         ctx.setContextProperty("startHidden", bool(hidden))
+        from . import deadart
+        ctx.setContextProperty("deadArtUrls", deadart.urls())  # ArtImage skips these at once (qml/deadart.js)
         ctx.setContextProperty("webLogin", web_login)
         # TV-mode trailers need Qt Multimedia's QML module; without it they are simply left out.
         ctx.setContextProperty("canPlayVideo", has_video)
@@ -492,6 +508,10 @@ def main():
         print("Cornerplay could not open its window (see the QML errors above).", file=sys.stderr)
         return 1
     window = ui.window
+    _phase("interface loaded" if window is not None else "in the tray (no interface built)")
+    if window is not None and os.environ.get("CORNERPLAY_DEBUG"):
+        drawn = []
+        window.frameSwapped.connect(lambda: drawn or (drawn.append(1), _phase("first frame drawn")))
     from . import wintitle
     wintitle.follow(app, cornerplay)  # Windows: the title bar takes the app's colours
     the_tray = tray.Tray(app, ui, cornerplay, start_hidden=args.background)
@@ -523,6 +543,8 @@ def main():
         from PySide6.QtCore import QTimer
         QTimer.singleShot(1500, lambda: cornerplay.openNxm(args.nxm))
     app.aboutToQuit.connect(cornerplay.shutdown)
+    from . import deadart as _deadart
+    app.aboutToQuit.connect(_deadart.flush)
     if args.smoke_test:  # the window opened without QML errors: wait a moment for late errors, then leave
         from PySide6.QtCore import QTimer
         failed = []
@@ -541,6 +563,7 @@ def main():
             print("smoke test:", "QML warnings" if failed else "ok")
             app.exit(3 if failed else 0)
         QTimer.singleShot(7000, finish)
+    _phase("event loop starts")
     code = app.exec()
     ui.unload(now=True)
     return code

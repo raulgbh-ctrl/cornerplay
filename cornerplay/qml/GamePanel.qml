@@ -88,6 +88,7 @@ Window {
             width: parent.width; height: 150
             clip: true
             sources: ov.info.heroes && ov.info.heroes.length ? ov.info.heroes : (ov.info.covers || [])
+            sourceSize.width: 960  // a 150 px band at 0.35 opacity: not the 4K original
             fillMode: Image.PreserveAspectCrop
             opacity: 0.35
             visible: !!ov.info.key

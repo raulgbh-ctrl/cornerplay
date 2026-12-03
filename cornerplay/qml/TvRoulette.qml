@@ -83,6 +83,7 @@ Rectangle {
         anchors.fill: parent
         visible: rl.phase === "done" && !app.light
         sources: rl.won.heroes || []
+        sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio)
         fillMode: Image.PreserveAspectCrop
         opacity: rl.phase === "done" && status === Image.Ready ? 0.35 : 0
         Behavior on opacity { NumberAnimation { duration: 600 } }

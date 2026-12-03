@@ -265,6 +265,7 @@ To remove it:
 - **Sync between PCs**: pick a folder Syncthing / Nextcloud / Dropbox already syncs; personal data merges game by game and playtime adds up across PCs.
 - **Health check** (sidebar): Vulkan, Proton runner and versions, store tools, Steam, sign-ins, disk space, the sign-in window and controller support, each with a fix (a download, a sign-in, or the exact command to copy). The sidebar shows "!" when something needs fixing.
 - **When a game closes right away**: Cornerplay reads its log and says why in plain words (no Vulkan, missing Visual C++ or .NET, anti-cheat, missing files, a crash inside Proton, a full drive) with a fix button: Install Visual C++ / .NET (winetricks through umu), Repair files, Try another Proton, Open log, ProtonDB.
+- **A report to paste**: the Proton log's window has Copy a report: one block of text with the game, this PC (system, kernel, desktop session, graphics card and driver, processor, memory), how the game was started, and what its log says (the verdict, the crash, missing libraries, the first errors), ready for a bug report, a forum post or ProtonDB. Home folders and your user name are shortened, secrets in links are removed, and the game's own environment variables are listed by name only, never their values. Nothing is sent anywhere; it goes to the clipboard (`report.py`).
 - **Downloads**: installs, updates, repairs and moves go one at a time ("Queued" on the cover) instead of slowing each other down. The Downloads button (top bar, while anything downloads) lists them with speed and time left: move waiting ones up or down, pause an Epic, GOG or Amazon install or update and resume it later (the store tool carries on where it stopped), or cancel. A speed limit for Epic, GOG and Amazon downloads (the panel or Settings > Library) keeps room for everything else on your internet (`throttle.py`: the tool is frozen for part of every half second, steered by the speed it reports).
 - **Space check before installing**: if the drive would drop under 10% free (Epic says how big a game is; for the others the current free space counts), Cornerplay asks first and suggests big games you haven't played for three months.
 - **Overnight updates** (Settings > Library): Epic, GOG and Amazon updates between two hours you choose, only on mains power and not on a metered connection, while Cornerplay is open.
@@ -303,6 +304,7 @@ glue, `cornerplay/qml` is the interface.
     ./install.sh --dev           # install a launcher that runs this folder in place
     python3 -m cornerplay --demo # run from the folder with the sample library
     python3 -m cornerplay --check  # compile every QML file and report errors (run before a commit)
+    CORNERPLAY_DEBUG=1 python3 -m cornerplay  # prints how far into start-up each step is (stderr)
     cornerplay --fetch-backends  # download legendary, gogdl and nile into ~/.local/share/cornerplay/bin
     ./make-installer.sh          # build dist/cornerplay-<version>.run (the one-file installer)
     python3 tools/shoot.py out wait:500 shot:library key:F11 wait:3000 shot:tv  # screenshots of the demo, off screen

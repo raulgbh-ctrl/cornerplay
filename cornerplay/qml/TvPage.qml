@@ -110,6 +110,7 @@ Rectangle {
     Image {
         anchors.fill: parent
         source: (page.game.heroes || [])[0] || page.game.cover || ""
+        sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: 0.55
@@ -136,6 +137,7 @@ Rectangle {
                 id: logo
                 anchors.fill: parent
                 source: (page.game.logos || [])[0] || ""
+                sourceSize.height: Math.ceil(page.u * 11 * 2)  // twice the slot it fills (the logo's own size when smaller)
                 fillMode: Image.PreserveAspectFit
                 horizontalAlignment: Image.AlignLeft
                 asynchronous: true
@@ -282,7 +284,7 @@ Rectangle {
         color: "black"
         readonly property var cur: page.allShots[page.shot] || ({})
         Image { anchors.fill: parent; anchors.margins: page.height * 0.04; source: parent.cur.full || parent.cur.thumb || ""
-                fillMode: Image.PreserveAspectFit; asynchronous: true }
+                sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio); fillMode: Image.PreserveAspectFit; asynchronous: true }
         Text {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
             text: (page.shot + 1) + " / " + page.allShots.length

@@ -736,6 +736,7 @@ class AioLaunch(QObject):
     # the interface language and not the system's.
     uiLocale = Property(str, lambda self: {"ro": "ro_RO"}.get(statsdata.LANG, "en_GB"), constant=True)
     storesChanged = Signal()
+    nxmState = Signal(bool)  # is Cornerplay the handler for nxm:// links (answer to checkNxm / handleNxmLinks)
     refreshingChanged = Signal()
     themeChanged = Signal()
     settingsChanged = Signal()
@@ -2998,9 +2999,8 @@ class AioLaunch(QObject):
             return lambda: (self.toast.emit(msg), self.loadMods(key, False))
         self._bg(work)
 
-    @Slot(result=bool)
-    def nxmHandled(self):
-        """Is Cornerplay the handler for Nexus Mods' "Mod Manager Download" links?"""
+    @staticmethod
+    def _nxm_handled():
         try:
             out = subprocess.run(["xdg-mime", "query", "default", "x-scheme-handler/nxm"], capture_output=True, text=True, timeout=5)
             return out.stdout.strip() == "cornerplay-nxm.desktop"
@@ -3008,22 +3008,38 @@ class AioLaunch(QObject):
             return False
 
     @Slot()
+    def checkNxm(self):
+        """Is Cornerplay the handler for Nexus Mods' "Mod Manager Download" links? The answer comes
+        as nxmState: asking xdg-mime takes a moment, and the Mods page must not wait for it."""
+        def work():
+            on = self._nxm_handled()
+            return lambda: self.nxmState.emit(on)
+        self._bg(work)
+
+    @Slot()
     def handleNxmLinks(self):
         """Make Cornerplay open nxm:// links: a hidden desktop entry for them, set as the default."""
-        launcher = shutil.which("cornerplay") or os.path.expanduser("~/.local/bin/cornerplay")
-        apps = os.path.expanduser("~/.local/share/applications")
-        os.makedirs(apps, exist_ok=True)
-        with open(os.path.join(apps, "cornerplay-nxm.desktop"), "w") as f:
-            f.write("[Desktop Entry]\nType=Application\nName=Cornerplay (Nexus Mods downloads)\n"
-                    f"Exec={launcher} --nxm %u\nIcon=cornerplay\nNoDisplay=true\nTerminal=false\n"
-                    "MimeType=x-scheme-handler/nxm;\n")
-        try:
-            subprocess.run(["update-desktop-database", apps], capture_output=True, timeout=20)
-            subprocess.run(["xdg-mime", "default", "cornerplay-nxm.desktop", "x-scheme-handler/nxm"], capture_output=True, timeout=10)
-        except (OSError, subprocess.SubprocessError):
-            pass
-        self.toast.emit("Nexus Mods' “Mod Manager Download” buttons now open in Cornerplay")
-        self.storesChanged.emit()
+        def work():
+            launcher = shutil.which("cornerplay") or os.path.expanduser("~/.local/bin/cornerplay")
+            apps = os.path.expanduser("~/.local/share/applications")
+            os.makedirs(apps, exist_ok=True)
+            with open(os.path.join(apps, "cornerplay-nxm.desktop"), "w") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=Cornerplay (Nexus Mods downloads)\n"
+                        f"Exec={launcher} --nxm %u\nIcon=cornerplay\nNoDisplay=true\nTerminal=false\n"
+                        "MimeType=x-scheme-handler/nxm;\n")
+            try:
+                subprocess.run(["update-desktop-database", apps], capture_output=True, timeout=20)
+                subprocess.run(["xdg-mime", "default", "cornerplay-nxm.desktop", "x-scheme-handler/nxm"], capture_output=True, timeout=10)
+            except (OSError, subprocess.SubprocessError):
+                pass
+            on = self._nxm_handled()
+
+            def done():
+                self.toast.emit("Nexus Mods' “Mod Manager Download” buttons now open in Cornerplay")
+                self.nxmState.emit(on)
+                self.storesChanged.emit()
+            return done
+        self._bg(work)
 
     @Slot(str)
     def openNxm(self, url):
@@ -6128,18 +6144,49 @@ class AioLaunch(QObject):
         if launch:
             self._detach(launch, {}, "", "snapshot-tool")
 
+    @staticmethod
+    def _log_tail(path):
+        """The last 6 MB of a log as text (the end is where it went wrong); None without a readable log."""
+        if not path:
+            return None
+        try:
+            with open(path, "rb") as f:
+                f.seek(max(0, os.path.getsize(path) - 6_000_000))
+                return f.read().decode("utf-8", "replace")
+        except OSError:
+            return None
+
+    @Slot(str)
+    def copyReport(self, key):
+        """A problem report for the game (report.py: this PC, how it started, what its Proton log
+        says; paths shortened, no secrets) on the clipboard, to paste into a bug report or ProtonDB.
+        Asking the PC (vulkaninfo, lspci) takes a moment, so it is made on a worker."""
+        g = self.model.find(key)
+        if not g:
+            return
+        path = self.protonLog(key)
+        game = {"title": g.title, "key": g.key, "store": g.store}
+        options = dict(self._options_for(g))
+
+        def work():
+            from . import logreader, report
+            text = self._log_tail(path)
+            log = logreader.read(text) if text is not None else {}
+            body = report.build(game, log, options, report.system_info(), __version__)
+
+            def done():
+                QGuiApplication.clipboard().setText(body)
+                self.toast.emit("Report copied: paste it where you ask for help")
+            return done
+        self._bg(work)
+
     @Slot(str, result="QVariantMap")
     def readProtonLog(self, key):
         """The newest Proton log, read (logreader.py): crash, missing libraries, first errors, fix."""
         from . import logreader, toastsi18n
         path = self.protonLog(key)
-        if not path:
-            return {}
-        try:
-            with open(path, "rb") as f:
-                f.seek(max(0, os.path.getsize(path) - 6_000_000))  # the end is where it went wrong
-                text = f.read().decode("utf-8", "replace")
-        except OSError:
+        text = self._log_tail(path)
+        if text is None:
             return {}
         r = logreader.read(text)
         ex = r.pop("explain") or {}
