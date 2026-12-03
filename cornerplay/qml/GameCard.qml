@@ -40,6 +40,7 @@ Item {
     property int gap: 8   // around the cover (Settings > Appearance > Density)
     property bool dim: true
     property var sheet: null  // animated cover art (SteamGridDB) as small frames on one picture: {src, cols, n, w, h, fps}
+    property int animTick: 0  // the window's one animation clock (12 a second); held still, the cover does not move
     property string trailer: ""   // a trailer to play inside the cover (the main window sets it while pointed at)
     signal opened()
     signal activated()
@@ -339,7 +340,10 @@ Item {
                 readonly property real k: card.sheet ? Math.max(width / card.sheet.w, height / card.sheet.h) : 1
                 readonly property real fw: card.sheet ? card.sheet.w * k : 0
                 readonly property real fh: card.sheet ? card.sheet.h * k : 0
-                property int frame: 0
+                readonly property int rows: Math.ceil(count / cols)
+                // One clock for every cover (Main.qml's animTick): they all step in the same frame, so the
+                // window draws 12 times a second however many move.
+                readonly property int frame: card.sheet ? Math.floor(card.animTick * card.sheet.fps / 12) % count : 0
                 opacity: sheetImg.status === Image.Ready ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 220 } }
                 Image {
@@ -348,16 +352,13 @@ Item {
                     asynchronous: true
                     cache: false
                     smooth: true
-                    width: sourceSize.width * animCover.k
-                    height: sourceSize.height * animCover.k
+                    // Loaded at the size it is drawn (never larger than it is): less video memory.
+                    sourceSize.width: card.sheet ? Math.min(card.sheet.cols * card.sheet.w,
+                                                            Math.ceil(animCover.cols * animCover.fw * Screen.devicePixelRatio)) : 0
+                    width: animCover.cols * animCover.fw
+                    height: animCover.rows * animCover.fh
                     x: (animCover.width - animCover.fw) / 2 - (animCover.frame % animCover.cols) * animCover.fw
                     y: (animCover.height - animCover.fh) / 2 - Math.floor(animCover.frame / animCover.cols) * animCover.fh
-                }
-                Timer {
-                    interval: card.sheet ? 1000 / card.sheet.fps : 100
-                    repeat: true
-                    running: animCover.visible && sheetImg.status === Image.Ready
-                    onTriggered: animCover.frame = (animCover.frame + 1) % animCover.count
                 }
             }
 

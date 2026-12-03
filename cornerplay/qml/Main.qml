@@ -2176,6 +2176,9 @@ ApplicationWindow {
                         trailer: win.trailerKey === key ? win.trailerUrl : ""
                         sheet: win.animOk ? (win.animSheets[key] || null) : null
                         readonly property bool wantsAnim: win.animOk
+                        // Only covers inside the view move; those made ready above and below it stay still.
+                        readonly property bool onScreen: y + height > grid.contentY && y < grid.contentY + grid.height
+                        animTick: onScreen && sheet ? win.animTick : 0
                         onWantsAnimChanged: if (wantsAnim) win.askAnim(key)
                         onHoveredChanged: {
                             grid.hoverIndex = hovered ? index : (grid.hoverIndex === index ? -1 : grid.hoverIndex)
@@ -10026,6 +10029,14 @@ ApplicationWindow {
     // moves, only while Cornerplay is in front and motion is not reduced. A cover asks for its art
     // when it is made; the art comes as a sheet of frames (app.animatedArt), false when there is none.
     property var animSheets: ({})
+    property int animCount: 0  // covers with a sheet: the clock runs only when there is one
+    property int animTick: 0
+    Timer {
+        interval: 83  // 12 frames a second, as covers.SHEET_FPS
+        repeat: true
+        running: win.animOk && win.animCount > 0 && grid.visible && !detail.visible
+        onTriggered: win.animTick++
+    }
     readonly property bool animOk: !!app.settingsMap.desk_animated && !app.still && !win.tv && win.active
     function askAnim(key) {
         if (!key || animSheets[key] !== undefined) return
@@ -10036,6 +10047,7 @@ ApplicationWindow {
     // A cover with animated art plays that instead of its trailer (which took over before the art
     // had loaded, so it was never seen).
     function putAnim(key, sheet) {
+        if (sheet && !animSheets[key]) animCount++
         const m = Object.assign({}, animSheets); m[key] = sheet; animSheets = m
         if (sheet && trailerKey === key) { trailerKey = ""; trailerUrl = "" }
     }
