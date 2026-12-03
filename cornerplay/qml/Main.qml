@@ -843,6 +843,14 @@ ApplicationWindow {
                     }
                     HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: nav.picked() }
+                    // Screen readers: a button (checked for the page being shown); it is named even
+                    // when the narrow rail hides its text.
+                    Accessible.role: Accessible.Button
+                    Accessible.name: nav.label + (nav.count !== "" && nav.count !== "0" ? ", " + nav.count : "")
+                    Accessible.checkable: true
+                    Accessible.checked: nav.active
+                    Accessible.focusable: true
+                    Accessible.onPressAction: nav.picked()
                     ToolTip.visible: win.rail && navHover.hovered
                     ToolTip.text: nav.label + (nav.count !== "" && nav.count !== "0" ? "  \u00B7  " + nav.count : "")
                     ToolTip.delay: 250
@@ -989,6 +997,11 @@ ApplicationWindow {
                     property bool alert: false
                     property bool on: false
                     signal picked()
+                    // Screen readers: a button named by its tooltip.
+                    Accessible.role: Accessible.Button
+                    Accessible.name: tip !== "" ? tip : icon.replace(/-/g, " ")
+                    Accessible.focusable: true
+                    Accessible.onPressAction: picked()
                     implicitWidth: 28; implicitHeight: 32; radius: 9
                     Layout.alignment: Qt.AlignHCenter
                     color: on ? theme.primaryContainer : tiHover.hovered ? theme.surfaceContainerHigh : "transparent"
@@ -3227,6 +3240,10 @@ ApplicationWindow {
                     property bool link: false
                     property bool wrap: false
                     signal picked()
+                    // Screen readers: a label and its value; a link can be pressed.
+                    Accessible.role: link ? Accessible.Link : Accessible.StaticText
+                    Accessible.name: label + ": " + value
+                    Accessible.onPressAction: if (link) picked()
                     Layout.fillWidth: true
                     spacing: 2
                     Text { text: label; color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.4 }
@@ -4911,6 +4928,13 @@ ApplicationWindow {
                     property string label
                     property bool on: false
                     signal picked()
+                    // Screen readers: one choice of several, the chosen one checked.
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: label
+                    Accessible.checkable: true
+                    Accessible.checked: on
+                    Accessible.focusable: true
+                    Accessible.onPressAction: picked()
                     height: 32; radius: 16
                     width: chText.implicitWidth + 28
                     color: on ? theme.primary : chHover.hovered ? theme.surfaceContainerHigh : "transparent"
@@ -7285,6 +7309,11 @@ ApplicationWindow {
         id: rb
         property string icon
         signal tapped()
+        // Screen readers: a button, named by its icon unless the place that uses it says better (Accessible.name).
+        Accessible.role: Accessible.Button
+        Accessible.name: icon.replace(/-/g, " ")
+        Accessible.focusable: true
+        Accessible.onPressAction: tapped()
         width: 48; height: 48; radius: 24
         color: rbHover.hovered ? Qt.alpha("white", 0.22) : Qt.alpha("white", 0.12)
         Icon { anchors.centerIn: parent; name: rb.icon; size: 22; color: "white" }
@@ -7300,6 +7329,11 @@ ApplicationWindow {
         property string text
         property bool danger: false
         signal picked()
+        // Screen readers: a menu entry.
+        Accessible.role: Accessible.MenuItem
+        Accessible.name: text
+        Accessible.focusable: true
+        Accessible.onPressAction: picked()
         width: parent ? parent.width : 220; height: 38; radius: 8
         color: mrHover.hovered ? (mr.danger ? Qt.alpha(app.theme.error, 0.16) : app.theme.surfaceContainerHighest) : "transparent"
         Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: mr.icon; size: 16; color: mr.danger ? app.theme.error : app.theme.onSurfaceVariant }
@@ -7317,6 +7351,9 @@ ApplicationWindow {
         property int badge: 0
         property bool on: false
         signal picked()
+        Accessible.role: Accessible.Button
+        Accessible.focusable: true
+        Accessible.onPressAction: picked()
         implicitWidth: tb.label ? tbRow.implicitWidth + 24 : Math.max(38, tbRow.implicitWidth + 22); implicitHeight: 38; radius: 10
         ToolTip.visible: tb.tip !== "" && tbHover.hovered
         ToolTip.text: tb.tip
@@ -7343,6 +7380,13 @@ ApplicationWindow {
         property string icon: ""
         property bool on: false
         signal picked()
+        // Screen readers: a toggle button, pressed while on.
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.checkable: true
+        Accessible.checked: on
+        Accessible.focusable: true
+        Accessible.onPressAction: picked()
         height: 30; radius: 15
         width: c2row.implicitWidth + 24
         color: on ? app.theme.primaryContainer : c2Hover.hovered ? app.theme.surfaceContainerHigh : "transparent"
@@ -7389,6 +7433,11 @@ ApplicationWindow {
         property string extra: ""
         property string folded: ""  // shown next to the title while the section is folded away ("4 games")
         signal extraPicked()
+        // Screen readers: the heading folds and unfolds its section (pressed).
+        Accessible.role: Accessible.Button
+        Accessible.name: title
+        Accessible.focusable: true
+        Accessible.onPressAction: win.toggleHome(sid)
         width: parent ? parent.width : 0
         spacing: 8
         Icon { visible: sh.icon !== ""; name: sh.icon; size: 15; color: app.theme.primary }
@@ -10000,11 +10049,11 @@ ApplicationWindow {
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
             }
-            Round { anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; icon: "play"; rotation: 180; visible: viewer.shots.length > 1; onTapped: viewer.step(-1) }
-            Round { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; icon: "play"; visible: viewer.shots.length > 1; onTapped: viewer.step(1) }
-            Round { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 14; icon: "x"; onTapped: viewer.close() }
+            Round { anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; icon: "play"; rotation: 180; Accessible.name: qsTr("Previous screenshot"); visible: viewer.shots.length > 1; onTapped: viewer.step(-1) }
+            Round { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; icon: "play"; Accessible.name: qsTr("Next screenshot"); visible: viewer.shots.length > 1; onTapped: viewer.step(1) }
+            Round { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 14; icon: "x"; Accessible.name: qsTr("Close"); onTapped: viewer.close() }
             Round { anchors.right: parent.right; anchors.top: parent.top; anchors.topMargin: 14; anchors.rightMargin: 70
-                    visible: !!parent.shot.path; icon: "folder-open"; onTapped: app.showInFolder(parent.shot.path) }
+                    visible: !!parent.shot.path; icon: "folder-open"; Accessible.name: qsTr("Show in folder"); onTapped: app.showInFolder(parent.shot.path) }
             Text {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 26 }
                 text: (viewer.at + 1) + " / " + viewer.shots.length

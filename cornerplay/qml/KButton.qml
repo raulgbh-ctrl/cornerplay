@@ -15,6 +15,8 @@ Button {
     rightPadding: iconName && !text ? 11 : 18
     font.pixelSize: 13
     font.weight: Font.DemiBold
+    // Screen readers: the text, or for an icon-only button the icon's name ("external-link" reads "external link").
+    Accessible.name: b.text !== "" ? b.text : b.iconName.replace(/-/g, " ")
     readonly property color fg: !b.enabled ? b.theme.outline : b.primary ? b.theme.onPrimary
                                 : b.danger ? b.theme.error : b.ink.a > 0 ? b.ink : b.accent ? b.theme.primary : b.theme.onSurface
     contentItem: Item {

@@ -14,6 +14,7 @@ TextField {
     selectionColor: theme.primaryContainer
     selectedTextColor: theme.onPrimaryContainer
     selectByMouse: true
+    Accessible.name: f.placeholderText   // a field is named by what it asks for
     background: Rectangle {
         radius: f.pill ? height / 2 : 10
         color: f.pill ? Qt.alpha(f.theme.surfaceContainerHigh, 0.75) : f.theme.surfaceContainerHigh

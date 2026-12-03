@@ -656,4 +656,17 @@ Item {
         acceptedButtons: Qt.RightButton
         onTapped: (eventPoint, button) => card.menuRequested(eventPoint.position)
     }
+    // Screen readers: one list item per cover, named by the game and described by its state;
+    // "press" opens the game's page, as a click does.
+    Accessible.role: Accessible.ListItem
+    Accessible.name: card.title
+    Accessible.description: [card.storeName,
+                             card.job !== "" ? (card.progress >= 0 ? qsTr("%1% done").replace("%1", Math.floor(card.progress)) : qsTr("Starting…"))
+                                             : card.installed ? qsTr("Installed") : qsTr("Not installed"),
+                             card.update ? qsTr("Update available") : "",
+                             card.isNew ? qsTr("New") : "",
+                             card.favourite ? qsTr("Favourite") : ""].filter(s => s !== "").join(", ")
+    Accessible.selected: card.current
+    Accessible.focusable: true
+    Accessible.onPressAction: if (card.interactive) card.opened()
 }
