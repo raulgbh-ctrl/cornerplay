@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.31.1 (2026-12-03)
+
 **Better**
 - Slate's accent follows your wallpaper with a quieter colour: on Ryoku it takes the palette's third colour instead of its pastel main one, so a reddish wallpaper no longer turns everything pink.
 - Slate covers no longer have the coloured store strip along the bottom.
