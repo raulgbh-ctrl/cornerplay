@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.30.0 (2026-12-03)
+
 **New**
 - **Save look / Load look** (Settings > Appearance > Theme pack): your whole look in one file (theme, colours, corners, fonts, spacing, skins, the look switches, the sidebar's order), to keep or give to someone. Undo puts back how it was before a load.
 - **A to Z down the side of a big library** (over 60 games, sorted by name): only the letters you have games for, the one you are at lit; a click scrolls there.
