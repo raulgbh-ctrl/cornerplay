@@ -58,6 +58,32 @@ def make(folder=None, label=""):
     return str(path)
 
 
+# Before every update of Cornerplay itself: a backup in DATA_DIR/backups, the last KEEP kept.
+UPDATE_DIR = DATA_DIR / "backups"
+KEEP = 5
+
+
+def _update_backups(folder):
+    # "-before-<version>" only: restore()'s own "-before-restore" copies are not counted or pruned
+    return sorted(Path(folder).glob("Cornerplay-backup-*-before-[0-9]*.zip"), key=os.path.getmtime)
+
+
+def before_update(version, folder=None):
+    """Back up before updating to version; keep the last KEEP. Returns the new backup's path."""
+    folder = Path(folder or UPDATE_DIR)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = make(folder, f"-before-{version}")
+    for old in _update_backups(folder)[:-KEEP]:
+        old.unlink(missing_ok=True)
+    return path
+
+
+def last_update_backup(folder=None):
+    """The newest before-update backup, or "" when there is none."""
+    found = _update_backups(folder or UPDATE_DIR)
+    return str(found[-1]) if found else ""
+
+
 def restore(path):
     """Put a backup's files back. What is there now is saved beside it first (…-before-restore.zip)."""
     path = Path(path)
