@@ -1506,6 +1506,11 @@ ApplicationWindow {
                     // available: room is kept for it (steady, so the covers never reflow while scrolling);
                     // shown only once the covers fill the view (Home's banner and rows scroll above them)
                     readonly property bool available: grid.visible && library.sortMode === "name" && grid.count > win.azMin && !library.search && letters.length > 2
+                    // The lane the covers leave it, set a moment after available: reading grid.count can build
+                    // covers on the spot, their width reads the lane, and a lane read straight from
+                    // available looped ("Binding loop detected for property available").
+                    property bool room: false
+                    onAvailableChanged: Qt.callLater(() => { azStrip.room = azStrip.available })
                     property bool inGames: false
                     visible: available
                     opacity: inGames ? 1 : 0
@@ -1535,7 +1540,7 @@ ApplicationWindow {
                     Timer { id: azScan; interval: 300; onTriggered: azStrip.scan() }
                     Connections { target: library; function onFilterChanged() { azScan.restart() } }
                     Connections { target: grid; function onCountChanged() { azScan.restart() } function onContentYChanged() { azStrip.follow() } }
-                    Component.onCompleted: azScan.restart()
+                    Component.onCompleted: { azScan.restart(); room = available }
                     Repeater {
                         model: azStrip.letters
                         Text {
@@ -1568,7 +1573,7 @@ ApplicationWindow {
                     clip: true
                     focus: true
                     model: library
-                    readonly property real azRoom: azStrip.available ? 24 : 0  // the A to Z strip's lane, inside the grid
+                    readonly property real azRoom: azStrip.room ? 24 : 0  // the A to Z strip's lane, inside the grid
                     readonly property int columns: Math.max(2,
                                                             Math.floor((width - azRoom) / (app.settingsMap.card_size * (cardStyle === "logo" ? 1.8 : 1))))
                     property int hoverIndex: -1
@@ -10030,12 +10035,18 @@ ApplicationWindow {
         onTriggered: {
             if (!win.hoverKey || win.popupOpen) return
             const d = app.animatedArt(win.hoverKey)   // {} until looked up; animatedArtReady follows
-            if (d.grid) { win.animKey = win.hoverKey; win.animUrl = d.grid }
+            if (d.grid) win.showAnim(win.hoverKey, d.grid)
         }
     }
     Connections {
         target: app
-        function onAnimatedArtReady(key, d) { if (key === win.hoverKey && win.animOk && d.grid) { win.animKey = key; win.animUrl = d.grid } }
+        function onAnimatedArtReady(key, d) { if (key === win.hoverKey && win.animOk && d.grid) win.showAnim(key, d.grid) }
+    }
+    // A cover with animated art plays that instead of its trailer: the trailer used to take over after
+    // a second, before the animated art had loaded, so it was never seen.
+    function showAnim(key, url) {
+        animKey = key; animUrl = url
+        if (trailerKey === key) { trailerKey = ""; trailerUrl = "" }
     }
     // Only while Cornerplay is the window in front: a trailer left playing behind other windows
     // costs a tenth of a CPU core and its video memory for nothing.
@@ -10048,7 +10059,7 @@ ApplicationWindow {
         id: trailerWait
         interval: 1200
         onTriggered: {
-            if (!win.hoverKey || grid.hoverIndex < 0 || win.popupOpen) return
+            if (!win.hoverKey || grid.hoverIndex < 0 || win.popupOpen || win.animKey === win.hoverKey) return
             const d = app.gameDetails(win.hoverKey)   // {} until fetched; detailsReady follows
             if (d.trailer) { win.trailerKey = win.hoverKey; win.trailerUrl = d.trailerSmall || d.trailer }
         }
@@ -10056,7 +10067,7 @@ ApplicationWindow {
     Connections {
         target: app
         function onDetailsReady(key, d) {
-            if (key === win.hoverKey && grid.hoverIndex >= 0 && !trailerWait.running && win.trailersOk && d.trailer) {
+            if (key === win.hoverKey && grid.hoverIndex >= 0 && !trailerWait.running && win.trailersOk && d.trailer && win.animKey !== key) {
                 win.trailerKey = key; win.trailerUrl = d.trailerSmall || d.trailer
             }
         }

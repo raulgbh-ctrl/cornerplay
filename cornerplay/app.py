@@ -13,6 +13,7 @@ from PySide6.QtCore import (QAbstractListModel, QDate, QLocale, QByteArray, QFil
                             QProcess, QProcessEnvironment, QSortFilterProxyModel, Qt, QTimer, QUrl,
                             Property, Signal, Slot)
 from PySide6.QtGui import QDesktopServices, QGuiApplication
+from PySide6.QtQml import QJSValue
 
 import shlex
 
@@ -8748,6 +8749,8 @@ class AioLaunch(QObject):
         if key not in DEFAULTS:
             return
         kind = type(DEFAULTS[key])
+        if isinstance(value, QJSValue):  # a JS array or object from QML: list() of it fails, and the pick was lost
+            value = value.toVariant()
         try:
             value = kind(round(value)) if kind is int else kind(value)
         except (TypeError, ValueError):

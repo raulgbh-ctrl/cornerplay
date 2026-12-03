@@ -52,7 +52,7 @@ Item {
     readonly property bool hovered: hover.hovered
     readonly property point hoverAt: hover.point.scenePosition  // where the pointer is (TV: did it really move?)
     readonly property bool lit: hover.hovered || current
-    // The Slate skin (Settings > Appearance): an accent outline instead of the glow, store tiles and a store strip.
+    // The Slate skin (Settings > Appearance): an accent outline instead of the glow, and store tiles.
     readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate"
     readonly property color storeTile: (app.storesInfo.find(s => s.id === card.store) || {}).tile || "#5f646b"
     property real focusScale: 1.03
@@ -447,13 +447,6 @@ Item {
 
         Rectangle { id: mask; anchors.fill: parent; radius: frame.radius; layer.enabled: true; visible: false }
 
-        // Slate: a thin strip of the store's colour along the bottom, so the store reads at a glance.
-        Rectangle {
-            visible: card.slate && card.store !== ""
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: frame.radius; rightMargin: frame.radius }
-            height: 3; radius: 1.5
-            color: card.storeTile
-        }
         // Slate: the cover under the pointer gets a crisp accent outline (no glow).
         Rectangle {
             visible: card.slate && card.lit

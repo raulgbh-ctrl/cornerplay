@@ -1,5 +1,5 @@
-"""Drive the demo window (off screen) and print what it shows, as JSON: the A to Z strip and the
-Slate look. tests/test_ui_probe.py runs it.
+"""Drive the demo window (off screen) and print what it shows, as JSON: the A to Z strip, the
+Slate look and the Sidebar setting. tests/test_ui_probe.py runs it.
 
     QT_QPA_PLATFORM=offscreen python3 tools/ui_probe.py
 """
@@ -71,6 +71,12 @@ def step4():
     win = window()
     out["slate"] = win.property("slate")
     out["rail"] = win.property("rail")
+    # Settings > Appearance > Sidebar: the eye and the arrows send JS arrays, which must be saved
+    from cornerplay.config import settings
+    QMetaObject.invokeMethod(win, "toggleSide", Q_ARG("QVariant", "installed"))
+    out["hidden"] = settings.get("sidebar_hidden")
+    QMetaObject.invokeMethod(win, "moveStore", Q_ARG("QVariant", "gog"), Q_ARG("QVariant", -1))
+    out["order"] = (settings.get("sidebar_order") or [])[:3]
     print(json.dumps(out))
     QApplication.instance().quit()
 

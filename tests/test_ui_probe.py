@@ -21,3 +21,5 @@ def test_a_to_z_strip_and_slate_in_the_window(tmp_path):
     assert out["after_jump"] == "H" and out["jumped_title"].startswith("H"), out
     assert out["hidden_small"], "a small library has no strip"
     assert out["slate"] and out["rail"], "Slate: the icon rail"
+    assert out["hidden"] == ["installed"], "Sidebar: the eye hides the entry, and it is saved"
+    assert out["order"] and out["order"].index("gog") < out["order"].index("epic"), "Sidebar: the arrow moves the store up"

@@ -216,11 +216,13 @@ def follows_wallpaper():
 
 
 def wallpaper_accent():
-    """(accent, extra) from the wallpaper: Ryoku's palette when there is one, else picked from the
-    wallpaper itself; (None, {}) when neither is there."""
+    """(accent, extra) from the wallpaper: Ryoku's palette when there is one (its tertiary colour,
+    which sits quieter on Slate's near-black than the pastel primary), else picked from the wallpaper
+    itself; (None, {}) when neither is there."""
     ryoku = read_json(RYOKU_PALETTE) or {}
-    if valid(ryoku.get("primary") or ""):
-        return ryoku["primary"], {}
+    for role in ("tertiary", "primary"):
+        if valid(ryoku.get(role) or ""):
+            return ryoku[role], {}
     wall = from_wallpaper()
     if wall and valid(wall.get("primary") or ""):
         return wall["primary"], {k: wall[k] for k in ("wallpaper", "wallpaperSource") if k in wall}

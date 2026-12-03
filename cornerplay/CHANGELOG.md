@@ -5,6 +5,15 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Better**
+- Slate's accent follows your wallpaper with a quieter colour: on Ryoku it takes the palette's third colour instead of its pastel main one, so a reddish wallpaper no longer turns everything pink.
+- Slate covers no longer have the coloured store strip along the bottom.
+
+**Fixed**
+- Animated covers never showed when the game also had a trailer: the trailer took over after a second, before the animated art had loaded. A cover with animated art now plays that, and the trailer is left for games without it.
+- Settings > Appearance > Sidebar: the eye and the arrows saved nothing, so hiding or moving a store did not stick.
+- A warning loop in the A to Z strip ("Binding loop detected") when the library changed.
+
 ## 0.31.0 (2026-12-03)
 
 **New**
