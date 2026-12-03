@@ -359,6 +359,7 @@ ApplicationWindow {
     // A narrow window folds the sidebar into a rail of icons (names show as tooltips).
     // The Slate skin always uses the narrow icon rail (labels are tooltips).
     readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate" && !tv
+    property int azMin: 60  // the A to Z strip shows from this many games (tests lower it)
     readonly property bool rail: width < 1080 || slate
 
     // TV mode is built the first time it is opened (it costs ~45 ms at start otherwise), then kept.
@@ -1500,10 +1501,11 @@ ApplicationWindow {
                 // only letters that have games, the one you are at lit, a click scrolls there.
                 Column {
                     id: azStrip
+                    objectName: "azStrip"
                     z: 5
                     // available: room is kept for it (steady, so the covers never reflow while scrolling);
                     // shown only once the covers fill the view (Home's banner and rows scroll above them)
-                    readonly property bool available: grid.visible && library.sortMode === "name" && grid.count > 60 && !library.search && letters.length > 2
+                    readonly property bool available: grid.visible && library.sortMode === "name" && grid.count > win.azMin && !library.search && letters.length > 2
                     property bool inGames: false
                     visible: available
                     opacity: inGames ? 1 : 0
@@ -2166,6 +2168,7 @@ ApplicationWindow {
                         interactive: win.cardsLive
                         current: GridView.isCurrentItem && grid.activeFocus && grid.keyed && grid.hoverIndex < 0
                         trailer: win.trailerKey === key ? win.trailerUrl : ""
+                        animated: win.animKey === key ? win.animUrl : ""
                         onHoveredChanged: {
                             grid.hoverIndex = hovered ? index : (grid.hoverIndex === index ? -1 : grid.hoverIndex)
                             if (hovered) { win.hoverKey = key; win.hoverAccent = app.gameColour(key); previewTimer.restart() }
@@ -2669,6 +2672,47 @@ ApplicationWindow {
                       onClicked: { newerSave.close(); app.useSharedSave(newerSave.key, newerSave.info.path) } }
             KButton { theme: win.theme; Layout.fillWidth: true; iconName: "play"; text: qsTr("Keep this PC's save and play")
                       onClicked: { newerSave.close(); app.keepLocalSave(newerSave.key) } }
+        }
+    }
+
+    // What's new: once, after Cornerplay updated itself (cornerplay/CHANGELOG.md, whatsnew.py).
+    KDialog {
+        id: whatsNewBox
+        objectName: "whatsNewBox"
+        theme: win.theme
+        heading: notes.length ? qsTr("What's new in Cornerplay %1").arg(notes[0].version) : ""
+        headingIcon: "sparkles"
+        width: Math.min(win.width - 60, 620)
+        property var notes: []
+        property bool checked: false
+        function check() {
+            if (checked) return
+            checked = true
+            notes = app.whatsNew()
+            if (notes.length) open()
+        }
+        onClosed: if (notes.length) app.whatsNewSeen()  // however it is closed: shown once
+        Connections { target: splash; function onVisibleChanged() { if (!splash.visible && !win.tv) whatsNewBox.check() } }
+        contentItem: ColumnLayout {
+            spacing: 14
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(notesText.implicitHeight, win.height * 0.6)
+                contentWidth: availableWidth
+                clip: true
+                Text {
+                    id: notesText
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.MarkdownText
+                    color: theme.onSurface; font.pixelSize: 14
+                    linkColor: theme.primary
+                    // the newest first; older versions (an update that skipped some) under their number
+                    text: whatsNewBox.notes.map((n, i) => (i ? "### " + n.version + "\n\n" : "") + n.notes).join("\n\n")
+                    onLinkActivated: link => Qt.openUrlExternally(link)
+                }
+            }
+            KButton { theme: win.theme; primary: true; Layout.fillWidth: true; text: qsTr("Got it"); onClicked: whatsNewBox.close() }
         }
     }
 
@@ -3247,7 +3291,7 @@ ApplicationWindow {
             }
             Rectangle {  // Back to the library (Esc too)
                 anchors { left: parent.left; top: parent.top; margins: 18 }
-                width: backRow.implicitWidth + 28; height: 36; radius: 18
+                width: backRow.implicitWidth + 28; height: 36; radius: win.slate ? 6 : 18
                 color: closeHover.hovered ? Qt.alpha("black", 0.7) : Qt.alpha("black", 0.45)
                 Row { id: backRow; anchors.centerIn: parent; spacing: 6
                       Icon { anchors.verticalCenter: parent.verticalCenter; name: "arrow-left"; size: 16; color: "white" }
@@ -3268,7 +3312,7 @@ ApplicationWindow {
                 visible: opacity > 0
                 opacity: shown ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 180 } }
-                radius: 16
+                radius: win.slate ? 8 : 16
                 color: Qt.alpha(theme.surfaceContainerHigh, 0.94)
                 border.width: 1; border.color: Qt.alpha(detail.accent || theme.primary, 0.3)
                 RowLayout {
@@ -3288,7 +3332,7 @@ ApplicationWindow {
                         Rectangle {
                             id: tabPill
                             required property var modelData
-                            height: 32; radius: 16; width: tabText.implicitWidth + 24
+                            height: 32; radius: win.slate ? 6 : 16; width: tabText.implicitWidth + 24
                             color: tabHov.hovered ? Qt.alpha(theme.onSurface, 0.1) : "transparent"
                             Text { id: tabText; anchors.centerIn: parent; text: tabPill.modelData.t; color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold }
                             HoverHandler { id: tabHov; cursorShape: Qt.PointingHandCursor }
@@ -3587,7 +3631,7 @@ ApplicationWindow {
                             width: 240
                             padding: 6
                             onClosed: confirmRemove.armed = false
-                            background: Rectangle { radius: 12; color: theme.surfaceContainerHigh; border.width: 1; border.color: theme.outlineVariant }
+                            background: Rectangle { radius: win.slate ? 8 : 12; color: theme.surfaceContainerHigh; border.width: 1; border.color: theme.outlineVariant }
                             contentItem: Column {
                                 spacing: 2
                                 MenuRow { icon: "bookmark"; text: (win.selected.collections || []).length ? qsTr("Collections · ") + win.selected.collections.length : qsTr("Add to a collection")
@@ -3668,7 +3712,7 @@ ApplicationWindow {
                         model: detail.info.genres || []
                         Rectangle {
                             required property string modelData
-                            height: 24; radius: 12
+                            height: 24; radius: win.slate ? 6 : 12
                             width: genreText.implicitWidth + 20
                             color: "transparent"
                             border.width: 1
@@ -3773,7 +3817,7 @@ ApplicationWindow {
                         width: 176; height: 99
                         RoundedArt {
                             anchors.fill: parent
-                            radius: 10
+                            radius: win.slate ? 6 : 10
                             Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
                             Image {
                                 anchors.fill: parent
@@ -3817,7 +3861,7 @@ ApplicationWindow {
                         Behavior on scale { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         RoundedArt {
                         anchors.fill: parent
-                        radius: 10
+                        radius: win.slate ? 6 : 10
                         Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
                         Image {
                             anchors.fill: parent
@@ -3881,7 +3925,7 @@ ApplicationWindow {
             visible: (detail.known.fixes || []).length > 0
             Layout.fillWidth: true
             implicitHeight: knownCol.implicitHeight + 32
-            radius: 16
+            radius: win.slate ? 8 : 16
             color: theme.surfaceContainerHigh
             ColumnLayout {
                 id: knownCol
@@ -3903,7 +3947,7 @@ ApplicationWindow {
                         spacing: 10
                         Rectangle {
                             visible: modelData.linux
-                            implicitWidth: lxText.implicitWidth + 12; implicitHeight: 20; radius: 10
+                            implicitWidth: lxText.implicitWidth + 12; implicitHeight: 20; radius: win.slate ? 4 : 10
                             color: theme.primaryContainer
                             Text { id: lxText; anchors.centerIn: parent; text: "Linux"; color: theme.onPrimaryContainer; font.pixelSize: 10; font.weight: Font.DemiBold }
                         }
@@ -3933,7 +3977,7 @@ ApplicationWindow {
             visible: !!detail.fit.level && (detail.fit.level !== "unknown" || (detail.fit.linux || []).length > 0 || (detail.fit.tweaks || []).length > 0 || !!detail.fit.denuvo || (detail.fit.peers || []).length > 0 || !!detail.fit.acRuntime)
             Layout.fillWidth: true
             implicitHeight: fitCol.implicitHeight + 32
-            radius: 16
+            radius: win.slate ? 8 : 16
             readonly property color tone: ({ great: "#7bd88f", ok: "#7bd88f", borderline: "#ffcc66", low: "#ff7a6b", no: "#ff7a6b" })[detail.fit.level] || theme.outline
             color: Qt.alpha(tone, 0.08)
             border.width: 1; border.color: Qt.alpha(tone, 0.35)
@@ -3970,7 +4014,7 @@ ApplicationWindow {
                                                                  || modelData.apply.gamemode || modelData.apply.mangohud)
                         Layout.fillWidth: true
                         implicitHeight: peerCol.implicitHeight + 20
-                        radius: 12
+                        radius: win.slate ? 8 : 12
                         color: Qt.alpha(theme.onSurface, 0.05)
                         ColumnLayout {
                             id: peerCol
@@ -4086,7 +4130,7 @@ ApplicationWindow {
                         Rectangle {
                             id: tw
                             required property var modelData
-                            height: 32; radius: 16
+                            height: 32; radius: win.slate ? 6 : 16
                             width: twRow.implicitWidth + 24
                             color: modelData.on ? Qt.alpha(theme.primary, 0.2) : twHover.hovered ? theme.surfaceContainerHighest : theme.surfaceContainerHigh
                             border.width: modelData.suggested && !modelData.on ? 1 : 0; border.color: Qt.alpha(theme.primary, 0.5)
@@ -4127,7 +4171,7 @@ ApplicationWindow {
                     Rectangle {
                         required property var modelData
                         readonly property real peak: Math.max(...(detail.plays.recent || [{ minutes: 1 }]).map(r => r.minutes))
-                        width: 132; height: 64; radius: 12
+                        width: 132; height: 64; radius: win.slate ? 8 : 12
                         color: theme.surfaceContainerHigh
                         Column {
                             x: 12; y: 10; spacing: 2
@@ -4156,7 +4200,7 @@ ApplicationWindow {
             visible: proton
             Layout.fillWidth: true
             implicitHeight: abCol.implicitHeight + 28
-            radius: 14
+            radius: win.slate ? 8 : 14
             color: theme.surfaceContainerHigh
             ColumnLayout {
                 id: abCol
@@ -7694,7 +7738,7 @@ ApplicationWindow {
         property string dot: ""
         property bool accent: false
         height: 28
-        radius: 14
+        radius: win.slate ? 6 : 14
         width: pillRow.implicitWidth + 24
         color: accent ? Qt.alpha(theme.primary, 0.18) : Qt.alpha(theme.surfaceContainerHighest, 0.9)
         border.width: accent ? 1 : 0
@@ -8264,6 +8308,7 @@ ApplicationWindow {
                             }
                             Toggle { visible: app.settingsMap.theme_mode === "ryoku"; label: qsTr("Show the wallpaper behind Cornerplay (blurred)"); settingKey: "wallpaper_backdrop" }
                             Toggle { label: qsTr("Play a game's trailer inside its cover while pointed at"); settingKey: "hover_trailers" }
+                            Toggle { label: qsTr("Animated covers: a cover pointed at moves, when SteamGridDB has animated art for it (needs its key, under Advanced)"); settingKey: "desk_animated" }
                             Toggle { label: qsTr("Warmer colours in the evening and at night"); settingKey: "evening_warmth" }
                             Toggle { label: qsTr("TV mode: covers reflected on the shelf"); settingKey: "tv_reflection" }
                             Toggle { label: qsTr("A card with the game's details when the pointer rests on a cover"); settingKey: "hover_preview" }
@@ -8804,6 +8849,16 @@ ApplicationWindow {
                                     spacing: 8
                                     KButton { theme: win.theme; text: qsTr("Save a backup…"); iconName: "download"; onClicked: backupDest.open() }
                                     KButton { theme: win.theme; text: qsTr("Restore…"); iconName: "refresh-cw"; onClicked: restoreFile.open() }
+                                    // made by itself before every update of Cornerplay (the last 5 are kept)
+                                    KButton {
+                                        id: undoUpdate
+                                        readonly property string file: app.updateBackup()
+                                        visible: file !== ""
+                                        theme: win.theme; text: qsTr("Undo the last update's settings"); iconName: "history"
+                                        onClicked: app.restoreBackup(file)
+                                        ToolTip.visible: hovered; ToolTip.delay: 400
+                                        ToolTip.text: qsTr("Puts back your settings as they were before Cornerplay last updated itself. Cornerplay restarts.")
+                                    }
                                 }
                             }
                             RowLayout {
@@ -9900,6 +9955,17 @@ ApplicationWindow {
             ScaleAnimator { target: splashIcon; from: 0.85; to: 1.0; duration: 520; easing.type: Easing.OutBack }
             OpacityAnimator { target: splashIcon; from: 0; to: 1; duration: 360 }
             OpacityAnimator { target: splashName; from: 0; to: 1; duration: 600 }
+            // Slate: the accent line draws itself out under the name
+            NumberAnimation { target: slateLine; property: "width"; from: 0; to: 150; duration: 700; easing.type: Easing.OutCubic }
+        }
+        // Slate: a faint glow of the accent behind the mark
+        RectangularShadow {
+            visible: win.slate && GraphicsInfo.api !== GraphicsInfo.Software
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -24
+            width: 150; height: 150; radius: 75
+            blur: 150; spread: 0
+            color: Qt.alpha(theme.primary, 0.16)
         }
         Column {
             anchors.centerIn: parent
@@ -9911,11 +9977,35 @@ ApplicationWindow {
                 size: 108
                 opacity: app.light ? 1 : 0  // faded in by splashIn
             }
-            WordMark {
+            Item {  // the name: the word mark, or under Slate its condensed, tracked capitals
                 id: splashName
                 anchors.horizontalCenter: parent.horizontalCenter
-                showIcon: false; size: 30
+                width: win.slate ? slateName.width : wordMark.width
+                height: win.slate ? slateName.height : wordMark.height
                 opacity: app.light ? 1 : 0
+                WordMark {
+                    id: wordMark
+                    visible: !win.slate
+                    showIcon: false; size: 30
+                }
+                Column {
+                    id: slateName
+                    visible: win.slate
+                    spacing: 10
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "CORNERPLAY"
+                        color: theme.onSurface
+                        font.family: app.titleFamily; font.pixelSize: 28; font.weight: Font.DemiBold
+                        font.letterSpacing: 9
+                    }
+                    Rectangle {
+                        id: slateLine
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: app.light ? 150 : 0; height: 2; radius: 1
+                        color: theme.primary
+                    }
+                }
             }
         }
     }
@@ -9924,6 +10014,29 @@ ApplicationWindow {
     // Pointing at a cover for a moment plays its trailer inside it, muted (Settings > Appearance).
     property string trailerKey: ""
     property string trailerUrl: ""
+    // Animated covers (Settings > Appearance): the cover pointed at turns into its SteamGridDB
+    // animated art, only while Cornerplay is in front and motion is not reduced.
+    property string animKey: ""
+    property string animUrl: ""
+    readonly property bool animOk: !!app.settingsMap.desk_animated && !app.still && !win.tv && win.active
+    onAnimOkChanged: if (!animOk) { animWait.stop(); animKey = ""; animUrl = "" }
+    Connections {
+        target: win
+        function onHoverKeyChanged() { win.animKey = ""; win.animUrl = ""; if (win.hoverKey && win.animOk) animWait.restart(); else animWait.stop() }
+    }
+    Timer {
+        id: animWait
+        interval: 500
+        onTriggered: {
+            if (!win.hoverKey || win.popupOpen) return
+            const d = app.animatedArt(win.hoverKey)   // {} until looked up; animatedArtReady follows
+            if (d.grid) { win.animKey = win.hoverKey; win.animUrl = d.grid }
+        }
+    }
+    Connections {
+        target: app
+        function onAnimatedArtReady(key, d) { if (key === win.hoverKey && win.animOk && d.grid) { win.animKey = key; win.animUrl = d.grid } }
+    }
     // Only while Cornerplay is the window in front: a trailer left playing behind other windows
     // costs a tenth of a CPU core and its video memory for nothing.
     readonly property bool trailersOk: app.settingsMap.hover_trailers !== false && !app.light && !win.tv && win.active

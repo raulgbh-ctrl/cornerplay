@@ -16,7 +16,7 @@ TextField {
     selectByMouse: true
     Accessible.name: f.placeholderText   // a field is named by what it asks for
     background: Rectangle {
-        radius: f.pill ? height / 2 : 10
+        radius: f.pill ? height / 2 : (app.settingsMap.desk_skin || "") === "slate" ? 6 : 10  // Slate: sharper
         color: f.pill ? Qt.alpha(f.theme.surfaceContainerHigh, 0.75) : f.theme.surfaceContainerHigh
         border.width: f.activeFocus ? 2 : 1
         border.color: f.activeFocus ? f.theme.primary : f.theme.outlineVariant

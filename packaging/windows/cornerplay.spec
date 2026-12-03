@@ -12,6 +12,7 @@ for sub in ("qml", "fonts", "art", "sounds", "i18n", "icons"):
     if os.path.isdir(os.path.join(PKG, sub)):
         datas.append((os.path.join(PKG, sub), os.path.join("cornerplay", sub)))
 datas.append((os.path.join(PKG, "cornerplay.svg"), "cornerplay"))
+datas.append((os.path.join(PKG, "CHANGELOG.md"), "cornerplay"))  # What's new, after an update (whatsnew.py)
 
 binaries = []
 extra = os.path.join(SPECPATH, "extra")  # build.ps1 puts SDL2.dll here

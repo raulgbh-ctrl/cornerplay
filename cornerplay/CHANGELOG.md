@@ -5,6 +5,17 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**New**
+- **What's new**: after Cornerplay updates itself, it shows once what changed (from this file, now inside the app).
+- **Animated covers** (Settings > Appearance): a cover you point at moves, when SteamGridDB has animated art for it. Needs your SteamGridDB key.
+- **Undo the last update's settings** (Settings > Back up Cornerplay): your settings are backed up by themselves before every update (the last 5 are kept), and one click puts them back.
+
+**Better**
+- Slate: a game's page in Slate's sharper shapes (the back button, the section tabs, the facts, tags and cards, the note field), and a Slate start-up screen: the name in tracked capitals over a soft glow of your accent, with the accent line drawing itself out.
+
+**Fixed**
+- Animated covers and banners in TV mode never showed: SteamGridDB refused every request (it does not serve GIFs, which Cornerplay asked for too). Games are looked up again.
+
 ## 0.30.0 (2026-12-03)
 
 **New**

@@ -197,6 +197,8 @@ DEFAULTS = {
     "performance": "auto",     # "auto", "light" or "full"
     "sort": "name",            # library order: "name", "recent" or "playtime"
     "tv_trailers": True,       # TV mode plays the focused game's trailer (muted) after a moment
+    "seen_version": "",        # the last version whose What's new was shown ("" until the first start)
+    "desk_animated": False,    # the library: a cover pointed at turns into its animated art (SteamGridDB key needed)
     "hover_trailers": True,    # the library plays a cover's trailer (muted) inside it while it is pointed at
     "tv_sounds": False,        # TV mode makes soft clicks when moving and choosing
     "tv_rumble": False,        # TV mode: the controller buzzes lightly when moving and choosing

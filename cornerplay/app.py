@@ -1912,6 +1912,22 @@ class AioLaunch(QObject):
         except OSError as e:
             self.toast.emit(f"Backup failed: {e}")
 
+    @Slot(result="QVariantList")
+    def whatsNew(self):
+        """The notes of every version since the one last seen ([] on a fresh install or none new)."""
+        from . import whatsnew
+        return whatsnew.pending()[:3]
+
+    @Slot()
+    def whatsNewSeen(self):
+        from . import whatsnew
+        whatsnew.mark_seen()
+
+    @Slot(result=str)
+    def updateBackup(self):
+        """The backup made before the last update ("" when none): Settings offers to go back to it."""
+        return backup.last_update_backup()
+
     @Slot(str)
     def restoreBackup(self, file):
         file = QUrl(file).toLocalFile() if file.startswith("file:") else file
@@ -2236,6 +2252,10 @@ class AioLaunch(QObject):
             return
         self._updating = True
         self.updateChanged.emit()
+        try:  # the settings as they were, for Settings > Back up > Undo the last update's settings
+            backup.before_update(info.get("version") or "new")
+        except (OSError, ValueError) as e:
+            self.toast.emit(_t("Settings were not backed up before the update: %1").replace("%1", str(e)))
 
         if info.get("kind") == "git":
             if info.get("dirty"):
@@ -3209,7 +3229,7 @@ class AioLaunch(QObject):
     wishlistSales = Property("QVariantList", _wishlist_sales, notify=wishlistChanged)
     wishlistSalesAll = Property("QVariantList", lambda s: s._wishlist_sales(False), notify=wishlistChanged)  # the Store page
 
-    # --- animated art (TV mode) ----------------------------------------------------
+    # --- animated art (TV mode, and the library's covers when pointed at) ----------
     animatedArtReady = Signal(str, "QVariantMap")
 
     @Slot(str, result="QVariantMap")
@@ -3217,7 +3237,7 @@ class AioLaunch(QObject):
         """Animated cover and banner (SteamGridDB, needs its key); {} until known."""
         sgdb = settings.get("steamgriddb_key").strip()
         g = self.model.find(key)
-        if not sgdb or not g or g.id == "battlenet-app" or not settings.get("tv_animated"):
+        if not sgdb or not g or g.id == "battlenet-app" or not (settings.get("tv_animated") or settings.get("desk_animated")):
             return {}
         hit = covers.animated_cached(key)
         if hit is not None:

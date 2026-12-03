@@ -3,7 +3,7 @@
 #   tools/release.sh 0.30.0            (asks once before anything leaves this PC)
 #   tools/release.sh 0.30.0 --yes      (no question)
 #
-#  1. checks: on main, nothing uncommitted, level with GitHub, tests pass, notes in CHANGELOG.md
+#  1. checks: on main, nothing uncommitted, level with GitHub, tests pass, notes in cornerplay/CHANGELOG.md
 #  2. version in cornerplay/__init__.py and site/index.html; Unreleased becomes "X.Y.Z (date)"
 #  3. commit "X.Y.Z", tag vX.Y.Z, push both (with gh's login: git needs none of its own)
 #  4. Linux .run built and signed (tools/sign-release.sh), checked with the updater's own code
@@ -29,8 +29,8 @@ git rev-parse -q --verify "refs/tags/v$V" >/dev/null && { echo "v$V exists alrea
 gitgh fetch -q origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "main is not level with origin/main" >&2; exit 1; }
 NOTES=$(mktemp); trap 'rm -f "$NOTES"' EXIT
-awk '/^## Unreleased/{on=1; next} /^## /{if(on) exit} on' CHANGELOG.md | sed '/./,$!d' > "$NOTES"
-[ -s "$NOTES" ] || { echo "CHANGELOG.md has nothing under ## Unreleased" >&2; exit 1; }
+awk '/^## Unreleased/{on=1; next} /^## /{if(on) exit} on' cornerplay/CHANGELOG.md | sed '/./,$!d' > "$NOTES"
+[ -s "$NOTES" ] || { echo "cornerplay/CHANGELOG.md has nothing under ## Unreleased" >&2; exit 1; }
 $PY -m pytest -q -p no:cacheprovider || { echo "Tests failed" >&2; exit 1; }
 echo; cat "$NOTES"
 if [ "$YES" != --yes ]; then
@@ -41,7 +41,7 @@ fi
 say "Version $V"
 sed -i "s/^__version__ = \".*\"/__version__ = \"$V\"/" cornerplay/__init__.py
 sed -i "s/<span id=\"ver\">Version [0-9.]*<\/span>/<span id=\"ver\">Version $V<\/span>/" site/index.html
-sed -i "s/^## Unreleased$/## Unreleased\n\n## $V ($(date +%F))/" CHANGELOG.md
+sed -i "s/^## Unreleased$/## Unreleased\n\n## $V ($(date +%F))/" cornerplay/CHANGELOG.md
 git commit -q -am "$V"
 git tag -a "v$V" -m "Cornerplay $V"
 gitgh push -q origin main "v$V"

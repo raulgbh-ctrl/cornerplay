@@ -141,3 +141,10 @@ def test_a_file_that_is_not_a_look_changes_nothing(tmp_path):
     bad.write_text(json.dumps({"cornerplay_look": 1, "settings": {"card_radius": "huge", "api_key": "x"}}))
     A.AioLaunch.importLook(app, str(bad))
     assert settings.get("card_radius") == 12 and settings.get("api_key") is None
+
+
+def test_a_look_file_holds_only_the_look():
+    keys = set(A.AioLaunch._look_keys())
+    assert {"slate_game_accent", "desk_skin", "tv_skin", "sidebar_order", "theme_mode"} <= keys
+    assert not keys & {"bg_picture", "ui_scale", "pack_undo"}, "nothing tied to this PC, nor Undo's own record"
+    assert all(k.startswith(("look_", "theme_", "card_")) or k in A.AioLaunch.LOOK_KEYS for k in keys)
