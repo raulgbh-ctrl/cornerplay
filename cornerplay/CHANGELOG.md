@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.31.0 (2026-12-03)
+
 **New**
 - **What's new**: after Cornerplay updates itself, it shows once what changed (from this file, now inside the app).
 - **Animated covers** (Settings > Appearance): a cover you point at moves, when SteamGridDB has animated art for it. Needs your SteamGridDB key.
