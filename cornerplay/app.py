@@ -7249,6 +7249,21 @@ class AioLaunch(QObject):
         from .osinfo import pid_alive
         return pid_alive(pid)
 
+    def _taskkill_work(self, info, force):
+        """The worker for _bg that asks Windows to end a game's processes (and their children);
+        it answers with the toast to show."""
+        title = info.get("title", "the game")
+
+        def work():
+            for pid in info.get("pids") or [info["pid"]]:
+                try:
+                    subprocess.run(["taskkill", "/PID", str(int(pid)), "/T", *(["/F"] if force else [])],
+                                   capture_output=True, timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
+                except subprocess.TimeoutExpired:
+                    pass  # a stuck taskkill is not worth holding the others up
+            return lambda: self.toast.emit(f"{'Closed' if force else 'Asked to close'} {title}")
+        return work
+
     @Slot(str, bool)
     def quitGame(self, key, force):
         """Ask the game to close (SIGTERM to its process group), or end it now (SIGKILL)."""
@@ -7271,12 +7286,7 @@ class AioLaunch(QObject):
         if getattr(self, "_freezer", None):
             self._freezer.thaw(key)  # a stopped process would not see the request to close
         if os.name == "nt":  # no signals on Windows: taskkill asks politely (or /F forces), /T takes the children too
-            import subprocess
-            pids = info.get("pids") or [info["pid"]]
-            for pid in pids:
-                subprocess.run(["taskkill", "/PID", str(int(pid)), "/T", *(["/F"] if force else [])],
-                               capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
-            self.toast.emit(f"{'Closed' if force else 'Asked to close'} {info.get('title', 'the game')}")
+            self._bg(self._taskkill_work(info, force))  # off the UI thread: taskkill can take seconds
             return
         try:
             sig = signal.SIGKILL if force else signal.SIGTERM

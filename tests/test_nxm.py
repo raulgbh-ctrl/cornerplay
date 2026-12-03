@@ -74,3 +74,47 @@ def test_handing_the_links_over_writes_the_entry_and_reports_back(monkeypatch):
     assert states == [True]
     assert [c for c, _ in calls] == ["update-desktop-database", "xdg-mime", "xdg-mime"]
     assert all(not on_ui for _, on_ui in calls)
+
+
+def test_closing_a_game_on_windows_runs_taskkill_on_a_worker(monkeypatch):
+    """quitGame's Windows branch: one taskkill per process, off the UI thread, then the toast."""
+    import subprocess
+    monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)  # Windows-only constant
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append((cmd, threading.current_thread() is threading.main_thread(), kw.get("timeout")))
+        return SimpleNamespace(stdout="", returncode=0)
+    monkeypatch.setattr(app_module.subprocess, "run", run)
+    cp = app_module.AioLaunch(demo=True)
+    toasts = []
+    cp.toast.connect(toasts.append)
+    cp._bg(cp._taskkill_work({"title": "Hades", "pid": 10, "pids": [11, 12]}, force=True))
+    _spin(lambda: toasts)
+    assert [c[0] for c in calls] == [["taskkill", "/PID", "11", "/T", "/F"], ["taskkill", "/PID", "12", "/T", "/F"]]
+    assert all(not on_ui and t for _, on_ui, t in calls)
+    assert toasts == ["Closed Hades"]
+
+    calls.clear(), toasts.clear()
+    cp._bg(cp._taskkill_work({"title": "Hades", "pid": 10}, force=False))
+    _spin(lambda: toasts)
+    assert calls[0][0] == ["taskkill", "/PID", "10", "/T"] and toasts == ["Asked to close Hades"]
+
+
+def test_a_stuck_taskkill_does_not_stop_the_rest(monkeypatch):
+    import subprocess
+    monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
+    seen = []
+
+    def run(cmd, **kw):
+        seen.append(cmd[2])
+        if cmd[2] == "1":
+            raise subprocess.TimeoutExpired(cmd, 20)
+        return SimpleNamespace(stdout="", returncode=0)
+    monkeypatch.setattr(app_module.subprocess, "run", run)
+    cp = app_module.AioLaunch(demo=True)
+    toasts = []
+    cp.toast.connect(toasts.append)
+    cp._bg(cp._taskkill_work({"title": "X", "pid": 1, "pids": [1, 2]}, force=False))
+    _spin(lambda: toasts)
+    assert seen == ["1", "2"] and toasts == ["Asked to close X"]
