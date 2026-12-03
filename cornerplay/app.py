@@ -1656,6 +1656,25 @@ class AioLaunch(QObject):
         self._bg(work)
 
     @Slot()
+    def copyAppReport(self):
+        """A report on Cornerplay itself (report.py: version, runtime, this PC, every Health check
+        row, in English) on the clipboard, for a bug report. The checks take a moment: a worker."""
+        gp = getattr(self, "gamepad", None)
+        pad = gp.property("available") if gp is not None else True
+        pads = list(gp.property("pads") or []) if gp is not None else []
+        from . import report
+        runtime = report.runtime_info()  # Qt objects: asked here, on the main thread
+
+        def work():
+            body = report.build_app(report.system_info(), health.checks(self.stores, pad, pads), runtime, __version__)
+
+            def done():
+                QGuiApplication.clipboard().setText(body)
+                self.toast.emit("Report copied: paste it where you ask for help")
+            return done
+        self._bg(work)
+
+    @Slot()
     def allowUserns(self):
         """Ubuntu: let Proton's container start (asks for the administrator password once)."""
         from . import userns

@@ -62,6 +62,60 @@ def _bullets(items, mono=True):
     return [f"- `{x}`" if mono else f"- {x}" for x in items]
 
 
+def _pc_lines(system: dict) -> list:
+    gpu = system.get("gpu") or "unknown"
+    if system.get("vram"):
+        gpu += f", {system['vram']} GB video memory"
+    rows = [("System", system.get("os")), ("Kernel", system.get("kernel")), ("Session", system.get("session")),
+            ("Graphics", gpu), ("Driver", ", ".join(system.get("drivers") or [])),
+            ("Processor", system.get("cpu")), ("Memory", f"{system['ram']} GB" if system.get("ram") else "")]
+    return [f"- {k}: {v}" for k, v in rows if v]
+
+
+def runtime_info() -> dict:
+    """How this Cornerplay runs: version of Python and Qt, the Qt platform, and whether it is a
+    package or a checkout (the folder, with the home shortened by redact())."""
+    import sys
+    info = {"python": platform.python_version(), "where": str(Path(__file__).resolve().parent)}
+    try:
+        import PySide6
+        from PySide6.QtCore import qVersion
+        from PySide6.QtGui import QGuiApplication
+        info["pyside"], info["qt"] = PySide6.__version__, qVersion()
+        app = QGuiApplication.instance()
+        info["platform"] = app.platformName() if app else ""
+    except ImportError:
+        pass
+    info["frozen"] = bool(getattr(sys, "frozen", False))
+    return info
+
+
+def build_app(system: dict, rows: list, runtime: dict, version: str = "") -> str:
+    """A report on Cornerplay itself, for a bug report: its version and runtime, this PC, and every
+    Health check row (the ones that need fixing in full, the rest by name). rows: health.checks()."""
+    lines = ["## Cornerplay report", ""]
+    lines.append(f"- Cornerplay: {version or 'unknown'}" + (" (packaged build)" if runtime.get("frozen") else ""))
+    lines.append(f"- Python {runtime.get('python', '?')}, PySide6 {runtime.get('pyside', '?')}, Qt {runtime.get('qt', '?')}"
+                 + (f", platform {runtime['platform']}" if runtime.get("platform") else ""))
+    if runtime.get("where"):
+        lines.append(f"- Running from: {runtime['where']}")
+    lines += ["", "### This PC", "", *_pc_lines(system), ""]
+    bad = [r for r in rows if r.get("ok") is False]
+    good = [r["name"] for r in rows if r.get("ok") is True]
+    skipped = [r["name"] for r in rows if r.get("ok") is None]
+    lines += ["### Health check", ""]
+    if bad:
+        lines.append(f"Needs fixing ({len(bad)}):")
+        lines += [f"- {r['name']}: {r.get('detail', '')}".rstrip(": ") for r in bad]
+    else:
+        lines.append("Everything games need is in place.")
+    if good:
+        lines += ["", f"In place ({len(good)}): " + ", ".join(good)]
+    if skipped:
+        lines += ["", f"Not needed here ({len(skipped)}): " + ", ".join(skipped)]
+    return redact("\n".join(lines).rstrip() + "\n")
+
+
 def build(game: dict, log: dict, options: dict, system: dict, version: str = "") -> str:
     """game: {"title", "key", "store"}; log: logreader.read()'s answer (with "explain" kept) or {};
     options: the game's options; system: system_info()."""
@@ -71,15 +125,7 @@ def build(game: dict, log: dict, options: dict, system: dict, version: str = "")
         lines.append(f"- Cornerplay: {version}")
     lines.append("")
 
-    lines += ["### This PC", ""]
-    gpu = system.get("gpu") or "unknown"
-    if system.get("vram"):
-        gpu += f", {system['vram']} GB video memory"
-    rows = [("System", system.get("os")), ("Kernel", system.get("kernel")), ("Session", system.get("session")),
-            ("Graphics", gpu), ("Driver", ", ".join(system.get("drivers") or [])),
-            ("Processor", system.get("cpu")), ("Memory", f"{system['ram']} GB" if system.get("ram") else "")]
-    lines += [f"- {k}: {v}" for k, v in rows if v]
-    lines.append("")
+    lines += ["### This PC", "", *_pc_lines(system), ""]
 
     shown = [(k, options[k]) for k in OPTION_KEYS if options.get(k) not in (None, "", False)]
     env_names = sorted(re.findall(r"(?:^|\s)([A-Za-z_][A-Za-z0-9_]*)=", str(options.get("env") or "")))
