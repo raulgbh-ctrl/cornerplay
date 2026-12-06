@@ -257,6 +257,27 @@ def play(key):
     return session.run(game, cmd.argv, cmd.env, cmd.cwd, log, sync)
 
 
+def demo_home():
+    """--demo (and --smoke-test) run in a throwaway home folder, removed when they end: the
+    sample library comes with no settings, Steam, prefixes or games folder of yours, so nothing
+    the demo shows or deletes is real. A config folder a tool or test already set up in the
+    temp folder (tools/shoot.py's copy, the tests' own home) is kept."""
+    import atexit
+    import tempfile
+    tmp = os.path.realpath(tempfile.gettempdir())
+    home = tempfile.mkdtemp(prefix="cornerplay-demo-")
+    atexit.register(shutil.rmtree, home, True)
+    os.environ["HOME"] = home
+    for var, sub in (("XDG_CONFIG_HOME", ".config"), ("XDG_DATA_HOME", ".local/share"),
+                     ("XDG_CACHE_HOME", ".cache"), ("XDG_STATE_HOME", ".local/state")):
+        if not os.path.realpath(os.environ.get(var) or "/").startswith(tmp + os.sep):
+            os.environ[var] = os.path.join(home, sub)
+    if sys.platform == "win32":  # Windows keeps settings and data under these instead
+        os.environ["USERPROFILE"] = home  # Path.home() there
+        os.environ["APPDATA"] = os.path.join(home, "AppData", "Roaming")
+        os.environ["LOCALAPPDATA"] = os.path.join(home, "AppData", "Local")
+    return home
+
 def main():
     from .osinfo import hide_console_windows, run_frozen_helper
     if run_frozen_helper():  # the packaged Windows build, started as a helper (osinfo.python_argv)
@@ -296,6 +317,8 @@ def main():
     args = ap.parse_args()
     if args.smoke_test:
         args.demo = True
+    if args.demo:
+        demo_home()  # before anything reads the config: the demo never sees or changes your own files
     if args.session:
         args.tv = True
     if args.userns_profile:
@@ -369,9 +392,9 @@ def main():
         """Gives QML images an on-disk HTTP cache so covers load once."""
 
         def create(self, parent):
-            from . import deadart
+            # Called on QML's image thread: nothing here may stay connected to Python (a Python
+            # slot there can deadlock with the UI thread). Dead links: ArtImage -> app.artFailed.
             nam = QNetworkAccessManager(parent)
-            deadart.watch(nam)  # art the server says is not there is remembered between runs
             cache = QNetworkDiskCache(nam)
             cache.setCacheDirectory(str(CACHE_DIR / "covers"))
             cache.setMaximumCacheSize(1 << 30)

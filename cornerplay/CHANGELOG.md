@@ -5,6 +5,13 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Better**
+- Romanian: every string is translated.
+- Demo mode (`--demo`) runs in a throwaway home of its own, so it never reads or changes your settings, games, Steam or Proton prefixes, and it will not update Cornerplay, change system settings or import from another install.
+
+**Fixed**
+- The window could stop answering for good while covers loaded: the check for missing art ran on Qt's image thread and could lock up with the window. It now runs in the background after an image fails.
+- Switching shelves or Installed could freeze the window for seconds in a big library: every cover and icon kept its own watch on the screen, and taking a shelf's covers down searched them all for each one. They now share one value.
 ## 0.32.1 (2026-12-07)
 
 **New**

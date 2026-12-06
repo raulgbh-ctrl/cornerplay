@@ -255,7 +255,7 @@ Item {
                 anchors.fill: parent
                 sources: card.style === "logo" ? (card.heroes || []).concat(card.covers) : card.covers
                 fillMode: parent.wideArt ? Image.PreserveAspectFit : Image.PreserveAspectCrop
-                sourceSize.width: Math.min(app.light ? 280 : 600, Math.max(160, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+                sourceSize.width: Math.min(app.light ? 280 : 600, Math.max(160, Math.ceil(width * app.dpr / 40) * 40))
                 opacity: status === Image.Ready ? (card.installed || !card.dim ? 1 : 0.78) : 0
                 Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 200 } }
                 // Not installed: grey, coming into colour while pointed at.
@@ -354,7 +354,7 @@ Item {
                     smooth: true
                     // Loaded at the size it is drawn (never larger than it is): less video memory.
                     sourceSize.width: card.sheet ? Math.min(card.sheet.cols * card.sheet.w,
-                                                            Math.ceil(animCover.cols * animCover.fw * Screen.devicePixelRatio)) : 0
+                                                            Math.ceil(animCover.cols * animCover.fw * app.dpr)) : 0
                     width: animCover.cols * animCover.fw
                     height: animCover.rows * animCover.fh
                     x: (animCover.width - animCover.fw) / 2 - (animCover.frame % animCover.cols) * animCover.fw

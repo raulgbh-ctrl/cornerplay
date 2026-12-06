@@ -313,7 +313,7 @@ FocusScope {
         property string tag: ""
         anchors.fill: parent
         // Up to 3840: a 4K TV gets Steam's double-size banners (covers.py) at their full sharpness.
-        sourceSize.width: Math.min(app.light ? 1280 : 3840, Math.max(640, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+        sourceSize.width: Math.min(app.light ? 1280 : 3840, Math.max(640, Math.ceil(width * app.dpr / 40) * 40))
         horizontalAlignment: Image.AlignRight
         Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
         // Slow pan and zoom while the art is showing (off in Light mode).
@@ -440,7 +440,7 @@ FocusScope {
             height: h
             width: Math.round(h / 1.5)
             sources: stage.none && tv.cur.key ? (tv.cur.covers || [tv.cur.cover]).filter(u => !!u) : []
-            sourceSize.width: Math.min(1200, Math.max(300, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+            sourceSize.width: Math.min(1200, Math.max(300, Math.ceil(width * app.dpr / 40) * 40))
             fillMode: Image.PreserveAspectCrop
             opacity: stage.none && status === Image.Ready ? 1 : 0
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
@@ -1396,7 +1396,7 @@ FocusScope {
             anchors.fill: parent
             visible: panel.visible && !app.light
             sources: tv.cur.heroes || []
-            sourceSize.width: Math.min(2560, Math.max(640, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+            sourceSize.width: Math.min(2560, Math.max(640, Math.ceil(width * app.dpr / 40) * 40))
             opacity: status === Image.Ready ? 0.38 : 0
             Behavior on opacity { NumberAnimation { duration: 300 } }
         }
@@ -1468,7 +1468,7 @@ FocusScope {
                     required property var modelData
                     // three across, sized to the column (none cut off at the edge)
                     width: Math.floor((ListView.view.width - 24) / 3); height: Math.round(width * 9 / 16); radius: 16
-                    Image { anchors.fill: parent; source: modelData.thumb || ""; sourceSize.width: Math.ceil(width * Screen.devicePixelRatio); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                    Image { anchors.fill: parent; source: modelData.thumb || ""; sourceSize.width: Math.ceil(width * app.dpr); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 }
             }
         }

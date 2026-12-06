@@ -55,6 +55,6 @@ Item {
         visible: pb.ps
         anchors.fill: parent
         source: visible ? pb.psSvg(pb.button, pb.ink) : ""
-        sourceSize: Qt.size(Math.ceil(pb.size * Math.max(2, Screen.devicePixelRatio)), Math.ceil(pb.size * Math.max(2, Screen.devicePixelRatio)))
+        sourceSize: Qt.size(Math.ceil(pb.size * Math.max(2, app.dpr)), Math.ceil(pb.size * Math.max(2, app.dpr)))
     }
 }

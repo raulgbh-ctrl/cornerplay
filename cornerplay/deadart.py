@@ -48,12 +48,26 @@ def note(url, status, now=None) -> bool:
     return True
 
 
-def watch(nam):
-    """Note every link `nam` is told is gone. Only the server's own 404/410 counts: a refused
-    connection or no network leaves no HTTP status and is passed over."""
-    from PySide6.QtNetwork import QNetworkRequest
-    status = QNetworkRequest.Attribute.HttpStatusCodeAttribute
-    nam.finished.connect(lambda reply: note(reply.request().url().toString(), reply.attribute(status)))
+def check(url) -> bool:
+    """An art link failed to load in the window: ask the server once, and note it when the
+    server itself says it is gone (404/410). A refused connection, a timeout or no network
+    leaves no status and is passed over. Runs on a worker, never on QML's image thread: Python
+    there (it once hooked the image loader's network replies) could deadlock the window with
+    the UI thread, each waiting for the lock the other held."""
+    from .net import requests
+    url = str(url or "")
+    if not url.startswith(("http://", "https://")):
+        return False
+    try:
+        r = requests.head(url, timeout=10, allow_redirects=True)
+        status = r.status_code
+        if status in (405, 501):  # no HEAD here: a GET answers the same question
+            r = requests.get(url, timeout=10, stream=True)
+            status = r.status_code
+            r.close()
+    except requests.RequestException:
+        return False
+    return note(url, status)
 
 
 def urls(now=None) -> list:

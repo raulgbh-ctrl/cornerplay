@@ -1131,6 +1131,38 @@ class AioLaunch(QObject):
     # Store logos as SVG text (white); QML recolours them (see qml/StoreIcon.qml).
     _icons = {p.stem: p.read_text() for p in (Path(__file__).parent / "icons").glob("*.svg")}
     storeIcons = Property("QVariantMap", lambda s: s._icons, constant=True)
+
+    _art_checked = set()  # art links already asked about this session
+
+    @Slot(str)
+    def artFailed(self, url):
+        """An ArtImage could not load url: find out off the UI thread whether the server says it
+        is gone, so later runs skip it at once (deadart.py)."""
+        if not url or url in self._art_checked or self.demo:
+            return
+        self._art_checked.add(url)
+        from . import deadart
+        self._bg(lambda: deadart.check(url) and None)
+
+    # The screen's device pixel ratio, read once by Main.qml (Screen.devicePixelRatio) and shared:
+    # every item that read Screen itself held its own connections to the one QScreen, and tearing
+    # a list of covers down then searched them all for each item (a frozen window, seen in
+    # QQuickScreenInfo::setWrappedScreen -> QObject::disconnect).
+    dprChanged = Signal()
+    _dpr = 0.0
+
+    def _get_dpr(self):
+        if not self._dpr:
+            screen = QGuiApplication.primaryScreen()
+            self._dpr = screen.devicePixelRatio() if screen else 1.0
+        return self._dpr
+
+    def _set_dpr(self, value):
+        if value and value > 0 and value != self._dpr:
+            self._dpr = float(value)
+            self.dprChanged.emit()
+
+    dpr = Property(float, _get_dpr, _set_dpr, notify=dprChanged)
     # Button and menu icons (Lucide, ISC licence), stroke="currentColor"; see qml/Icon.qml.
     _ui_icons = {p.stem: re.sub(r"<!--.*?-->", "", p.read_text(), flags=re.S).strip()
                  for p in (Path(__file__).parent / "icons" / "ui").glob("*.svg")}
@@ -1703,6 +1735,8 @@ class AioLaunch(QObject):
     @Slot()
     def allowUserns(self):
         """Ubuntu: let Proton's container start (asks for the administrator password once)."""
+        if self._demo_refuses():
+            return
         from . import userns
 
         def work():
@@ -2318,6 +2352,8 @@ class AioLaunch(QObject):
     @Slot()
     def installUpdate(self):
         """Download the new installer and run it (no root: --no-system); then offer a restart."""
+        if self._demo_refuses():
+            return
         info = self._update
         if not info.get("asset") or self._updating:
             return
@@ -2459,7 +2495,7 @@ class AioLaunch(QObject):
     @Slot()
     def importFromHost(self):
         """Copy the regular install's settings, sign-ins and library into the Flatpak, then restart."""
-        if not host.IN_FLATPAK or self._host_import.get("busy"):
+        if self._demo_refuses() or not host.IN_FLATPAK or self._host_import.get("busy"):
             return
         self._host_import = {"busy": True}
         self.hostImportChanged.emit()
@@ -4134,6 +4170,13 @@ class AioLaunch(QObject):
 
     light = Property(bool, lambda s: s._per_settings["light"] if "light" in s._per_settings
                      else s._per_settings.setdefault("light", s._light()), notify=settingsChanged)
+
+    def _demo_refuses(self):
+        """--demo runs in a throwaway home (__main__.demo_home); what reaches past it (this PC's
+        system, the Cornerplay install itself, the Flatpak's host) is refused there."""
+        if self.demo:
+            self.toast.emit("Demo mode: nothing on this PC is changed")
+        return self.demo
 
     def _guard(self, key):
         g = self.model.find(key)
@@ -7994,8 +8037,8 @@ class AioLaunch(QObject):
             done = (f"Installed DLC for {g.title}" if kind == "dlc" else
                     f"{ {'install': 'Installed', 'update': 'Updated', 'verify': 'Repaired the files of'}.get(kind, 'Removed')} {g.title}")
             left = _left_behind(lines) if kind == "uninstall" else ""
-            self.toast.emit(f"{done}; the game's own files stayed in {left} (Storage > Leftover game folders "
-                            "keeps the saves and deletes the rest)" if left else done)
+            self.toast.emit(f"Removed {g.title}; the game's own files stayed in {left} (Storage > Leftover game "
+                            "folders keeps the saves and deletes the rest)" if left else done)
             if kind in ("install", "update", "dlc"):
                 self._notify(done, "Ready to play" if kind != "dlc" else "")
             if kind in ("dlc", "update", "install"):

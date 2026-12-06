@@ -8,6 +8,9 @@ import "protondb.js" as ProtonDB
 
 ApplicationWindow {
     id: win
+    // The one place that reads Screen.devicePixelRatio; everything else binds to app.dpr (see app.py).
+    readonly property real screenDpr: Screen.devicePixelRatio
+    Binding { target: app; property: "dpr"; value: win.screenDpr }
     // Settings that only mean something on Linux (Proton, MangoHud, GameMode, Steam's Game Mode,
     // Sunshine's display tricks...): their switches are hidden on Windows, where games run natively.
     readonly property var linuxOnlySettings: ({ focus_dnd: true, focus_power: true, gamemode: true, hud_levels: true,
@@ -484,7 +487,7 @@ ApplicationWindow {
             id: wallImage
             anchors.fill: parent
             source: win.wallOn && !win.bgOn ? win.fileUrl(app.wallpaperPath) : ""
-            sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio)  // a 6K wallpaper is held at the screen's size, not its own
+            sourceSize.width: Math.ceil(Screen.width * app.dpr)  // a 6K wallpaper is held at the screen's size, not its own
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
@@ -1764,7 +1767,7 @@ ApplicationWindow {
                                         anchors.fill: parent
                                         sources: hero.info.heroes || []
                                         horizontalAlignment: Image.AlignRight
-                                        sourceSize.width: Math.min(3840, Math.max(640, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+                                        sourceSize.width: Math.min(3840, Math.max(640, Math.ceil(width * app.dpr / 40) * 40))
                                         opacity: status === Image.Ready ? 1 : 0
                                         Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 350 } }
                                         // Showcase: the art drifts and slowly comes closer, then back (Ken Burns).
@@ -1859,7 +1862,7 @@ ApplicationWindow {
                                             ArtImage {
                                                 anchors.fill: parent
                                                 sources: hero.info.covers || []
-                                                sourceSize.width: Math.min(300, Math.max(120, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+                                                sourceSize.width: Math.min(300, Math.max(120, Math.ceil(width * app.dpr / 40) * 40))
                                             }
                                         }
                                         Rectangle {  // the frame, over the cover's edge
@@ -3272,7 +3275,7 @@ ApplicationWindow {
                 ArtImage {
                     anchors.fill: parent
                     sources: detail.visible ? (win.selected.heroes || []) : []
-                    sourceSize.width: Math.min(3840, Math.max(640, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+                    sourceSize.width: Math.min(3840, Math.max(640, Math.ceil(width * app.dpr / 40) * 40))
                     opacity: status === Image.Ready ? 1 : 0
                     Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 250 } }
                     SequentialAnimation on scale {
@@ -3425,7 +3428,7 @@ ApplicationWindow {
                     id: detailArt
                     anchors.fill: parent
                     sources: win.selected.covers || []
-                    sourceSize.width: Math.min(400, Math.max(160, Math.ceil(width * Screen.devicePixelRatio / 40) * 40))
+                    sourceSize.width: Math.min(400, Math.max(160, Math.ceil(width * app.dpr / 40) * 40))
                 }
                 }
                 Rectangle {
@@ -10537,7 +10540,7 @@ ApplicationWindow {
                 id: full
                 anchors.fill: parent; anchors.margins: 70
                 source: parent.shot.full || ""
-                sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio)
+                sourceSize.width: Math.ceil(Screen.width * app.dpr)
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
             }

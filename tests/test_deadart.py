@@ -6,7 +6,6 @@ import time
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QUrl
-from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 
 from cornerplay import deadart
 
@@ -65,31 +64,31 @@ class _Server(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def test_watching_a_real_network_reply():
+def test_checking_a_link_against_a_real_server():
+    """check() asks the server (HEAD, or GET where HEAD is not served, as here) and keeps only a 404/410."""
     srv = http.server.HTTPServer(("127.0.0.1", 0), _Server)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_port}"
-    nam = QNetworkAccessManager()
-    deadart.watch(nam)
-    replies = [nam.get(QNetworkRequest(QUrl(f"{base}{p}"))) for p in ("/ok.jpg", "/missing_2x.jpg", "/broken.jpg")]
-    end = time.monotonic() + 5
-    while not all(r.isFinished() for r in replies) and time.monotonic() < end:
-        QCoreApplication.processEvents()
-        time.sleep(0.005)
+    got = [deadart.check(f"{base}{p}") for p in ("/ok.jpg", "/missing_2x.jpg", "/broken.jpg")]
     srv.shutdown()
-    assert all(r.isFinished() for r in replies)
+    assert got == [False, True, False]
     assert deadart.urls() == [f"{base}/missing_2x.jpg"]
 
     # no server at all (offline, refused): the link is not blamed
-    dead_port = srv.server_port
     srv.server_close()
-    refused = nam.get(QNetworkRequest(QUrl(f"http://127.0.0.1:{dead_port}/offline.jpg")))
-    end = time.monotonic() + 5
-    while not refused.isFinished() and time.monotonic() < end:
-        QCoreApplication.processEvents()
-        time.sleep(0.005)
-    assert refused.isFinished() and refused.error() != refused.NetworkError.NoError
+    assert deadart.check(f"http://127.0.0.1:{srv.server_port}/offline.jpg") is False
+    assert not deadart.check("file:///x.jpg") and not deadart.check("")
     assert deadart.urls() == [f"{base}/missing_2x.jpg"]
+
+
+def test_no_python_on_the_image_thread():
+    """QML loads images on its own thread: a Python slot on that thread's network replies could
+    deadlock the window with the UI thread (seen as a window that never answered again)."""
+    from pathlib import Path
+    src = (Path(deadart.__file__).parent / "__main__.py").read_text()
+    factory = src[src.index("class CachingFactory"):src.index("return nam", src.index("class CachingFactory"))]
+    assert ".connect(" not in factory and "deadart" not in factory.split('"""', 2)[-1].split("#")[0]
+    assert not hasattr(deadart, "watch")
 
 
 def _art_image(dead_urls):
@@ -132,8 +131,8 @@ def test_a_dead_link_is_asked_for_once_across_two_runs():
     new run seeds ArtImage from the file, and the server is never asked for that file again."""
     from pathlib import Path
 
-    from PySide6.QtCore import QByteArray, QUrl
-    from PySide6.QtQml import QQmlComponent, QQmlEngine, QQmlNetworkAccessManagerFactory
+    from PySide6.QtCore import QByteArray
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
 
     asked = []
     from PySide6.QtCore import QBuffer, QIODevice
@@ -155,6 +154,11 @@ def test_a_dead_link_is_asked_for_once_across_two_runs():
             self.end_headers()
             self.wfile.write(body)
 
+        def do_HEAD(self):  # the dead-link check asks with HEAD: not counted as a fetch of the art
+            self.send_response(200 if self.path == "/hero.png" else 404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def log_message(self, *a):
             pass
 
@@ -164,16 +168,18 @@ def test_a_dead_link_is_asked_for_once_across_two_runs():
     qml = (f'import QtQuick\nArtImage {{ property int st: status; sources: ["{base}/hero_2x.png", "{base}/hero.png"] }}').encode()
     qml_dir = Path(deadart.__file__).parent / "qml"
 
-    class Factory(QQmlNetworkAccessManagerFactory):
-        def create(self, parent):
-            nam = QNetworkAccessManager(parent)
-            deadart.watch(nam)
-            return nam
+    from PySide6.QtCore import QObject, Slot
+
+    class App(QObject):  # stands in for app.artFailed, checked at once instead of on a worker
+        @Slot(str)
+        def artFailed(self, url):
+            deadart.check(url)
 
     def one_run():
-        factory = Factory()
+        factory = None
         engine = QQmlEngine()
-        engine.setNetworkAccessManagerFactory(factory)
+        app = App()
+        engine.rootContext().setContextProperty("app", app)
         engine.rootContext().setContextProperty("deadArtUrls", deadart.urls())
         comp = QQmlComponent(engine)
         comp.setData(QByteArray(qml), QUrl.fromLocalFile(str(qml_dir / "t.qml")))
@@ -184,7 +190,7 @@ def test_a_dead_link_is_asked_for_once_across_two_runs():
             QCoreApplication.processEvents()
             time.sleep(0.005)
         assert item.property("st") == 1, "the art that exists never loaded"
-        return engine, factory, comp, item
+        return engine, factory, comp, item, app
 
     try:
         keep = one_run()  # run 1: the _2x file is tried, is not there, and the plain one is used

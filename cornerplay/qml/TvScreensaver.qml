@@ -54,7 +54,7 @@ Rectangle {
             id: slide
             required property int index
             anchors.fill: parent
-            sourceSize.width: Math.ceil(Screen.width * Screen.devicePixelRatio)
+            sourceSize.width: Math.ceil(Screen.width * app.dpr)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             readonly property bool front: (saver.at % 2) === index

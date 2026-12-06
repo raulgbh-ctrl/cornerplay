@@ -25,6 +25,7 @@ Image {
     onStatusChanged: {
         if (status !== Image.Error) return
         DeadArt.mark(source)
+        if (typeof app !== "undefined" && app) app.artFailed(String(source))  // gone for good? (deadart.py)
         if (sources && at < sources.length - 1) at = DeadArt.first(sources, at + 1)
     }
 }
