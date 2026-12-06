@@ -106,15 +106,18 @@ def start(app):
     _timer.start()
     _open()
     _helper = _start_native()
-    if _helper is not None:
-        import atexit
-        atexit.register(_stop_native)
+    import atexit
+    atexit.register(_stop)
     _beat()
 
 
-def _stop_native():
-    """At exit: end of file on the pipe ends the helper; wait for it so nothing is left running."""
-    global _native
+def _stop():
+    """At exit: no stack dump may fire on a closed file, the helper ends (end of file on its
+    pipe; waited for, so nothing is left running) and the log file is closed."""
+    global _native, _file
+    faulthandler.cancel_dump_traceback_later()
+    if hasattr(signal, "SIGUSR1"):
+        faulthandler.unregister(signal.SIGUSR1)
     if _native is not None:
         try:
             os.close(_native)
@@ -126,6 +129,9 @@ def _stop_native():
             _helper.wait(3)
         except subprocess.TimeoutExpired:
             _helper.kill()
+    if _file is not None:
+        _file.close()
+        _file = None
 
 
 def _watch_native(pid, log, slow):

@@ -5,8 +5,6 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
-## 0.32.0 (2026-12-06)
-
 **New**
 - **Leftover game folders** (Storage): when an uninstall cannot remove a game's folder because the game wrote its own saves or settings into it, Storage lists the folder with its size and how many save files it holds. Keep saves, delete zips the saves into your save backups first, then removes the rest. The message after such an uninstall now says what stayed behind instead of a plain "Removed".
 
@@ -18,6 +16,11 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 **Fixed**
 - Humble Bundle said "signed in as Signed in".
 - Quitting could wait on queued animated-cover lookups.
+- The freeze log's file was left open when Cornerplay closed.
+
+## 0.32.0 (2026-12-06)
+
+Not released on its own: everything in it came out in 0.32.1, above.
 
 ## 0.31.2 (2026-12-03)
 
