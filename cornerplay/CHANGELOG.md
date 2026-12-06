@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.32.2 (2026-12-07)
+
 **Better**
 - Romanian: every string is translated.
 - Demo mode (`--demo`) runs in a throwaway home of its own, so it never reads or changes your settings, games, Steam or Proton prefixes, and it will not update Cornerplay, change system settings or import from another install.
