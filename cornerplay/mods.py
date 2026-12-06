@@ -26,6 +26,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
+from pathlib import Path
 
 from .config import DATA_DIR, CONFIG_DIR, read_json, write_json, write_private
 from .net import requests
@@ -299,7 +300,7 @@ def layout_fomod(raw, data_out):
     """A FOMOD installer, with its recommended (else first) choices: required files, each
     step's picks and the conditional files their flags turn on. Returns the picks' names."""
     conf = _ci(raw, "fomod/ModuleConfig.xml")
-    xml = open(conf, "rb").read()
+    xml = Path(conf).read_bytes()
     xml = re.sub(rb'\sxmlns(:\w+)?="[^"]*"', b"", xml)
     xml = re.sub(rb"\s\w+:noNamespaceSchemaLocation=\"[^\"]*\"", b"", xml)
     doc = ET.fromstring(xml)
@@ -811,7 +812,7 @@ def write_plugins(gid, s, prefix):
     ours = {p.lower() for p in (s.get("plugins") or [])} | {p.lower() for p in mine}
     lines = []
     if os.path.isfile(path):
-        for line in open(path, encoding="utf-8", errors="replace").read().splitlines():
+        for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
             if line.strip().lstrip("*").lower() not in ours:
                 lines.append(line)
     lines += ["*" + p for p in mine]

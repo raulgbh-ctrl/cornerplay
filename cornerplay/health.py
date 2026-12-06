@@ -6,6 +6,7 @@ fix kinds: {"kind": "command", "command": "sudo apt-get install ..."}  (shown, c
 """
 import os
 import re
+from pathlib import Path
 
 from . import host, osinfo, pkgs, runner, storage
 from .config import find_tool, settings
@@ -48,7 +49,7 @@ def _controller_hidraws():
         return out
     for n in names:
         try:
-            uevent = open(f"/sys/class/hidraw/{n}/device/uevent").read()
+            uevent = Path(f"/sys/class/hidraw/{n}/device/uevent").read_text()
         except OSError:
             continue
         hid_id = next((l.split("=", 1)[1] for l in uevent.splitlines() if l.startswith("HID_ID=")), "")
@@ -306,7 +307,7 @@ def checks(stores, gamepad_available=True, pads=None):
             pass
         # Memory maps: a few big games (Hogwarts Legacy, CS2, Star Citizen) crash below about a million.
         try:
-            maps = int(open("/proc/sys/vm/max_map_count").read())
+            maps = int(Path("/proc/sys/vm/max_map_count").read_text())
             add("maxmap", "Memory-map limit (big games)", maps >= 1048576, f"{maps}",
                 {} if maps >= 1048576 else {"kind": "command", "command":
                     "echo 'vm.max_map_count = 2147483642' | sudo tee /etc/sysctl.d/80-cornerplay-games.conf && sudo sysctl --system"})
@@ -315,8 +316,8 @@ def checks(stores, gamepad_available=True, pads=None):
         # Split locks: newer Intel CPUs let the kernel slow down a program doing split-lock memory
         # access on purpose; some games do, and stutter. SteamOS turns the slowdown off.
         try:
-            has_sld = "split_lock_detect" in open("/proc/cpuinfo").read()
-            mitigate = open("/proc/sys/kernel/split_lock_mitigate").read().strip()
+            has_sld = "split_lock_detect" in Path("/proc/cpuinfo").read_text()
+            mitigate = Path("/proc/sys/kernel/split_lock_mitigate").read_text().strip()
             if has_sld:
                 add("splitlock", "Split-lock slowdown (Intel)", mitigate == "0",
                     "Off, as on SteamOS" if mitigate == "0" else "On: games that do split locks are slowed on purpose",
@@ -358,7 +359,6 @@ def checks(stores, gamepad_available=True, pads=None):
 
     # Built-in sign-in window, controllers
     from PySide6.QtCore import QLibraryInfo
-    from pathlib import Path
     qml = Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.QmlImportsPath))
     web = (qml / "QtWebEngine" / "qmldir").is_file()
     add("webengine", "Built-in sign-in window", web if web else None,

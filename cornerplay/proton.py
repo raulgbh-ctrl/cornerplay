@@ -51,7 +51,7 @@ CACHY_REPO = "CachyOS/proton-cachyos"
 def _cpu_v3():
     """x86-64-v3 (AVX2 and friends, most CPUs since 2015): Proton-CachyOS has a faster build for it."""
     try:
-        flags = next(l for l in open("/proc/cpuinfo") if l.startswith("flags")).split()
+        flags = next(l for l in Path("/proc/cpuinfo").read_text().splitlines() if l.startswith("flags")).split()
     except (OSError, StopIteration):
         return False
     return all(f in flags for f in ("avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "movbe", "xsave"))

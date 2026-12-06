@@ -25,6 +25,16 @@ jobs:
       - run: pytest -q
         env:
           QT_QPA_PLATFORM: offscreen
+      - name: Smoke test in Python's dev mode (no file or process left open)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONWARNINGS: default
+        run: |
+          set +e
+          python -X dev -m cornerplay --smoke-test 2> smoke.err; code=$?
+          cat smoke.err
+          if grep -q ResourceWarning smoke.err; then echo "::error::ResourceWarning in the smoke test (see above)"; exit 1; fi
+          exit $code
       - name: Installer builds
         run: ./make-installer.sh
 

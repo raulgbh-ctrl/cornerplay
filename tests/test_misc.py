@@ -698,3 +698,16 @@ def test_pcgw_fixes_parsing():
     assert fixes[0]["args"] == "-NoLauncher" and fixes[0]["summary"] == "Use -NoLauncher command line argument"
     assert fixes[1]["linux"] and "Other" not in fixes[1]["summary"]
     assert fixes[1]["url"].endswith("Some_Game#Game_crashes_instantly")
+
+
+def test_couch_data_only_refilters_the_lists_that_use_it():
+    """Play together's data coming in re-filters only the lists showing it (each re-filter
+    rebuilds what that list shows on the main thread)."""
+    from cornerplay.app import LibraryModel, LibraryProxy
+    p = LibraryProxy(LibraryModel({}))
+    assert not p.uses_couch()
+    p.shelf = "together"
+    assert p.uses_couch()
+    p.shelf = ""
+    p.tags = ["couch"]
+    assert p.uses_couch()

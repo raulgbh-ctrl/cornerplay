@@ -8,14 +8,23 @@ tests/test_a11y.py runs it. The game cards (ListItem), the sidebar (Button) and 
 all be there, and none may be unnamed."""
 import collections
 import json
+import atexit
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"  # never on your screen, whatever the session sets (wayland;xcb)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 wait_ms = int(float(sys.argv[1]) * 1000) if len(sys.argv) > 1 else 3500
 sys.argv = ["cornerplay", "--demo"]
+# A throwaway config and data folder: the demo's settings changes never reach your own
+# (~/.config/cornerplay). Removed when the tool ends.
+_SANDBOX = tempfile.mkdtemp(prefix="cornerplay-tool-")
+atexit.register(shutil.rmtree, _SANDBOX, True)
+os.environ["XDG_CONFIG_HOME"] = os.path.join(_SANDBOX, "config")
+os.environ["XDG_DATA_HOME"] = os.path.join(_SANDBOX, "data")
 
 from PySide6.QtCore import QTimer  # noqa: E402
 from PySide6.QtGui import QAccessible  # noqa: E402

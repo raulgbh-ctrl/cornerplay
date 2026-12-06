@@ -11,6 +11,7 @@ proprietary driver takes its PRIME render-offload variables.
 """
 import glob
 import os
+from pathlib import Path
 
 INTEL, AMD, NVIDIA = "0x8086", "0x1002", "0x10de"
 
@@ -24,12 +25,12 @@ def gpus() -> list:
             continue  # a connector (card1-eDP-1), not a card
         dev = os.path.join(card, "device")
         try:
-            vendor = open(os.path.join(dev, "vendor")).read().strip()
+            vendor = Path(dev, "vendor").read_text().strip()
         except OSError:
             continue
         pci = os.path.basename(os.path.realpath(dev))
         try:
-            boot = open(os.path.join(dev, "boot_vga")).read().strip() == "1"
+            boot = Path(dev, "boot_vga").read_text().strip() == "1"
         except OSError:
             boot = False
         driver = os.path.basename(os.path.realpath(os.path.join(dev, "driver"))) if os.path.exists(os.path.join(dev, "driver")) else ""
@@ -38,7 +39,7 @@ def gpus() -> list:
         integrated = vendor == INTEL
         if vendor == AMD:
             try:
-                integrated = int(open(os.path.join(dev, "mem_info_vram_total")).read()) < 1 << 30
+                integrated = int(Path(dev, "mem_info_vram_total").read_text()) < 1 << 30
             except (OSError, ValueError):
                 integrated = False
         if pci not in [g["pci"] for g in out]:

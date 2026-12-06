@@ -185,7 +185,8 @@ class Humble(Store):
         return bool(cookies())
 
     def account(self):
-        return (read_json(AUTH_FILE) or {}).get("account", "")
+        name = (read_json(AUTH_FILE) or {}).get("account", "")
+        return "" if name == "Signed in" else name  # older sign-ins saved a placeholder, not a name
 
     def login_begin(self):
         return {"url": LOGIN_URL,
@@ -197,7 +198,7 @@ class Humble(Store):
         jar = parse_cookies(text)
         if not signed_in(jar):
             raise StoreError("Humble Bundle does not know this sign-in: sign in again")
-        write_private(AUTH_FILE, json.dumps({"cookies": jar, "account": "Signed in"}))
+        write_private(AUTH_FILE, json.dumps({"cookies": jar, "account": ""}))
 
     def logout(self):
         AUTH_FILE.unlink(missing_ok=True)

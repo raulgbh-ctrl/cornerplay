@@ -6,6 +6,7 @@ pacman. When a distribution has no package for it, the Flathub app (if there is 
 """
 import os
 import sys
+from pathlib import Path
 
 from . import host
 
@@ -57,7 +58,7 @@ NOTES = {("steam", "dnf"): "from RPM Fusion", ("sunshine", "pacman"): "from the 
 def _os_ids() -> set:
     ids = set()
     try:
-        for line in open("/etc/os-release"):
+        for line in Path("/etc/os-release").read_text().splitlines():
             k, _, v = line.strip().partition("=")
             if k in ("ID", "ID_LIKE"):
                 ids.update(v.strip('"').split())

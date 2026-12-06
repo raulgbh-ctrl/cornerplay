@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
 from . import osinfo
 from .config import CACHE_DIR, read_json, settings, write_json
@@ -205,7 +206,7 @@ def system():
     vram = 0.0
     for f in glob.glob("/sys/class/drm/card*/device/mem_info_vram_total"):
         try:
-            vram = max(vram, int(open(f).read()) / 1024 ** 3)
+            vram = max(vram, int(Path(f).read_text()) / 1024 ** 3)
         except (OSError, ValueError):
             pass
     if not vram and shutil.which("nvidia-smi"):
@@ -224,8 +225,8 @@ def system():
         cpu = osinfo.cpu_name()
     else:
         try:
-            ram = int(re.search(r"MemTotal:\s*(\d+)", open("/proc/meminfo").read()).group(1)) / 1024 ** 2
-            cpu = re.search(r"model name\s*:\s*(.+)", open("/proc/cpuinfo").read()).group(1).strip()
+            ram = int(re.search(r"MemTotal:\s*(\d+)", Path("/proc/meminfo").read_text()).group(1)) / 1024 ** 2
+            cpu = re.search(r"model name\s*:\s*(.+)", Path("/proc/cpuinfo").read_text()).group(1).strip()
         except (OSError, AttributeError):
             pass
     try:

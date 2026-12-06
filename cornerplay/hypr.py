@@ -9,6 +9,7 @@ Nothing here is saved to the user's config: a reload puts everything back.
 import json
 import os
 import subprocess
+from pathlib import Path
 
 from . import host
 
@@ -157,7 +158,7 @@ def edid_hdr(output: str) -> bool:
     import glob
     for path in glob.glob(f"/sys/class/drm/card*-{output}/edid"):
         try:
-            edid = open(path, "rb").read()
+            edid = Path(path).read_bytes()
         except OSError:
             continue
         for start in range(128, len(edid) - 127, 128):  # extension blocks

@@ -8,7 +8,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from .config import CACHE_DIR, read_json, write_json
-from .net import requests
+from .net import QUITTING, requests
 
 FILE = CACHE_DIR / "protondb.json"
 TTL = 7 * 86400
@@ -36,6 +36,8 @@ def rating(appid) -> dict:
 
 
 def _fetch(appid):
+    if QUITTING.is_set():
+        return appid, None  # quitting: as if offline
     try:
         r = requests.get(API.format(appid), timeout=12)
     except requests.RequestException:

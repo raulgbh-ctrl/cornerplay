@@ -301,7 +301,10 @@ ApplicationWindow {
             { name: "changesBox", dialog: () => win.changesBox, open: k => win.need(changesBoxLoader).show(k, "Smoke") },
             { name: "smartName", dialog: () => win.smartName, open: k => win.need(smartNameLoader).ask() },
             { name: "collPick", dialog: () => win.collPick, open: k => win.need(collPickLoader).show(k, "Smoke") },
-            { name: "newColl", dialog: () => win.newColl, open: k => win.need(newCollLoader).ask(k) }
+            { name: "newColl", dialog: () => win.newColl, open: k => win.need(newCollLoader).ask(k) },
+            // Storage, with a sample leftover folder so its rows are built too (the demo has none)
+            { name: "storage", dialog: () => win.storage, open: k => { const s = win.need(storageLoader); s.show()
+                  s.leftovers = [{ path: "/smoke/epic/Demo", name: "epic/Demo", bytes: 1024, size: "1 KB", saves: 2 }] } }
         ]
     }
     function smokeStep(step, key) {
@@ -4606,13 +4609,15 @@ ApplicationWindow {
                 property bool loading: false
                 property bool tidy: false   // "Free up space": big games not played for three months
                 property string moveKey: ""
-                function show() { loading = true; clean = ({}); app.loadStorage(); app.loadPrefixes(); app.loadCleanup(); open() }
+                function show() { loading = true; clean = ({}); app.loadStorage(); app.loadPrefixes(); app.loadLeftoverGames(); app.loadCleanup(); open() }
                 // What games leave behind (cleanup.py): {groups: [{id, count, size, items}], size}
                 property var clean: ({})
                 Connections { target: app; function onCleanupReady(found) { storage.clean = found } }
                 Connections { target: app; function onStorageReady(info) { storage.d = info; storage.loading = false } }
                 property var prefixes: []
                 Connections { target: app; function onPrefixesReady(rows) { storage.prefixes = rows } }
+                property var leftovers: []   // game folders an uninstall left behind (storage.leftover_game_dirs)
+                Connections { target: app; function onLeftoverGamesReady(rows) { storage.leftovers = rows } }
                 Connections { target: app; function onGameChanged(key) { if (storage.opened && key && storage.loading === false && !app.game(key).job) app.loadStorage() } }
                 width: Math.min(win.width - 60, 820)
                 // As tall as what it holds, up to the window: few games make a short dialog.
@@ -4771,6 +4776,40 @@ ApplicationWindow {
                                     KButton { property bool armed: false; theme: win.theme; danger: true; iconName: "trash-2"
                                               text: armed ? qsTr("Sure?") : qsTr("Delete")
                                               onClicked: { if (!armed) { armed = true; return } app.deletePrefix(modelData.path) } }
+                                }
+                            }
+                        }
+                    }
+                    // Game folders an uninstall could not remove: the game wrote saves or settings into them.
+                    Rectangle {
+                        objectName: "leftoverGames"
+                        Layout.fillWidth: true
+                        visible: storage.leftovers.length > 0
+                        implicitHeight: lgf.implicitHeight + 20
+                        radius: 12
+                        color: theme.surfaceContainerHigh
+                        ColumnLayout {
+                            id: lgf
+                            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
+                            spacing: 6
+                            Text {
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                text: qsTr("Leftover game folders: an uninstall left these behind because the game wrote its own files into them. Deleting one keeps its saves first, in a zip with your save backups.")
+                                color: theme.onSurfaceVariant; font.pixelSize: 12
+                            }
+                            Repeater {
+                                model: storage.leftovers
+                                RowLayout {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    Text { Layout.fillWidth: true; text: modelData.name; color: theme.onSurface; font.pixelSize: 13; elide: Text.ElideMiddle
+                                           ToolTip.visible: lgfTip.hovered; ToolTip.delay: 400; ToolTip.text: modelData.path
+                                           HoverHandler { id: lgfTip } }
+                                    Text { visible: modelData.saves > 0; text: modelData.saves === 1 ? qsTr("1 save file") : qsTr("%1 save files").arg(modelData.saves); color: theme.onSurfaceVariant; font.pixelSize: 12 }
+                                    Text { text: modelData.size; color: theme.onSurfaceVariant; font.pixelSize: 12 }
+                                    KButton { property bool armed: false; theme: win.theme; danger: true; iconName: "trash-2"
+                                              text: armed ? qsTr("Sure?") : modelData.saves > 0 ? qsTr("Keep saves, delete") : qsTr("Delete")
+                                              onClicked: { if (!armed) { armed = true; return } armed = false; app.deleteLeftoverGame(modelData.path) } }
                                 }
                             }
                         }

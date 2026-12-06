@@ -6,6 +6,7 @@ import shlex
 import shutil
 
 from contextlib import contextmanager
+from pathlib import Path
 
 from .config import CACHE_DIR, find_tool, settings
 from .osinfo import WINDOWS
@@ -278,7 +279,7 @@ def vulkan_problem() -> str:
         vendors = set()
         for f in glob.glob("/sys/class/drm/card*/device/vendor"):
             try:
-                vendors.add(open(f).read().strip())
+                vendors.add(Path(f).read_text().strip())
             except OSError:
                 pass
         missing = [_VENDORS[v] for v in sorted(vendors) if v in _VENDORS and _VENDORS[v][1] not in icds]

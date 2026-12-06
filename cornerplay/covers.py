@@ -19,7 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
-from .net import requests
+from .net import QUITTING, requests
 from .search import compact
 
 from .config import CACHE_DIR, read_json, settings, write_json
@@ -172,6 +172,8 @@ def fill(games) -> str:
         return g.extra.get("art_title") or g.title
 
     def one(title):
+        if QUITTING.is_set():
+            return title, None
         try:
             return title, _lookup(title, key, hints.get(title))
         except PermissionError as e:
@@ -236,6 +238,8 @@ def steam_assets(appids) -> dict:
     stale = [a for a in appids if now - (cache.get(a) or {}).get("t", 0) > ASSET_TTL]
     fresh = {}
     for i in range(0, len(stale), 50):
+        if QUITTING.is_set():
+            break
         chunk = stale[i:i + 50]
         query = {"ids": [{"appid": int(a)} for a in chunk],
                  "context": {"country_code": "US", "language": "english"},
@@ -305,6 +309,8 @@ def _cached_lookups(kind, titles, fn):
     todo = sorted({t for t in titles if f"{kind}:{norm(t)}" not in cache})
     if todo:
         def one(t):
+            if QUITTING.is_set():
+                return t, None
             try:
                 return t, fn(t)
             except (requests.RequestException, ValueError, KeyError):

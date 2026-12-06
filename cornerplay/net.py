@@ -16,6 +16,11 @@ requests = _LazyRequests()
 
 # ---------------------------------------------------------------- safety helpers
 import re as _re
+import threading as _threading
+
+# Set when Cornerplay quits: loops of lookups skip what is left (each skipped one counts as
+# "failed, try again next time", so nothing wrong is cached) and the process ends sooner.
+QUITTING = _threading.Event()
 
 _SECRET_QUERY = _re.compile(r"(?i)([?&](?:key|api_key|apikey|token|access_token|refresh_token|code|client_secret|secret|password)=)[^&\s'\"]+")
 _BEARER = _re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]+")

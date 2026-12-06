@@ -20,7 +20,7 @@ SHOT_SESSIONS='epic:504230=95,40,130' gives a demo game play sessions (minutes, 
 in a throwaway data folder; SHOT_BACKEND=software renders without a GPU.
 """
 import os, sys
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"  # never on your screen, whatever the session sets (wayland;xcb)
 os.environ.setdefault("QT_QUICK_BACKEND", os.environ.get("SHOT_BACKEND", ""))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 out = sys.argv[1]; acts = sys.argv[2:]

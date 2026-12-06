@@ -69,6 +69,17 @@ def job_detail(job):
                      _t("%1 h %2 min left").replace("%1", str(int(left // 3600))).replace("%2", str(round(left % 3600 / 60))))
     return "  \u00B7  ".join(parts)
 
+
+def _left_behind(lines):
+    """The folder an uninstall could not delete, from the store tool's output (legendary:
+    'Deleting "<dir>" failed, please remove manually.'), or ''. The game's own saves and
+    settings in it keep the folder from going; the uninstall itself still succeeded."""
+    for line in reversed(lines):
+        m = re.search(r'Deleting "([^"]+)" failed', line)
+        if m and os.path.isdir(m.group(1)):
+            return m.group(1)
+    return ""
+
 ROLES = ["key", "store", "storeName", "storeColor", "title", "cover", "coverFallback",
          "installed", "job", "progress", "external", "installPath", "copies",
          "update", "playtime", "lastPlayed", "covers", "heroes", "logos", "protondb", "favourite",
@@ -554,6 +565,15 @@ class LibraryModel(QAbstractListModel):
                 return
 
 
+def _refilter(proxy):
+    """Filter the list again. Qt 6.10 replaced invalidateFilter() (deprecated) with this pair."""
+    if hasattr(proxy, "beginFilterChange"):
+        proxy.beginFilterChange()
+        proxy.endFilterChange()
+    else:
+        proxy.invalidateFilter()
+
+
 class LibraryProxy(QSortFilterProxyModel):
     filterChanged = Signal()
 
@@ -698,7 +718,7 @@ class LibraryProxy(QSortFilterProxyModel):
             if attr == "_store":
                 self.sourceModel().focus_store = value
                 self.sourceModel().touch()
-            self.invalidateFilter()
+            _refilter(self)
             self.filterChanged.emit()
 
     storeFilter = Property(str, lambda s: s._store, lambda s, v: s._set("_store", v), notify=filterChanged)
@@ -710,8 +730,12 @@ class LibraryProxy(QSortFilterProxyModel):
     tags = Property("QVariantList", lambda s: list(s._tags), lambda s, v: s._set("_tags", list(v or [])), notify=filterChanged)
 
     def refilter(self):
-        self.invalidateFilter()
+        _refilter(self)
         self.filterChanged.emit()
+
+    def uses_couch(self):
+        """Whether couch.py's multiplayer data decides what this list shows (Play together)."""
+        return self._shelf == "together" or "couch" in self._tags
 
     @Slot(int, result=str)
     def keyAt(self, row):
@@ -2013,6 +2037,51 @@ class AioLaunch(QObject):
             import shutil
             shutil.rmtree(real, ignore_errors=True)
             return lambda: (self.toast.emit(f"Deleted {os.path.basename(real)}"), self.loadPrefixes())
+        self._bg(work)
+
+    # --- game folders an uninstall left behind (storage.leftover_game_dirs) ------------------
+    leftoverGamesReady = Signal("QVariantList")
+    _leftover_paths = set()  # what the last scan listed: the only folders deleteLeftoverGame takes
+
+    def _downloads_busy(self):
+        """An install running, queued or paused: its half-made folder must not look left behind."""
+        return bool(self.procs or self._queue or self._paused)
+
+    @Slot()
+    def loadLeftoverGames(self):
+        if self.demo or self._downloads_busy():
+            self._leftover_paths = set()
+            return self.leftoverGamesReady.emit([])
+        installed = [g.install_path for g in self.model.games if g.installed and g.install_path]
+        root = str(settings.games_dir)
+
+        def work():
+            rows = storage.leftover_game_dirs(root, installed)
+
+            def done():
+                self._leftover_paths = {r["path"] for r in rows}
+                self.leftoverGamesReady.emit(rows)
+            return done
+        self._bg(work)
+
+    @Slot(str)
+    def deleteLeftoverGame(self, path):
+        """Zip the folder's saves into the backups, then delete it."""
+        if path not in self._leftover_paths or self._downloads_busy():
+            return self.toast.emit(_t("Look again: this folder is no longer listed"))
+        self._leftover_paths.discard(path)
+        from .savebackup import BACKUPS
+
+        def work():
+            try:
+                kept, freed = storage.keep_saves_and_delete(path, BACKUPS)
+            except OSError as e:
+                why = _t("Kept the folder: its saves could not be copied (") + str(e)[:80] + ")"
+                return lambda: (self.toast.emit(why), self.loadLeftoverGames())
+            msg = _t("Freed %1").replace("%1", storage.nice(freed))
+            if kept:
+                msg += _t("; its saves are kept in %1").replace("%1", kept)
+            return lambda: (self.toast.emit(msg), self.loadLeftoverGames(), self.loadStorage())
         self._bg(work)
 
     # --- shaders ready again after a driver update (shaders.py) ----------------------------
@@ -3587,8 +3656,8 @@ class AioLaunch(QObject):
 
         def work():
             couch.load(st.root())
-            return lambda: (self.proxy.invalidate(), self.tvProxy.invalidate(), self.tvNextProxy.invalidate(),
-                            self.tvAllProxy.invalidate(), self.storesChanged.emit())
+            return lambda: ([p.refilter() for p in (self.proxy, self.tvProxy, self.tvNextProxy, self.tvAllProxy)
+                             if p.uses_couch()], self.storesChanged.emit())  # the others do not change
         self._bg(work)
 
     def _on_fetched(self, store_id, games, error):
@@ -5070,7 +5139,7 @@ class AioLaunch(QObject):
     def _count_filter(self, f):
         p = LibraryProxy(self.model)
         p._store, p._installed, p._tags = f.get("store") or "", bool(f.get("installed")), list(f.get("tags") or [])
-        p.invalidateFilter()
+        _refilter(p)
         return p.rowCount()
 
     def _smart_lists(self):
@@ -7924,7 +7993,9 @@ class AioLaunch(QObject):
                 g.extra.pop("update", None)  # the refresh below confirms it
             done = (f"Installed DLC for {g.title}" if kind == "dlc" else
                     f"{ {'install': 'Installed', 'update': 'Updated', 'verify': 'Repaired the files of'}.get(kind, 'Removed')} {g.title}")
-            self.toast.emit(done)
+            left = _left_behind(lines) if kind == "uninstall" else ""
+            self.toast.emit(f"{done}; the game's own files stayed in {left} (Storage > Leftover game folders "
+                            "keeps the saves and deletes the rest)" if left else done)
             if kind in ("install", "update", "dlc"):
                 self._notify(done, "Ready to play" if kind != "dlc" else "")
             if kind in ("dlc", "update", "install"):
@@ -8812,6 +8883,8 @@ class AioLaunch(QObject):
 
     def shutdown(self):
         self._quitting = True  # stops the background details fetch
+        from .net import QUITTING
+        QUITTING.set()  # lookup loops (covers, ProtonDB) skip the rest: the process ends sooner
         if self._lan:
             self._lan.stop()
         if getattr(self, "_freezer", None):
@@ -8822,6 +8895,7 @@ class AioLaunch(QObject):
             p.terminate()
             p.waitForFinished(3000)
         self.pool.shutdown(wait=False, cancel_futures=True)
+        self.anim_pool.shutdown(wait=False, cancel_futures=True)  # queued cover lookups would hold up the exit
         if self._focus is not None:  # closing Cornerplay mid-game: put the PC back as it was
             from . import focus
             try:

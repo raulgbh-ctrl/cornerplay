@@ -15,6 +15,7 @@ import time
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Property, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QKeyEvent
+from pathlib import Path
 
 INIT_GAMECONTROLLER = 0x00002000
 DEVICE_ADDED, DEVICE_REMOVED = 0x653, 0x654
@@ -216,8 +217,8 @@ class Gamepad(QObject):
         """Steam Deck hardware. In Desktop Mode Steam turns its controller into a keyboard
         (A = Enter, B = Esc, Y = Space, D-pad = arrows), so SDL never sees a pad there."""
         try:
-            vendor = open("/sys/class/dmi/id/board_vendor").read().strip()
-            product = open("/sys/class/dmi/id/product_name").read().strip()
+            vendor = Path("/sys/class/dmi/id/board_vendor").read_text().strip()
+            product = Path("/sys/class/dmi/id/product_name").read_text().strip()
         except OSError:
             return False
         return vendor == "Valve" and product in ("Jupiter", "Galileo")
@@ -227,7 +228,7 @@ class Gamepad(QObject):
         """A gaming handheld with its controls built in (Legion Go, ROG Ally, MSI Claw...): its own
         pad, or Steam's virtual one in Game Mode, is drawn as the handheld."""
         try:
-            text = " ".join(open(f"/sys/class/dmi/id/{f}").read().strip()
+            text = " ".join(Path(f"/sys/class/dmi/id/{f}").read_text().strip()
                             for f in ("sys_vendor", "product_name", "product_version", "board_name"))
         except OSError:
             return False

@@ -93,3 +93,73 @@ def leftover_prefixes(prefix_root, wanted):
         out.append({"path": path, "name": name, "bytes": b, "size": nice(b), "reset": reset})
     out.sort(key=lambda p: -p["bytes"])
     return out
+
+
+# --- game folders left behind by an uninstall ------------------------------------------------
+# An uninstall removes the game's files, but a folder the game itself wrote into (saves,
+# settings, shader caches) stays: legendary then says "please remove manually".
+STORE_DIRS = ("epic", "gog", "amazon", "humble")   # where Cornerplay installs, under the games folder
+SAVE_DIRS = {"save", "saves", "savegame", "savegames", "savedgames", "savedata", "_cloudfolder"}
+SAVE_EXTS = (".sav", ".save", ".savegame")
+
+
+def _inside(a, b):
+    """a is b or lies inside it (both real paths)."""
+    return a == b or a.startswith(b.rstrip(os.sep) + os.sep)
+
+
+def save_files(folder):
+    """Files in folder that look like saves: under a save folder, or with a save extension.
+    Paths relative to folder."""
+    out = []
+    for root, _dirs, files in os.walk(folder, onerror=lambda e: None):
+        rel = os.path.relpath(root, folder)
+        parts = {p.lower() for p in rel.split(os.sep)} if rel != "." else set()
+        in_saves = bool(parts & SAVE_DIRS)
+        for f in files:
+            if in_saves or f.lower().endswith(SAVE_EXTS):
+                out.append(os.path.normpath(os.path.join(rel, f)))
+    return sorted(out)
+
+
+def leftover_game_dirs(games_root, installed_paths):
+    """Folders under the games folder's store folders that no installed game lives in (or
+    around). Returns [{"path", "name", "bytes", "size", "saves"}], biggest first."""
+    wanted = [os.path.realpath(p) for p in installed_paths if p]
+    out = []
+    for store in STORE_DIRS:
+        base = os.path.join(str(games_root), store)
+        try:
+            names = sorted(os.listdir(base))
+        except OSError:
+            continue
+        for name in names:
+            path = os.path.join(base, name)
+            if not os.path.isdir(path) or os.path.islink(path) or name.startswith("."):
+                continue
+            real = os.path.realpath(path)
+            if any(_inside(w, real) or _inside(real, w) for w in wanted):
+                continue
+            b = _walk(path)
+            out.append({"path": path, "name": f"{store}/{name}", "bytes": b, "size": nice(b),
+                        "saves": len(save_files(path))})
+    out.sort(key=lambda r: -r["bytes"])
+    return out
+
+
+def keep_saves_and_delete(path, backup_root):
+    """Zip the saves in a leftover folder into backup_root/leftovers, then delete the folder.
+    Returns (zip path or "", bytes freed). Nothing is deleted when the zip cannot be written."""
+    import zipfile
+    saves = save_files(path)
+    kept = ""
+    if saves:
+        dest = os.path.join(str(backup_root), "leftovers")
+        os.makedirs(dest, exist_ok=True)
+        kept = os.path.join(dest, f"{os.path.basename(path)}-{time.strftime('%Y-%m-%d_%H-%M-%S')}.zip")
+        with zipfile.ZipFile(kept, "w", zipfile.ZIP_DEFLATED) as z:
+            for rel in saves:
+                z.write(os.path.join(path, rel), rel)
+    freed = _walk(path)
+    shutil.rmtree(path, ignore_errors=True)
+    return kept, freed - (_walk(path) if os.path.exists(path) else 0)

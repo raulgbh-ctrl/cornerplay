@@ -10,6 +10,7 @@ import json
 import os
 import shlex
 import shutil
+from pathlib import Path
 
 from .config import HOME, read_json, settings
 from .stores.base import run
@@ -25,10 +26,10 @@ def gog_in(folder):
             for f in glob.glob(os.path.join(base, pattern)):
                 try:
                     if linux:
-                        lines = open(f, errors="replace").read().splitlines()
+                        lines = Path(f).read_text(errors="replace").splitlines()
                         gid = lines[4].strip() if len(lines) >= 5 else ""
                     else:
-                        info = json.load(open(f))
+                        info = json.loads(Path(f).read_text())
                         gid = str(info.get("gameId", ""))
                         if gid != str(info.get("rootGameId", gid)):
                             continue  # a DLC's info file

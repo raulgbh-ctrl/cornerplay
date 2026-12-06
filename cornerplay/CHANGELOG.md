@@ -5,6 +5,18 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**New**
+- **Leftover game folders** (Storage): when an uninstall cannot remove a game's folder because the game wrote its own saves or settings into it, Storage lists the folder with its size and how many save files it holds. Keep saves, delete zips the saves into your save backups first, then removes the rest. The message after such an uninstall now says what stayed behind instead of a plain "Removed".
+
+**Better**
+- Freezes leave a clearer trace in logs/threads.txt: short stutters are recorded too, also when a long call inside Qt holds everything up, and a freeze of 3 seconds or more adds Qt's own stack (needs elfutils' eu-stack), so it can be pinned down.
+- Quitting no longer waits for long rounds of cover and ProtonDB lookups to finish in the background; what is left is looked up next time.
+- When the Play together data arrives, only the lists that show it are sorted out again, not all four.
+
+**Fixed**
+- Humble Bundle said "signed in as Signed in".
+- Quitting could wait on queued animated-cover lookups.
+
 ## 0.31.2 (2026-12-03)
 
 **Better**

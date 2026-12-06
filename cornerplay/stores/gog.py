@@ -113,7 +113,7 @@ class Gog(Store):
         # Linux versions: no goggame-<id>.info, but a "gameinfo" file whose 5th line is the id.
         for gi in (i for r in roots for i in glob.glob(os.path.join(str(r), "*", "gameinfo"))):
             try:
-                lines = open(gi, encoding="utf-8", errors="replace").read().splitlines()
+                lines = Path(gi).read_text(encoding="utf-8", errors="replace").splitlines()
             except OSError:
                 continue
             if len(lines) >= 5 and lines[4].strip().isdigit():
