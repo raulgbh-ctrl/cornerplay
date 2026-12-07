@@ -1,6 +1,6 @@
 pkgbase = cornerplay
 	pkgdesc = Your cosy corner for every game you own: Steam, Epic, GOG, Amazon, Battle.net, Xbox / Game Pass and Humble Bundle in one library, with a TV mode
-	pkgver = 0.32.3
+	pkgver = 0.33.0
 	pkgrel = 1
 	url = https://github.com/raulgbh-ctrl/cornerplay
 	arch = any
@@ -21,7 +21,7 @@ pkgbase = cornerplay
 	optdepends = gamescope: games in gamescope, and the Cornerplay (TV) login session
 	optdepends = espeak-ng: read aloud in TV mode (otherwise Cornerplay downloads a voice)
 	optdepends = legendary: Epic Games (otherwise Cornerplay downloads its own copy)
-	source = cornerplay-0.32.3.tar.gz::https://github.com/raulgbh-ctrl/cornerplay/archive/refs/tags/v0.32.3.tar.gz
-	sha256sums = 0560f9d209587ed737fac8c408ff3e6a03c8b436cb43638ebad4bc842f2d71ed
+	source = cornerplay-0.33.0.tar.gz::https://github.com/raulgbh-ctrl/cornerplay/archive/refs/tags/v0.33.0.tar.gz
+	sha256sums = 93e3634f5720f94c7bd728dbfc0198df11c1d22904f1d86831ab73bf698a278f
 
 pkgname = cornerplay
