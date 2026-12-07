@@ -20,6 +20,85 @@ from .config import settings
 
 IDLE_MS = int(os.environ.get("CORNERPLAY_UI_IDLE_MS") or 60_000)  # hidden this long before the interface is let go
 
+# --- the compiled interface, kept fresh -----------------------------------------------------------
+# Qt keeps the interface compiled in the cache folder (qmlcache). Built from it, the window takes
+# a quarter of a second; after an update (or an edit to a dev checkout) the QML is newer than
+# that, and compiling it again holds the window up for a second and a half (threads.txt). So when
+# the files changed while the window is not there, they are compiled in a process of their own,
+# at low priority (`cornerplay --check` fills the same cache), and the next build is quick.
+QML_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qml")
+
+
+def _stamp_path():
+    from .config import CACHE_DIR
+    return os.path.join(str(CACHE_DIR), "qml_compiled.stamp")
+
+
+def qml_newest(qml_dir=QML_DIR) -> float:
+    """When the newest QML or JS file of the interface last changed (0 when there are none)."""
+    try:
+        return max((e.stat().st_mtime for e in os.scandir(qml_dir) if e.name.endswith((".qml", ".js"))), default=0.0)
+    except OSError:
+        return 0.0
+
+
+def qml_compiled_since(stamp=None, qml_dir=QML_DIR) -> bool:
+    """True when the cache was filled after the interface's files last changed."""
+    try:
+        return os.path.getmtime(stamp or _stamp_path()) >= qml_newest(qml_dir)
+    except OSError:
+        return False
+
+
+def note_compiled(stamp=None):
+    """The interface was just compiled (built, or warmed): the cache matches the files."""
+    path = stamp or _stamp_path()
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w"):
+            pass
+    except OSError:
+        pass
+
+
+_warming = None  # the warm-up process, while it runs
+
+
+def warm_compiled(stamp=None):
+    """Compile the interface in the background when the cache is behind its files. Returns the
+    process started (None when nothing needed doing, or one already runs)."""
+    global _warming
+    if _warming is not None and _warming.poll() is None:
+        return None
+    if qml_compiled_since(stamp):
+        return None
+    import subprocess
+    from .osinfo import python_argv
+    started = qml_newest()
+
+    def low():
+        try:
+            os.nice(15)
+        except (OSError, AttributeError):
+            pass
+    try:
+        _warming = subprocess.Popen(python_argv("cornerplay", "--check"), stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    env=dict(os.environ, QT_QPA_PLATFORM="offscreen"),
+                                    preexec_fn=low if os.name == "posix" else None)
+    except OSError:
+        _warming = None
+        return None
+
+    def done():
+        if _warming is None or _warming.poll() is None:
+            QTimer.singleShot(2000, done)
+            return
+        if _warming.returncode == 0 and qml_newest() <= started:  # files changed meanwhile: not yet
+            note_compiled(stamp)
+    QTimer.singleShot(2000, done)
+    return _warming
+
 
 def limit_malloc_arenas():
     """glibc gives each thread that allocates its own memory pool (up to 8 per core), and memory
@@ -59,6 +138,7 @@ class Ui(QObject):
         self._idle.setInterval(IDLE_MS)
         self._idle.timeout.connect(self._idle_unload)
         self.busy = lambda: False  # set by the tray: True while something needs the window kept
+        self.warm = True  # compile changed QML in the background once let go (off for --demo and tests)
 
     # --- building -------------------------------------------------------------------------------
     def load(self, hidden=False) -> bool:
@@ -70,6 +150,7 @@ class Ui(QObject):
         self.engine = engine
         self.window = engine.rootObjects()[0]
         self.built_once = True
+        note_compiled()  # building it filled the cache
         self.window.visibleChanged.connect(self._visible_changed)
         self.windowChanged.emit(self.window)
         if hidden:
@@ -122,3 +203,5 @@ class Ui(QObject):
         engine.deleteLater()
         del window, engine
         QTimer.singleShot(1500, give_back_memory)  # after Qt has really deleted it
+        if self.warm:
+            QTimer.singleShot(5000, warm_compiled)  # quick to build again, even if the files changed meanwhile

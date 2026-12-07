@@ -15,7 +15,7 @@ for d in /usr/lib/qt6/bin /usr/lib64/qt6/bin "$(dirname "$(command -v lupdate 2>
 done
 [ -n "$BIN" ] || { echo "Needs Qt 6's lupdate and lrelease (qt6-tools on Arch, qt6-l10n-tools on Debian/Ubuntu)" >&2; exit 1; }
 for ts in "$DIR"/cornerplay_*.ts; do
-    "$BIN/lupdate" -silent -no-obsolete "$SRC"/qml/*.qml "$SRC"/app.py "$SRC"/toastsi18n.py -ts "$ts"
+    "$BIN/lupdate" -silent -no-obsolete "$SRC"/qml/*.qml "$SRC"/app.py "$SRC"/appcore.py "$SRC"/appparts/*.py "$SRC"/toastsi18n.py -ts "$ts"
     "$BIN/lrelease" -silent -nounfinished "$ts" -qm "${ts%.ts}.qm"
 done
 echo "Updated: $(ls "$DIR"/*.qm | xargs -n1 basename | tr '\n' ' ')"

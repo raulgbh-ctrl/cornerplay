@@ -1,5 +1,5 @@
 """An uninstall that leaves the game's folder behind says where, instead of a plain 'Removed'."""
-from cornerplay.app import _left_behind
+from cornerplay.appcore import _left_behind
 
 
 def test_folder_the_store_tool_could_not_delete(tmp_path):

@@ -703,7 +703,7 @@ def test_pcgw_fixes_parsing():
 def test_couch_data_only_refilters_the_lists_that_use_it():
     """Play together's data coming in re-filters only the lists showing it (each re-filter
     rebuilds what that list shows on the main thread)."""
-    from cornerplay.app import LibraryModel, LibraryProxy
+    from cornerplay.appcore import LibraryModel, LibraryProxy
     p = LibraryProxy(LibraryModel({}))
     assert not p.uses_couch()
     p.shelf = "together"

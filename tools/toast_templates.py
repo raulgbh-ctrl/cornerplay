@@ -6,7 +6,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-tree = ast.parse((ROOT / "cornerplay/app.py").read_text())
+# The object QML talks to: app.py and its parts (appparts/), and the helpers they share
+SOURCES = [ROOT / "cornerplay/app.py", ROOT / "cornerplay/appcore.py", *sorted((ROOT / "cornerplay/appparts").glob("*.py"))]
+tree = ast.Module(body=[n for p in SOURCES for n in ast.parse(p.read_text()).body], type_ignores=[])
 tpls = set()
 for node in ast.walk(tree):
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "emit":

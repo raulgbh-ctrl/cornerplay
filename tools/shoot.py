@@ -153,9 +153,8 @@ def run(*_):
             elif k == "mods":  # mods:KEY opens that game's mods page
                 from PySide6.QtCore import QMetaObject, QObject as _QO, Q_ARG
                 for x in QGuiApplication.topLevelWindows():
-                    obj = x.findChild(_QO, "modsPage") if hasattr(x, "findChild") else None
-                    if obj is not None:
-                        QMetaObject.invokeMethod(obj, "show", Q_ARG("QVariant", v))
+                    if hasattr(x, "findChild") and x.findChild(_QO, "libraryGrid") is not None:
+                        QMetaObject.invokeMethod(x, "openMods", Q_ARG("QVariant", v))  # built on first use
                         break
             elif k == "hover":
                 x, y = map(float, v.split(","))

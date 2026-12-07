@@ -23,3 +23,9 @@ def test_a_to_z_strip_and_slate_in_the_window(tmp_path):
     assert out["slate"] and out["rail"], "Slate: the icon rail"
     assert out["hidden"] == ["installed"], "Sidebar: the eye hides the entry, and it is saved"
     assert out["order"] and out["order"].index("gog") < out["order"].index("epic"), "Sidebar: the arrow moves the store up"
+    # Built on first use, so they cost nothing at start-up; and each opens when asked
+    assert out["lazy_before"] == [], "the game's page, the store and mods are not built before they are opened"
+    assert out["detail_open"] and out["store_open"] and out["mods_open"], out
+    assert not out["prefs_before"] and out["prefs_open"], "Settings is built when first opened"
+    assert out["prefs_query"] == "controller", "Settings' search reaches the rows (Row2, Toggle)"
+    assert out["warnings"] == [], "\n".join(out["warnings"])

@@ -156,7 +156,8 @@ def test_run_in_prefix_commands(tmp_path, monkeypatch):
     f.prefixToolsFor = lambda k: True
     monkeypatch.setattr(runner, "compat", lambda: ("umu", "/usr/bin/umu-run"))
     monkeypatch.setattr(runner, "wine_env", lambda store, gid: {"WINEPREFIX": f"/pfx/{store}-{gid}"})
-    monkeypatch.setattr(A, "_appid", lambda g: g.id)
+    from cornerplay.appparts import system as prefix_part  # runInPrefix lives there
+    monkeypatch.setattr(prefix_part, "_appid", lambda g: g.id)
     A.AioLaunch.runInPrefix(f, "gog:1", "file://" + str(trainer))
     A.AioLaunch.runInPrefix(f, "battlenet:pro", "regedit")
     A.AioLaunch.runInPrefix(f, "steam:220", "winecfg")

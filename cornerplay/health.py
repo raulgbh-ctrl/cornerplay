@@ -5,7 +5,9 @@ fix kinds: {"kind": "command", "command": "sudo apt-get install ..."}  (shown, c
            {"kind": "action", "action": "<app slot name>", "arg": "...", "label": "..."}
 """
 import os
+import platform
 import re
+import sys
 from pathlib import Path
 
 from . import host, osinfo, pkgs, runner, storage
@@ -59,6 +61,56 @@ def _controller_hidraws():
             name = next((l.split("=", 1)[1] for l in uevent.splitlines() if l.startswith("HID_NAME=")), n)
             out.append((name, os.access(f"/dev/{n}", os.R_OK | os.W_OK)))
     return out
+
+
+# USB interfaces that only a gamepad driver (xpad) can read: Xbox 360 style (vendor class,
+# subclass 0x5D, protocol 1) and Xbox One style (subclass 0x47, protocol 0xD0). 8BitDo's and
+# many other makers' pads take this shape in their XInput mode.
+XINPUT_IFACES = {("ff", "5d", "01"), ("ff", "47", "d0")}
+
+
+def running_kernel_modules_missing(release=None, roots=("/usr/lib/modules", "/lib/modules")) -> bool:
+    """The kernel was updated and the PC not restarted yet: the running kernel's modules were
+    removed, so no driver that is not already loaded can load (a controller plugged in now gets none)."""
+    if not sys.platform.startswith("linux") or host.IN_FLATPAK:
+        return False
+    release = release or platform.release()
+    present = [r for r in roots if os.path.isdir(r)]
+    return bool(present) and not any(os.path.isdir(os.path.join(r, release)) for r in present)
+
+
+def driverless_pads(usb_root="/sys/bus/usb/devices") -> list:
+    """Names of plugged-in USB controllers whose gamepad interface no driver has taken: games
+    that read the kernel's controllers (most outside Steam Input) do not see them at all."""
+    out = []
+    try:
+        entries = sorted(os.listdir(usb_root))
+    except OSError:
+        return out
+    for e in entries:
+        if ":" not in e:
+            continue
+        iface = Path(usb_root) / e
+        try:
+            shape = tuple((iface / f).read_text().strip().lower() for f in ("bInterfaceClass", "bInterfaceSubClass", "bInterfaceProtocol"))
+        except OSError:
+            continue
+        if shape not in XINPUT_IFACES or (iface / "driver").exists():
+            continue
+        dev = iface.resolve().parent  # the entries are links; the device is the interface's parent folder
+        try:
+            name = (dev / "product").read_text().strip()
+        except OSError:
+            name = ""
+        name = name or "A controller"
+        if name not in out:
+            out.append(name)
+    return out
+
+
+def pad_driver_problem() -> str:
+    """The plugged-in controllers games cannot see (no driver took them), by name, or "" when none."""
+    return ", ".join(driverless_pads())
 
 
 # Pad makers whose devices are never keyboards or mice: a Windows PC that has one plugged in
@@ -340,6 +392,17 @@ def checks(stores, gamepad_available=True, pads=None):
                 else ("Not allowed to read: " + ", ".join(blocked)) if blocked else "Not allowed to use /dev/uinput",
                 {} if ok else (_install("steam-devices") or {"kind": "command", "command":
                     "sudo curl -fsSL -o /etc/udev/rules.d/60-steam-input.rules https://raw.githubusercontent.com/ValveSoftware/steam-devices/master/60-steam-input.rules && sudo udevadm control --reload && sudo udevadm trigger"}))
+        # A controller no driver took: after a kernel update without a restart, most often
+        names = pad_driver_problem()
+        if names and running_kernel_modules_missing():
+            add("paddriver", "Controller driver", False,
+                f"{names}: Linux was updated and the PC has not restarted since, so its controller driver "
+                "cannot load. Games outside Steam Input do not see it until you restart",
+                {"kind": "command", "command": "systemctl reboot"})
+        elif names:
+            add("paddriver", "Controller driver", False,
+                f"{names}: no driver has taken it (xpad), so games outside Steam Input do not see it",
+                {"kind": "command", "command": "sudo modprobe xpad"})
 
     # NTSYNC (Linux 6.14+): Windows games' synchronisation done in the kernel
     if not osinfo.WINDOWS and os.path.exists("/dev/ntsync"):

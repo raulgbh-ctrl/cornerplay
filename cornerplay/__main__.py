@@ -519,6 +519,7 @@ def main():
         from .config import settings as _s
         return bool(_s.get("light_background", True))
     ui = Ui(app, build)
+    ui.warm = not args.demo and not args.smoke_test
     # Starting up (reading the stores, compiling the interface, decoding art) leaves tens of MB
     # freed but still held by the C allocator; hand it back once things have settled, and again
     # now and then (cheap: a few milliseconds). ~40 MB on a typical start.
@@ -527,6 +528,10 @@ def main():
     QTimer.singleShot(45_000, give_back_memory)
     _trim = QTimer(app, interval=10 * 60_000)
     _trim.timeout.connect(give_back_memory)
+    # Out of sight (the tray, a game running): an update or an edit meanwhile is compiled in the
+    # background, so opening the window again does not stall on it (ui.warm_compiled).
+    from .ui import warm_compiled
+    _trim.timeout.connect(lambda: ui.window is None and not args.demo and warm_compiled())
     _trim.start()
     # The game panel, quick access and the launcher live in the interface: build it first if it
     # was let go, then ask (a moment later, once its Connections exist).
@@ -536,6 +541,8 @@ def main():
     from PySide6.QtWidgets import QSystemTrayIcon
     in_tray_only = (bool(args.background) and not args.demo and not args.smoke_test
                     and QSystemTrayIcon.isSystemTrayAvailable() and settings_light())
+    if in_tray_only and not args.demo:
+        QTimer.singleShot(30_000, warm_compiled)  # the first open after an update is quick too
     if not in_tray_only and not ui.load(hidden=bool(args.background)):
         print("Cornerplay could not open its window (see the QML errors above).", file=sys.stderr)
         return 1
@@ -556,7 +563,7 @@ def main():
     the_tray = tray.Tray(app, ui, cornerplay, start_hidden=args.background)
     if os.name == "nt" and the_tray.available:  # Windows: notifications are the tray icon's
         from PySide6.QtWidgets import QSystemTrayIcon
-        from . import app as app_module
+        from . import appcore as app_module  # where the desktop notifications are sent
         app_module.TRAY_NOTIFY = lambda title, body, urgent: the_tray.icon.showMessage(
             title, body, QSystemTrayIcon.MessageIcon.Warning if urgent else QSystemTrayIcon.MessageIcon.Information, 8000)
     if not args.demo:

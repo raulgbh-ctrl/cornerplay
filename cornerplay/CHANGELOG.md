@@ -5,6 +5,12 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Better**
+- The window opens quicker: a game's page, the store and mods are built the first time you open them instead of at start (a third fewer objects to make), and after an update the interface is compiled in the background while Cornerplay sits in the tray or a game runs, so opening it again takes a quarter of a second instead of a second and a half.
+
+**Fixed**
+- A controller that works in some games and not others: when Linux was updated and the PC not restarted, the controller's driver cannot load, so games outside Steam Input see no controller. Starting a game now says so once (restart to fix it), and the Health check has a Controller driver row.
+
 ## 0.32.2 (2026-12-07)
 
 **Better**

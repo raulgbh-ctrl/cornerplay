@@ -1,4 +1,4 @@
-from cornerplay import app as appmod
+from cornerplay import appcore as appmod
 
 
 

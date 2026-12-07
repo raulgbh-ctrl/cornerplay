@@ -21,17 +21,38 @@ atexit.register(shutil.rmtree, _SANDBOX, True)
 os.environ["XDG_CONFIG_HOME"] = os.path.join(_SANDBOX, "config")
 os.environ["XDG_DATA_HOME"] = os.path.join(_SANDBOX, "data")
 
-from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QTimer  # noqa: E402
+from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QTimer, qInstallMessageHandler  # noqa: E402
 from PySide6.QtQml import QQmlEngine  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import cornerplay.__main__ as cp_main  # noqa: E402
 
 out = {}
+# Every QML warning while the probe runs (a page that names something it cannot see, a binding
+# loop...): the test wants none.
+warnings = []
+
+
+def _messages(kind, ctx, msg):
+    if "Error transferring" in (msg or ""):
+        return  # art a store no longer has (404): the cover falls back, nothing is wrong here
+    if "qml" in (msg or "").lower() or (ctx and ctx.file and ctx.file.endswith(".qml")):
+        warnings.append(f"{ctx.file}:{ctx.line}: {msg}" if ctx and ctx.file else msg)
+
+
+qInstallMessageHandler(_messages)
 
 
 def later(ms, fn):
     QTimer.singleShot(ms, fn)
+
+
+def _fail(kind, value, tb):  # a step that breaks ends the probe at once instead of hanging the test
+    sys.__excepthook__(kind, value, tb)
+    os._exit(1)
+
+
+sys.excepthook = _fail
 
 
 def window():
@@ -86,6 +107,72 @@ def step4():
     out["hidden"] = settings.get("sidebar_hidden")
     QMetaObject.invokeMethod(win, "moveStore", Q_ARG("QVariant", "gog"), Q_ARG("QVariant", -1))
     out["order"] = (settings.get("sidebar_order") or [])[:3]
+    app_object(win).setSetting("desk_skin", "")
+    later(400, step5)
+
+
+def step5():
+    """The pages built on first use (GamePage, the store, mods): none exists before it is opened."""
+    win = window()
+    ctx = QQmlEngine.contextForObject(win)
+    lib = ctx.contextProperty("library")
+    out["lazy_before"] = [n for n in ("detail", "storePage", "modsPage") if win.findChild(QObject, n) is not None]
+    key = lib.keyAt(0)
+    out["game_key"] = key
+    QMetaObject.invokeMethod(win, "select", Q_ARG("QVariant", key))
+    later(900, step6)
+
+
+def step6():
+    win = window()
+    out["detail_open"] = bool(win.property("detailOpen"))
+    page = win.property("detail")
+    out["detail_title"] = page.property("heading") if page is not None else None
+    page.close() if page is not None else None
+    QMetaObject.invokeMethod(win, "openStore")
+    later(700, step7)
+
+
+def step7():
+    win = window()
+    out["store_open"] = bool(win.property("storeOpen"))
+    win.property("storePage").close()
+    QMetaObject.invokeMethod(win, "openMods", Q_ARG("QVariant", out["game_key"]))
+    later(700, step8)
+
+
+def step8():
+    win = window()
+    mods = win.property("modsPage")
+    out["mods_open"] = bool(mods and mods.property("opened"))
+    if mods:
+        mods.close()
+    out["prefs_before"] = win.property("prefs") is not None
+    QMetaObject.invokeMethod(win, "needPrefs")
+    prefs = win.property("prefs")
+    prefs.setProperty("tab", 0)
+    QMetaObject.invokeMethod(prefs, "open")
+    later(500, lambda: step9(0))
+
+
+def step9(tab):
+    """Every Settings tab, then its search (Row2 and Toggle light up through win.prefsQuery)."""
+    win = window()
+    prefs = win.property("prefs")
+    if tab < 5:
+        prefs.setProperty("tab", tab)
+        later(350, lambda: step9(tab + 1))
+        return
+    out["prefs_open"] = bool(prefs.property("opened"))
+    prefs.setProperty("query", "controller")
+    later(300, step10)
+
+
+def step10():
+    win = window()
+    out["prefs_query"] = win.property("prefsQuery")
+    win.property("prefs").close()
+    out["warnings"] = warnings[:20]
     print(json.dumps(out))
     QApplication.instance().quit()
 
