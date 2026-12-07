@@ -46,6 +46,18 @@ PACKS = {
               "look_welcome": True, "look_rich": True, "look_coverglow": True,
               "evening_warmth": False},
 }
+# Styles (Settings > Appearance > Style): how much the library does, apart from its colours. Each
+# sets every one of the look_* touches, so a style shows as picked only while they all match it.
+LOOK_KEYS = ["look_welcome", "look_titles", "look_showcase", "look_shelves", "look_wide", "look_search",
+             "look_rich", "look_expand", "look_coverglow", "look_skeleton", "look_motion", "look_ambient",
+             "look_aurora", "look_glass", "look_sidebar", "look_fullart", "look_page", "look_pagetabs",
+             "look_playring", "look_island"]
+_CALM = {"look_welcome", "look_skeleton", "look_page", "look_pagetabs"}
+_RICH = _CALM | {"look_titles", "look_wide", "look_rich", "look_coverglow", "look_motion", "look_ambient", "look_playring"}
+_SHOWCASE = _RICH | {"look_showcase", "look_shelves", "look_search", "look_expand", "look_aurora", "look_glass",
+                     "look_sidebar", "look_island"}
+STYLES = {name: {k: k in on for k in LOOK_KEYS}
+          for name, on in (("Calm", _CALM), ("Rich", _RICH), ("Showcase", _SHOWCASE))}
 ACCENTS = ["#d2bcfd", "#8ab4f8", "#7fd0ff", "#8fd6a4", "#d7e075", "#ffd166", "#ffb59c", "#ff8a80",
            "#ffb1c8", "#e0e0e0"]
 BACKGROUNDS = ["#141218", "#16181c", "#0f1620", "#111613", "#191312", "#000000", "#24273a", "#f6f3ee"]

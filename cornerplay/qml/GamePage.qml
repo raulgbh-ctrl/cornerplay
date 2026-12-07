@@ -52,6 +52,7 @@ KDialog {
         fit = ({}); app.loadCompat(win.selectedKey)
         known = ({}); app.loadKnownFixes(win.selectedKey)
         ran = app.perfHistory(win.selectedKey)
+        tips = app.perfTips(win.selectedKey)
         ab = app.abTest(win.selectedKey)
         notes = []; noteOpen = -1; app.loadPatchNotes(win.selectedKey)
         modInfo = app.modSupport(win.selectedKey)
@@ -74,8 +75,9 @@ KDialog {
     property var plays: ({})
     property var fit: ({})
     property var ran: ({})
+    property var tips: []     // the performance coach (coach.py): suggestions from how it ran
     property var ab: ({})
-    Connections { target: app; function onAbChanged(key) { if (key === win.selectedKey) { detail.ab = app.abTest(key); detail.ran = app.perfHistory(key) } } }
+    Connections { target: app; function onAbChanged(key) { if (key === win.selectedKey) { detail.ab = app.abTest(key); detail.ran = app.perfHistory(key); detail.tips = app.perfTips(key) } } }
     Connections { target: app; function onCompatReady(key, v) { if (key === win.selectedKey) detail.fit = v } }
     Connections { target: app; function onFixesReady(key, v) { if (key === win.selectedKey) detail.known = v } }
     property var known: ({})   // PCGamingWiki's known fixes (pcgw.py)
@@ -630,6 +632,40 @@ KDialog {
                            + (detail.ach.scoreTotal ? "  ·  " + (detail.ach.score || 0) + " / " + detail.ach.scoreTotal + " G" : "")
                     accent: !!detail.ach.total && detail.ach.done === detail.ach.total
                 }
+                // What others think (Steam's reviews, Metacritic) and Valve's Steam Deck rating (details.py)
+                Pill {
+                    readonly property var r: detail.info.reviews || {}
+                    visible: !!r.total && !!win.selected.steamAppId
+                    dot: r.percent >= 70 ? "#66c0f4" : r.percent >= 40 ? "#b9a074" : "#a34c25"
+                    label: (r.label || qsTr("Steam reviews")) + "  ·  " + r.percent + "%  ·  "
+                           + (r.total >= 1000 ? Math.round(r.total / 1000) + "k" : r.total) + qsTr(" reviews")
+                    accent: false
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: app.openUrl("https://store.steampowered.com/app/" + win.selected.steamAppId + "#app_reviews_hash") }
+                }
+                Pill {
+                    readonly property var m: detail.info.metacritic || {}
+                    visible: !!m.score
+                    dot: m.score >= 75 ? "#66cc33" : m.score >= 50 ? "#ffcc33" : "#ff0000"
+                    label: qsTr("Metacritic ") + m.score
+                    accent: false
+                    HoverHandler { cursorShape: parent.m.url ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                    TapHandler { enabled: !!parent.m.url; onTapped: app.openUrl(parent.m.url) }
+                }
+                Pill {
+                    readonly property string d: detail.info.deck || ""
+                    visible: d !== "" && !!win.selected.steamAppId
+                    dot: d === "verified" ? "#59bf40" : d === "playable" ? "#ffc82c" : "#808080"
+                    label: d === "verified" ? qsTr("Steam Deck Verified") : d === "playable" ? qsTr("Steam Deck Playable") : qsTr("Not supported on Steam Deck")
+                    accent: false
+                }
+                Pill {
+                    visible: !!detail.info.trailer && typeof canPlayVideo !== "undefined" && canPlayVideo
+                    label: qsTr("▶  Watch trailer")
+                    accent: true
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: { trailerLoader.active = true; trailerLoader.item.play(detail.info.trailer, win.selected.title) } }
+                }
                 Pill {
                     visible: !!win.selected.protondb
                     store: "protondb"
@@ -1127,6 +1163,42 @@ KDialog {
         Layout.fillWidth: true
         spacing: 10
         Text { text: qsTr("How it ran"); color: theme.onSurfaceVariant; font.pixelSize: 14; font.weight: Font.DemiBold }
+        // The coach: what the sessions say, each with one button (coach.py)
+        Repeater {
+            model: detail.tips
+            Rectangle {
+                id: tipCard
+                required property var modelData
+                Layout.fillWidth: true
+                implicitHeight: tipRow.implicitHeight + 24
+                radius: 12
+                color: Qt.alpha(theme.primary, 0.08)
+                border.width: 1; border.color: Qt.alpha(theme.primary, 0.3)
+                RowLayout {
+                    id: tipRow
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
+                    spacing: 12
+                    Icon { name: ({ hot: "zap", uneven: "gauge", proton: "sparkles", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info"
+                           size: 18; color: theme.primary; Layout.alignment: Qt.AlignTop }
+                    ColumnLayout {
+                        Layout.fillWidth: true; spacing: 2
+                        Text { Layout.fillWidth: true; text: tipCard.modelData.title; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold; wrapMode: Text.WordWrap }
+                        Text { Layout.fillWidth: true; text: tipCard.modelData.detail; color: theme.onSurfaceVariant; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                    }
+                    KButton {
+                        visible: !!tipCard.modelData.action
+                        theme: win.theme
+                        text: tipCard.modelData.action ? tipCard.modelData.action.label : ""
+                        onClicked: {
+                            const a = tipCard.modelData.action
+                            if (a.kind === "storage") win.need(win.parts.storageLoader).show()
+                            else app.applyTip(win.selectedKey, a)
+                            detail.tips = app.perfTips(win.selectedKey).filter(t => t.id !== tipCard.modelData.id)
+                        }
+                    }
+                }
+            }
+        }
         Flow {
             Layout.fillWidth: true
             spacing: 8
@@ -1338,4 +1410,6 @@ KDialog {
     Item { Layout.preferredHeight: 20 }
     }
     }
+    // The trailer with sound (TrailerPlayer.qml), built the first time it is asked for
+    Loader { id: trailerLoader; active: false; source: "TrailerPlayer.qml"; onLoaded: item.theme = Qt.binding(() => win.theme) }
 }

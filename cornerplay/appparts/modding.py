@@ -81,13 +81,20 @@ class ModsMixin:
     def _mods_view(self, key, g, gid, ups=None):
         s = mods.load(gid)
         on = mods.enabled(s)
+        clash = mods.conflicts(gid, s)
+        name = lambda m: (s["mods"].get(m) or {}).get("name") or m  # noqa: E731
         rows = []
         for mid, m in s["mods"].items():
+            c = clash.get(mid) or {"wins": {}, "loses": {}}
             rows.append({"id": mid, "name": m.get("name") or mid, "author": m.get("author") or "",
                          "version": m.get("version") or "", "icon": m.get("icon") or "", "url": m.get("url") or "",
                          "source": m.get("source") or "", "enabled": mid in on, "auto": bool(m.get("auto")),
                          "order": on.index(mid) if mid in on else 999, "update": (ups or {}).get(mid, ""),
-                         "neededBy": mods.needed_by(s, mid), "options": m.get("options") or []})
+                         "neededBy": mods.needed_by(s, mid), "options": m.get("options") or [],
+                         # the same files as other mods: which win (later in the order) and which lose
+                         "wins": [{"name": name(o), "files": n} for o, n in c["wins"].items()],
+                         "loses": [{"name": name(o), "files": n} for o, n in c["loses"].items()],
+                         "first": bool(on) and on[0] == mid, "last": bool(on) and on[-1] == mid})
         rows.sort(key=lambda r: (r["auto"], r["order"], r["name"].lower()))
         path = g.install_path if g.installed else ""
         acct = mods.nexus_account()
@@ -217,6 +224,11 @@ class ModsMixin:
     @Slot(str, str, bool)
     def toggleMod(self, key, mid, on):
         self._mod_job(key, "Applying", lambda g, gid, p: mods.set_enabled(gid, mid, on))
+
+    @Slot(str, str, int)
+    def moveMod(self, key, mid, delta):
+        """Load a mod earlier (delta -1) or later (+1): the later of two mods with the same files wins."""
+        self._mod_job(key, "Applying", lambda g, gid, p: (mods.move(gid, mid, delta), "")[1])
 
     @Slot(str, str)
     def removeMod(self, key, mid):

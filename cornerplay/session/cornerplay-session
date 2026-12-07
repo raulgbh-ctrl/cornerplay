@@ -18,5 +18,26 @@ else
     echo "cornerplay-session: Cornerplay is not installed" >&2
     exit 1
 fi
-# shellcheck disable=SC2086
-exec gamescope --fullscreen ${CORNERPLAY_GAMESCOPE_ARGS:-} -- $CMD --tv
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/cornerplay/session.log"
+if [ "$1" != "--inside" ]; then
+    mkdir -p "$(dirname "$LOG")"
+    [ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 1000000 ] && mv -f "$LOG" "$LOG.old"
+    echo "--- $(date '+%F %T') session starts" >> "$LOG"
+    # shellcheck disable=SC2086
+    exec gamescope --fullscreen ${CORNERPLAY_GAMESCOPE_ARGS:-} -- "$0" --inside >> "$LOG" 2>&1
+fi
+# Inside gamescope: Cornerplay again after a crash (3 times in a minute at most), so a crash is
+# not the login screen. Quitting (exit 0) or logging out ends the session.
+tries=0
+while :; do
+    start=$(date +%s)
+    # shellcheck disable=SC2086
+    $CMD --tv
+    code=$?
+    case $code in 0|130|143) exit 0 ;; esac
+    [ $(( $(date +%s) - start )) -gt 60 ] && tries=0
+    tries=$((tries + 1))
+    echo "$(date '+%F %T') Cornerplay stopped (exit $code), starting it again ($tries)"
+    [ $tries -ge 3 ] && exit "$code"
+    sleep 1
+done

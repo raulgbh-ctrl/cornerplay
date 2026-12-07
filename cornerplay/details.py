@@ -15,7 +15,7 @@ from .net import requests
 
 FILE = CACHE_DIR / "game_details.json"
 TTL = 30 * 86400
-VERSION = 3  # bump when the stored fields change, so older entries are fetched again
+VERSION = 4  # bump when the stored fields change, so older entries are fetched again
 MAX_TEXT = 700
 _lock = threading.Lock()
 _mem = None
@@ -79,7 +79,7 @@ def clean(text):
 def _steam(appid):
     r = requests.get("https://store.steampowered.com/api/appdetails", timeout=15,
                      params={"appids": appid, "l": "english", "cc": "us",
-                             "filters": "basic,genres,release_date,developers,screenshots,movies,categories"})
+                             "filters": "basic,genres,release_date,developers,screenshots,movies,categories,metacritic"})
     entry = (r.json() or {}).get(str(appid)) or {}
     if not entry.get("success"):
         return None
@@ -100,7 +100,49 @@ def _steam(appid):
             "trailer": movie.get("hls_h264") or movie.get("dash_h264") or "",
             # The same trailer at about 360p, video only, for the muted preview inside a cover:
             # a third of the decoding work of the 720p stream.
-            "trailerSmall": small_variant(movie.get("hls_h264") or "")}
+            "trailerSmall": small_variant(movie.get("hls_h264") or ""),
+            "metacritic": {"score": int((d.get("metacritic") or {}).get("score") or 0),
+                           "url": str((d.get("metacritic") or {}).get("url") or "")} if d.get("metacritic") else {}}
+
+
+# Steam's own words for its review summary, and the Steam Deck compatibility categories.
+DECK = {1: "unsupported", 2: "playable", 3: "verified"}
+
+
+def review_label(percent, total):
+    """Steam's words for a score (the store's own thresholds)."""
+    if total < 10:
+        return ""
+    if percent >= 80:
+        return "Overwhelmingly Positive" if percent >= 95 and total >= 500 else "Very Positive" if total >= 50 else "Positive"
+    if percent >= 70:
+        return "Mostly Positive"
+    if percent >= 40:
+        return "Mixed"
+    if percent >= 20:
+        return "Mostly Negative"
+    return "Overwhelmingly Negative" if total >= 500 else "Very Negative" if total >= 50 else "Negative"
+
+
+def _reviews(appid):
+    """Steam's user reviews: {"label": "Very Positive", "percent": 94, "total": 120345}, or {}.
+    From the store's review histogram (its appreviews API sends some regions to the front page)."""
+    r = requests.get(f"https://store.steampowered.com/appreviewhistogram/{int(appid)}", timeout=15,
+                     params={"l": "english", "review_score_preference": 0})
+    rollups = ((r.json() or {}).get("results") or {}).get("rollups") or []
+    up = sum(int(x.get("recommendations_up") or 0) for x in rollups if isinstance(x, dict))
+    total = up + sum(int(x.get("recommendations_down") or 0) for x in rollups if isinstance(x, dict))
+    if not total:
+        return {}
+    percent = round(100 * up / total)
+    return {"label": review_label(percent, total), "total": total, "percent": percent}
+
+
+def _deck(appid):
+    """Valve's Steam Deck rating: "verified", "playable", "unsupported", or "" (not tested)."""
+    r = requests.get("https://store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport", timeout=15,
+                     params={"nAppID": int(appid), "l": "english"})
+    return DECK.get(((r.json() or {}).get("results") or {}).get("resolved_category"), "")
 
 
 def pick_variant(master, base, height=360):
@@ -163,6 +205,11 @@ def fetch(game, appid):
         pass
     if steam:  # the store's own page first; Steam fills whatever it lacks (and has the trailers)
         found = dict(steam, **{k: v for k, v in (found or {}).items() if v})
+        for name, fn in (("reviews", _reviews), ("deck", _deck)):  # ratings, for any store's copy
+            try:
+                found[name] = fn(appid)
+            except (requests.RequestException, ValueError, KeyError, AttributeError, TypeError):
+                pass
     if not found or not found.get("description"):
         own = clean(game.extra.get("description", ""))
         if own:

@@ -150,6 +150,11 @@ def run(*_):
                     if obj is not None:  # call:root:select:steam:220 opens a game's page
                         QMetaObject.invokeMethod(obj, meth, Q_ARG("QVariant", arg))
                         break
+            elif k == "problem":  # problem:KEY  a sample "closed right away" (the problem dialog or TV sheet)
+                ap = sys.modules["cornerplay.app"]._shot_instance
+                ap.launchProblem.emit(v, {"title": (ap.model.find(v).title if ap.model.find(v) else "The game"),
+                                          "cause": "The game crashed inside Proton", "fix": "proton",
+                                          "detail": "It stopped before its window showed. Another Proton version often helps."})
             elif k == "mods":  # mods:KEY opens that game's mods page
                 from PySide6.QtCore import QMetaObject, QObject as _QO, Q_ARG
                 for x in QGuiApplication.topLevelWindows():

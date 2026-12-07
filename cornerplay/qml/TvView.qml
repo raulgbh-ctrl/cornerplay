@@ -63,7 +63,7 @@ FocusScope {
         tvDownloads.visible, phonePage.visible, gameNight.visible, tvStats.visible, roulette.visible,
         libraryPage.visible, pinPrompt.visible, libPrompt.visible, prompt.visible, tvSettings.visible,
         padTest.visible, saver.visible, whoPicker.visible,
-        mainMenu.open, moreMenu.open, powerMenu.open, quickMenu.open, libSheet.open, goalSheet.open, homeSheet.open,
+        mainMenu.open, moreMenu.open, powerMenu.open, quickMenu.open, libSheet.open, goalSheet.open, homeSheet.open, problemSheet.open,
         !!(tv.Window.window && tv.Window.window.openPopups && tv.Window.window.openPopups.length > 0)].filter(Boolean).length
     readonly property bool covered: layers > 0
     property bool settling: false
@@ -1757,6 +1757,45 @@ FocusScope {
                        set: v => { app.setGoal(i.id, v); Qt.callLater(goalSheet.refresh) } })
         }
         return out
+    }
+    // A game that closed right away (app.launchProblem): what went wrong and the fixes, for the
+    // controller (the desktop shows its own dialog). "Fix it for me" is healing.py's ladder.
+    property string problemKey: ""
+    property var problem: ({})
+    function problemRows() {
+        const p = tv.problem, k = tv.problemKey, g = qsTr("What to do"), out = []
+        const close = () => problemSheet.hide()
+        out.push({ group: qsTr("What happened"), label: p.cause || qsTr("It closed right away"), icon: "x", sub: p.detail || "" })
+        if (!p.gaveUp && app.canHeal(k))
+            out.push({ group: g, label: qsTr("Fix it for me"), icon: "sparkles", act: "do",
+                       sub: qsTr("Tries the fixes that suit this one by one, starting the game after each"),
+                       run: () => { close(); app.healStart(k) } })
+        const fix = String(p.fix || "")
+        const direct = { repair: [qsTr("Repair files"), "refresh-cw"], vcrun: [qsTr("Install Visual C++"), "download"],
+                         dotnet: [qsTr("Install .NET"), "download"], userns: [qsTr("Allow it"), "check"], steam: [qsTr("Start Steam"), "play"] }
+        if (direct[fix]) out.push({ group: g, label: direct[fix][0], icon: direct[fix][1], act: "do", run: () => { close(); app.fixProblem(k, fix) } })
+        if (fix.startsWith("winetricks:"))
+            out.push({ group: g, label: p.fixLabel || qsTr("Install it"), icon: "download", act: "do", run: () => { close(); app.fixProblem(k, fix) } })
+        out.push({ group: g, label: qsTr("Play again"), icon: "play", act: "do", run: () => { close(); app.play(k) } })
+        out.push({ group: g, label: qsTr("Close"), icon: "x", act: "do", run: close })
+        return out
+    }
+    Connections {
+        target: app
+        enabled: tv.visible
+        function onLaunchProblem(key, p) {
+            tv.problemKey = key; tv.problem = p
+            problemSheet.title = (p.title || qsTr("The game")) + qsTr(" closed right away")
+            problemSheet.show()
+        }
+    }
+    SideSheet {
+        id: problemSheet
+        objectName: "tvProblemSheet"
+        side: "right"
+        title: qsTr("The game closed right away")
+        rowsFn: tab => tv.problemRows()
+        onPicked: row => { if (row.run) row.run() }
     }
     SideSheet {
         id: goalSheet

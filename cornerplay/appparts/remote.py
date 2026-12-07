@@ -44,10 +44,18 @@ class RemoteMixin:
         url = self._remote.url
         link = f"{url}?c={self._remote.code}"
         svg = remote.qr_svg(link)
-        return {"on": True, "url": url, "code": self._remote.code, "link": link, "error": "",
+        return {"on": True, "url": url, "code": self._remote.code, "link": link, "error": "", "phones": len(remote.phones()),
                 "qr": ("data:image/svg+xml;utf8," + QUrl.toPercentEncoding(svg).data().decode()) if svg else ""}
 
     remoteInfo = Property("QVariantMap", _remote_info, notify=SharedSignals.remoteChanged)
+
+    @Slot()
+    def forgetPhones(self):
+        """Every paired phone has to type the code again."""
+        from .. import remote
+        remote.forget_phones()
+        self.remoteChanged.emit()
+        self.toast.emit("Paired phones forgotten: they need the code again")
 
     def _inject_key(self, name):
         if name in ("lt", "rt"):
@@ -103,13 +111,22 @@ class RemoteMixin:
             g = m.rep(grp)
             job = m.jobs.get(g.key) or {}
             store = self.stores.get(g.store)
-            games.append({"key": g.key, "title": g.title, "store": store.name if store else g.store,
+            games.append({"playtime": int(m.group_value(grp, "playtime") or 0),
+                          "lastPlayed": int(m.group_value(grp, "lastPlayed") or 0),
+                          "key": g.key, "title": g.title, "store": store.name if store else g.store,
                           "cover": (_covers(g) or [""])[0], "installed": any(x.installed for x in grp),
                           "update": bool(g.extra.get("update")), "job": job.get("kind", ""),
                           "progress": float(job.get("progress", 0) or 0), "tonight": g.key in night,
                           "canInstall": store is not None and not g.installed and not store.external_installs})
         games.sort(key=lambda x: x["title"].lower())
-        return {"games": games, "downloads": self.jobList()}
+        import shutil
+        try:
+            du = shutil.disk_usage(settings.games_dir if settings.games_dir.exists() else settings.games_dir.parent)
+            free = {"free": du.free, "total": du.total}
+        except OSError:
+            free = {}
+        return {"games": games, "downloads": self.jobList(), "playing": [p.get("title", "") for p in self._now_playing()],
+                "disk": free}
 
     def _web_act(self, what, key):
         g = self.model.find(key)

@@ -118,7 +118,7 @@ ApplicationWindow {
     readonly property bool detailOpen: !!detail && detail.visible
     // What the game's page opens, as it cannot name this file's ids itself.
     readonly property var parts: ({ tvPlayBoxLoader: tvPlayBoxLoader, dlcLoader: dlcLoader, modsPageLoader: modsPageLoader,
-                                    collPickLoader: collPickLoader, gameOptsLoader: gameOptsLoader,
+                                    collPickLoader: collPickLoader, gameOptsLoader: gameOptsLoader, storageLoader: storageLoader,
                                     savesBoxLoader: savesBoxLoader, viewer: viewer,
                                     lookSave: lookSave, lookLoad: lookLoad, bgFile: bgFile, lookTour: lookTour, romDest: romDest,
                                     syncDest: syncDest, backupDest: backupDest, restoreFile: restoreFile,
@@ -333,12 +333,13 @@ ApplicationWindow {
         ]
     }
     function smokeStep(step, key) {
-        if (step < 5) { const p = win.needPrefs(); p.tab = step; if (!p.visible) p.open() }
-        else if (step === 5) { if (win.prefs) win.prefs.close(); if (key) win.need(gameOptsLoader).show(key) }
-        else if (step === 6) (win.gameOpts && win.gameOpts.close())
+        const tabs = 6  // Settings' tabs (SettingsPage.qml); __main__.py's smoke test counts the same steps
+        if (step < tabs) { const p = win.needPrefs(); p.tab = step; if (!p.visible) p.open() }
+        else if (step === tabs) { if (win.prefs) win.prefs.close(); if (key) win.need(gameOptsLoader).show(key) }
+        else if (step === tabs + 1) (win.gameOpts && win.gameOpts.close())
         else {  // then each dialog that is built only when first opened (win.need): one at a time
             for (const d of win.smokeLazy().map(l => l.dialog())) if (d && d.visible) d.close()
-            const l = win.smokeLazy()[step - 7]
+            const l = win.smokeLazy()[step - tabs - 2]
             if (l) l.open(key)
             return "lazy " + (l ? l.name + " " + !!(l.dialog() && l.dialog().visible) : "(done)")
         }
@@ -4161,9 +4162,43 @@ ApplicationWindow {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 13
                         text: !savesBox.meta.indexed ? qsTr("Cornerplay is still fetching where games keep their saves; try again in a minute.")
                               : !savesBox.meta.known ? qsTr("Cornerplay does not know where this game keeps its saves (it is not in Ludusavi's list).")
-                              : savesBox.meta.found ? qsTr("Backed up before each start (the last ") + app.settingsMap.backup_keep + qsTr(" are kept). Restoring keeps a copy of what is there now.")
+                              : savesBox.meta.found ? qsTr("Backed up before each start. Kept: the last %1, then one a day for a week and one a week for two months; a pinned one stays for good. Restoring keeps a copy of what is there now.").arg(app.settingsMap.backup_keep)
                               : qsTr("No saves on this PC yet: they are backed up once the game has made some.")
                     }
+                    // the other PCs' latest saves (the sync folder or the cloud drive)
+                    Repeater {
+                        model: savesBox.meta.others || []
+                        Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            height: 52; radius: 12
+                            color: Qt.alpha(theme.primary, 0.12)
+                            Column {
+                                x: 14; anchors.verticalCenter: parent.verticalCenter
+                                Text { text: qsTr("From %1").arg(modelData.from); color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold }
+                                Text { text: qsTr("Its latest save, %1").arg(modelData.when); color: theme.onSurfaceVariant; font.pixelSize: 12 }
+                            }
+                            KButton {
+                                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                theme: win.theme
+                                text: savesBox.armed === "pc:" + modelData.machine ? qsTr("Really put back?") : qsTr("Use this one")
+                                iconName: "download"
+                                onClicked: { if (savesBox.armed !== "pc:" + modelData.machine) { savesBox.armed = "pc:" + modelData.machine; return }
+                                             savesBox.armed = ""; app.takeSavesFrom(savesBox.key, modelData.machine) }
+                            }
+                        }
+                    }
+                    Flickable {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.min(backupCol.implicitHeight, win.height * 0.45)
+                        contentHeight: backupCol.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        ScrollBar.vertical: ScrollBar { policy: backupCol.implicitHeight > height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                    ColumnLayout {
+                        id: backupCol
+                        width: parent.width
+                        spacing: 8
                     Repeater {
                         model: savesBox.rows
                         Rectangle {
@@ -4178,6 +4213,7 @@ ApplicationWindow {
                                        color: theme.onSurfaceVariant; font.pixelSize: 12 }
                             }
                             KButton {
+                                id: restoreBtn
                                 anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                                 theme: win.theme
                                 text: savesBox.armed === modelData.name ? qsTr("Really put back?") : qsTr("Restore")
@@ -4185,7 +4221,16 @@ ApplicationWindow {
                                 onClicked: { if (savesBox.armed !== modelData.name) { savesBox.armed = modelData.name; return }
                                              savesBox.armed = ""; app.restoreSaves(savesBox.key, modelData.name) }
                             }
+                            KButton {
+                                id: pinBtn
+                                anchors { right: restoreBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                theme: win.theme; iconName: "bookmark"; primary: !!modelData.pinned
+                                ToolTip.visible: hovered; ToolTip.text: modelData.pinned ? qsTr("Pinned: kept for good. Unpin") : qsTr("Pin: keep this one for good")
+                                onClicked: app.pinSaves(savesBox.key, modelData.name, !modelData.pinned)
+                            }
                         }
+                    }
+                    }
                     }
                     RowLayout {
                         spacing: 8
@@ -4480,7 +4525,8 @@ ApplicationWindow {
     }
 
     // -------------------------------------------------------------------- a game closed right away
-    Connections { target: app; function onLaunchProblem(key, p) { const b = win.need(problemBoxLoader); b.key = key; b.p = p; b.open() } }
+    Connections { target: app; function onLaunchProblem(key, p) { if (win.tv) return  // TV mode has its own (TvView's problem sheet)
+                                                                   const b = win.need(problemBoxLoader); b.key = key; b.p = p; b.open() } }
     // Built the first time it is needed (win.need), then kept: most people never open it,
     // and every dialog built at start costs memory for the whole session.
     Loader {
@@ -4493,6 +4539,8 @@ ApplicationWindow {
                 theme: win.theme
                 property string key: ""
                 property var p: ({})
+                property bool canHeal: false
+                onAboutToShow: canHeal = app.canHeal(key)
                 heading: (p.title || qsTr("The game")) + qsTr(" closed right away")
                 headingIcon: "x"
                 width: Math.min(win.width - 60, 540)
@@ -4528,6 +4576,10 @@ ApplicationWindow {
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
+                        // Fix it for me (healing.py): tries the fixes that suit this, starting the game after each
+                        KButton { theme: win.theme; primary: true; visible: !problemBox.p.gaveUp && problemBox.canHeal
+                                  text: qsTr("Fix it for me"); iconName: "sparkles"
+                                  onClicked: { app.healStart(problemBox.key); problemBox.close() } }
                         KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "repair"; text: qsTr("Repair files"); iconName: "refresh-cw"
                                   onClicked: { app.fixProblem(problemBox.key, "repair"); problemBox.close() } }
                         KButton { theme: win.theme; primary: true; visible: String(problemBox.p.fix || "").startsWith("winetricks:")
@@ -4746,7 +4798,7 @@ ApplicationWindow {
                     KButton {
                         visible: !streamBox.pc
                         theme: win.theme; primary: true; text: qsTr("Open Settings")
-                        onClicked: { streamBox.close(); const p = win.needPrefs(); p.tab = 4; p.open() }
+                        onClicked: { streamBox.close(); const p = win.needPrefs(); p.tab = 5; p.open() }
                     }
                     Text {
                         visible: !!streamBox.pc && !!streamBox.h.busy
@@ -6142,7 +6194,7 @@ ApplicationWindow {
                                 onLinkActivated: link => {
                                     if (link === "in") app.steamWebLink()
                                     else if (link === "out") app.steamWebUnlink()
-                                    else { accounts.close(); const p = win.needPrefs(); p.tab = 3; p.open() }
+                                    else { accounts.close(); const p = win.needPrefs(); p.tab = 4; p.open() }
                                 }
                                 HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
                             }
@@ -6412,6 +6464,7 @@ ApplicationWindow {
                 property var gpus: []      // the graphics cards a game can use (two-card PCs)
                 readonly property var fixes: app.commonFixes()
                 property var steamProton: ({ choices: [], current: "" })
+                property var steamInput: ({ choices: [], current: "" })
                 // Runs through Proton (Linux only: on Windows every game runs as it is)
                 readonly property bool compat: !app.onWindows && (["epic", "gog", "amazon", "custom", "humble"].includes(game.store) || key === "battlenet:battlenet-app")
                 // Runs without Proton: a GOG Linux version, or a Linux program added by hand.
@@ -6428,6 +6481,9 @@ ApplicationWindow {
                     steamProton = game.store === "steam" ? app.steamProton(k) : ({ choices: [], current: "" })
                     optSteamProton.model = steamProton.choices
                     optSteamProton.select(steamProton.current)
+                    steamInput = game.store === "steam" ? app.steamInput(k) : ({ choices: [], current: "" })
+                    optSteamInput.model = steamInput.choices
+                    optSteamInput.select(steamInput.current)
                     optHud.select(opts.mangohud === undefined ? "default" : opts.mangohud)
                     optPerf.select(opts.perf === undefined ? "default" : opts.perf)
                     optPlatform.select(opts.platform === undefined ? "default" : opts.platform)
@@ -6514,6 +6570,20 @@ ApplicationWindow {
                                 theme: win.theme; Layout.fillWidth: true
                                 enabled: gameOpts.steamProton.choices.length > 0 && !app.steamShortcut.busy
                                 onActivated: { const k = gameOpts.key, v = currentValue; win.protonChange(k, () => app.setSteamProton(k, v), () => optSteamProton.select(gameOpts.steamProton.current)) }
+                            }
+                        }
+                        // Steam games: Steam's own per-game Steam Input override, set from here.
+                        Row2 {
+                            visible: gameOpts.game.store === "steam"
+                            label: qsTr("Steam Input (Steam's setting)")
+                            hint: gameOpts.steamInput.choices.length
+                                  ? qsTr("The same as the game's Properties → Controller in Steam. Turn it on if the game ignores your controller, off if it sees two controllers or the buttons are doubled. Cornerplay closes and reopens Steam to change it.")
+                                  : qsTr("Steam is not set up on this PC yet: start Steam and sign in once.")
+                            KCombo {
+                                id: optSteamInput
+                                theme: win.theme; Layout.fillWidth: true
+                                enabled: gameOpts.steamInput.choices.length > 0 && !app.steamShortcut.busy
+                                onActivated: app.setSteamInput(gameOpts.key, currentValue)
                             }
                         }
                         Row2 {

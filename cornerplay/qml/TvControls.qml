@@ -126,6 +126,8 @@ QtObject {
             out.push(setting(group, qsTr("Clips"), "images", "clips", qsTr("The last 30 seconds, saved from quick access")))
         out.push(setting(w, qsTr("Checks before a game"), "info", "prelaunch_checks", qsTr("Low battery, a download, no controller, a full drive")))
         out.push(setting(w, qsTr("Controller battery alerts"), "battery", "pad_battery_alerts", qsTr("At 20 %, also over a game")))
+        if (!app.onWindows)
+            out.push(setting(w, qsTr("Wait for a sleeping controller"), "gamepad-2", "wait_for_pad", qsTr("Play holds the game until you wake the pad, so it sees it")))
         // Epic, GOG, Amazon and Battle.net games as Steam shortcuts with their art (Game Mode, Big Picture)
         const sg = qsTr("In Steam")
         const sc = app.steamShortcut || {}

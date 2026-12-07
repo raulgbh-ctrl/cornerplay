@@ -5,6 +5,24 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**New**
+- **Fix it for me**: when a game closes right away, Cornerplay can try the fixes that suit the problem one at a time, starting the game after each: a missing runtime, then tweaks such as turning off fsync, then other Proton versions, then a repair. It keeps the one that gets the game running, remembers it for the next game with the same problem, and puts everything back if nothing works. In TV mode the problem shows as a menu for the controller.
+- **Performance tips** on a game's page, from how it ran: a frame cap when it runs hot or the frame rate jumps around, a faster Proton you already tried, an A/B test when only one was used, and a look at your drive when it loads slowly. One press applies each.
+- **Ratings and the trailer** on a game's page: Steam's user reviews, Metacritic and the Steam Deck rating, and Watch trailer, which plays it large and with sound.
+- **Steam Input per game** (Options): on or off for one Steam game, the same as its Controller setting in Steam.
+- **Wait for a sleeping controller**: Play holds the game for up to 15 seconds until a wireless pad that was asleep wakes, so the game sees it.
+- **Styles** (Settings > Appearance): Calm, Rich and Showcase set every look option at once, with Undo, and a live preview of the library shows each change.
+- **Mod load order and conflicts**: the Mods page says which mods replace each other's files (in Skyrim and Fallout 4 also the files inside their .bsa and .ba2 archives) and moves a mod earlier or later.
+- **Plugin store** (Settings > Advanced > Plugins): install plugins other people wrote, checked against the store's list; they start switched off.
+- **Phone library**: the web library is made for phones, with Home, Library and Downloads, a sheet for each game, and it can go on the home screen. A phone that typed the code once stays signed in after restarts.
+- **Save history**: the last few backups, then one a day for a week and one a week for two months; pin one to keep it for good. Other PCs' latest saves in the sync folder can be restored from the same list.
+- **Start in TV mode at boot** (Settings > TV & sound): straight into the Cornerplay (TV) session, without the login screen (SDDM and LightDM).
+
+**Better**
+- Settings are sorted into six tabs: Appearance, TV & sound, Games & Proton, People & sync, Library and Advanced.
+- The TV session starts Cornerplay again after a crash (three times in a minute at most) instead of going back to the login screen, and keeps a log in ~/.local/state/cornerplay/session.log.
+- Romanian: the new text is translated.
+
 ## 0.32.3 (2026-12-07)
 
 **Better**

@@ -653,6 +653,56 @@ def set_enabled(gid, mid, on):
         save(gid, s)
 
 
+def move(gid, mid, delta):
+    """Move an enabled mod up (delta < 0, loads earlier, loses its conflicts) or down (later, wins
+    them) in the active profile's load order. Returns True when it moved."""
+    with _lock:
+        s = load(gid)
+        lst = s["profiles"].setdefault(s["profile"], [])
+        if mid not in lst:
+            return False
+        i = lst.index(mid)
+        j = max(0, min(len(lst) - 1, i + delta))
+        if i == j:
+            return False
+        lst.insert(j, lst.pop(i))
+        save(gid, s)
+        return True
+
+
+def _files_of(gid, mid):
+    """The game-relative paths a mod puts in place (case does not matter on the game's side).
+    For Skyrim and Fallout 4, what is inside its .bsa / .ba2 archives counts too, as Data/ paths:
+    two mods replacing the same texture inside their archives conflict like loose files do."""
+    from . import bsa
+    src = _staging(gid, mid)
+    beth = GAMES.get(gid, {}).get("kind") == "bethesda"
+    out = set()
+    for base, _dirs, files in os.walk(src):
+        for f in files:
+            rel = os.path.relpath(os.path.join(base, f), src).lower().replace(os.sep, "/")
+            out.add(rel)
+            if beth and rel.endswith((".bsa", ".ba2")) and rel.count("/") == 1 and rel.startswith("data/"):
+                out.update("data/" + n for n in bsa.names(os.path.join(base, f)))
+    return out
+
+
+def conflicts(gid, s=None):
+    """Which enabled mods put the same files in place: {mid: {"wins": {other: n}, "loses": {other: n},
+    "files": n}}. The later one in the load order wins (deploy places them in order)."""
+    s = s or load(gid)
+    order = enabled(s)
+    files = {mid: _files_of(gid, mid) for mid in order}
+    out = {mid: {"wins": {}, "loses": {}, "files": len(files[mid])} for mid in order}
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            n = len(files[a] & files[b])
+            if n:
+                out[b]["wins"][a] = n
+                out[a]["loses"][b] = n
+    return out
+
+
 def needed_by(s, mid):
     """Enabled mods that depend on mid."""
     return [s["mods"][m]["name"] for m in enabled(s) if mid in (s["mods"].get(m, {}).get("deps") or [])]

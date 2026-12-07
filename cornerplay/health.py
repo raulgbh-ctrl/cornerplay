@@ -108,6 +108,33 @@ def driverless_pads(usb_root="/sys/bus/usb/devices") -> list:
     return out
 
 
+_RECEIVER = re.compile(r"idle|receiver|adapter|dongle|wireless|xbox acc", re.I)
+_NOT_PAD = re.compile(r"keyboard|mouse|headset|audio|hmd", re.I)
+
+
+def sleeping_receivers(base="/sys/bus/usb/devices") -> list:
+    """Names of plugged-in wireless controller receivers whose pad is asleep or off: a pad
+    maker's dongle with no joystick on it. 8BitDo's even turns into "8BitDo IDLE" then. A game
+    started now does not see the pad, and most never look again when it wakes."""
+    out = []
+    try:
+        entries = sorted(os.listdir(base))
+    except OSError:
+        return out
+    for n in entries:
+        dev = os.path.join(base, n)
+        try:
+            vendor = Path(dev, "idVendor").read_text().strip().upper()
+            product = Path(dev, "product").read_text().strip()
+        except OSError:
+            continue
+        if vendor not in WINDOWS_PAD_ONLY | {"045E"} or not _RECEIVER.search(product) or _NOT_PAD.search(product):
+            continue
+        if not any(d.startswith("js") for _root, dirs, _files in os.walk(dev) for d in dirs):
+            out.append(product)
+    return out
+
+
 def pad_driver_problem() -> str:
     """The plugged-in controllers games cannot see (no driver took them), by name, or "" when none."""
     return ", ".join(driverless_pads())

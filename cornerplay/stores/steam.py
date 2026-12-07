@@ -268,16 +268,23 @@ class Steam(Store):
             if appid in hidden:
                 g.extra["steam_hidden"] = True
 
-    def _add_playtime(self, games):
-        """Steam's own playtime record (localconfig.vdf of the signed-in account)."""
+    def localconfig(self):
+        """The signed-in account's userdata/<account>/config/localconfig.vdf, or None."""
         root, steamid = self.root(), settings.get("steam_id").strip() or self._recent_user()[0]
         if not root or not steamid:
-            return
+            return None
         try:
             account = int(steamid) - 76561197960265728
         except ValueError:
+            return None
+        return root / "userdata" / str(account) / "config" / "localconfig.vdf"
+
+    def _add_playtime(self, games):
+        """Steam's own playtime record (localconfig.vdf of the signed-in account)."""
+        path = self.localconfig()
+        if not path:
             return
-        conf = vdf.load(root / "userdata" / str(account) / "config" / "localconfig.vdf")
+        conf = vdf.load(path)
         node = conf
         for name in ("UserLocalConfigStore", "Software", "Valve", "Steam", "apps"):
             node = next((v for k, v in node.items() if k.lower() == name.lower() and isinstance(v, dict)), {})

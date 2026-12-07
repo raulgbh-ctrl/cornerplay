@@ -245,16 +245,66 @@ def backup(game, appid=None, reason="before playing"):
                                                         "reason": reason, "files": where, "newest": newest,
                                                         "portable": {a: portable(f, game, appid) for a, f in where.items()}}))
     write_json(folder / "last.json", {"stamp": stamp, "name": name})
-    keep = max(1, int(settings.get("backup_keep") or 5))
-    zips = sorted(folder.glob("*.zip"))
-    for old in zips[:-keep]:
-        old.unlink()
+    prune(folder)
     return name
 
 
+def _pins(folder):
+    p = read_json(folder / "pins.json") or []
+    return set(x for x in p if isinstance(x, str)) if isinstance(p, list) else set()
+
+
+def pin(game, name, on=True):
+    """Keep a backup for good (pruning leaves it), or let it go again."""
+    folder = _folder(game)
+    pins = _pins(folder)
+    pins = (pins | {name}) if on else (pins - {name})
+    write_json(folder / "pins.json", sorted(n for n in pins if (folder / n).is_file()))
+
+
+def keepers(made, keep, now=None):
+    """Which backups history keeps, like Time Machine: the newest `keep`, then the newest of
+    each day for a week and of each week for eight weeks. made: {name: time}. Returns names."""
+    now = now or time.time()
+    order = sorted(made, key=lambda n: made[n], reverse=True)
+    out = set(order[:keep])
+    days, weeks = set(), set()
+    for n in order:
+        age = now - made[n]
+        if age < 7 * 86400:
+            day = int((now - made[n]) // 86400)
+            if day not in days:
+                days.add(day)
+                out.add(n)
+        elif age < 63 * 86400:
+            week = int(age // (7 * 86400))
+            if week not in weeks:
+                weeks.add(week)
+                out.add(n)
+    return out
+
+
+def _made(z):
+    """A backup's time: from its name (2026-12-07_21-50-03...), else the file's."""
+    try:
+        return time.mktime(time.strptime(z.name[:19], "%Y-%m-%d_%H-%M-%S"))
+    except ValueError:
+        return z.stat().st_mtime
+
+
+def prune(folder):
+    keep = max(1, int(settings.get("backup_keep") or 5))
+    zips = {z.name: _made(z) for z in folder.glob("*.zip")}
+    stay = keepers(zips, keep) | _pins(folder)
+    for n in zips:
+        if n not in stay:
+            (folder / n).unlink()
+
+
 def backups(game):
-    """[{name, made, reason, files, size}] newest first."""
+    """[{name, made, reason, files, size, pinned}] newest first."""
     out = []
+    pins = _pins(_folder(game))
     for z in sorted(_folder(game).glob("*.zip"), reverse=True):
         try:
             with zipfile.ZipFile(z) as f:
@@ -262,8 +312,25 @@ def backups(game):
         except (OSError, KeyError, ValueError, zipfile.BadZipFile):
             continue
         out.append({"name": z.name, "made": meta.get("made", 0), "reason": meta.get("reason", ""),
-                    "files": len(meta.get("files") or {}), "size": z.stat().st_size})
+                    "files": len(meta.get("files") or {}), "size": z.stat().st_size, "pinned": z.name in pins})
     return out
+
+
+def elsewhere(game):
+    """The latest save of every other PC in the sync folder: [{machine, name, newest, path}], newest first."""
+    from .personal import machine
+    folder = _shared(game)
+    if not folder or not folder.is_dir():
+        return []
+    out = []
+    for info in folder.glob("*.json"):
+        d = read_json(info) or {}
+        m = d.get("machine") if isinstance(d, dict) else None
+        if not isinstance(m, str) or m == machine() or not re.fullmatch(r"[A-Za-z0-9_-]+", m) or not (folder / f"{m}.zip").is_file():
+            continue
+        newest = d.get("newest") if isinstance(d.get("newest"), (int, float)) else 0
+        out.append({"machine": m, "name": str(d.get("name") or m)[:40], "newest": newest, "path": str(folder / f"{m}.zip")})
+    return sorted(out, key=lambda x: -x["newest"])
 
 
 # --- paths that work on another PC ------------------------------------------------------------

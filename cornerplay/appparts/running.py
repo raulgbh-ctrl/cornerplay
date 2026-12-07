@@ -102,6 +102,28 @@ class RunningMixin:
             r["when"] = _short_date(r.get("t", 0))
         return h
 
+    @Slot(str, result="QVariantList")
+    def perfTips(self, key):
+        """A game's page: the performance coach's suggestions from its recorded sessions (coach.py)."""
+        from .. import coach
+        g = self.model.find(key)
+        if not g or g.store == "steam":  # Steam's games: Steam runs them, Cornerplay records nothing
+            return []
+        runs = (perf.read_json(perf.STORE, {}) or {}).get(key) or []
+        tips = coach.advise(runs, self._options_for(g), runner.proton_versions(), settings.get("proton") or "")
+        return [dict(t, title=_t(t["title"]), detail=_t(t["detail"])) for t in tips]
+
+    @Slot(str, "QVariantMap")
+    def applyTip(self, key, action):
+        """A coach suggestion's button: a game option, or a Proton comparison."""
+        kind = (action or {}).get("kind")
+        if kind == "option" and action.get("name") in ("fps_cap", "proton"):
+            self.setGameOption(key, action["name"], action["value"])
+            g = self.model.find(key)
+            self.toast.emit(f"{action.get('label', 'Done')} for {g.title if g else 'this game'}: it applies the next time it starts")
+        elif kind == "abtest":
+            self.abStart(key, action.get("value", ""), 10)
+
     # --- will it run on this PC? (compat.py) ---------------------------------------------
     compatReady = Signal(str, "QVariantMap")
 

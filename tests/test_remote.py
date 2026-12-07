@@ -93,3 +93,34 @@ def test_web_library_lists_and_acts():
     assert r["/web/api/act"]("POST", {}, {"action": "uninstall", "key": "gog:1"})[0] == 400  # not offered on the web
     assert r["/web/api/act"]("GET", {}, {})[0] == 405
     assert did == [("install", "gog:1")]
+
+
+def test_a_phone_stays_paired_after_a_restart_until_forgotten():
+    from cornerplay import webui
+    s, got, base = _srv()
+    s.handlers["routes"] = webui.routes(lambda: {"games": [], "downloads": [], "playing": [], "disk": {}}, lambda a, k: "")
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(base + f"/web?c={s.code}", headers={"User-Agent": "Mozilla (iPhone) Safari"}), timeout=5)
+        cookies = r.headers.get_all("Set-Cookie")
+        token = next(c.split(";")[0].split("=", 1)[1] for c in cookies if c.startswith("cpt="))
+        assert "HttpOnly" in next(c for c in cookies if c.startswith("cpt="))
+        assert remote.phones()[-1]["name"] == "iPhone · Safari" and token not in json.dumps(remote.phones())  # only its hash
+    finally:
+        s.stop()
+    s2, _, base2 = _srv()  # a new code
+    try:
+        req = lambda p: urllib.request.urlopen(urllib.request.Request(base2 + p, headers={"Cookie": f"cp=000000; cpt={token}"}), timeout=5)
+        assert "Type the code" not in req("/").read().decode()
+        assert json.loads(req("/state").read()) == {"playing": "X"}
+        remote.forget_phones()
+        assert "Type the code" in req("/").read().decode()
+    finally:
+        s2.stop()
+
+
+def test_web_library_serves_its_manifest():
+    from cornerplay import webui
+    r = webui.routes(lambda: {}, lambda a, k: "")
+    st, ctype, body = r["/web/manifest.json"]("GET", {}, {})
+    assert ctype == "application/manifest+json" and json.loads(body)["start_url"] == "/web"
+    assert r["/web/icon.svg"]("GET", {}, {})[2].startswith(b"<svg")

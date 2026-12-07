@@ -1044,6 +1044,8 @@ class InstallsMixin:
         self.refresh(g.store)
         QTimer.singleShot(0, self._next_in_queue)
         QTimer.singleShot(0, lambda: self._dlc_next(key))  # the next DLC, or one that waited for this job
+        if not p.property("cancelled") and not p.property("paused"):
+            QTimer.singleShot(0, lambda: self._heal_job(g, kind, code))  # Fix it for me: start the game again
 
     def _touch(self, key):
         self.model.touch(key)

@@ -481,6 +481,12 @@ def main():
     cornerplay = AioLaunch(demo=args.demo)
     _phase("library and stores read")
     cornerplay.session_mode = bool(args.session)
+    if (args.session or os.environ.get("CORNERPLAY_SESSION") == "1") and not args.demo:
+        from . import loginsession  # the session script started it again after a crash: say so
+        if loginsession.restarted():
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(4000, lambda: cornerplay.toast.emit(
+                "Cornerplay closed unexpectedly and was started again. The log is in ~/.local/state/cornerplay/session.log"))
     cornerplay.web_login = web_login
     gamepad = Gamepad(app)
     gamepad.screenshot.connect(cornerplay.takeScreenshot)
@@ -599,7 +605,7 @@ def main():
         # A tour of what start-up alone never builds: every Settings tab, then a game's Options
         # (an Epic game's, where the Proton rows live; hidden on Windows).
         key = next((g.key for g in cornerplay.model.games if g.store == "epic"), "")
-        for step in range(7 + 8):  # settings tabs, a game's options, then each lazily built dialog (Main.qml smokeLazy)
+        for step in range(8 + 8):  # settings tabs, a game's options, then each lazily built dialog (Main.qml smokeLazy)
             QTimer.singleShot(1500 + 600 * step, lambda step=step: print("smoke step", step, QMetaObject.invokeMethod(
                 window, "smokeStep", Q_RETURN_ARG("QVariant"), Q_ARG("QVariant", step), Q_ARG("QVariant", key))))
 
@@ -608,7 +614,7 @@ def main():
                 print("smoke test warning:", w.toString(), file=sys.stderr)
             print("smoke test:", "QML warnings" if failed else "ok")
             app.exit(3 if failed else 0)
-        QTimer.singleShot(1500 + 600 * 15 + 1000, finish)
+        QTimer.singleShot(1500 + 600 * 16 + 1000, finish)
     _phase("event loop starts")
     code = app.exec()
     ui.unload(now=True)

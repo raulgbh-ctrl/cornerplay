@@ -96,6 +96,8 @@ class SystemMixin:
         """A game started from Cornerplay ended: if it closed within seconds, say why when the log shows it."""
         key = data.get("key", "")
         ran = (data.get("since") or 0) - (data.get("started") or data.get("since") or 0)
+        if key and self._heal_after(key, ran):
+            return  # Fix it for me is trying fixes: it moves on to the next, or keeps this one
         if not key or ran > 25:
             return
         text = ""
@@ -108,6 +110,7 @@ class SystemMixin:
         if not found and data.get("exit") in (0, None):
             return  # closed quickly but cleanly: probably a launcher handing over
         found = found or dict(problems.FALLBACK, base=problems.FALLBACK["detail"], needs="", line="")
+        self._found[key] = found  # what Fix it for me starts from
         if not hasattr(self, "_last_problem"):
             self._last_problem = {}
         self._last_problem[key] = found.get("fix", "") or "crash"  # the game's page then suggests tweaks
@@ -150,11 +153,41 @@ class SystemMixin:
     sessionChanged = Signal()
     sessionInstalled = Property(bool, lambda s: __import__("cornerplay.loginsession", fromlist=["installed"]).installed(), notify=sessionChanged)
     sessionAvailable = Property(bool, lambda s: __import__("cornerplay.loginsession", fromlist=["available"]).available(), constant=True)
+    sessionOutdated = Property(bool, lambda s: __import__("cornerplay.loginsession", fromlist=["outdated"]).outdated(), notify=sessionChanged)
+    sessionPackaged = Property(bool, lambda s: __import__("cornerplay.loginsession", fromlist=["packaged"]).packaged(), constant=True)
+
+    def _autologin(self):
+        from .. import loginsession
+        return {"on": loginsession.autologin_on(), "why": loginsession.autologin_supported(),
+                "dm": loginsession.display_manager()}
+
+    sessionAutologin = Property("QVariantMap", _autologin, notify=sessionChanged)
+
+    @Slot(bool)
+    def setSessionAutologin(self, on):
+        """Settings: start straight into Cornerplay (TV) when the PC boots (one password)."""
+        from .. import loginsession
+
+        def work():
+            err = loginsession.set_autologin(on)
+
+            def done():
+                self.sessionChanged.emit()
+                if err:
+                    self.toast.emit(f"Not changed: {err}")
+                elif on:
+                    self.toast.emit("The PC now starts straight into Cornerplay (TV). Switch to desktop goes to the login screen")
+                else:
+                    self.toast.emit("The PC starts at the login screen again")
+            return done
+        self._bg(work)
 
     @Slot(bool)
     def setLoginSession(self, on):
         """Settings: add or remove "Cornerplay (TV)" at the login screen (one password)."""
         from .. import loginsession
+
+        was_installed = loginsession.installed()
 
         def work():
             err = loginsession.install() if on else loginsession.remove()
@@ -163,6 +196,8 @@ class SystemMixin:
                 self.sessionChanged.emit()
                 if err:
                     self.toast.emit(f"Login session not changed: {err}")
+                elif on and was_installed:
+                    self.toast.emit("Cornerplay (TV) session updated")
                 elif on:
                     self.toast.emit("Added: pick Cornerplay (TV) at the login screen")
                 else:

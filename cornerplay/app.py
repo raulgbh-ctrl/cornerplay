@@ -20,8 +20,8 @@ from PySide6.QtQml import QJSValue
 import shlex
 
 
-from . import family
-from . import patchnotes, syscontrol, achievements, perf, search, couch, statsdata, steamrun, health, savebackup, importer, personal, storage, covers, details, epicfree, shelves, gamecolour, playtime, protondb, steamcompat, proton, runner, saves, session, steamgames, steamshortcut, theme as themes
+from . import family, osinfo
+from . import patchnotes, syscontrol, achievements, perf, search, couch, statsdata, steamrun, health, savebackup, importer, personal, storage, covers, details, epicfree, shelves, gamecolour, playtime, protondb, steamcompat, steaminput, proton, runner, saves, session, steamgames, steamshortcut, theme as themes
 from .config import CACHE_DIR, DEFAULTS, LANGUAGES, LOG_DIR, game_options, read_json, settings, write_json
 from .net import redact
 from .runner import StoreError
@@ -44,9 +44,10 @@ from .appparts.shots import ScreenshotsMixin
 from .appparts.running import RunningMixin
 from .appparts.remote import RemoteMixin
 from .appparts.dlc import DlcMixin
+from .appparts.heal import HealMixin
 
 
-class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, ModsMixin, AccountsMixin, PeopleMixin, TvMixin, ScreenshotsMixin, RunningMixin, RemoteMixin, DlcMixin):
+class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, ModsMixin, AccountsMixin, PeopleMixin, TvMixin, ScreenshotsMixin, RunningMixin, RemoteMixin, DlcMixin, HealMixin):
     # The interface's locale for dates and times in QML (Qt.locale(app.uiLocale)), so they follow
     # the interface language and not the system's.
     uiLocale = Property(str, lambda self: {"ro": "ro_RO"}.get(statsdata.LANG, "en_GB"), constant=True)
@@ -942,8 +943,41 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
                          sizeText=storage.nice(b["size"])) for b in savebackup.backups(g)]
             known = bool(savebackup.entry_for(g, _appid(g)))
             found = len(savebackup.paths_for(g, _appid(g))) if known else 0
-            info = [{"_meta": True, "known": known, "found": found, "indexed": bool(savebackup.index().get("games"))}]
+            # the other PCs' latest saves (the sync folder): restore points too
+            if self._shares_saves(g):
+                others = [{"machine": o["machine"], "from": o["name"], "path": o["path"],
+                           "when": _short_date(o["newest"], True) + time.strftime(", %H:%M", time.localtime(o["newest"]))}
+                          for o in savebackup.elsewhere(g)]
+            else:
+                others = []
+            info = [{"_meta": True, "known": known, "found": found, "indexed": bool(savebackup.index().get("games")),
+                     "others": others}]
             return lambda: self.savesReady.emit(key, info + rows)
+        self._bg(work)
+
+    @Slot(str, str, bool)
+    def pinSaves(self, key, name, on):
+        """Keep this backup for good (history pruning leaves it)."""
+        g = self.model.find(key)
+        if g:
+            savebackup.pin(g, name, on)
+            self.loadSaveBackups(key)
+
+    @Slot(str, str)
+    def takeSavesFrom(self, key, machine):
+        """Restore another PC's latest save of this game (what is here is backed up first)."""
+        g = self.model.find(key)
+        if not g or self._playing.get(key):
+            self.toast.emit("Close the game first, then restore")
+            return
+
+        def work():
+            o = next((o for o in savebackup.elsewhere(g) if o["machine"] == machine), None)
+            if not o:
+                return lambda: self.toast.emit("That PC's save is not in the sync folder any more")
+            n = savebackup.take(g, o["path"], _appid(g))
+            return lambda: (self.toast.emit(f"Put back {n} save file{'s' if n != 1 else ''} of {g.title} from {o['name']}"),
+                            self.loadSaveBackups(key))
         self._bg(work)
 
     @Slot(str)
@@ -1877,6 +1911,35 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
                     if name else f"{g.title} uses Steam's choice of Proton again")
         self._steam_job(fn, f"Setting {g.title} to {label or 'Steam default'}…")
 
+    def _steam_localconfig(self, key):
+        g = self.model.find(key)
+        if not g or g.store != "steam":
+            return None, None
+        path = self.stores["steam"].localconfig()
+        return g, (str(path) if path else None)
+
+    @Slot(str, result="QVariantMap")
+    def steamInput(self, key):
+        """{"choices", "current"} for a Steam game's Steam Input picker (Steam's own per-game setting)."""
+        g, path = self._steam_localconfig(key)
+        if not path or not os.path.isfile(path):
+            return {"choices": [], "current": ""}
+        return {"choices": steaminput.choices(), "current": steaminput.current(path, g.id)}
+
+    @Slot(str, str)
+    def setSteamInput(self, key, mode):
+        """Turn Steam Input on or off for this game ("" = Steam decides). Closes Steam meanwhile."""
+        g, path = self._steam_localconfig(key)
+        if not path:
+            return
+        words = {"on": "on", "off": "off"}
+
+        def fn():
+            steaminput.set_mode(path, g.id, mode)
+            return (f"Steam Input is {words[mode]} for {g.title}" if mode
+                    else f"{g.title} uses Steam's Steam Input setting again")
+        self._steam_job(fn, f"Setting Steam Input for {g.title}…")
+
     @Slot()
     def addGamesToSteam(self):
         """Add every installed (not hidden) Epic, GOG, Amazon and Battle.net game to Steam with artwork."""
@@ -1954,8 +2017,51 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
     def play(self, key):
         if key == "battlenet:battlenet-app" and not self.demo and self._show_battlenet():
             return  # already running, out of sight: bring it forward instead of a second start
+        if self._pad_wait_key == key:  # Play again while waiting: start now
+            return self._pad_wait_done(started=False)
         self._pad_driver_warning()
+        if self._wait_for_pad(key):
+            return
         self._play(key, "download")
+
+    PAD_WAIT_S = 15
+    _pad_wait_key = None
+
+    def _wait_for_pad(self, key):
+        """Settings > Games > Controllers: a pad that is asleep when the game starts stays
+        invisible to it, so hold the start until the pad wakes (or PAD_WAIT_S passes)."""
+        pads = getattr(self, "gamepad", None)
+        if self.demo or osinfo.WINDOWS or not settings.get("wait_for_pad") or pads is None or pads.connected:
+            return False
+        names = health.sleeping_receivers()
+        if not names:
+            return False
+        g = self.model.find(key)
+        if self._pad_wait_key:
+            self._pad_wait_done(started=False, start=False)
+        self._pad_wait_key, self._pad_wait_left = key, self.PAD_WAIT_S * 4
+        self._pad_wait_timer = QTimer(self, interval=250, timeout=self._pad_wait_tick)
+        self._pad_wait_timer.start()
+        self.toast.emit(_t("Your controller is asleep: press a button on it. %1 starts as soon as it wakes (press Play again to start now)")
+                        .replace("%1", g.title if g else _t("The game")))
+        return True
+
+    def _pad_wait_tick(self):
+        self._pad_wait_left -= 1
+        if self.gamepad.connected:  # a second more, so Steam Input has its virtual pad ready too
+            self._pad_wait_timer.stop()
+            QTimer.singleShot(1000, self, lambda: self._pad_wait_key and self._pad_wait_done(started=True))
+        elif self._pad_wait_left <= 0:
+            self._pad_wait_done(started=False)
+
+    def _pad_wait_done(self, started, start=True):
+        key, self._pad_wait_key = self._pad_wait_key, None
+        self._pad_wait_timer.stop()
+        self._pad_wait_timer.deleteLater()
+        if start and key:
+            if started:
+                self.toast.emit(_t("Controller connected, starting"))
+            self._play(key, "download")
 
     def _pad_driver_warning(self):
         """Once a run, starting a game: a plugged-in controller no driver took (after a kernel
@@ -2701,6 +2807,66 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
                 except Exception as e:
                     self.toast.emit(f"{a['plugin']}: {e}")
 
+    # The plugin store (pluginstore.py): other people's plugins, from an index on GitHub
+    pluginStoreChanged = Signal()
+    _plugin_index = None    # the index as fetched, or None
+    _plugin_store_error = ""
+
+    pluginStore = Property("QVariantMap", lambda s: {
+        "loaded": s._plugin_index is not None, "error": s._plugin_store_error,
+        "plugins": __import__("cornerplay.pluginstore", fromlist=["entries"]).entries(s._plugin_index or {})},
+        notify=pluginStoreChanged)
+
+    @Slot()
+    def loadPluginStore(self):
+        from . import pluginstore
+
+        def work():
+            try:
+                index, err = pluginstore.fetch_index(), ""
+            except Exception as e:  # noqa: BLE001 - offline, GitHub down: say so in Settings
+                index, err = None, f"Could not load the plugin list ({type(e).__name__})"
+
+            def done():
+                self._plugin_index, self._plugin_store_error = index, err
+                self.pluginStoreChanged.emit()
+            return done
+        self._bg(work)
+
+    @Slot(str)
+    def installPlugin(self, name):
+        from . import pluginstore
+        entry = next((e for e in pluginstore.entries(self._plugin_index or {}) if e["name"] == name), None)
+        if not entry or self.demo:
+            return
+        self.toast.emit(f"Installing {entry['title']}…")
+
+        def work():
+            try:
+                title, err = pluginstore.install(entry), ""
+            except Exception as e:  # noqa: BLE001 - a bad download or zip: nothing was installed
+                title, err = entry["title"], str(e) if isinstance(e, pluginstore.StoreError) else f"{type(e).__name__}: {e}"
+
+            def done():
+                self.pluginsChanged.emit()
+                self.pluginStoreChanged.emit()
+                if err:
+                    self.toast.emit(f"{title}: {err}")
+                elif name in {p["name"] for p in self._plugin_list() if p["on"]}:
+                    self._plugins_load()  # an update of one in use: the new version from now on
+                    self.toast.emit(f"Updated {title}")
+                else:
+                    self.toast.emit(f"Installed {title}. It is off: switch it on above when you trust it")
+            return done
+        self._bg(work)
+
+    @Slot(str)
+    def removePlugin(self, name):
+        from . import pluginstore
+        pluginstore.remove(name)
+        self._plugins_load()
+        self.pluginStoreChanged.emit()
+
     @Slot()
     def openPluginsFolder(self):
         from . import plugins
@@ -3023,6 +3189,31 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         for key, value in snapshot.items():
             self.setSetting(key, value)  # through setSetting: a theme key reloads the colours at once
         settings.set("pack_undo", {})
+        self.settingsChanged.emit()
+
+    lookStyles = Property("QVariantList", lambda s: [{"name": n, "settings": st} for n, st in themes.STYLES.items()],
+                          constant=True)
+
+    @Slot(str)
+    def applyStyle(self, name):
+        """A Style (theme.STYLES): every look_* touch at once. The ones it replaced are kept for Undo style."""
+        style = themes.STYLES.get(name)
+        if not style:
+            return
+        before = {k: bool(settings.get(k)) for k in style}
+        if before == style:
+            return
+        settings.set("style_undo", before)
+        for key, value in style.items():
+            self.setSetting(key, value)
+        self.settingsChanged.emit()
+
+    @Slot()
+    def undoStyle(self):
+        """The look_* touches as they were before the last Style pick."""
+        for key, value in (settings.get("style_undo") or {}).items():
+            self.setSetting(key, value)
+        settings.set("style_undo", {})
         self.settingsChanged.emit()
 
     # A look file (Settings > Appearance > Theme pack > Save look / Load look): what makes up the look,

@@ -213,7 +213,7 @@ KDialog {
                 id: modRow
                 required property var modelData
                 width: installedList.width - 12
-                implicitHeight: 64
+                implicitHeight: Math.max(64, modInfoCol.implicitHeight + 18)
                 radius: 10
                 color: rowHover.hovered ? theme.surfaceContainerHigh : theme.surfaceContainer
                 opacity: modelData.enabled ? 1 : 0.7
@@ -226,6 +226,7 @@ KDialog {
                         ArtImage { anchors.fill: parent; sources: modRow.modelData.icon ? [modRow.modelData.icon] : []; sourceSize.width: 88 }
                     }
                     ColumnLayout {
+                        id: modInfoCol
                         Layout.fillWidth: true
                         spacing: 3
                         RowLayout {
@@ -241,6 +242,29 @@ KDialog {
                                    modRow.modelData.options.length ? qsTr("options: ") + modRow.modelData.options.join(", ") : ""].filter(x => x).join("  ·  ")
                             color: theme.outline; font.pixelSize: 12; elide: Text.ElideRight
                         }
+                        // the same files as other mods: the later one in the order wins
+                        Text {
+                            Layout.fillWidth: true
+                            visible: modRow.modelData.enabled && (modRow.modelData.wins.length > 0 || modRow.modelData.loses.length > 0)
+                            readonly property string winsText: modRow.modelData.wins.map(w => qsTr("%1 (%2 files)").arg(w.name).arg(w.files)).join(", ")
+                            readonly property string losesText: modRow.modelData.loses.map(w => qsTr("%1 (%2 files)").arg(w.name).arg(w.files)).join(", ")
+                            text: [winsText ? qsTr("Overrides ") + winsText : "", losesText ? qsTr("Overridden by ") + losesText : ""].filter(x => x).join("  ·  ")
+                            color: modRow.modelData.loses.length ? "#e8b04a" : theme.primary
+                            font.pixelSize: 12; elide: Text.ElideRight
+                        }
+                    }
+                    // load order: later wins its conflicts
+                    Column {
+                        visible: modRow.modelData.enabled && page.v.enabledCount > 1
+                        spacing: 2
+                        KButton { theme: page.theme; iconName: "chevron-up"; implicitHeight: 26; implicitWidth: 30
+                                  enabled: page.busy === "" && !page.v.playing && !modRow.modelData.first
+                                  ToolTip.visible: hovered; ToolTip.text: qsTr("Load earlier (loses its conflicts)")
+                                  onClicked: app.moveMod(page.gameKey, modRow.modelData.id, -1) }
+                        KButton { theme: page.theme; iconName: "chevron-down"; implicitHeight: 26; implicitWidth: 30
+                                  enabled: page.busy === "" && !page.v.playing && !modRow.modelData.last
+                                  ToolTip.visible: hovered; ToolTip.text: qsTr("Load later (wins its conflicts)")
+                                  onClicked: app.moveMod(page.gameKey, modRow.modelData.id, 1) }
                     }
                     KButton {
                         theme: page.theme; primary: true

@@ -9,7 +9,9 @@ types the 6-digit code once (it is kept in a cookie), and gets:
   - the web library (webui.py adds its pages): browse, queue installs, see downloads
 
 Nothing is reachable without the code; a new code is made each time the server starts, and
-after 10 wrong codes from one address it stops answering that address. Plain HTTP on the
+after 10 wrong codes from one address it stops answering that address. A phone that typed it
+once is paired (a random token in its cookie, only its hash kept in remote_phones.json), so it
+keeps working after restarts until Settings forgets the paired phones. Plain HTTP on the
 local network only (the code travels in the clear, like a TV's own remote apps).
 
 The server runs in its own thread; every action goes to the UI thread through `post`.
@@ -35,6 +37,53 @@ def lan_ip() -> str:
         return "127.0.0.1"
     finally:
         s.close()
+
+
+# --- paired phones: a phone that typed the code once keeps working after restarts ---------------
+def _phones_file():
+    from .config import CONFIG_DIR
+    return CONFIG_DIR / "remote_phones.json"
+
+
+def _hash(token):
+    import hashlib
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def phones():
+    from .config import read_json
+    d = read_json(_phones_file()) or []
+    return [p for p in d if isinstance(p, dict) and isinstance(p.get("hash"), str)] if isinstance(d, list) else []
+
+
+def pair(name):
+    """A new phone: its token (kept in its cookie; only the token's hash is kept here)."""
+    import time
+    from .config import write_json
+    token = secrets.token_urlsafe(32)
+    write_json(_phones_file(), (phones() + [{"hash": _hash(token), "name": str(name)[:80], "t": int(time.time())}])[-20:])
+    return token
+
+
+def paired(token):
+    if not token or len(token) > 100:
+        return False
+    h = _hash(token)
+    return any(secrets.compare_digest(h, p["hash"]) for p in phones())
+
+
+def forget_phones():
+    from .config import write_json
+    write_json(_phones_file(), [])
+
+
+def _browser(ua):
+    """A short name for a phone, from its User-Agent ("iPhone · Safari")."""
+    ua = ua or ""
+    dev = next((n for k, n in (("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android"), ("Windows", "Windows"),
+                               ("Mac OS", "Mac"), ("Linux", "Linux")) if k in ua), "Browser")
+    app = next((n for k, n in (("Firefox", "Firefox"), ("Edg/", "Edge"), ("Chrome", "Chrome"), ("Safari", "Safari")) if k in ua), "")
+    return dev + (" · " + app if app else "")
 
 
 class Server:
@@ -90,11 +139,15 @@ class Server:
                 ip = self.client_address[0]
                 if server._fails.get(ip, 0) >= 10:
                     return False
-                given = ""
+                given, token = "", ""
                 for part in (self.headers.get("Cookie") or "").split(";"):
                     k, _, v = part.strip().partition("=")
                     if k == "cp":
                         given = v
+                    elif k == "cpt":
+                        token = v
+                if not query.get("c") and token and paired(token):
+                    return True  # a paired phone (typed the code once, on an earlier day)
                 given = (query.get("c") or [given])[0]
                 if given and secrets.compare_digest(given, server.code):
                     return True
@@ -122,7 +175,11 @@ class Server:
                 q = parse_qs(u.query)
                 if not self._code_ok(q):
                     return self._send(200, "text/html; charset=utf-8", LOGIN.encode())
-                cookie = [("Set-Cookie", f"cp={server.code}; Path=/; SameSite=Strict; Max-Age=2592000")] if q.get("c") else []
+                cookie = []
+                if q.get("c"):  # just typed the code: remember this phone for next time (a year)
+                    cookie = [("Set-Cookie", f"cp={server.code}; Path=/; SameSite=Strict; Max-Age=2592000"),
+                              ("Set-Cookie", f"cpt={pair(_browser(self.headers.get('User-Agent')))}; Path=/; "
+                                             "SameSite=Strict; HttpOnly; Max-Age=31536000")]
                 if u.path == "/":
                     return self._send(200, "text/html; charset=utf-8", PAGE.encode(), cookie)
                 if u.path == "/state":
