@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.33.0 (2026-12-07)
+
 **New**
 - **Fix it for me**: when a game closes right away, Cornerplay can try the fixes that suit the problem one at a time, starting the game after each: a missing runtime, then tweaks such as turning off fsync, then other Proton versions, then a repair. It keeps the one that gets the game running, remembers it for the next game with the same problem, and puts everything back if nothing works. In TV mode the problem shows as a menu for the controller.
 - **Performance tips** on a game's page, from how it ran: a frame cap when it runs hot or the frame rate jumps around, a faster Proton you already tried, an A/B test when only one was used, and a look at your drive when it loads slowly. One press applies each.
