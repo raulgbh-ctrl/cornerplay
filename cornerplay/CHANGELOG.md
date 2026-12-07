@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.32.3 (2026-12-07)
+
 **Better**
 - The window opens quicker: a game's page, the store and mods are built the first time you open them instead of at start (a third fewer objects to make), and after an update the interface is compiled in the background while Cornerplay sits in the tray or a game runs, so opening it again takes a quarter of a second instead of a second and a half.
 
