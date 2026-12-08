@@ -213,10 +213,16 @@ class Steam(Store):
                 r.raise_for_status()
                 add_owned(r.json().get("response", {}).get("games", []))
             if steamweb.signed_in():
-                tok, sid = steamweb.token(), steamweb.steamid() or steamid
-                if not (key and steamid):
-                    add_owned(steamweb.owned(tok, sid))
-                self._add_lent(games, steamweb.lent(tok, sid), steamweb.person)
+                try:
+                    tok, sid = steamweb.token(), steamweb.steamid() or steamid
+                    if not (key and steamid):
+                        add_owned(steamweb.owned(tok, sid))
+                    self._add_lent(games, steamweb.lent(tok, sid), steamweb.person)
+                except (steamweb.NotSignedIn, requests.RequestException, ValueError):
+                    if not (key and steamid):
+                        raise
+                    # The key already listed every owned game: only Steam Family's are
+                    # missing, which the Accounts page says. No notice on every refresh.
         except steamweb.NotSignedIn as e:
             problem = f"Steam: {e}"
         except (requests.RequestException, ValueError) as e:

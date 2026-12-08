@@ -943,7 +943,12 @@ KDialog {
                                color: theme.outline; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                         Text { text: qsTr("Controllers"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
                         Toggle { linuxOnly: true
-                                 label: qsTr("Wait for a sleeping controller: Play holds the game (15 s at most) until you wake the pad, so the game sees it")
+                                 label: qsTr("Stand-in controller: games Cornerplay starts see a controller at once, and yours joins it when it wakes (rumble too)")
+                                 settingKey: "pad_standin" }
+                        Toggle { linuxOnly: true
+                                 label: app.settingsMap.pad_standin
+                                        ? qsTr("Wait for a sleeping controller in Steam's games: Play holds the game (15 s at most) until you wake the pad")
+                                        : qsTr("Wait for a sleeping controller: Play holds the game (15 s at most) until you wake the pad, so the game sees it")
                                  settingKey: "wait_for_pad" }
                         Toggle { label: qsTr("Tell me when a wireless controller's battery is low"); settingKey: "pad_battery_alerts" }
                         Row2 {

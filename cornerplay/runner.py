@@ -46,8 +46,9 @@ def parse_env(text: str) -> dict:
 def user_env() -> dict:
     """The controller layout (padlayout.py), the global extra environment, then the current
     game's on top (so a hand-set SDL_GAMECONTROLLERCONFIG still wins)."""
-    from . import padlayout
-    env = padlayout.env(opt("pad_layout") or "")
+    from . import padlayout, standin
+    env = standin.env()  # a stand-in controller is in: look past the real pads (standin.py)
+    env.update(padlayout.env(opt("pad_layout") or ""))
     from . import gpu  # which graphics card (gpu.py): the fast one by default on two-card PCs
     card = opt("gpu") or "auto"
     if card == "default":  # the game follows Settings

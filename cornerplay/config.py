@@ -163,6 +163,7 @@ DEFAULTS = {
     "phone_remote": False,      # the phone remote and web library on the home network (remote.py), off by default
     "prelaunch_checks": True,   # before a game: battery, downloads, a missing controller, a full drive (toasts)
     "pad_battery_alerts": True, # a wireless controller at 20 % or less: say so (also over a game)
+    "pad_standin": True,        # Play: a stand-in controller (standin.py) the game sees from the start; your pad joins it when it wakes
     "wait_for_pad": True,       # Play with the controller asleep: hold the start (15 s at most) until it wakes, or the game never sees it
     "tv_library_view": "grid",  # TV mode's Library page: "grid" (covers) or "list"
     "tv_library_sort": "name",  # TV mode's Library page's own order

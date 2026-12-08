@@ -88,7 +88,10 @@ def _session(cookies):
 def _ask_token(s):
     r = s.get(TOKEN_URL, timeout=20)
     r.raise_for_status()
-    data = r.json().get("data")
+    try:  # a run-out store session gets the sign-in page back, not JSON: renew it (token())
+        data = r.json().get("data")
+    except ValueError:
+        return ""
     return data.get("webapi_token", "") if isinstance(data, dict) else ""
 
 

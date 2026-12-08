@@ -18,7 +18,9 @@ import re
 import struct
 
 EVIOCGRAB = 0x40044590
-EV_KEY, EV_ABS = 1, 3
+EVIOCSFF = 0x40304580  # _IOW('E', 0x80, struct ff_effect): 48 bytes on 64-bit Linux
+EV_KEY, EV_ABS, EV_FF = 1, 3, 0x15
+FF_RUMBLE, FF_MAX = 0x50, 0x7F
 BTN_MISC, BTN_JOYSTICK, KEY_MAX = 0x100, 0x120, 0x2FF
 ABS_HAT0X, ABS_HAT3Y, ABS_MAX = 0x10, 0x17, 0x3F
 _EVENT = struct.Struct("llHHi")
@@ -56,13 +58,23 @@ class Grab:
     def __init__(self, path, mapping, translate=True):
         if fcntl is None:
             raise OSError(0, "grabbing a controller needs Linux (evdev)")
-        self.fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+        # Read-write, so rumble can go through this handle: while a pad is grabbed, the kernel
+        # drops force feedback sent through any other (SDL's included).
+        try:
+            self.fd = os.open(path, os.O_RDWR | os.O_NONBLOCK)
+        except OSError:
+            self.fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
         try:
             fcntl.ioctl(self.fd, EVIOCGRAB, 1)
         except OSError:
             os.close(self.fd)
             raise
         self.translate = translate
+        self.ff_id = -1
+        try:
+            self.can_rumble = FF_RUMBLE in _bits(self.fd, EV_FF, FF_MAX + 1)
+        except OSError:
+            self.can_rumble = False
         self.hats = [0] * 8
         self.ranges = {}
         self.button_of, self.axis_of, self.hat_of = {}, {}, {}
@@ -142,7 +154,34 @@ class Grab:
                         out.append(("button", n, self._scale(code, value, True) > 16000))
         return out
 
+    def rumble(self, strong, weak, ms):
+        """Rumble through the grab (strengths 0..0xFFFF, ms 0: until stopped). False when the
+        pad cannot, so the caller tries SDL."""
+        if not self.can_rumble:
+            return False
+        try:
+            if not strong and not weak:
+                if self.ff_id >= 0:
+                    os.write(self.fd, _EVENT.pack(0, 0, EV_FF, self.ff_id, 0))
+                return True
+            # struct ff_effect: type, id, direction, trigger (button, interval),
+            # replay (length, delay), then the rumble's strong and weak magnitudes.
+            effect = bytearray(48)
+            struct.pack_into("HhHHHHH", effect, 0, FF_RUMBLE, self.ff_id, 0, 0, 0, min(0xFFFF, ms), 0)
+            struct.pack_into("HH", effect, 16, strong, weak)
+            fcntl.ioctl(self.fd, EVIOCSFF, effect)
+            self.ff_id = struct.unpack_from("h", effect, 2)[0]
+            os.write(self.fd, _EVENT.pack(0, 0, EV_FF, self.ff_id, 1))
+            return True
+        except OSError:
+            return False
+
     def close(self):
+        try:
+            if self.ff_id >= 0:
+                os.write(self.fd, _EVENT.pack(0, 0, EV_FF, self.ff_id, 0))
+        except OSError:
+            pass
         try:
             fcntl.ioctl(self.fd, EVIOCGRAB, 0)
         except OSError:

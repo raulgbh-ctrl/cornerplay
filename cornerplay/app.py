@@ -2020,9 +2020,47 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         if self._pad_wait_key == key:  # Play again while waiting: start now
             return self._pad_wait_done(started=False)
         self._pad_driver_warning()
-        if self._wait_for_pad(key):
+        if not self._standin_for(key) and self._wait_for_pad(key):
             return
         self._play(key, "download")
+
+    # --- the stand-in controller (standin.py): a virtual pad the game sees from the start ---
+    # A game that started but never shows up as playing (a launcher Cornerplay cannot follow)
+    # keeps its stand-in this long; a launch that failed or was cancelled lets go at once.
+    STANDIN_GRACE = 1800
+    _standin_keys = {}   # key -> {"since": when Play was pressed, "seen": it showed up as playing}
+
+    def _standin_for(self, key):
+        """Plug the stand-in in for a game Cornerplay starts itself, so Play never waits for a
+        sleeping pad. Steam's games keep Steam Input's own pads (and the wait)."""
+        pads = getattr(self, "gamepad", None)
+        g = self.model.find(key)
+        if (pads is None or g is None or g.store == "steam" or self.demo or osinfo.WINDOWS
+                or not settings.get("pad_standin")):
+            return False
+        if not pads.standin_start():
+            return False
+        self._standin_keys = {**self._standin_keys, key: {"since": time.monotonic(), "seen": False}}
+        if not hasattr(self, "_standin_timer"):
+            self._standin_timer = QTimer(self, interval=5000, timeout=self._standin_check)
+            self.nowPlayingChanged.connect(self._standin_check)
+        self._standin_timer.start()
+        return True
+
+    def _standin_check(self):
+        """Unplug the stand-in once no game it was plugged in for is running."""
+        if not self._standin_keys:
+            return
+        now, keep = time.monotonic(), {}
+        for key, st in self._standin_keys.items():
+            if key in self._playing:
+                keep[key] = {**st, "seen": True}
+            elif not st["seen"] and now - st["since"] < self.STANDIN_GRACE and key in self._starting:
+                keep[key] = st  # still starting (a launcher, a save sync)
+        self._standin_keys = keep
+        if not keep:
+            self._standin_timer.stop()
+            self.gamepad.standin_stop()
 
     PAD_WAIT_S = 15
     _pad_wait_key = None

@@ -13,7 +13,7 @@ import ctypes
 import ctypes.util
 import time
 
-from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Property, Signal, Slot
+from PySide6.QtCore import QEvent, QObject, QSocketNotifier, Qt, QTimer, Property, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QKeyEvent
 from pathlib import Path
 
@@ -105,6 +105,10 @@ class Gamepad(QObject):
         self._capture = False
         self._target = None  # a window the pad steers even without the focus (quick access over a game)
         self._mapper = None  # padkeys.Mapper while a keyboard-only game with a layout is in front
+        self._slots = []     # standin.Pad: the stand-in controllers while a game runs (standin.py)
+        self._slot_of = {}   # real pad's instance id -> index in _slots
+        self._notes = {}     # fd -> QSocketNotifier (grabbed pads, stand-ins): read at once
+        self._grab_failed = set()
         self._buttons = dict(BUTTONS)
         self._deck = self._is_deck()
         self._handheld = self._is_handheld()
@@ -125,12 +129,18 @@ class Gamepad(QObject):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._poll)
         self._timer.start(IDLE_MS)
-        QGuiApplication.instance().focusWindowChanged.connect(lambda _w: self._pace())
+        QGuiApplication.instance().focusWindowChanged.connect(self._focus_moved)
         self._poll()  # pick up controllers that were plugged in before we started
+
+    def _focus_moved(self, window):
+        self._pace()
+        if window is not None:  # Cornerplay in front: the game's stand-ins let go of everything
+            for pad in self._slots:
+                pad.neutral()
 
     def _pace(self):
         """Fast polling only while a controller is plugged in and this app has focus."""
-        interval = IDLE_MS if not self._pads else ACTIVE_MS if (QGuiApplication.focusWindow() is not None or self._mapper) else BACKGROUND_MS
+        interval = IDLE_MS if not self._pads else ACTIVE_MS if (QGuiApplication.focusWindow() is not None or self._mapper or self._slots) else BACKGROUND_MS
         if self._timer.interval() != interval:
             self._timer.setInterval(interval)
 
@@ -389,6 +399,15 @@ class Gamepad(QObject):
             return "xbox"
         return "generic" if kind in (0, 6) and name else "xbox"
 
+    def _is_standin(self, handle):
+        if not self._slots or self._path is None:
+            return False
+        try:
+            path = (self._path(handle) or b"").decode()
+        except (OSError, UnicodeDecodeError):
+            return False
+        return any(path and path == pad.node for pad in self._slots)
+
     def _remember(self, iid, handle):
         sdl = self._sdl
         name = sdl.SDL_GameControllerName(handle) or b""
@@ -403,10 +422,20 @@ class Gamepad(QObject):
             vendor, product = sdl.SDL_GameControllerGetVendor(handle), sdl.SDL_GameControllerGetProduct(handle)
         except AttributeError:
             vendor = product = 0
+        self._saw(vendor, product)  # so games started with a stand-in look past it (standin.env)
         self._info[iid] = {"name": text, "style": style, "mapping": mapping,
                            "shape": self._shape_of(style, text, vendor, product)}
 
     # --- SDL events ------------------------------------------------------
+    def _to_standin(self, which):
+        """The stand-in this pad steers right now, or None: only while the game is in front,
+        not over Cornerplay, quick access, the tester or a keyboard layout."""
+        if not self._slots or which not in self._slot_of:
+            return None
+        if QGuiApplication.focusWindow() is not None or self._target is not None or self._capture or self._mapper is not None:
+            return None
+        return self._slots[self._slot_of[which]]
+
     def _on_button(self, which, button, down):
         if down:
             self._used(which)
@@ -414,6 +443,10 @@ class Gamepad(QObject):
         if self._capture:
             self.activity.emit()
             return
+        pad = self._to_standin(which)
+        # Guide and the buttons pressed with it (Guide + A / X / Y) stay Cornerplay's.
+        if pad is not None and button != GUIDE and not (down and self._guide) and not (not down and button in self._swallow):
+            pad.button(button, down)
         m = self._mapping()
         if m is not None and button != GUIDE:
             m.button(button, down)
@@ -423,6 +456,9 @@ class Gamepad(QObject):
         self.rawAxis.emit(axis, value)
         if self._capture:
             return
+        pad = self._to_standin(which)
+        if pad is not None:
+            pad.axis(axis, value)
         if self._mapper is not None:
             self._mapper.axis(axis, value)  # kept current; tick() only acts while mapping
         if axis in (0, 1):
@@ -435,26 +471,138 @@ class Gamepad(QObject):
     def _exclusive(self, on):
         """Keep the game away from the pads (quick access over it, a keyboard layout steering
         it): grab their evdev devices and read them here; let go after."""
-        if on and not self._grabs and self._pads and self._path:
+        if on and self._pads and self._path:
             from . import padgrab
-            grabs = {}
             for iid, handle in list(self._pads.items()):
+                if iid in self._grabs or iid in self._grab_failed:
+                    continue
                 try:
                     path = (self._path(handle) or b"").decode()
                 except (OSError, UnicodeDecodeError):
-                    continue
+                    path = ""
                 node, translate = padgrab.evdev_for(path)
                 if not node:
+                    self._grab_failed.add(iid)
                     continue
                 try:
-                    grabs[iid] = padgrab.Grab(node, self._info.get(iid, {}).get("mapping", ""), translate)
+                    grab = padgrab.Grab(node, self._info.get(iid, {}).get("mapping", ""), translate)
                 except OSError:
+                    self._grab_failed.add(iid)
                     continue
-            self._grabs = grabs
-        elif not on and self._grabs:
+                self._grabs = {**self._grabs, iid: grab}  # a new dict: _grabs starts as the class's
+                self._notify(grab.fd, self._drain_grabs)
+        elif not on and (self._grabs or self._grab_failed):
             for g in self._grabs.values():
+                self._unnotify(g.fd)
                 g.close()
             self._grabs = {}
+            self._grab_failed = set()
+
+    def _notify(self, fd, slot):
+        note = QSocketNotifier(fd, QSocketNotifier.Read, self)
+        note.activated.connect(lambda *_a: slot())
+        self._notes[fd] = note
+
+    def _unnotify(self, fd):
+        note = self._notes.pop(fd, None)
+        if note is not None:
+            note.setEnabled(False)
+            note.deleteLater()
+
+    def _drain_grabs(self):
+        """Grabbed pads (padgrab.py): SDL no longer hears them, so their events come from here."""
+        for iid, grab in list(self._grabs.items()):
+            for what, n, value in grab.read():
+                if what == "button":
+                    self._on_button(iid, n, value)
+                else:
+                    self._on_axis(iid, n, value)
+
+    # --- the stand-in controller (standin.py) ----------------------------------------------
+    def standin_start(self):
+        """Plug a stand-in controller in for the game about to start. False when it cannot be
+        (no /dev/uinput access, an SDL too old to name its devices): Play then waits instead."""
+        if self._slots:
+            return True
+        from . import standin
+        if self._sdl is None or self._path is None or not standin.available():
+            return False
+        try:
+            self._add_slot()
+        except OSError:
+            return False
+        standin.hidden = self._seen_ids()
+        self._assign()
+        self._pace()
+        return True
+
+    def standin_stop(self):
+        for pad in self._slots:
+            self._unnotify(pad.fd)
+            pad.close()
+        self._slots, self._slot_of = [], {}
+        for iid in list(self._grabs):
+            self._rumble_pad(iid, 0, 0, 0)
+        if self._timer:
+            self._pace()
+
+    standin_on = property(lambda s: bool(s._slots))
+
+    def _add_slot(self):
+        from . import standin
+        pad = standin.Pad()
+        self._slots.append(pad)
+        index = len(self._slots) - 1
+        self._notify(pad.fd, lambda i=index: self._service(i))
+        return index
+
+    def _assign(self):
+        """Every real pad gets a stand-in of its own: the first one waits for the first pad to
+        wake, more are plugged in when more pads join (a game that looks for them sees them)."""
+        if not self._slots:
+            return
+        for iid in list(self._pads):
+            if iid in self._slot_of:
+                continue
+            free = [i for i in range(len(self._slots)) if i not in self._slot_of.values()]
+            try:
+                index = free[0] if free else self._add_slot()
+            except OSError:
+                return
+            self._slot_of[iid] = index
+
+    def _service(self, index):
+        """The game asked the stand-in for rumble: put it on the real pad behind it."""
+        if index >= len(self._slots):
+            return
+        rumble = self._slots[index].service()
+        if rumble is not None:
+            self._send_rumble(index, rumble)
+
+    def _send_rumble(self, index, rumble):
+        for iid, i in list(self._slot_of.items()):
+            if i == index:
+                self._rumble_pad(iid, *rumble)
+
+    SEEN_FILE = "pads_seen.json"
+
+    def _seen_ids(self):
+        """The real pads seen on this PC ("0x2dc8/0x310a"), this run's and earlier ones."""
+        from .config import CONFIG_DIR, read_json
+        seen = read_json(CONFIG_DIR / self.SEEN_FILE) or []
+        return [s for s in seen if isinstance(s, str)]
+
+    def _saw(self, vendor, product):
+        if not vendor or not product:
+            return
+        from .config import CONFIG_DIR, write_json
+        ident = f"0x{vendor:04x}/0x{product:04x}"
+        seen = self._seen_ids()
+        if ident not in seen:
+            try:
+                write_json(CONFIG_DIR / self.SEEN_FILE, seen + [ident])
+            except OSError:
+                pass
 
     def _poll(self):
         sdl, ev = self._sdl, self._event
@@ -463,6 +611,9 @@ class Gamepad(QObject):
             which = ctypes.c_int32.from_buffer(ev, 8).value
             if kind == DEVICE_ADDED:
                 handle = sdl.SDL_GameControllerOpen(which)
+                if handle and self._is_standin(handle):  # our own stand-in: the game's, not ours
+                    sdl.SDL_GameControllerClose(handle)
+                    handle = None
                 if handle:
                     iid = sdl.SDL_JoystickInstanceID(sdl.SDL_GameControllerGetJoystick(handle))
                     self._pads[iid] = handle
@@ -472,10 +623,16 @@ class Gamepad(QObject):
                     self.reload()
                     self.connectedChanged.emit()
                     self._pace()
+                    self._assign()
             elif kind == DEVICE_REMOVED:
                 grab = self._grabs.pop(which, None) if self._grabs else None
                 if grab:
+                    self._unnotify(grab.fd)
                     grab.close()
+                self._grab_failed.discard(which)
+                slot = self._slot_of.pop(which, None)
+                if slot is not None:  # the pad went to sleep: its stand-in waits for it, let go
+                    self._slots[slot].neutral()
                 handle = self._pads.pop(which, None)
                 self._info.pop(which, None)
                 if self._info:  # the prompts follow the pad that is still there
@@ -495,14 +652,13 @@ class Gamepad(QObject):
             elif kind == AXIS_MOTION:
                 self._on_axis(which, ev.raw[12], ctypes.c_int16.from_buffer(ev, 16).value)
         # Grabbed pads (padgrab.py): SDL no longer hears them, so their events come from here.
-        self._exclusive(self._target is not None or (self._mapper is not None and not self._capture
-                                                     and QGuiApplication.focusWindow() is None))
-        for iid, grab in list(self._grabs.items()):
-            for what, n, value in grab.read():
-                if what == "button":
-                    self._on_button(iid, n, value)
-                else:
-                    self._on_axis(iid, n, value)
+        # While stand-ins are in, every pad is held: the game hears it through its stand-in.
+        self._exclusive(bool(self._slots) or self._target is not None
+                        or (self._mapper is not None and not self._capture and QGuiApplication.focusWindow() is None))
+        self._drain_grabs()
+        for i, pad in enumerate(self._slots):  # timed rumble that ran out
+            if pad.playing and pad.expired():
+                self._send_rumble(i, pad.now())
         m = self._mapping()
         if m is not None:
             m.tick()
@@ -520,11 +676,22 @@ class Gamepad(QObject):
         if not self._rumble or not getattr(self, "_pads", None):
             return
         lo, hi = int(max(0.0, min(1.0, low)) * 0xFFFF), int(max(0.0, min(1.0, high)) * 0xFFFF)
-        for handle in list(self._pads.values()):
-            try:
-                self._rumble(handle, lo, hi, int(ms))
-            except (OSError, ctypes.ArgumentError):
-                pass
+        for iid in list(self._pads):
+            self._rumble_pad(iid, lo, hi, int(ms))
+
+    def _rumble_pad(self, iid, strong, weak, ms):
+        """One real pad (0..0xFFFF, ms 0: until stopped). A grabbed pad rumbles through the
+        grab: the kernel drops force feedback from any other handle while it is held."""
+        grab = self._grabs.get(iid)
+        if grab is not None and grab.rumble(strong, weak, ms):
+            return
+        handle = self._pads.get(iid)
+        if handle is None or not self._rumble:
+            return
+        try:
+            self._rumble(handle, strong, weak, ms if ms else 0xFFFF)
+        except (OSError, ctypes.ArgumentError):
+            pass
 
     def _button(self, button, down):
         # Guide opens the main menu when let go, unless it was held for Guide + A (quick access),

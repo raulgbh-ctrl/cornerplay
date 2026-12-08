@@ -5,6 +5,12 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**New**
+- **Stand-in controller** (Settings > Games > Controllers, on by default): a game Cornerplay starts gets a virtual Xbox 360 pad from the first moment, so Play starts it at once even when your wireless pad is asleep. When the pad wakes it steers the stand-in, a pad that sleeps mid-game comes back to it, and the game's rumble reaches your pad. Games are told to skip the real pad, so it is never counted twice. Steam's games keep Steam Input and the wait for a sleeping controller.
+
+**Fixed**
+- A Steam sign-in that ran out no longer shows "Steam Web API: Expecting value" on every refresh: Cornerplay renews the session when it can, and when a Web API key already lists your games it says nothing.
+
 ## 0.33.0 (2026-12-07)
 
 **New**
