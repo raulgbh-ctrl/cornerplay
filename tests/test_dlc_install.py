@@ -5,6 +5,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from cornerplay import app as A
+from cornerplay import runner
 from cornerplay.runner import StoreError
 
 C = A.AioLaunch
@@ -42,7 +43,7 @@ def fx(monkeypatch):
     f._start_job = start
     for name in ("installDlcs", "_dlc_next", "dlcBusy", "_forget_dlcs"):
         setattr(f, name, types.MethodType(getattr(C, name), f))
-    monkeypatch.setattr(A.runner, "using", lambda o: __import__("contextlib").nullcontext())
+    monkeypatch.setattr(runner, "using", lambda o: __import__("contextlib").nullcontext())
 
     def finish(key, code=0):  # what _job_done does for the DLC queue
         f.procs.pop(key, None)

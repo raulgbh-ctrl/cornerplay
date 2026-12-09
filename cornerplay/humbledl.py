@@ -1,5 +1,5 @@
 """Download and install one Humble Bundle game:
-python3 -m cornerplay.humbledl <machine name> <gamekey> <folder> <linux|windows>
+python3 -m cornerplay.humbledl <machine name> <entitlement> <folder> <linux|windows> [<game page>]
 
 Prints "Progress: NN.N" and the speed like the other stores' tools. The download links are
 asked for fresh (they are signed and expire). What happens with the file:
@@ -23,7 +23,7 @@ import zipfile
 from .config import write_json
 from .unpack import _safe_extract, find_program
 from .net import requests
-from .stores.humble import MANIFEST, downloads, get
+from .stores.humble import MANIFEST, files_for
 
 NOT_GAMES = (".deb", ".rpm", ".dmg", ".pkg", ".apk")
 
@@ -110,12 +110,11 @@ def _run_windows_installer(path, machine):
     return ""
 
 
-def main(machine, gamekey, folder, want):
-    order = get(f"/order/{gamekey}")
-    sub = next((s for s in order.get("subproducts") or [] if s.get("machine_name") == machine), None)
-    if not sub:
-        raise SystemExit("This game is no longer in that Humble order")
-    files = downloads(sub)
+def main(machine, gamekey, folder, want, page=""):
+    try:
+        _machine, files = files_for(gamekey, page)  # gamekey: the download's entitlement id
+    except Exception as e:
+        raise SystemExit(f"Humble Bundle would not give the download: {e}")
     platform, f = None, None
     for p in (want, "windows" if want == "linux" else "linux"):
         f = pick(files.get(p) or [], p)
@@ -157,7 +156,7 @@ def main(machine, gamekey, folder, want):
 
 if __name__ == "__main__":
     try:
-        main(*sys.argv[1:5])
+        main(*sys.argv[1:6])
     except SystemExit:
         raise
     except Exception as e:

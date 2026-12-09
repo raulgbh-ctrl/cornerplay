@@ -151,6 +151,7 @@ def _translatable_names():
             QCoreApplication.translate("app", "News from your games"),
             QCoreApplication.translate("app", "Because you played %1"),
             QCoreApplication.translate("app", "%1 is %2% off (%3): the price you were waiting for"),
+            QCoreApplication.translate("app", "Achievement unlocked: %1"),
             QCoreApplication.translate("app", "Price watch"),
             QCoreApplication.translate("app", "never played"),
             QCoreApplication.translate("app", "Battery at %1%: plug in for a long session"),
@@ -329,6 +330,7 @@ _FIELDS = {
     "update": lambda m, g: bool(g.installed and g.extra.get("update")),
     "achieved": lambda m, g: achievements.progress(g.id) if g.store == "steam"
                              else achievements.progress("gog:" + g.id) if g.store == "gog"
+                             else achievements.progress("epic:" + g.id) if g.store == "epic"
                              else achievements.progress("xbox:" + g.extra["title_id"]) if g.store == "xbox" and g.extra.get("title_id")
                              else -1.0,
     "playtime": lambda m, g: playtime.of(g, m.played)[0],
@@ -505,6 +507,7 @@ class LibraryModel(QAbstractListModel):
         d["favourite"] = shelves.in_group(group or [g], shelves.FAV)
         d["collections"] = [c for c in shelves.names() if shelves.in_group(group or [g], c)]
         d["lanFrom"] = [] if g.installed else [dict(x) for x in getattr(self, "lan_have", {}).get(key, [])]
+        d["streamFrom"] = "" if g.installed else getattr(self, "lan_stream", {}).get(key, "")  # Play anywhere
         d["bnetDirect"] = g.store == "battlenet" and g.installed and bool(battlenet.DIRECT.get(g.extra.get("uid") or g.id))
         d["linuxVersion"] = bool(g.extra.get("linux"))   # GOG: the game has a Linux version
         d["platform"] = g.extra.get("platform", "")      # installed as "linux" or "windows"

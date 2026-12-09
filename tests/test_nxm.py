@@ -1,5 +1,6 @@
 """The Nexus Mods link handler (Mods page): xdg-mime is asked on a worker, never on the UI thread
 (it used to run when the page was built, and the button's three calls could hold the window for 30 s)."""
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -27,7 +28,7 @@ def _fake_run(calls, default="cornerplay-nxm.desktop\n"):
 
 def test_check_answers_through_the_signal_and_not_on_the_ui_thread(monkeypatch):
     calls = []
-    monkeypatch.setattr(app_module.subprocess, "run", _fake_run(calls))
+    monkeypatch.setattr(subprocess, "run", _fake_run(calls))
     cp = app_module.AioLaunch(demo=True)
     got = []
     cp.nxmState.connect(got.append)
@@ -39,7 +40,7 @@ def test_check_answers_through_the_signal_and_not_on_the_ui_thread(monkeypatch):
 
 
 def test_check_says_no_when_another_program_has_the_links(monkeypatch):
-    monkeypatch.setattr(app_module.subprocess, "run", _fake_run([], default="vortex.desktop\n"))
+    monkeypatch.setattr(subprocess, "run", _fake_run([], default="vortex.desktop\n"))
     cp = app_module.AioLaunch(demo=True)
     got = []
     cp.nxmState.connect(got.append)
@@ -51,7 +52,7 @@ def test_check_says_no_when_another_program_has_the_links(monkeypatch):
 def test_check_says_no_when_xdg_mime_is_missing(monkeypatch):
     def gone(*a, **k):
         raise FileNotFoundError("xdg-mime")
-    monkeypatch.setattr(app_module.subprocess, "run", gone)
+    monkeypatch.setattr(subprocess, "run", gone)
     cp = app_module.AioLaunch(demo=True)
     got = []
     cp.nxmState.connect(got.append)
@@ -62,7 +63,7 @@ def test_check_says_no_when_xdg_mime_is_missing(monkeypatch):
 
 def test_handing_the_links_over_writes_the_entry_and_reports_back(monkeypatch):
     calls = []
-    monkeypatch.setattr(app_module.subprocess, "run", _fake_run(calls))
+    monkeypatch.setattr(subprocess, "run", _fake_run(calls))
     cp = app_module.AioLaunch(demo=True)
     states, toasts = [], []
     cp.nxmState.connect(states.append)
@@ -85,7 +86,7 @@ def test_closing_a_game_on_windows_runs_taskkill_on_a_worker(monkeypatch):
     def run(cmd, **kw):
         calls.append((cmd, threading.current_thread() is threading.main_thread(), kw.get("timeout")))
         return SimpleNamespace(stdout="", returncode=0)
-    monkeypatch.setattr(app_module.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     cp = app_module.AioLaunch(demo=True)
     toasts = []
     cp.toast.connect(toasts.append)
@@ -111,7 +112,7 @@ def test_a_stuck_taskkill_does_not_stop_the_rest(monkeypatch):
         if cmd[2] == "1":
             raise subprocess.TimeoutExpired(cmd, 20)
         return SimpleNamespace(stdout="", returncode=0)
-    monkeypatch.setattr(app_module.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     cp = app_module.AioLaunch(demo=True)
     toasts = []
     cp.toast.connect(toasts.append)

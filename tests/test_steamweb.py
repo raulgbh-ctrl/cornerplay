@@ -62,3 +62,20 @@ def test_lent_parsing(monkeypatch):
                          {"appid": 3, "name": "Blocked", "owner_steamids": ["5"], "exclude_reason": 2}]}
     monkeypatch.setattr(steamweb, "_get", fake_get)
     assert steamweb.lent("tok", "9") == [{"appid": "2", "name": "Theirs", "owners": ["5"]}]
+
+
+def test_expired_session_is_remembered_until_a_token_works(tmp_path, monkeypatch):
+    """Steam turns the refresh down: the account says "sign in again" (the cookies are still
+    there, so signed_in() alone would claim all is well); the next token that works clears it."""
+    monkeypatch.setattr(steamweb, "AUTH_FILE", tmp_path / "steam_web.json")
+    steamweb.save([{"name": "steamLoginSecure", "value": "76561198000000000%7C%7Ctok", "domain": "store.steampowered.com", "path": "/"}])
+    answers = iter(["", "", "tok"])
+    monkeypatch.setattr(steamweb, "_ask_token", lambda s: next(answers))
+    monkeypatch.setattr(steamweb, "_session", lambda c: type("S", (), {"get": lambda *a, **k: None, "cookies": []})())
+    try:
+        steamweb.token()
+        raise AssertionError("should need a new sign-in")
+    except steamweb.NotSignedIn:
+        pass
+    assert steamweb.signed_in() and steamweb.expired()
+    assert steamweb.token() == "tok" and not steamweb.expired()

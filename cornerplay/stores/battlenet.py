@@ -43,6 +43,8 @@ PRODUCTS = {
     "zeus": ("Call of Duty: Black Ops Cold War", "ZEUS"),
     "fore": ("Call of Duty: Vanguard", "FORE"),
     "auks": ("Call of Duty", "AUKS"),
+    # Checked against a real install (2026-12): uid and product code are both "ark".
+    "ark": ("The Outer Worlds 2", "ARK"),
 }
 # Launch code -> the product's uid (what `--game=` and the uninstaller take): "Fen" -> "fenris".
 UID_BY_LAUNCH = {}
@@ -56,7 +58,7 @@ DIRECT = {"wow": "_retail_/Wow.exe", "wow_classic": "_classic_/WowClassic.exe",
           "wow_classic_era": "_classic_era_/WowClassic.exe"}
 # Blizzard titles that are also sold on Steam, so their box art can come from there.
 STEAM_APPIDS = {"pro": 2357570, "fenris": 2344520, "osi": 2536520, "auks": 1938090,
-                "odin": 2000950, "zeus": 1985810, "wlby": 1378990}
+                "odin": 2000950, "zeus": 1985810, "wlby": 1378990, "ark": 1449110}
 NOT_GAMES = {"agent", "bna", "battle.net", "battlenet"}
 
 # Owned games, read from the Blizzard account site by a hidden page in the app (qml/BlizzardSync.qml)
@@ -80,7 +82,7 @@ TITLE_IDS = {
 }
 # Launch code -> Steam app, for box art (same games as STEAM_APPIDS, keyed by launch code).
 STEAM_BY_LAUNCH = {"Pro": 2357570, "Fen": 2344520, "OSI": 2536520, "AUKS": 1938090,
-                   "ODIN": 2000950, "ZEUS": 1985810, "WLBY": 1378990}
+                   "ODIN": 2000950, "ZEUS": 1985810, "WLBY": 1378990, "ARK": 1449110}
 
 
 def owned():
@@ -171,7 +173,14 @@ class BattleNet(Store):
         return None
 
     def env(self):
-        return wine_env(self.id, "launcher", UMU_ID)
+        env = wine_env(self.id, "launcher", UMU_ID)
+        # umu's default verb, waitforexitandrun, waits for everything already running in the
+        # prefix to quit first: with the Battle.net app open, Play (or a game's Install page, or
+        # its uninstaller) would wait until you closed it. "run" starts at once, and the new
+        # Battle.net.exe hands its --exec over to the open app.
+        if not WINDOWS and env is not None and launcher_running(self):
+            env = {**env, "PROTON_VERB": "run"}
+        return env
 
     # Signing in to play happens inside the Battle.net app itself; the Blizzard account link
     # (Accounts > Battle.net > Link account) is only there to list the games you own.
@@ -339,6 +348,49 @@ def _double(b):
     return struct.unpack("<d", b)[0] if len(b) == 8 else 0.0
 
 
+def agent_progress(db_path, tail=262144):
+    """What the Battle.net Agent last told its window about each download: {uid: {"progress":
+    0-1, "speed": bytes/s, "eta": s, "paused": bool}}. product.db is written only when an install
+    starts or ends (its progress stays 0 meanwhile); the Agent logs every reply to the window's
+    `GET /install/<uid>` polls, so the newest one in its log is the live figure. Only the end
+    of the newest log is read: it grows by about a megabyte an hour while it downloads."""
+    import glob
+    import json
+    import re
+    import time
+    from datetime import datetime, timezone
+    logs = glob.glob(os.path.join(os.path.dirname(db_path), "Agent.*", "Logs", "Agent-*.log"))
+    if not logs:
+        return {}
+    try:
+        newest = max(logs, key=os.path.getmtime)
+        with open(newest, "rb") as f:
+            f.seek(max(0, os.path.getsize(newest) - tail))
+            text = f.read().decode("utf-8", "replace")
+    except OSError:
+        return {}
+    out = {}
+    dec = json.JSONDecoder()
+    for m in re.finditer(r"\[I (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)[.\d]*\] Request GET /install/([\w.-]+)\s*\n"
+                         r"Response 200 [^\n]*?: *", text):
+        try:
+            reply, _ = dec.raw_decode(text, m.end())
+        except ValueError:
+            continue  # cut off by the end of the file
+        if not isinstance(reply, dict) or not isinstance(reply.get("progress"), (int, float)):
+            continue
+        try:  # the Agent logs in UTC
+            age = time.time() - datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+        except ValueError:
+            age = 0
+        live = age < 60 and not reply.get("paused")
+        out[m.group(2)] = {"progress": float(reply["progress"]), "paused": bool(reply.get("paused")),
+                           "speed": float(reply.get("download_rate") or 0) if live else 0.0,
+                           "eta": int(reply["estimated_time_in_sec"]) if live and isinstance(
+                               reply.get("estimated_time_in_sec"), (int, float)) else None}
+    return out
+
+
 def products(path):
     """Every product Battle.net knows here: [{"uid", "code", "path", "playable", "version",
     "busy"}]. busy is {"kind": "install"|"update", "progress": 0-100} while it downloads.
@@ -397,6 +449,15 @@ def products(path):
                         "version": p["version"], "busy": busy})
     except (IndexError, ValueError):
         pass
+    if any(p["busy"] for p in out):
+        live = agent_progress(path)
+        for p in out:
+            a = live.get(p["uid"])
+            if p["busy"] and a and 0 <= a["progress"] < 1:
+                p["busy"] = {**p["busy"], "progress": round(100 * a["progress"], 1), "speed": a["speed"],
+                             **({"eta": a["eta"]} if a["eta"] is not None else {})}
+            elif p["busy"] and a and a["progress"] >= 1:  # downloaded; Battle.net is finishing the install
+                p["busy"] = {**p["busy"], "progress": -1.0}
     return out
 
 

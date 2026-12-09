@@ -1,6 +1,7 @@
 """Steam: reads the local client's libraries; installs and launches via steam:// URLs."""
 import glob
 import os
+import time
 from pathlib import Path
 
 from ..net import redact, requests
@@ -150,12 +151,50 @@ class Steam(Store):
         read every few seconds): {appid: {"kind": "install"|"update", "progress": 0-100,
         "title": name}}. Paused or merely queued downloads are left out."""
         out = {}
+        seen = getattr(self, "_staged_seen", {})
+        now = time.monotonic()
         for lib in self.library_dirs():
             for acf in glob.glob(os.path.join(lib, "steamapps", "appmanifest_*.acf")):
                 st = vdf.load(acf).get("AppState", {})
                 row = download_state(st)
-                if row and st.get("appid") not in TOOL_IDS:
-                    out[st["appid"]] = dict(row, title=st.get("name", ""))
+                appid = st.get("appid")
+                if not row or appid in TOOL_IDS:
+                    continue
+                row = dict(row, title=st.get("name", ""))
+                # Steam writes the manifest's byte counts when a download starts and seldom after,
+                # so its progress sits near 0 while the game downloads. The files it is writing,
+                # in steamapps/downloading/<appid>, are the live figure: the bytes really on disk
+                # (Steam makes each file full-size first and fills it in) against BytesToStage.
+                try:
+                    total = int(st.get("BytesToStage", 0) or 0)
+                except ValueError:
+                    total = 0
+                done = staged_bytes(os.path.join(lib, "steamapps", "downloading", appid)) if total else 0
+                if done and total:
+                    prev = seen.get(appid)
+                    best = max(done, prev[1] if prev else 0)
+                    pct = round(min(99.9, 100.0 * best / total), 1)
+                    if pct > row["progress"]:
+                        row["progress"] = pct
+                    if prev and now - prev[0] >= 1 and best > prev[1]:
+                        rate = (best - prev[1]) / (now - prev[0])
+                        # Smoothed: Steam writes in bursts.
+                        rate = 0.7 * prev[2] + 0.3 * rate if prev[2] else rate
+                        row["speed"], row["eta"] = rate, int((total - best) / rate)
+                        seen[appid] = (now, best, rate)
+                    elif not prev:
+                        seen[appid] = (now, best, 0.0)
+                    elif prev[2]:
+                        row["speed"], row["eta"] = prev[2], int((total - best) / prev[2])
+                    if row.get("speed"):  # as Steam shows it: downloaded (compressed) bytes, not written ones
+                        try:
+                            todo = int(st.get("BytesToDownload", 0) or 0)
+                        except ValueError:
+                            todo = 0
+                        if 0 < todo < total:
+                            row["speed"] *= todo / total
+                out[appid] = row
+        self._staged_seen = {k: v for k, v in seen.items() if k in out}
         return out
 
     def fetch(self):
@@ -332,6 +371,27 @@ class Steam(Store):
 # Steam's EAppState flags (appmanifest StateFlags)
 _UPDATE_RUNNING, _UPDATE_PAUSED, _UPDATE_STARTED = 256, 512, 1024
 _WORKING = 256 | 1024 | 131072 | 262144 | 524288 | 1048576 | 2097152 | 4194304  # validating … committing
+
+
+def staged_bytes(folder) -> int:
+    """Bytes really written under a Steam download folder (allocated blocks, not file sizes:
+    Steam creates its files full-size before it fills them)."""
+    total = 0
+    stack = [folder]
+    while stack:
+        try:
+            with os.scandir(stack.pop()) as it:
+                for e in it:
+                    try:
+                        if e.is_dir(follow_symlinks=False):
+                            stack.append(e.path)
+                        elif e.is_file(follow_symlinks=False):
+                            total += e.stat(follow_symlinks=False).st_blocks * 512
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+    return total
 
 
 def download_state(st) -> dict:

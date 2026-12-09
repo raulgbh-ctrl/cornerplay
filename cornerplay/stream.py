@@ -749,8 +749,16 @@ def _hypr_apply(name, w, h, hz, x, y, scale, env):
     _run(["hyprctl", "keyword", "monitor", f"{name},{mode},{x}x{y},{scale:g}"], env)
 
 
-def fit_display(width: int, height: int, fps: float, state_dir: Path = None) -> str:
-    """Switch the main display to the mode closest to the stream, remembering how it was.
+def _rates(fps: float) -> list:
+    """Refresh rates to try for a mode of the stream's own size: its rate, then a safe 60."""
+    return list(dict.fromkeys([round(float(fps or 60), 2), 60.0]))
+
+
+def fit_display(width: int, height: int, fps: float, state_dir: Path = None, exact: bool = False) -> str:
+    """Switch the main display to the stream's size, remembering how it was. With exact, a mode of
+    exactly the receiving screen's size is tried first even when the display does not list it
+    (Hyprland and Sway can make one): the stream then fills that screen with no bars or scaling.
+    When that mode does not take, or without exact, the listed mode closest to it.
     Returns what was done, in a few words ("" when nothing needed changing)."""
     from .config import CACHE_DIR
     state = (state_dir or CACHE_DIR) / DISPLAY_STATE
@@ -761,11 +769,30 @@ def fit_display(width: int, height: int, fps: float, state_dir: Path = None) -> 
         if not mons:
             return ""
         mon = next((m for m in mons if m.get("focused")), mons[0])
-        pick = pick_mode(_hypr_mode_list(mon), width, height, fps)
-        if not pick or (pick[0], pick[1]) == (mon["width"], mon["height"]) and abs(pick[2] - mon["refreshRate"]) < 0.5:
-            return ""
+        modes = _hypr_mode_list(mon)
         before = {"backend": backend, "output": mon["name"], "w": mon["width"], "h": mon["height"],
                   "hz": mon["refreshRate"], "x": mon["x"], "y": mon["y"], "scale": mon["scale"]}
+        listed = any((w, h) == (width, height) for w, h, _ in modes)
+        tried = False
+        if exact and not listed and width > 0 and height > 0:
+            if (mon["width"], mon["height"]) == (width, height):
+                return ""   # already the stream's size
+            if not state.exists():
+                state.write_text(json.dumps(before))
+            scale = 1 if width <= 1920 else mon["scale"]
+            for hz in _rates(fps):
+                tried = True
+                try:
+                    _hypr_apply(mon["name"], width, height, hz, mon["x"], mon["y"], scale, env)
+                    now = next((m for m in json.loads(_run(["hyprctl", "monitors", "-j"], env))
+                                if m.get("name") == mon["name"]), {})
+                except (RuntimeError, ValueError):
+                    continue
+                if (now.get("width"), now.get("height")) == (width, height):
+                    return f"{mon['name']} at {width}x{height}@{round(hz)} (the stream's own size)"
+        pick = pick_mode(modes, width, height, fps)
+        if not pick or not tried and (pick[0], pick[1]) == (mon["width"], mon["height"]) and abs(pick[2] - mon["refreshRate"]) < 0.5:
+            return ""
         if not state.exists():   # a second start (another app) keeps the first "before"
             state.write_text(json.dumps(before))
         scale = 1 if pick[0] <= 1920 else mon["scale"]
@@ -778,12 +805,27 @@ def fit_display(width: int, height: int, fps: float, state_dir: Path = None) -> 
         o = next((o for o in outs if o.get("focused")), outs[0])
         modes = [(m["width"], m["height"], m["refresh"] / 1000) for m in o.get("modes") or []]
         cur = o.get("current_mode") or {}
+        before = {"backend": backend, "output": o["name"], "w": cur.get("width"), "h": cur.get("height"),
+                  "hz": (cur.get("refresh") or 60000) / 1000, "scale": o.get("scale", 1)}
+        if exact and width > 0 and height > 0 and not any((w, h) == (width, height) for w, h, _ in modes):
+            if (cur.get("width"), cur.get("height")) == (width, height):
+                return ""
+            if not state.exists():
+                state.write_text(json.dumps(before))
+            for hz in _rates(fps):
+                try:
+                    _run(["swaymsg", "output", o["name"], "mode", "--custom", f"{width}x{height}@{hz:.3f}Hz"])
+                    now = next((x for x in json.loads(_run(["swaymsg", "-t", "get_outputs", "-r"])) if x.get("name") == o["name"]), {})
+                except (RuntimeError, ValueError):
+                    continue
+                m = now.get("current_mode") or {}
+                if (m.get("width"), m.get("height")) == (width, height):
+                    return f"{o['name']} at {width}x{height} (the stream's own size)"
         pick = pick_mode(modes, width, height, fps)
-        if not pick or (pick[0], pick[1]) == (cur.get("width"), cur.get("height")):
+        if not pick or (pick[0], pick[1]) == (cur.get("width"), cur.get("height")) and not state.exists():
             return ""
         if not state.exists():
-            state.write_text(json.dumps({"backend": backend, "output": o["name"], "w": cur.get("width"), "h": cur.get("height"),
-                                         "hz": (cur.get("refresh") or 60000) / 1000, "scale": o.get("scale", 1)}))
+            state.write_text(json.dumps(before))
         _run(["swaymsg", "output", o["name"], "mode", f"{pick[0]}x{pick[1]}@{pick[2]:.3f}Hz"])
         return f"{o['name']} at {pick[0]}x{pick[1]}"
     if backend == "kde":
@@ -979,7 +1021,8 @@ def display_command(action: str, size: list = ()) -> int:
             h = int(vals[1] or env.get("SUNSHINE_CLIENT_HEIGHT") or 0)
             fps = float(vals[2] or env.get("SUNSHINE_CLIENT_FPS") or 60)
             fit = settings.get("stream_fit", True) is not False
-            done = fit_display(w, h, fps) if fit and w and h else ""
+            exact = settings.get("stream_exact", True) is not False
+            done = fit_display(w, h, fps, exact=exact) if fit and w and h else ""
             print(f"stream display: {done or 'left as it is'}")
             if settings.get("stream_screen_off", True) is not False:
                 dark = screen_off()

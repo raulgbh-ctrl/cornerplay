@@ -78,6 +78,29 @@ def dnd_on() -> dict:
     return {}
 
 
+def let_through(undo: dict, send):
+    """Show one notification through the do-not-disturb Cornerplay turned on for a game (undo:
+    dnd_on()'s answer): it is lifted and send() posts it. Returns what puts it back (call it a
+    few seconds later, while the game still runs), or None when nothing was sent: it was not
+    Cornerplay's, or the daemon would show everything it held back once lifted (dunst, mako).
+    Only Ryoku, swaync and GNOME show just the new one."""
+    if undo.get("ryoku"):
+        _ryoku_flags({"dnd": False})
+        back = lambda: _ryoku_flags({"dnd": True})
+    elif undo.get("swaync"):
+        _run(["swaync-client", "-df"])
+        back = lambda: _run(["swaync-client", "-dn"])
+    elif undo.get("gnome"):
+        _run(["gsettings", "set", "org.gnome.desktop.notifications", "show-banners", "true"])
+        back = lambda: _run(["gsettings", "set", "org.gnome.desktop.notifications", "show-banners", "false"])
+    else:
+        return None
+    import time as _time
+    _time.sleep(0.3)  # the shell reads its flags file when it changes
+    send()
+    return back
+
+
 def dnd_off(undo: dict):
     if undo.get("ryoku"):
         _ryoku_flags({"gameMode": False, "dnd": bool(undo.get("ryoku_dnd"))})

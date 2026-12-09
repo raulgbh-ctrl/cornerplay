@@ -72,11 +72,24 @@ FocusScope {
         const had = lib.activeFocus  // from the Y menu the keys stay in the menu
         Qt.callLater(() => { view.currentIndex = i; view.positionViewAtIndex(Math.max(0, i), GridView.Contain); if (had) view.forceActiveFocus() })
     }
+    // The tabs along the top: All games, Installed, then each store. Installed is All games with
+    // the "Installed only" filter on; a store tab keeps that filter when it came from the Y menu.
+    readonly property string installedTab: "@installed"
+    readonly property var tabs: [""].concat([installedTab], storeIds.slice(1))
+    readonly property string curTab: tvAllLibrary.storeFilter !== "" ? tvAllLibrary.storeFilter
+                                     : tvAllLibrary.installedOnly ? installedTab : ""
+    function setTab(t) {
+        if (t === installedTab) { tvAllLibrary.storeFilter = ""; tvAllLibrary.installedOnly = true }
+        else {
+            if (t === "" || curTab === installedTab) tvAllLibrary.installedOnly = false
+            tvAllLibrary.storeFilter = t
+        }
+        toTop()
+    }
     function cycleStore(step) {
         app.uiSound("move")
-        const i = storeIds.indexOf(tvAllLibrary.storeFilter)
-        tvAllLibrary.storeFilter = storeIds[(i + step + storeIds.length) % storeIds.length]
-        toTop()
+        const i = Math.max(0, tabs.indexOf(curTab))
+        setTab(tabs[(i + step + tabs.length) % tabs.length])
     }
     function activate() {
         if (!currentKey) return
@@ -133,7 +146,7 @@ FocusScope {
         if (k === Qt.Key_F2) { if (currentKey && !picking) more(currentKey); event.accepted = true }
         else if (k === Qt.Key_F3) { options(); event.accepted = true }
         else if (k === Qt.Key_F4 || k === Qt.Key_Slash) { searchAsked(); event.accepted = true }
-        else if (k === Qt.Key_PageUp || k === Qt.Key_PageDown) { if (storeIds.length > 2) cycleStore(k === Qt.Key_PageDown ? 1 : -1); event.accepted = true }
+        else if (k === Qt.Key_PageUp || k === Qt.Key_PageDown) { cycleStore(k === Qt.Key_PageDown ? 1 : -1); event.accepted = true }
         else if ((k === Qt.Key_Left || k === Qt.Key_Right) && (event.modifiers & Qt.ShiftModifier)) { jumpLetter(k === Qt.Key_Right ? 1 : -1); event.accepted = true }
         else if (k === Qt.Key_Home) { v.currentIndex = 0; event.accepted = true }
         else if (k === Qt.Key_End) { v.currentIndex = count - 1; event.accepted = true }
@@ -174,16 +187,18 @@ FocusScope {
                 color: lib.theme.onSurfaceVariant; font.pixelSize: 20
             }
             Item { Layout.fillWidth: true }
-            // The stores, like Home's tabs: LB / RB (or a tap).
+            // All games, Installed and the stores, like Home's tabs: LB / RB (or a tap).
             Row {
                 spacing: 10
-                PadButton { visible: pad.connected && lib.storeIds.length > 2; anchors.verticalCenter: parent.verticalCenter; button: "lb"; style: pad.style; size: 26 }
+                PadButton { visible: pad.connected; anchors.verticalCenter: parent.verticalCenter; button: "lb"; style: pad.style; size: 26 }
                 Repeater {
-                    model: lib.storeIds.length > 2 ? lib.storeIds : []
+                    model: lib.tabs
                     Rectangle {
                         required property string modelData
-                        readonly property bool active: tvAllLibrary.storeFilter === modelData
-                        readonly property var info: app.storesInfo.find(s => s.id === modelData) || ({ name: qsTr("All games") })
+                        readonly property bool active: lib.curTab === modelData
+                        readonly property bool named: modelData === "" || modelData === lib.installedTab
+                        readonly property var info: modelData === lib.installedTab ? ({ name: qsTr("Installed") })
+                                                    : app.storesInfo.find(s => s.id === modelData) || ({ name: qsTr("All games") })
                         anchors.verticalCenter: parent.verticalCenter
                         width: storeRow.implicitWidth + 30; height: 42; radius: 21
                         color: active ? lib.tint.primary : storeHover.hovered ? Qt.alpha(lib.theme.onSurface, 0.1) : Qt.alpha(lib.theme.onSurface, 0.05)
@@ -191,9 +206,15 @@ FocusScope {
                             id: storeRow
                             anchors.centerIn: parent
                             spacing: 8
-                            StoreTile { visible: parent.parent.modelData !== ""; anchors.verticalCenter: parent.verticalCenter; size: 22; store: parent.parent.modelData }
+                            StoreTile { visible: !parent.parent.named; anchors.verticalCenter: parent.verticalCenter; size: 22; store: parent.parent.modelData }
+                            Icon {
+                                visible: parent.parent.modelData === lib.installedTab
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "hard-drive"; size: 18
+                                color: parent.parent.active ? lib.tint.onPrimary : lib.theme.onSurfaceVariant
+                            }
                             Text {
-                                visible: parent.parent.active || parent.parent.modelData === ""
+                                visible: parent.parent.active || parent.parent.named
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: parent.parent.info.name
                                 color: parent.parent.active ? lib.tint.onPrimary : lib.theme.onSurfaceVariant
@@ -201,10 +222,10 @@ FocusScope {
                             }
                         }
                         HoverHandler { id: storeHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: { tvAllLibrary.storeFilter = parent.modelData; lib.toTop(); lib.view.forceActiveFocus() } }
+                        TapHandler { onTapped: { app.uiSound("move"); lib.setTab(parent.modelData); lib.view.forceActiveFocus() } }
                     }
                 }
-                PadButton { visible: pad.connected && lib.storeIds.length > 2; anchors.verticalCenter: parent.verticalCenter; button: "rb"; style: pad.style; size: 26 }
+                PadButton { visible: pad.connected; anchors.verticalCenter: parent.verticalCenter; button: "rb"; style: pad.style; size: 26 }
             }
         }
 
@@ -219,7 +240,7 @@ FocusScope {
                     const out = []
                     if (tvAllLibrary.search) out.push({ t: qsTr("Search: ") + tvAllLibrary.search, icon: "search", drop: "search" })
                     if (tvAllLibrary.sortMode !== "name") out.push({ t: qsTr("Sorted: ") + lib.sortNames[tvAllLibrary.sortMode], icon: "list", drop: "sort" })
-                    if (tvAllLibrary.installedOnly) out.push({ t: qsTr("Installed only"), icon: "download", drop: "installed" })
+                    if (tvAllLibrary.installedOnly && lib.curTab !== lib.installedTab) out.push({ t: qsTr("Installed only"), icon: "download", drop: "installed" })
                     for (const t of tvAllLibrary.tags) out.push({ t: lib.tagNames[t] || t, icon: "filter", drop: "tag:" + t })
                     return out
                 }

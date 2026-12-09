@@ -231,6 +231,11 @@ QtObject {
                        sub: pad.deck ? qsTr("Steam turns them into keys here; Game Mode passes them on")
                                      : pad.available ? qsTr("Turn one on, or pair it under Bluetooth") : qsTr("SDL2 is not available yet"),
                        act: pad.deck ? "" : "settings", section: "bluetooth" })
+        // Steam also reacting to Guide: one press would open this menu and Big Picture too.
+        if (app.steamGuideClash())
+            out.push({ group: qsTr("Connected"), label: qsTr("Steam also reacts to Guide"), icon: "shield-alert",
+                       sub: qsTr("Big Picture opens with Cornerplay's menu. In Steam's Controller settings, turn off \"Guide button focuses Steam\"."),
+                       act: "steamguide" })
         const g = "Cornerplay"
         out.push({ group: g, label: qsTr("Test buttons"), icon: "gamepad-2", sub: qsTr("See every button and stick as games see them"), act: "padtest" })
         out.push({ group: g, kind: "choice", label: qsTr("Button prompts"), icon: "eye", cur: st.pad_glyphs || "",
@@ -390,6 +395,7 @@ QtObject {
         else if (row.act === "steamgames") { if (!(app.steamShortcut || {}).gameMode || arm("steamgames")) app.addGamesToSteam() }
         else if (row.act === "getvoice") app.getVoice()
         else if (row.act === "buzz") pad.buzz(80)
+        else if (row.act === "steamguide") app.openSteamControllerSettings()
         else if (row.act === "wifi") {
             const w = row.net
             if (w.active) { if (arm("wifi:" + w.ssid)) app.wifiDisconnect(w.ssid) }

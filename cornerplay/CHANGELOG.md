@@ -6,10 +6,26 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 ## Unreleased
 
 **New**
+- **Achievements, one by one** (Steam, GOG, Epic and Xbox): click the count on a game's page, or Achievements on its page in TV mode, for the whole list: what you have and when, what is still to get and how far along, how rare each is, secret ones kept secret. Unlocked first, then the most common of those left.
+- **Achievement pop-ups while you play** (Settings > Games & Proton > While you play): GOG, Epic and Xbox games tell you of each new achievement within a minute (Steam shows its own), and the after-session card lists the ones you got. Cornerplay's own Do not disturb lets them through.
+- **Epic achievements**, from Epic's own service with your Epic sign-in: progress on the cover and the game's page, and the list.
+- **GOG games unlock achievements without GOG Galaxy**: comet, the open-source stand-in Heroic uses, runs beside each GOG game (Linux), downloaded once and checked against its published checksums. Settings > Games & Proton can turn it off.
+- **Steam achievements with just your Steam sign-in**: no Web API key needed when you are signed in to Steam in Accounts.
 - **Stand-in controller** (Settings > Games > Controllers, on by default): a game Cornerplay starts gets a virtual Xbox 360 pad from the first moment, so Play starts it at once even when your wireless pad is asleep. When the pad wakes it steers the stand-in, a pad that sleeps mid-game comes back to it, and the game's rumble reaches your pad. Games are told to skip the real pad, so it is never counted twice. Steam's games keep Steam Input and the wait for a sleeping controller.
+- **Installed tab in TV mode's Library**: All games, Installed, then each store, along the top; LB / RB moves between them.
 
 **Fixed**
+- A GOG game that only shows the achievements you have no longer claims you have them all.
 - A Steam sign-in that ran out no longer shows "Steam Web API: Expecting value" on every refresh: Cornerplay renews the session when it can, and when a Web API key already lists your games it says nothing.
+- **Humble Bundle works again** after Humble's November rebuild: your DRM-free games are listed and install from the new site (Steam, Epic and Battle.net keys still show up in those stores once redeemed).
+- **Steam downloads show their real progress**, speed and time left: Steam writes its own figures only when a download starts, so Cornerplay now reads the files Steam is writing.
+- **Battle.net downloads show their real progress**, speed and time left, from the Battle.net app itself, and a spinner while it finishes instead of falling back to 0%.
+- **Play on a Battle.net game works while the Battle.net app is open**: it used to wait until you closed the app. The same goes for a game's Install page and its uninstaller.
+- **Uninstall for Battle.net games** (game page, right-click menu, TV mode and Storage): it runs Blizzard's own uninstaller.
+- **Save backups for Battle.net games on Linux**: their saves, in the Battle.net app's prefix, were never found.
+- **Battle.net comes back from its tray icon during a game**: Cornerplay hides it only while the game starts.
+- **Accounts says when your Steam sign-in has run out**: until you sign in again Steam Family's games are missing, and it used to still say they were all there.
+- The Outer Worlds 2 on Battle.net has its proper name, Play code and box art.
 
 ## 0.33.0 (2026-12-07)
 

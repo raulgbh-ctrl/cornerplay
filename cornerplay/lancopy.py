@@ -5,6 +5,10 @@ answers on port 47113: a UDP "who is there" for discovery, and HTTP for its list
 Epic, GOG and Amazon games and their files. Everything but discovery needs the PC's code
 (shown under that setting; typed once on the other PC). Wrong codes are rate-limited.
 
+Play anywhere: /games?all=1 also lists every game installed there (Steam and Battle.net too:
+those can be streamed, not copied), and /stream?key=... asks that PC to put one game in its
+Sunshine list (stream.ensure_game), so this PC can stream it with Moonlight right away.
+
 The copying PC runs `python -m cornerplay.lancopy fetch ...` as an ordinary install job:
 it prints progress and speed the way the store tools do (Downloads shows them), resumes
 after a pause (files already complete are skipped, a partial one continues from where it
@@ -67,8 +71,11 @@ def inside(root: str, rel: str) -> str:
 class Server:
     """games(): [{"key", "store", "id", "title", "path", "size"}] of what this PC has installed."""
 
-    def __init__(self, name: str, code: str, games, port: int = PORT):
+    def __init__(self, name: str, code: str, games, port: int = PORT, playable=None, stream=None):
+        # playable(): [{"key", "store", "title"}] of every installed game; stream(key) -> the
+        # Sunshine app's name for it (raises RuntimeError with a reason). Both optional.
         self.name, self.code, self.games, self.port = name, tidy_code(code), games, port
+        self.playable, self.stream = playable, stream
         self._fails = {}
         self.http = self.udp = None
 
@@ -106,9 +113,20 @@ class Server:
                 q = parse_qs(url.query)
                 games = {g["key"]: g for g in server.games() if g.get("store") in STORES}
                 if url.path == "/games":
-                    return self._json({"name": server.name, "games": [
+                    out = {"name": server.name, "games": [
                         {k: g.get(k) for k in ("key", "store", "id", "title", "size")} |
-                        {"folder": os.path.basename(g["path"].rstrip("/"))} for g in games.values()]})
+                        {"folder": os.path.basename(g["path"].rstrip("/"))} for g in games.values()]}
+                    if q.get("all") and server.playable:
+                        out["playable"] = [{k: p.get(k) for k in ("key", "store", "title")} for p in server.playable()]
+                        out["streams"] = bool(server.stream)
+                    return self._json(out)
+                if url.path == "/stream":
+                    if not server.stream:
+                        return self._json({"error": "streaming is not offered here"}, 404)
+                    try:
+                        return self._json({"app": server.stream((q.get("key") or [""])[0])})
+                    except RuntimeError as e:
+                        return self._json({"error": str(e)}, 409)
                 g = games.get((q.get("key") or [""])[0])
                 if not g:
                     return self._json({"error": "not here"}, 404)
@@ -241,6 +259,38 @@ def games_on(peer: dict) -> list:
         raise
     except Exception:
         return []
+
+
+def playable_on(peer: dict):
+    """{"games": [{"key", "store", "title"}], "streams": bool} of everything installed on a linked
+    PC, or None when it cannot be reached (asleep, off). An older Cornerplay there: no games."""
+    try:
+        d = _get(peer["host"], peer.get("port", PORT), "/games?all=1", peer.get("code", ""), timeout=4)
+    except PermissionError:
+        raise
+    except Exception:
+        return None
+    return {"games": d.get("playable") or [], "streams": bool(d.get("streams"))}
+
+
+def stream_ready(peer: dict, key: str, timeout=60) -> str:
+    """Ask a linked PC to offer this game to Moonlight; returns the app's name. RuntimeError:
+    that PC said why not. ConnectionError: it did not answer (still waking up?)."""
+    from .net import requests
+    try:
+        r = requests.get(f"http://{peer['host']}:{peer.get('port', PORT)}/stream?key={quote(key)}",
+                         headers={"X-Cornerplay-Code": tidy_code(peer.get("code", ""))}, timeout=timeout)
+    except Exception as e:
+        raise ConnectionError(str(e))
+    if r.status_code == 403:
+        raise PermissionError("wrong code")
+    try:
+        d = r.json()
+    except ValueError:
+        raise ConnectionError(f"unexpected answer ({r.status_code})")
+    if r.status_code != 200 or not d.get("app"):
+        raise RuntimeError(d.get("error") or f"it answered {r.status_code}")
+    return d["app"]
 
 
 def fetch(host, port, code, key, dest, out=sys.stdout) -> int:

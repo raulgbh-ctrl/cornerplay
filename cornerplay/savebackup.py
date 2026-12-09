@@ -128,8 +128,9 @@ def prefix_for(game, appid=None):
     """The Windows world a game runs in: its Proton prefix (drive_c lives inside)."""
     if game.store == "steam":
         return _steam_prefix(game.id)
-    if game.store == "battlenet":
-        return ""
+    if game.store == "battlenet":  # every Battle.net game runs in the Battle.net app's prefix
+        from .runner import prefix_path
+        return prefix_path("battlenet", "launcher")
     from .runner import prefix_path
     return prefix_path(game.store, game.id)
 
@@ -348,7 +349,7 @@ def _inside(path, root):
 def portable(path, game, appid=None):
     """A save path as it would read on any PC: the game's Proton prefix as <prefix>, the home
     folder as ~ (another PC has another user name and another games folder), always with /."""
-    pfx = prefix_for(game, appid) if game.store != "battlenet" else ""
+    pfx = prefix_for(game, appid)
     rel = _inside(path, pfx)
     if rel:
         return "<prefix>/" + rel

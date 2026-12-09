@@ -269,15 +269,84 @@ def test_stream_display_hyprland_fit_and_restore(tmp_path, monkeypatch):
     assert len(calls) == 1
 
 
+def _hypr_display(monkeypatch, accepts):
+    """A stand-in Hyprland: one 16:9 monitor; accepts(w, h) says whether a custom mode takes."""
+    import json
+    from cornerplay import stream
+    mon = {"name": "DP-1", "width": 3840, "height": 2160, "refreshRate": 60.0, "x": 0, "y": 0, "scale": 1.5,
+           "focused": True, "disabled": False,
+           "availableModes": ["3840x2160@60.00Hz", "2560x1440@120.00Hz", "1920x1080@60.00Hz"]}
+    listed = {(3840, 2160), (2560, 1440), (1920, 1080)}
+    calls = []
+
+    def run(argv, env=None, timeout=15):
+        calls.append(argv)
+        if argv[:2] == ["hyprctl", "monitors"]:
+            return json.dumps([mon])
+        lua = argv[-1]
+        size = lua.split('mode = "')[1].split("@")[0] if 'mode = "' in lua else lua.split(",")[1].split("@")[0]
+        w, h = map(int, size.split("x"))
+        if (w, h) in listed or accepts(w, h):   # Hyprland keeps the old mode when one fails
+            mon["width"], mon["height"] = w, h
+        return "ok"
+    monkeypatch.setattr(stream, "display_backend", lambda: "hyprland")
+    monkeypatch.setattr(stream, "_run", run)
+    return mon, calls
+
+
+def test_stream_display_exact_size(tmp_path, monkeypatch):
+    """A 16:10 laptop streaming from a 16:9 4K monitor: its own 2560x1600, not 2560x1440 with bars."""
+    from cornerplay import stream
+    mon, calls = _hypr_display(monkeypatch, lambda w, h: True)
+    assert stream.fit_display(2560, 1600, 120, state_dir=tmp_path, exact=True) == "DP-1 at 2560x1600@120 (the stream's own size)"
+    assert (mon["width"], mon["height"]) == (2560, 1600)
+    assert stream.restore_display(state_dir=tmp_path) and (mon["width"], mon["height"]) == (3840, 2160)
+    assert stream.fit_display(1920, 1080, 60, state_dir=tmp_path, exact=True) == "DP-1 at 1920x1080@60"  # listed: as before
+
+
+def test_stream_display_exact_refused_falls_back(tmp_path, monkeypatch):
+    from cornerplay import stream
+    mon, calls = _hypr_display(monkeypatch, lambda w, h: False)
+    assert stream.fit_display(2560, 1600, 120, state_dir=tmp_path, exact=True) == "DP-1 at 2560x1440@120"
+    assert (mon["width"], mon["height"]) == (2560, 1440)
+    assert stream.restore_display(state_dir=tmp_path) and (mon["width"], mon["height"]) == (3840, 2160)
+    # without exact: the closest listed mode straight away, no custom mode tried
+    calls.clear()
+    assert stream.fit_display(2560, 1600, 120, state_dir=tmp_path) == "DP-1 at 2560x1440@120"
+    assert not any("2560x1600" in " ".join(c) for c in calls)
+
+
+def test_stream_display_exact_on_sway(tmp_path, monkeypatch):
+    import json
+    from cornerplay import stream
+    out = {"name": "HDMI-A-1", "active": True, "focused": True, "scale": 1,
+           "current_mode": {"width": 1920, "height": 1080, "refresh": 60000},
+           "modes": [{"width": 1920, "height": 1080, "refresh": 60000}]}
+    calls = []
+
+    def run(argv, env=None, timeout=15):
+        calls.append(argv)
+        if argv[:3] == ["swaymsg", "-t", "get_outputs"]:
+            return json.dumps([out])
+        if "--custom" in argv:
+            w, h = map(int, argv[-1].split("@")[0].split("x"))
+            out["current_mode"] = {"width": w, "height": h, "refresh": 60000}
+        return "[]"
+    monkeypatch.setattr(stream, "display_backend", lambda: "sway")
+    monkeypatch.setattr(stream, "_run", run)
+    assert stream.fit_display(1280, 800, 60, state_dir=tmp_path, exact=True) == "HDMI-A-1 at 1280x800 (the stream's own size)"
+    assert ["swaymsg", "output", "HDMI-A-1", "mode", "--custom", "1280x800@60.000Hz"] in calls
+
+
 def test_stream_display_command_never_fails(monkeypatch, capsys):
     from cornerplay import stream
-    monkeypatch.setattr(stream, "fit_display", lambda *a: (_ for _ in ()).throw(RuntimeError("no display")))
+    monkeypatch.setattr(stream, "fit_display", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no display")))
     monkeypatch.setenv("SUNSHINE_CLIENT_WIDTH", "1920")
     monkeypatch.setenv("SUNSHINE_CLIENT_HEIGHT", "1080")
     assert stream.display_command("start") == 0
     assert "not changed (no display)" in capsys.readouterr().out
     seen = []
-    monkeypatch.setattr(stream, "fit_display", lambda w, h, fps: seen.append((w, h, fps)) or "x")
+    monkeypatch.setattr(stream, "fit_display", lambda w, h, fps, exact=False: seen.append((w, h, fps)) or "x")
     stream.display_command("start", ["1280", "800", "90"])                   # arguments win (Sunshine's Flatpak)
     assert seen == [(1280, 800, 90.0)]
 

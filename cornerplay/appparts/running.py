@@ -111,7 +111,63 @@ class RunningMixin:
             return []
         runs = (perf.read_json(perf.STORE, {}) or {}).get(key) or []
         tips = coach.advise(runs, self._options_for(g), runner.proton_versions(), settings.get("proton") or "")
+        slow = self._slowdown_tip(g, runs)
+        if slow:  # it runs worse than it did: that comes first
+            tips = [slow] + [t for t in tips if t["id"] != "proton" or slow["action"] is None]
         return [dict(t, title=_t(t["title"]), detail=_t(t["detail"])) for t in tips]
+
+    # --- a game that got slower (slowdown.py) ---------------------------------------------
+    def _slowdown(self, runs):
+        from .. import slowdown, syschanges
+
+        def between(t0, t1):
+            return syschanges.groups([c for c in syschanges.changes_since(t0) if c["when"] <= t1])
+        return slowdown.find(runs, between)
+
+    def _slowdown_tip(self, g, runs=None):
+        """The coach's first tip when a game runs worse than it did, or None."""
+        from .. import coach
+        if runs is None:
+            runs = (perf.read_json(perf.STORE, {}) or {}).get(g.key) or []
+        f = self._slowdown(runs)
+        if not f:
+            return None
+        when = time.strftime("%-d %b", time.localtime(f["since"]))
+        title = (f"{f['pct']}% slower since {when}" if f["pct"] >= 10
+                 else f"Choppier since {when} (1% low {f['lowPct']}% lower)")
+        numbers = f"It averaged {f['before']} fps before and {f['after']} fps in the {f['sessions']} sessions since"
+        action = None
+        if f["cause"] == "proton":
+            # back to the Proton it ran well on: the default again, or that version for this game
+            default = coach._name(settings.get("proton") or "")
+            value = "default" if f["fromProton"] == default else coach._value_of(f["fromProton"], runner.proton_versions())
+            detail = f"{numbers}, when it moved from {f['fromProton']} to {f['toProton']}."
+            if value:
+                action = {"kind": "option", "name": "proton", "value": value, "label": f"Go back to {f['fromProton']}"}
+        elif f["cause"] == "system":
+            names = ", ".join(f"{c['name']} {c['old']} \u2192 {c['new']}" if c["old"] and c["new"] else c["name"]
+                              for c in f["changes"][:3])
+            detail = f"{numbers}. These were updated in between: {names}."
+            action = {"kind": "changes", "label": "What changed", "since": f["lastGood"]}
+        else:
+            detail = f"{numbers}. Nothing on the system or its Proton changed in between, so an update of the game itself is the likely reason."
+        return {"id": "slower", "title": title, "detail": detail, "action": action}
+
+    def _slowdown_notice(self, g):
+        """After a recorded session: a toast the first time a slowdown is found (once per slowdown)."""
+        from ..config import DATA_DIR, read_json, write_json
+        runs = (perf.read_json(perf.STORE, {}) or {}).get(g.key) or []
+        f = self._slowdown(runs)
+        if not f:
+            return None
+        path = DATA_DIR / "slowdowns.json"
+        seen = read_json(path, {}) or {}
+        if seen.get(g.key) == f["since"]:
+            return None
+        seen[g.key] = f["since"]
+        write_json(path, seen)
+        what = f"{f['pct']}% slower" if f["pct"] >= 10 else "choppier"
+        return lambda: self.toast.emit(f"{g.title} runs {what} than it did: its page says why")
 
     @Slot(str, "QVariantMap")
     def applyTip(self, key, action):
@@ -286,17 +342,22 @@ class RunningMixin:
     # --- what changed on the system since a game last worked (syschanges.py) -----------------
     @Slot(str, result="QVariantMap")
     def whatChanged(self, key):
+        return self.whatChangedSince(key, 0.0)
+
+    @Slot(str, float, result="QVariantMap")
+    def whatChangedSince(self, key, since_t):
+        """Updates since the game last ran, or since since_t (a slowdown: its last good session)."""
         from .. import syschanges
         g = self.model.find(key)
         if not g:
             return {}
-        last = float(self.model.group_value(self.model.group_of(key) or [g], "lastPlayed") or 0)
+        last = since_t or float(self.model.group_value(self.model.group_of(key) or [g], "lastPlayed") or 0)
         since = last or time.time() - 30 * 86400
         gs = syschanges.groups(syschanges.changes_since(since))
         snap = syschanges.snapshot_before(min((x["when"] for x in gs), default=time.time())) if gs else {}
         for x in gs:
             x["whenText"] = time.strftime("%d %b", time.localtime(x["when"]))
-        return {"since": time.strftime("%d %b", time.localtime(since)) if last else "",
+        return {"since": time.strftime("%d %b", time.localtime(since)) if last else "", "ranWell": bool(since_t),
                 "groups": gs[:12], "more": max(0, len(gs) - 12),
                 "snapshot": dict(snap, whenText=time.strftime("%d %b %H:%M", time.localtime(snap["when"]))) if snap else {},
                 "bootMenu": syschanges.boot_menu_lists_snapshots(),

@@ -64,6 +64,7 @@ FocusScope {
         libraryPage.visible, pinPrompt.visible, libPrompt.visible, prompt.visible, tvSettings.visible,
         padTest.visible, saver.visible, whoPicker.visible,
         mainMenu.open, moreMenu.open, powerMenu.open, quickMenu.open, libSheet.open, goalSheet.open, homeSheet.open, problemSheet.open,
+        optSheet.open, pickSheet.open, optPrompt.visible,
         !!(tv.Window.window && tv.Window.window.openPopups && tv.Window.window.openPopups.length > 0)].filter(Boolean).length
     readonly property bool covered: layers > 0
     property bool settling: false
@@ -211,7 +212,7 @@ FocusScope {
             else if (g.installed) {
                 out.push({ label: qsTr("Play on ") + c.storeName, act: "play", key: c.key })
                 if (g.update) out.push({ label: qsTr("Update on ") + c.storeName, act: "update", key: c.key })
-                if (g.store !== "battlenet") removable.push(c)
+                if (c.key !== "battlenet:battlenet-app") removable.push(c)  // Battle.net games: Blizzard's uninstaller
             }
             else {
                 out.push({ label: qsTr("Install from ") + c.storeName, act: "install", key: c.key })
@@ -220,6 +221,9 @@ FocusScope {
                                act: "tonight", key: c.key })
             }
         }
+        // Play anywhere: installed on the gaming PC, so it plays now, streamed from there.
+        if (!cur.installed && cur.streamFrom && !cur.job)
+            out.unshift({ label: qsTr("Play now: stream from ") + cur.streamFrom, act: "streamgame", key: cur.key })
         if (app.nowPlaying.some(p => p.key === cur.key)) {
             out.unshift({ label: qsTr("Force close (if it hangs)"), act: "kill", key: cur.key })
             out.unshift({ label: qsTr("Quit game"), act: "quit", key: cur.key })
@@ -240,6 +244,7 @@ FocusScope {
             const name = lay ? controls.layoutNames[lay] : qsTr("Default") + " (" + controls.layoutNames[app.settingsMap.pad_layout || ""] + ")"
             out.push({ label: qsTr("Controller: ") + name + "  \u25B8", act: "padlayout", key: cur.key })
         }
+        out.push({ label: qsTr("Game options") + "  \u203A", act: "options", key: cur.key })
         out.push({ label: cur.hidden ? qsTr("Unhide game") : qsTr("Hide game"), act: cur.hidden ? "unhide" : "hide", key: cur.key })
         // Last, away from Play: removing a game is never one press below starting it.
         for (const c of removable) out.push({ label: qsTr("Uninstall from ") + c.storeName, act: "uninstall", key: c.key })
@@ -1263,6 +1268,7 @@ FocusScope {
         onPlay: key => { tv.cur = app.game(key); tv.accept() }
     }
     TvStats { id: tvStats; anchors.fill: parent; z: 42; theme: tv.theme; tint: tv.tint; onClosed: tv.refocus(null) }
+    TvAchievements { id: tvAchievements; anchors.fill: parent; z: 43; theme: tv.theme; tint: tv.tint; onClosed: tv.refocus(null) }
     TvRoulette {
         id: roulette
         anchors.fill: parent; z: 42
@@ -1317,6 +1323,7 @@ FocusScope {
         theme: tv.theme
         tint: tv.tint
         onOptions: panel.show()
+        onAchievementsAsked: tvAchievements.show(gamePage.game.key, gamePage.game.title)
         onClosed: tv.refocus(null)
     }
 
@@ -1356,6 +1363,8 @@ FocusScope {
             if (!a) return
             if (a.act === "uninstall" && armed !== i) { armed = i; return }
             armed = -1
+            if (a.act === "options") { visible = false; tv.showOptions(a.key); return }
+            if (a.act === "streamgame") { app.streamGame(a.key); hide(); return }
             if (a.act === "play") { app.preferCopy(a.key); app.play(a.key) }
             else if (a.act === "install") { app.preferCopy(a.key); app.install(a.key) }
             else if (a.act === "tonight") { app.installTonight(a.key, app.nightQueue.indexOf(a.key) === -1); rows = tv.buildActions(); return }
@@ -1562,6 +1571,7 @@ FocusScope {
         return [
             { label: qsTr("Home"), icon: "house", act: "home" },
             { label: qsTr("Library"), icon: "library", act: "library", value: String(app.totalCount || "") },
+            { label: qsTr("Installed"), icon: "hard-drive", act: "installed", value: String(app.installedCount || "") },
             ...(app.downloads.length ? [{ label: qsTr("Downloads"), icon: "download", act: "downloads", value: String(app.downloads.length) }] : []),
             { label: qsTr("More"), icon: "ellipsis", act: "more", value: "\u203A" },
             { label: qsTr("Settings"), icon: "settings-2", act: "settings" },
@@ -1597,10 +1607,16 @@ FocusScope {
         if (searching) closeSearch(true)
     }
     function menuPick(sheet, row) {
-        const places = ["home", "library", "settings", "downloads", "stats", "night", "phone", "roulette"]
-        if (places.indexOf(row.act) !== -1) { sheet.open = false; closePages(row.act === "library") }
+        const places = ["home", "library", "installed", "settings", "downloads", "stats", "night", "phone", "roulette"]
+        if (places.indexOf(row.act) !== -1) { sheet.open = false; closePages(row.act === "library" || row.act === "installed") }
         if (row.act === "home") { sheet.hide(); libraryPage.visible = false; if (tvLibrary.search !== "") tv.clearSearch(); if (tv.shelfAt > 0) tv.stepShelf(-tv.shelfAt); grid.forceActiveFocus() }
-        else if (row.act === "library") { sheet.hide(); if (!libraryPage.visible) libraryPage.show(); else libraryPage.forceActiveFocus() }
+        else if (row.act === "library" || row.act === "installed") {
+            // Library is every game, Installed only the installed ones: each entry means what it says.
+            sheet.hide()
+            tvAllLibrary.installedOnly = row.act === "installed"
+            if (row.act === "installed") tvAllLibrary.storeFilter = ""  // lights the Library's Installed tab
+            if (!libraryPage.visible) libraryPage.show(); else { libraryPage.toTop(); libraryPage.forceActiveFocus() }
+        }
         else if (row.act === "more") { sheet.open = false; moreMenu.show(); moreMenu.back = sheet.back }
         else if (row.act === "powermenu") { sheet.open = false; powerMenu.show(); powerMenu.back = sheet.back }
         else if (row.act === "edithome") { sheet.hide(); homeSheet.show() }
@@ -1714,13 +1730,14 @@ FocusScope {
         out.push({ group: qsTr("Order"), label: qsTr("Show as"), icon: "layout-grid", kind: "choice", cur: L.listMode ? "list" : "grid",
                    options: [{ v: "grid", t: qsTr("Covers") }, { v: "list", t: qsTr("List") }], set: v => { L.setListMode(v === "list"); again() } })
         // Which games: everything, a list of yours, a backlog status, or the hidden ones.
-        const which = [{ v: "", t: qsTr("All games") }, { v: "fav", t: qsTr("Favourites") }]
+        const which = [{ v: "", t: qsTr("All games") }, { v: "installed", t: qsTr("Installed") }, { v: "fav", t: qsTr("Favourites") }]
         for (const c of app.collections) which.push({ v: "c:" + c, t: c })
         for (const st of [["s:playing", qsTr("Playing")], ["s:want", qsTr("Want to play")], ["s:finished", qsTr("Finished")], ["s:dropped", qsTr("Dropped")]])
             which.push({ v: st[0], t: st[1] })
         which.push({ v: "hidden", t: qsTr("Hidden games") })
-        out.push({ group: qsTr("Games"), label: qsTr("Show"), icon: "library", kind: "choice", cur: P.showHidden ? "hidden" : P.shelf, options: which,
-                   set: v => { P.showHidden = v === "hidden"; P.shelf = v === "hidden" ? "" : v; L.toTop(); again() } })
+        out.push({ group: qsTr("Games"), label: qsTr("Show"), icon: "library", kind: "choice", cur: P.showHidden ? "hidden" : (P.shelf === "" && P.installedOnly ? "installed" : P.shelf), options: which,
+                   set: v => { P.showHidden = v === "hidden"; P.installedOnly = v === "installed" || (v !== "" && P.installedOnly)
+                               P.shelf = v === "hidden" || v === "installed" ? "" : v; L.toTop(); again() } })
         out.push({ group: qsTr("Filters"), label: qsTr("Installed only"), icon: "download", on: P.installedOnly,
                    set: v => { P.installedOnly = v; L.toTop(); again() } })
         for (const t of ["unplayed", "controller", "protondb", "couch", "linux", "dupes", "dlc"]) {
@@ -1803,6 +1820,199 @@ FocusScope {
         side: "right"
         title: qsTr("Challenges")
         rowsFn: tab => tv.goalRows()
+    }
+
+    // Game options: the desktop's Options dialog (GameOptionsDialog.qml) for the controller, so
+    // the TV session never needs the desktop to set a game up. Same options, same values
+    // (app.setGameOption; "default" puts one back to the default). Left / right steps a choice;
+    // Proton versions, Steam's settings (they restart Steam) and Windows fixes open a list and
+    // change only on A. Text (launch options...) is typed on the on-screen keyboard.
+    property string optKey: ""
+    property string optArmed: ""
+    function showOptions(key) {
+        optKey = key; optArmed = ""
+        optSheet.title = qsTr("Options · ") + (app.game(key).title || "")
+        optSheet.tab = 0
+        optSheet.show()
+    }
+    function optRows(tab) {
+        const k = tv.optKey, g = app.game(k), o = app.gameOptions(k), out = []
+        if (!g.key) return out
+        const steam = g.store === "steam", bnet = g.store === "battlenet"
+        const compat = !app.onWindows && (["epic", "gog", "amazon", "custom", "humble"].includes(g.store) || k === "battlenet:battlenet-app")
+        const native = g.platform === "linux"
+        const again = () => Qt.callLater(optSheet.refresh)
+        const val = n => o[n] === undefined ? "default" : o[n]
+        const set = n => v => { app.setGameOption(k, n, v); again() }
+        const tri = [{ v: "default", t: qsTr("Default") }, { v: true, t: qsTr("On") }, { v: false, t: qsTr("Off") }]
+        const offOn = [{ v: false, t: qsTr("Off") }, { v: true, t: qsTr("On") }]
+        const choice = (group, label, icon, name, options, sub) =>
+            ({ group: group, label: label, icon: icon, sub: sub || "", kind: "choice", cur: val(name), options: options, set: set(name) })
+        const flag = (group, label, icon, name, sub) =>
+            ({ group: group, label: label, icon: icon, sub: sub || "", kind: "choice", cur: o[name] === true, options: offOn, set: set(name) })
+        const lv = list => list.map(c => ({ v: c.value, t: c.label }))
+        const nameOf = (list, v) => (list.find(c => c.value === v) || { label: String(v) }).label
+        // A list to choose from: changes only on A.
+        const picker = (group, label, icon, list, cur, apply, sub) =>
+            ({ group: group, label: label, icon: icon, value: nameOf(list, cur) + "  ›", sub: sub || "", act: "do",
+               run: () => tv.pickFrom(label, list, cur, apply, icon) })
+        // Text, on the on-screen keyboard.
+        const typed = (group, label, name, hint) =>
+            ({ group: group, label: label, icon: "keyboard", sub: o[name] || qsTr("Not set"), act: "do",
+               run: () => { optPrompt.field = name; optPrompt.back = tv.Window.activeFocusItem
+                            optPrompt.ask(label, hint, false, o[name] || "", true) } })
+
+        if (tab === "run") {
+            const gr = qsTr("How it runs")
+            if (steam) {
+                const sp = app.steamProton(k)
+                if (sp.choices.length)
+                    out.push(picker(gr, qsTr("Proton version (Steam's setting)"), "settings-2", sp.choices, sp.current,
+                                    v => app.setSteamProton(k, v), qsTr("Cornerplay closes and opens Steam again to change it")))
+                else out.push({ group: gr, label: qsTr("Steam is not set up yet"), icon: "settings-2", sub: qsTr("Start Steam and sign in once") })
+            }
+            if (compat) {
+                const versions = [{ label: qsTr("Default"), value: "default" }].concat(app.protonVersions)
+                out.push(picker(gr, qsTr("Proton version"), "settings-2", versions, val("proton"),
+                                v => app.setGameOption(k, "proton", v),
+                                app.usesDenuvo(k) ? qsTr("Uses Denuvo: each change can count as a new PC, and only a few are allowed a day") : ""))
+            }
+            if (g.store === "gog" && g.linuxVersion)
+                out.push(choice(gr, qsTr("Version"), "monitor", "platform",
+                                [{ v: "default", t: qsTr("Default") }, { v: "linux", t: qsTr("Linux (native)") }, { v: "windows", t: qsTr("Windows (Proton)") }],
+                                g.installed ? qsTr("To switch, uninstall and install again") : ""))
+            if (compat && !bnet) {
+                out.push(choice(gr, qsTr("Gamescope"), "maximize", "gamescope",
+                                [{ v: "default", t: qsTr("Default") }, { v: "off", t: qsTr("Off") }, { v: "fullscreen", t: qsTr("Full screen") }, { v: "fsr", t: qsTr("FSR upscaling") }],
+                                app.hasGamescope ? "" : qsTr("gamescope is not installed")))
+                out.push(choice(gr, qsTr("HDR"), "sun", "gamescope_hdr", tri))
+            }
+            const gpus = app.gpuChoices()
+            if (gpus.length) out.push(choice(gr, qsTr("Graphics card"), "cpu", "gpu", [{ v: "default", t: qsTr("Default") }].concat(lv(gpus))))
+            if (compat) {
+                if (app.fastCores !== "") out.push(choice(gr, qsTr("Fast cores"), "cpu", "fast_cores", tri, qsTr("Only on the CPU's fastest cores")))
+                if (app.ntsyncAvailable) out.push(choice(gr, qsTr("NTSYNC"), "zap", "ntsync", tri))
+                out.push(choice(gr, qsTr("Wayland (no XWayland)"), "monitor", "wayland", tri))
+            }
+            if (g.installed) {
+                const fx = qsTr("If it misbehaves")
+                if (["epic", "gog", "amazon"].includes(g.store))
+                    out.push({ group: fx, label: qsTr("Repair files"), icon: "refresh-cw", sub: qsTr("Checks every file and downloads the broken ones"),
+                               act: "do", run: () => { optSheet.hide(); app.verifyGame(k) } })
+                if (compat)
+                    out.push({ group: fx, label: qsTr("Install a Windows part"), icon: "download", value: "›",
+                               sub: qsTr("Into this game's own prefix; takes a few minutes"), act: "do",
+                               run: () => tv.pickFrom(qsTr("Install a Windows part"), app.commonFixes(), "", v => app.fixProblem(k, "winetricks:" + v), "download") })
+                if (compat && !native && !steam) {
+                    const armed = tv.optArmed === "prefix"
+                    out.push({ group: fx, label: armed ? qsTr("Press again to reset") : qsTr("Reset Proton prefix"), icon: "refresh-cw", danger: armed,
+                               sub: qsTr("A fresh Windows setup; the old one is kept beside it"), act: "do",
+                               run: () => { if (!armed) { tv.optArmed = "prefix"; again(); return } tv.optArmed = ""; app.resetPrefix(k); again() } })
+                }
+            }
+        }
+        else if (tab === "perf") {
+            const gr = qsTr("While it plays")
+            if (compat && !bnet) {
+                out.push(choice(gr, qsTr("Performance"), "gauge", "perf",
+                                [{ v: "default", t: qsTr("Default") }, { v: "none", t: qsTr("No change") }, { v: "battery", t: qsTr("Battery saver (30 fps)") },
+                                 { v: "balanced", t: qsTr("Balanced (60 fps)") }, { v: "quality", t: qsTr("Max quality (no cap)") }]))
+                out.push(choice(gr, qsTr("Frame cap"), "timer", "fps_cap",
+                                [{ v: "default", t: qsTr("Default") }, { v: 0, t: qsTr("No cap") }].concat([30, 40, 45, 60, 90, 120].map(f => ({ v: f, t: f + " fps" })))))
+                if (app.tdpAvailable)
+                    out.push(choice(gr, qsTr("Power limit (TDP)"), "zap", "tdp",
+                                    [{ v: "default", t: qsTr("Default") }, { v: 0, t: qsTr("Leave it to the PC") }].concat([5, 8, 10, 12, 15, 18, 20, 25, 30].map(w => ({ v: w, t: w + " W" })))))
+            }
+            if (compat) {
+                out.push(choice(gr, qsTr("MangoHud"), "gauge", "mangohud", tri))
+                out.push(choice(gr, qsTr("FPS counter"), "gauge", "show_fps", tri))
+                out.push(choice(gr, qsTr("GameMode"), "zap", "gamemode", tri))
+            }
+            const sc = qsTr("Screen")
+            const modes = app.screenModes()
+            if (modes.length > 2) {
+                out.push({ group: sc, label: qsTr("Screen while playing"), icon: "monitor", kind: "choice", cur: o.screen_mode || "", options: lv(modes), set: set("screen_mode") })
+                out.push(flag(sc, qsTr("Variable refresh"), "monitor", "screen_vrr"))
+            }
+            if (app.hyprland) out.push(flag(sc, qsTr("HDR while playing"), "sun", "hdr_desktop"))
+            if (app.hyprland && !steam) out.push(flag(sc, qsTr("Pause when you switch away"), "moon", "freeze_away", qsTr("Single-player games only")))
+            if (!out.length) out.push({ group: gr, label: qsTr("Steam sets these"), icon: "settings-2", sub: qsTr("In the game's Properties in Steam") })
+        }
+        else if (tab === "controls") {
+            const gr = qsTr("Controller")
+            if (steam) {
+                const si = app.steamInput(k)
+                if (si.choices.length)
+                    out.push(picker(gr, qsTr("Steam Input (Steam's setting)"), "gamepad-2", si.choices, si.current,
+                                    v => app.setSteamInput(k, v), qsTr("Cornerplay closes and opens Steam again to change it")))
+            } else {
+                out.push(choice(gr, qsTr("Controller layout"), "gamepad-2", "pad_layout",
+                                [{ v: "default", t: qsTr("Default") }, { v: "none", t: qsTr("Standard") }, { v: "swap_ab", t: qsTr("Swap A and B") },
+                                 { v: "nintendo", t: qsTr("Nintendo") }, { v: "southpaw", t: qsTr("Southpaw") }, { v: "shoulders", t: qsTr("Bumpers and triggers swapped") }]))
+            }
+            out.push(choice(gr, qsTr("Controller as keyboard and mouse"), "keyboard", "pad_keys",
+                            [{ v: "default", t: qsTr("Off") }].concat((app.padKeysInfo().templates || []).map(t => ({ v: t.id, t: t.name })))
+                                .concat([{ v: "custom", t: qsTr("My layout") }]),
+                            qsTr("For games that only take a keyboard and mouse")))
+            const snd = qsTr("Sound")
+            const outs = app.audioOutputs()
+            if (outs.length > 1 || val("audio_out") !== "default")
+                out.push(choice(snd, qsTr("Sound output"), "headphones", "audio_out", [{ v: "default", t: qsTr("The usual output") }].concat(lv(outs))))
+            if (g.bnetDirect === true) out.push(flag(snd, qsTr("Low audio latency"), "volume-2", "audio_lowlat"))
+        }
+        else if (tab === "advanced") {
+            const gr = qsTr("Starting it")
+            if (compat && !bnet) out.push(typed(gr, qsTr("Launch options"), "args", qsTr("For example -windowed -skipintro. Empty: none.")))
+            if (compat) {
+                out.push(typed(gr, qsTr("Environment variables"), "env", qsTr("KEY=value KEY2=value. Empty: none.")))
+                out.push(typed(gr, qsTr("DLL overrides"), "dll_overrides", qsTr("For example dinput8=n,b. Empty: none.")))
+            }
+            if (g.bnetDirect === true) out.push(flag(gr, qsTr("Start without Battle.net"), "play", "bnet_direct"))
+            if (app.cloudSaveStores.includes(g.store)) {
+                const sv = qsTr("Saves")
+                out.push(choice(sv, qsTr("Cloud saves"), "cloud", "cloud_saves", tri))
+                if (g.installed) out.push({ group: sv, label: qsTr("Sync saves now"), icon: "refresh-cw", act: "do", run: () => app.syncNow(k) })
+            }
+            if (!out.length) out.push({ group: gr, label: qsTr("Nothing to set here for this game"), icon: "settings-2" })
+            out.push({ group: qsTr("On the desktop"), label: qsTr("Steps before and after, the cover, Wine's tools"), icon: "monitor",
+                       sub: qsTr("Cornerplay's desktop window: the game's Options") })
+        }
+        return out
+    }
+    SideSheet {
+        id: optSheet
+        objectName: "tvOptionsSheet"
+        side: "right"
+        tabs: [{ id: "run", label: qsTr("Running"), icon: "play" }, { id: "perf", label: qsTr("Performance"), icon: "gauge" },
+               { id: "controls", label: qsTr("Controls"), icon: "gamepad-2" }, { id: "advanced", label: qsTr("Advanced"), icon: "settings-2" }]
+        rowsFn: tab => tv.optRows(tab)
+        onPicked: row => { if (row.run) row.run() }
+        onOpenChanged: if (!open) tv.optArmed = ""
+    }
+    // A list to choose one from (a Proton version...): A picks, B goes back to the options.
+    property var pickList: []
+    function pickFrom(title, list, cur, apply, icon) {
+        pickList = list.map(c => ({ group: title, label: c.label, icon: c.value === cur ? "check" : icon, value: c.value === cur ? qsTr("In use") : "",
+                                    act: "do", run: () => { apply(c.value); pickSheet.hide(); Qt.callLater(optSheet.refresh) } }))
+        pickSheet.title = title
+        pickSheet.show()
+    }
+    SideSheet {
+        id: pickSheet
+        objectName: "tvOptionPicker"
+        side: "right"
+        rowsFn: tab => tv.pickList
+        onPicked: row => { if (row.run) row.run() }
+    }
+    TvTextPrompt {
+        id: optPrompt
+        anchors.fill: parent
+        theme: tv.theme
+        tint: tv.tint
+        property Item back: null
+        property string field: ""
+        onAccepted: text => { app.setGameOption(tv.optKey, field, text); tv.refocus(back); Qt.callLater(optSheet.refresh) }
+        onClosed: tv.refocus(back)
     }
 
     // Edit Home: which rows Home shows, and in what order (each person their own, synced).

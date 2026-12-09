@@ -13,6 +13,7 @@ Actions run one after another, 0.6 s apart after a 2.5 s start:
     opts:KEY      open a game's Options (opts:custom:abc123)
     panel:NAME    save the in-game panel   quick:NAME    save quick access over a game (cshift:A opens it)
     size:WxH      resize the window    recap:KEY     show the after-session card for a demo game
+    unlocks:KEY   sample achievements on that card
     tv            start in TV mode
 Environment: SHOT_CFG='{"view": "list"}' runs with these settings in a throwaway copy of your
 config; SHOT_SEEN=key1,key2 marks demo games as bought an hour ago (the NEW ribbon);
@@ -136,6 +137,10 @@ def run(*_):
                 import cornerplay.app as A
                 inst = A._shot_instance
                 inst._recap(v, 4380)
+            elif k == "unlocks":  # unlocks:KEY  the session's achievements on the after-session card (recap:KEY first)
+                import cornerplay.app as A
+                inst = A._shot_instance
+                inst.achievementsUnlocked.emit(v, [dict(x, told=True) for x in inst._ach_demo(v)[:2]])
             elif k == "size":
                 W, H = map(int, v.split("x")); w.setMinimumSize(w.minimumSize().boundedTo(__import__("PySide6.QtCore", fromlist=["QSize"]).QSize(W, H))); w.resize(W, H)
             elif k == "rclick":

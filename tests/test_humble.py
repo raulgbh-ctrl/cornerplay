@@ -1,43 +1,109 @@
+import json
 import io
 import zipfile
 
 from cornerplay import humbledl
 from cornerplay.stores import humble
 
-ORDERS = {
-    "KEY1": {"subproducts": [
-        {"machine_name": "celeste", "human_name": "Celeste", "icon": "https://x/celeste.png", "url": "https://celeste",
-         "downloads": [
-             {"platform": "linux", "download_struct": [
-                 {"name": "64-bit .deb", "url": {"web": "https://dl.humble.com/celeste.deb?t=1"}, "file_size": 10, "md5": ""},
-                 {"name": "64-bit .tar.gz", "url": {"web": "https://dl.humble.com/celeste-linux.tar.gz?t=1"}, "file_size": 9, "md5": ""},
-                 {"name": "32-bit .tar.gz", "url": {"web": "https://dl.humble.com/celeste-linux32.tar.gz?t=1"}, "file_size": 8, "md5": ""}]},
-             {"platform": "windows", "download_struct": [
-                 {"name": "Installer", "url": {"web": "https://dl.humble.com/celeste-setup.exe?t=1"}, "file_size": 20, "md5": ""},
-                 {"name": "Zip", "url": {"web": "https://dl.humble.com/celeste.zip?t=1"}, "file_size": 19, "md5": ""}]},
-             {"platform": "audio", "download_struct": [{"name": "MP3", "url": {"web": "https://dl/ost.zip"}, "file_size": 5}]}]},
-        {"machine_name": "celeste_soundtrack", "human_name": "Celeste OST",
-         "downloads": [{"platform": "audio", "download_struct": [{"name": "MP3", "url": {"web": "https://dl/ost.zip"}}]}]},
-        {"machine_name": "book", "human_name": "A book", "downloads": [{"platform": "ebook", "download_struct": []}]}]},
-    "KEY2": {"subproducts": [  # bought again in another bundle: listed once
-        {"machine_name": "celeste", "human_name": "Celeste", "downloads": [
-            {"platform": "windows", "download_struct": [{"name": "Zip", "url": {"web": "https://dl/c.zip"}, "file_size": 1}]}]},
-        {"machine_name": "ftl", "human_name": "FTL", "downloads": [
-            {"platform": "windows", "download_struct": [{"name": "Installer", "url": {"web": "https://dl/ftl.exe"}, "file_size": 3}]}]}]},
-}
-
-
-def test_games_in_orders():
-    games = {g["machine"]: g for g in humble.games_in(ORDERS)}
-    assert set(games) == {"celeste", "ftl"}            # no soundtracks or books
-    assert games["celeste"]["linux"] and games["celeste"]["windows"] and games["celeste"]["gamekey"] == "KEY1"
-    assert not games["ftl"]["linux"] and games["ftl"]["windows"]
-
-
 def test_pick_file():
-    files = humble.downloads(ORDERS["KEY1"]["subproducts"][0])
-    assert humbledl.pick(files["linux"], "linux")["name"] == "64-bit .tar.gz"   # not the .deb, not 32-bit
-    assert humbledl.pick(files["windows"], "windows")["name"] == "Zip"          # an archive before an installer
+    files = {"linux": [{"name": "celeste.deb", "url": "https://dl.humble.com/celeste.deb?t=1", "size": 10, "md5": ""},
+                       {"name": "celeste-linux64.tar.gz", "url": "https://dl.humble.com/celeste-linux64.tar.gz?t=1", "size": 9, "md5": ""},
+                       {"name": "celeste-linux32.tar.gz", "url": "https://dl.humble.com/celeste-linux32.tar.gz?t=1", "size": 8, "md5": ""}],
+             "windows": [{"name": "celeste-setup.exe", "url": "https://dl.humble.com/celeste-setup.exe?t=1", "size": 9, "md5": ""},
+                         {"name": "celeste.zip", "url": "https://dl.humble.com/celeste.zip?t=1", "size": 9, "md5": ""}]}
+    assert humbledl.pick(files["linux"], "linux")["name"] == "celeste-linux64.tar.gz"   # not the .deb, not 32-bit
+    assert humbledl.pick(files["windows"], "windows")["name"] == "celeste.zip"          # an archive before an installer
+
+
+LIBRARY = [
+    {"title": "Celeste", "productEntitlementId": "PE1", "type": "download_drm_free",
+     "entitlements": {"keys": [], "downloads": [{"id": "E1", "title": "Celeste", "type": "download_drm_free"}]}},
+    {"title": "Some Bundle", "productEntitlementId": "PE2", "type": "steam",
+     "entitlements": {"keys": [{"id": "K1", "type": "steam"}],
+                      "downloads": [{"id": "E2", "title": "FTL", "type": "download_drm_free"},
+                                    {"id": "E1", "title": "Celeste", "type": "download_drm_free"}]}},  # again: listed once
+    {"title": "Free game info", "productEntitlementId": "PE3", "type": "download_drm_free",
+     "entitlements": {"downloads": [{"id": "E3", "title": "Free game info", "type": "download_drm_free"}]}},
+]
+SIGNED = {"E1": {"celeste": {"celeste_linux": {"celeste-linux64.tar.gz": "https://dl/c.tgz?s=1", "celeste-linux64.tar.gz.torrent": "https://dl/t"},
+                              "celeste_windows": {"celeste.zip": "https://dl/c.zip?s=1"}, "celeste_mac": {"c.dmg": "https://dl/c.dmg"}}},
+          "E2": {"ftl": {"ftl_windows": {"ftl.zip": "https://dl/f.zip?s=1"}}},
+          "E3": {"free_info": {}}}
+
+
+def _fake_calls(monkeypatch, tmp_path):
+    monkeypatch.setattr(humble, "FILES_FILE", tmp_path / "files.json")
+    monkeypatch.setattr(humble, "AUTH_FILE", tmp_path / "auth.json")
+    monkeypatch.setattr(humble.settings, "get", lambda k, *d: str(tmp_path / "games") if k == "games_dir" else (d[0] if d else None))
+    humble.write_private(humble.AUTH_FILE, json.dumps({"cookies": {"ory_session_x": "v"}}))
+    asked = []
+
+    def call(name, fields, page="", value=None):
+        asked.append(name)
+        if name == "filterUserLibrary":
+            form = {k[3:]: v for k, v in fields if k.startswith("_1_")}
+            assert fields[-1][0] == "0" and json.loads(fields[-1][1])[1] == "$K1"  # the argument list comes last
+            assert form["page"] == "1" and form["sort"] == "mostRecent"
+            return {"results": LIBRARY, "pagination": {"page": 1, "totalPages": 1, "totalDocs": 3}, "success": True}
+        ent = json.loads(fields[0][1])[0][0]
+        return {"ok": True, "data": {"signedUrls": SIGNED[ent]}}
+    monkeypatch.setattr(humble, "call", call)
+    return asked
+
+
+def test_library_lists_downloads_with_files(monkeypatch, tmp_path):
+    asked = _fake_calls(monkeypatch, tmp_path)
+    games = {g.id: g for g in humble.Humble().fetch()}
+    assert set(games) == {"celeste", "ftl"}          # no keys, no info page without files, Celeste once
+    c = games["celeste"]
+    assert c.extra["linux"] and c.extra["windows"] and c.extra["gamekey"] == "E1" and c.extra["page"] == "PE1"
+    assert not games["ftl"].extra["linux"] and games["ftl"].extra["windows"]
+    assert asked.count("getSignedUrlsForEntitlements") == 3
+    humble.Humble().fetch()                          # the platforms are kept: no new calls for them
+    assert asked.count("getSignedUrlsForEntitlements") == 3
+
+
+def test_files_for_skips_torrents_and_mac(monkeypatch, tmp_path):
+    _fake_calls(monkeypatch, tmp_path)
+    machine, files = humble.files_for("E1", "PE1")
+    assert machine == "celeste" and set(files) == {"linux", "windows"}
+    assert [f["name"] for f in files["linux"]] == ["celeste-linux64.tar.gz"]
+
+
+def test_call_finds_new_action_ids_and_spots_sign_out(monkeypatch, tmp_path):
+    monkeypatch.setattr(humble, "ACTIONS_FILE", tmp_path / "actions.json")
+    humble.write_json(humble.ACTIONS_FILE, {"filterUserLibrary": "old"})
+    monkeypatch.setattr(humble, "_find_actions", lambda page, jar: {"filterUserLibrary": "new"})
+    sent = []
+
+    class R:
+        def __init__(self, code, text):
+            self.status_code, self.text, self.ok = code, text, code < 400
+
+    answers = {"old": R(409, "Server Action unavailable."),
+               "new": R(200, '0:{"a":"$@1"}\n1:{"results":[],"success":true}\n')}
+
+    def post(url, headers=None, **_k):
+        sent.append((headers["Next-Action"], headers["User-Agent"]))
+        return answers[headers["Next-Action"]]
+    monkeypatch.setattr(humble.requests, "post", post)
+    assert humble.call("filterUserLibrary", [("0", "[]")], value={"c": "v"}) == {"results": [], "success": True}
+    assert [a for a, _ua in sent] == ["old", "new"] and "Mozilla" in sent[0][1]   # a browser User-Agent: Cloudflare
+    assert humble.read_json(humble.ACTIONS_FILE)["filterUserLibrary"] == "new"
+    answers["new"] = R(200, '1:{"results":[],"success":false,"error":"not_authenticated"}\n')
+    try:
+        humble.call("filterUserLibrary", [("0", "[]")], value={"c": "v"})
+        raise AssertionError("should say signed out")
+    except humble.StoreError as e:
+        assert "signed you out" in str(e)
+
+
+def test_action_ids_from_scripts():
+    js = ('let a=(0,x.createServerReference)("60b749fe17fac7644be06d284197d0d668a6d83d9c",x.callServer,void 0,'
+          'x.findSourceMapURL,"filterUserLibrary"),b=(0,y.createServerReference)("70a194e8e49927e0b185c30831b2da7e0a2696f11f",'
+          'y.callServer,void 0,y.findSourceMapURL,"getSignedUrlsForEntitlements");')
+    assert dict((n, i) for i, n in humble._REF.findall(js)) == {"filterUserLibrary": "60b749fe17fac7644be06d284197d0d668a6d83d9c",
+                                                                 "getSignedUrlsForEntitlements": "70a194e8e49927e0b185c30831b2da7e0a2696f11f"}
 
 
 def test_mojosetup_unpacks_without_running(tmp_path):

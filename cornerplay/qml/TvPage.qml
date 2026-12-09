@@ -6,7 +6,8 @@ import QtQuick.Layouts
 // achievements, time to beat, your screenshots and the store's, and Play / Install, Options and
 // Favourite, all with the controller. A again plays: from the shelf, A A starts a game.
 // Up and down move between the buttons and the screenshots; A on a screenshot shows it full
-// size (left and right browse); B goes back.
+// size (left and right browse); B goes back. Between them, when the game has recorded sessions,
+// the performance coach's tips (coach.py, as on the desktop's game page): A does a tip's action.
 Rectangle {
     id: page
     TvShield {}  // clicks on the empty parts stop here, never reaching the covers behind
@@ -20,11 +21,14 @@ Rectangle {
     property var info: ({})
     property var ach: ({})
     property var shots: []          // yours (screenshots.py), then the store's
-    property int row: 0             // 0: buttons, 1: screenshots
+    property int row: 0             // 0: buttons, 1: screenshots, 2: the coach's tips
+    property var tips: []           // app.perfTips: [{id, title, detail, action}]
+    property int tip: 0
     property int button: 0
     property int shot: 0
     property bool viewing: false
     signal options()
+    signal achievementsAsked()   // TvAchievements.qml, from the Achievements button
     signal closed()
     color: theme.background
     visible: false
@@ -32,13 +36,15 @@ Rectangle {
     readonly property var allShots: shots.concat((info.screenshots || []))
     readonly property var buttons: [
         { id: "main", label: game.installed ? qsTr("Play") : qsTr("Install"), icon: game.installed ? "play" : "download", primary: true },
+        ...(!game.installed && game.streamFrom && !game.job ? [{ id: "stream", label: qsTr("Stream from ") + game.streamFrom, icon: "tv" }] : []),
         { id: "options", label: qsTr("Options"), icon: "ellipsis" },
         { id: "fav", label: game.favourite ? qsTr("Favourite") : qsTr("Add to favourites"), icon: game.favourite ? "star-filled" : "star" }
-    ]
+    ].concat(ach.total || (ach.partial && ach.done) ? [{ id: "ach", label: qsTr("Achievements"), icon: "trophy" }] : [])
 
     function show(g, details, achievements) {
         game = g; info = details || {}; ach = achievements || {}
         shots = []; row = 0; button = 0; shot = 0; viewing = false
+        tips = app.perfTips(g.key); tip = Math.max(0, tips.findIndex(t => tipAction(t)))  // the first tip with something to do
         app.loadScreenshots(g.key)
         hiding.stop()
         closing = false
@@ -71,14 +77,42 @@ Rectangle {
             if (target) app.play(target)
             else if (!game.installed && (game.copies || []).length <= 1) app.install(game.key)
             else options()   // several copies: choose which to play or install
-        } else if (b.id === "options") options()
+        } else if (b.id === "stream") app.streamGame(game.key)
+        else if (b.id === "options") options()
         else if (b.id === "fav") { app.toggleFavourite(game.key); game = app.game(game.key) }
+        else if (b.id === "ach") achievementsAsked()
+    }
+    // Storage and What changed open desktop dialogs: on the TV those tips only say what to look at.
+    function tipAction(t) { return t && t.action && t.action.kind !== "storage" && t.action.kind !== "changes" ? t.action : null }
+    function applyTip() {
+        const t = tips[tip], a = tipAction(t)
+        if (!a) return
+        app.uiSound("select")
+        app.applyTip(game.key, a)
+        tips = app.perfTips(game.key).filter(x => x.id !== t.id)
+        tip = Math.min(tip, Math.max(0, tips.length - 1))
+        if (!tips.length) row = 0
+    }
+    // Down: buttons, then tips, then screenshots (each only when there is something to show).
+    function down() {
+        if (row === 0 && tips.length) row = 2
+        else if ((row === 0 || row === 2) && allShots.length) row = 1
+        else return
+        app.uiSound("move")
+    }
+    function up() {
+        if (row === 1 && tips.length) row = 2
+        else if (row === 1 || row === 2) row = 0
+        else return
+        app.uiSound("move")
     }
     Connections {
         target: app
         function onScreenshotsReady(key, rows) { if (key === page.game.key) page.shots = rows }
         function onGameChanged(key) { if (page.visible && (key === "" || key === page.game.key)) page.game = app.game(page.game.key) }
         function onDetailsReady(key, d) { if (key === page.game.key) page.info = d }
+        function onAchievementsReady(key, d) { if (key === page.game.key) page.ach = d }
+        function onAbChanged(key) { if (page.visible && key === page.game.key) { page.tips = app.perfTips(key); page.tip = Math.min(page.tip, Math.max(0, page.tips.length - 1)) } }
     }
     Keys.onPressed: event => {
         if (event.key === Qt.Key_F10 || event.key === Qt.Key_F9) { event.accepted = false; return }  // Guide / quick access, over this page
@@ -92,16 +126,19 @@ Rectangle {
         }
         if (k === Qt.Key_Escape || k === Qt.Key_Backspace) close()
         else if (k === Qt.Key_F2) options()
-        else if (k === Qt.Key_Up && row === 1) { row = 0; app.uiSound("move") }
-        else if (k === Qt.Key_Down && row === 0 && allShots.length) { row = 1; app.uiSound("move") }
+        else if (k === Qt.Key_Up) up()
+        else if (k === Qt.Key_Down) down()
         else if (k === Qt.Key_Left) {
             if (row === 0 && button > 0) { button--; app.uiSound("move") }
+            else if (row === 2 && tip > 0) { tip--; app.uiSound("move") }
             else if (row === 1 && shot > 0) { shot--; app.uiSound("move") }
         } else if (k === Qt.Key_Right) {
             if (row === 0 && button < buttons.length - 1) { button++; app.uiSound("move") }
             else if (row === 1 && shot < allShots.length - 1) { shot++; app.uiSound("move") }
+            else if (row === 2 && tip < tips.length - 1) { tip++; app.uiSound("move") }
         } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
             if (row === 0) press()
+            else if (row === 2) applyTip()
             else { viewing = true; app.uiSound("select") }
         }
     }
@@ -213,6 +250,54 @@ Rectangle {
             color: page.theme.onSurfaceVariant
             font.pixelSize: Math.round(page.u * 1.6)
         }
+        // The coach: what this game's recorded sessions say, each tip with one action.
+        Text {
+            visible: page.tips.length > 0
+            Layout.topMargin: page.u * 0.6
+            text: qsTr("Tips from how it ran")
+            color: page.theme.onSurfaceVariant
+            font.pixelSize: Math.round(page.u * 1.7); font.weight: Font.DemiBold
+        }
+        Row {
+            visible: page.tips.length > 0
+            spacing: 14
+            Repeater {
+                model: page.tips
+                Rectangle {
+                    id: tipCard
+                    required property var modelData
+                    required property int index
+                    readonly property bool focused: page.row === 2 && page.tip === index
+                    readonly property var act: page.tipAction(modelData)
+                    width: Math.min(page.u * 46, (page.width - page.u * 10) / Math.max(1, page.tips.length) - 14)
+                    height: tipCol.implicitHeight + page.u * 2.4
+                    radius: 14
+                    color: Qt.alpha(page.tint.primary, focused ? 0.22 : 0.12)
+                    border.width: focused ? 3 : 1
+                    border.color: focused ? page.theme.onSurface : Qt.alpha(page.tint.primary, 0.35)
+                    scale: focused ? 1.03 : 1
+                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120 } }
+                    Column {
+                        id: tipCol
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: page.u * 1.2 }
+                        spacing: page.u * 0.5
+                        Row {
+                            spacing: 10
+                            Icon { anchors.verticalCenter: parent.verticalCenter; size: page.u * 2.2; color: page.tint.primary
+                                   name: ({ slower: "history", hot: "zap", uneven: "gauge", proton: "sparkles", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info" }
+                            Text { anchors.verticalCenter: parent.verticalCenter; width: tipCol.width - page.u * 2.2 - 10
+                                   text: tipCard.modelData.title; color: page.theme.onSurface; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                                   font.pixelSize: Math.round(page.u * 1.8); font.weight: Font.DemiBold }
+                        }
+                        Text { width: tipCol.width; text: tipCard.modelData.detail; color: page.theme.onSurfaceVariant
+                               wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight; font.pixelSize: Math.round(page.u * 1.5) }
+                        Text { visible: !!tipCard.act; text: "\u25B8 " + (tipCard.act ? tipCard.act.label : "")
+                               color: page.tint.primary; font.pixelSize: Math.round(page.u * 1.6); font.weight: Font.DemiBold }
+                    }
+                    TapHandler { onTapped: { page.row = 2; page.tip = tipCard.index; page.applyTip() } }
+                }
+            }
+        }
     }
 
     // Screenshots: yours first, then the store's.
@@ -273,7 +358,8 @@ Rectangle {
         id: hints
         anchors { left: parent.left; bottom: parent.bottom; margins: page.u * 4 }
         theme: page.theme
-        hints: [{ b: "a", k: "Enter", t: page.viewing ? qsTr("Close") : page.row === 0 ? qsTr("Choose") : qsTr("Full size") },
+        hints: [{ b: "a", k: "Enter", t: page.viewing ? qsTr("Close") : page.row === 0 ? qsTr("Choose")
+                                         : page.row === 2 ? (page.tipAction(page.tips[page.tip]) ? page.tipAction(page.tips[page.tip]).label : qsTr("Choose")) : qsTr("Full size") },
                 { b: "x", k: "F2", t: qsTr("Options") }, { b: "b", k: "Esc", t: qsTr("Back") }]
     }
 

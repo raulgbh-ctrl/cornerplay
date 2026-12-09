@@ -51,6 +51,18 @@ def account() -> str:
     return _load().get("account", "")
 
 
+def expired() -> bool:
+    """Steam turned the saved session down (its refresh cookie ran out): sign in again. The
+    cookies stay until then, so signed_in() is still True."""
+    return bool(_load().get("expired"))
+
+
+def _mark(auth, gone: bool):
+    if bool(auth.get("expired")) != gone:
+        auth["expired"] = gone
+        write_private(AUTH_FILE, json.dumps(auth))
+
+
 def steamid() -> str:
     """The account's 64-bit id, from the steamLoginSecure cookie ("<steamid>||<token>")."""
     for c in _load().get("cookies") or []:
@@ -106,10 +118,14 @@ def token() -> str:
         s.get(REFRESH_URL, timeout=20)
         tok = _ask_token(s)
         if not tok:
+            _mark(auth, True)
             raise NotSignedIn("Steam wants you to sign in again")
         auth["cookies"] = [{"name": c.name, "value": c.value, "domain": c.domain, "path": c.path}
                            for c in s.cookies if ours(c.domain)]
+        auth.pop("expired", None)
         write_private(AUTH_FILE, json.dumps(auth))
+        return tok
+    _mark(auth, False)
     return tok
 
 

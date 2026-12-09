@@ -4,6 +4,8 @@ from PySide6.QtCore import Signal
 
 
 class SharedSignals:
+    themeChanged = Signal()
+    settingsChanged = Signal()
     storesChanged = Signal()
     epicFreeChanged = Signal()
     humbleShopChanged = Signal()

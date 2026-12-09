@@ -18,6 +18,7 @@ from .stores.base import Game
 
 SESSIONS = CACHE_DIR / "sessions"
 ASK_WAIT = 10  # seconds Battle.net's sign-in window may show before it counts as waiting for you
+LET_GO_AFTER = 20  # seconds after a Battle.net game starts that its windows stop being hidden
 
 
 def status_file(key):
@@ -48,6 +49,7 @@ def run(game, argv, env_extra, cwd, log_path, sync):
     # Before the game starts: which of its store app's windows were already on screen (they stay).
     pid = {"pid": 0}
     hider = _hider(game, out, started, pid)
+    galaxy = _comet_start(game, env, log_path) if game.store == "gog" else None
     with open(log_path, "w", encoding="utf-8") as log:
         try:
             # Its own process group, so Quit / Force close in Cornerplay reach Wine's helpers too.
@@ -67,6 +69,7 @@ def run(game, argv, env_extra, cwd, log_path, sync):
             code = -1
     if hider:
         hider.finish()  # Steam: once its game is up; the others: now the game has closed
+    _comet_stop(galaxy)
     if presence:
         presence.clear()
     if game.store in playtime.TIMED and started:
@@ -87,6 +90,62 @@ def run(game, argv, env_extra, cwd, log_path, sync):
     write_json(out, {"key": game.key, "state": "done", "exit": code, "sync": result,
                      "title": game.title, "since": time.time(), "started": started, "log": log_path})
     return code
+
+
+def _comet_start(game, env, log_path):
+    """GOG: comet beside the game (comet.py), so it can unlock achievements and keep stats.
+    Registers comet's stand-in Galaxy service in the game's prefix the first time. None when
+    it is off, missing or you are not signed in to GOG; never in the way of the game."""
+    from . import comet
+    from .config import CACHE_DIR, read_json, settings
+    if not settings.get("gog_comet") or not comet.supported():
+        return None
+    try:
+        from .stores.gog import AUTH_FILE, Gog
+        store = Gog()
+        if not store.logged_in():
+            return None
+        if not comet.ready():
+            comet.fetch()  # once (about 15 MB); Cornerplay usually fetched it already
+        log = open(log_path + ".comet", "w", encoding="utf-8")
+        prefix = env.get("WINEPREFIX", "")
+        if prefix and not comet.service_installed(prefix):
+            from . import runner
+            kind, run = runner.compat()
+            if kind in ("umu", "wine"):
+                log.write("Registering comet's Galaxy service in the prefix\n")
+                log.flush()
+                subprocess.run(comet.install_service_argv(run), env=env, stdout=log, stderr=subprocess.STDOUT,
+                               stdin=subprocess.DEVNULL, timeout=300, check=False)
+        try:
+            store._token()  # a fresh access token for comet to start with (renewed and saved when old)
+        except Exception:
+            pass
+        user = (read_json(CACHE_DIR / "gog_user.json") or {}).get("username") or ""
+        cenv = dict(os.environ, XDG_CONFIG_PATH=comet.auth_view(AUTH_FILE), COMET_IDLE_WAIT="30")
+        proc = subprocess.Popen(comet.command(user), env=cenv, stdout=log, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, start_new_session=True)
+        log.close()  # the child keeps its own copy
+        return proc
+    except Exception as e:  # comet is a nicety: the game starts either way
+        try:
+            with open(log_path + ".comet", "a", encoding="utf-8") as log:
+                log.write(f"comet did not start: {type(e).__name__}: {e}\n")
+        except OSError:
+            pass
+        return None
+
+
+def _comet_stop(proc):
+    """The game closed: comet goes too (it would on its own once the game disconnects)."""
+    if proc is None or proc.poll() is not None:
+        return
+    proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
 
 
 def _hider(game, out, started, pid):
@@ -183,8 +242,16 @@ def _battlenet(game, proc, out, started):
         status()
 
     def tick(running):
-        if not hide:
+        if not hide or state.get("let_go"):
             return
+        if running:
+            # Hidden while the game starts (Battle.net may still open or restore windows then);
+            # after that a Battle.net window is one you asked for (its tray icon): it stays.
+            if time.time() - state.setdefault("run_since", time.time()) > LET_GO_AFTER:
+                state["let_go"] = True
+                if not settings.get("battlenet_warm"):
+                    bnethide.rule(False)
+                return
         bnethide.park()  # classic Hyprland has no rule: windows are moved as they appear
         ask = bnethide.asking() if not running else {}
         # Its sign-in window shows for a few seconds even when it signs in by itself: only one

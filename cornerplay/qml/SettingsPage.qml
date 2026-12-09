@@ -922,6 +922,9 @@ KDialog {
                         Toggle { label: qsTr("Keep store sign-ins fresh in the background (Epic, GOG, Amazon, Steam), so a game never stops to ask"); settingKey: "keep_signed_in" }
                         Toggle { visible: app.hyprland; label: qsTr("Battle.net: ready in the background, so its games start in seconds (uses some memory)"); settingKey: "battlenet_warm" }
                         Toggle { label: qsTr("GOG: install the Linux version when a game has one (no Proton needed)"); settingKey: "gog_native" }
+                        Toggle { linuxOnly: true
+                                 label: qsTr("GOG: achievements and stats without GOG Galaxy (comet, the open-source stand-in Heroic uses, runs beside each game)")
+                                 settingKey: "gog_comet" }
                         Toggle { label: qsTr("Checks before a game (low battery, a download running, a full drive)"); settingKey: "prelaunch_checks" }
                         Toggle { visible: app.canCompress; label: qsTr("A free safety copy before a game updates (btrfs), to undo a bad update for a week"); settingKey: "update_safety" }
                         Text { text: qsTr("While you play"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
@@ -934,6 +937,7 @@ KDialog {
                                  state: !!app.settingsMap.focus_scheduler
                                  act: on => app.setGamingScheduler(on) }
                         Toggle { label: qsTr("Pause downloads, carry on after"); settingKey: "focus_downloads" }
+                        Toggle { label: qsTr("Tell me of each achievement I unlock while playing (GOG, Epic and Xbox; Steam shows its own), and list them after the game"); settingKey: "ach_watch" }
                         Toggle { visible: app.hyprland; label: qsTr("Low-latency mode: full-screen games may tear, variable refresh on (Ryoku: its Game Mode)"); settingKey: "focus_lowlat" }
                         Toggle { visible: app.hyprland; label: qsTr("Games open on an empty workspace; back to yours when they close"); settingKey: "game_workspace" }
                         Toggle { label: qsTr("Installs, updates and compression at low priority, so the game you play never stutters"); settingKey: "jobs_low_priority" }
@@ -1686,6 +1690,11 @@ KDialog {
                             label: qsTr("While streaming, switch this PC's display to the stream's size (a laptop gets its 16:10, a TV its 4K); put back after")
                                    + (app.sunshine.backend ? "" : qsTr(" (works on Hyprland, Sway and KDE)"))
                             settingKey: "stream_fit"
+                        }
+                        Toggle {
+                            visible: !!app.sunshine.kind && app.settingsMap.stream_fit !== false && ["hyprland", "sway"].includes(app.sunshine.backend)
+                            label: qsTr("Use exactly the receiving screen's size, even one this display does not list, so the stream fills it with no black bars (if the display refuses it, the closest size it has)")
+                            settingKey: "stream_exact"
                         }
                         Toggle {
                             visible: !!app.sunshine.kind

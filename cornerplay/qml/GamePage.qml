@@ -33,7 +33,7 @@ KDialog {
     // Description, genres, developer and year (see details.py); filled in when they arrive.
     property var info: ({})
     property var shots: []      // your own screenshots of it (screenshots.py)
-    property var ach: ({})      // Steam achievements: {done, total}
+    property var ach: ({})      // achievements (Steam, GOG, Xbox): {done, total}, Xbox adds score
     property int dlcCount: -1   // -1 until known
     property var notes: []      // patch notes and news from the developer (patchnotes.py)
     property var modInfo: ({})  // {gid, name, source, installed, enabled} when it can be modded
@@ -421,6 +421,14 @@ KDialog {
                         win.selected.installed ? (app.uiSound("desk:select"), app.play(win.selectedKey)) : win.install(win.selectedKey)
                     }
                 }
+                // Play anywhere: installed on the gaming PC, so it plays now, streamed from there.
+                KButton {
+                    theme: detail.tint
+                    visible: !win.selected.job && !win.selected.installed && !!win.selected.streamFrom
+                    text: qsTr("Stream from %1").replace("%1", win.selected.streamFrom || "")
+                    iconName: "tv"
+                    onClicked: app.streamGame(win.selectedKey)
+                }
                 // Play on TV (Sunshine here, Moonlight there): the dialog below walks through it.
                 KButton {
                     theme: detail.tint
@@ -491,7 +499,7 @@ KDialog {
                             MenuRow {
                                 id: confirmRemove
                                 property bool armed: false
-                                visible: !!win.selected.installed && !win.selected.job && win.selected.store !== "battlenet"
+                                visible: !!win.selected.installed && !win.selected.job && win.selectedKey !== "battlenet:battlenet-app"  // its games go through Blizzard's uninstaller
                                 icon: "trash-2"; danger: true
                                 text: armed ? qsTr("Really uninstall?") : qsTr("Uninstall")
                                 onPicked: { if (!armed) { armed = true; return } armed = false; moreMenu.close(); app.uninstall(win.selectedKey) }
@@ -626,11 +634,17 @@ KDialog {
                         onTapped: app.openUrl("steam://controllerconfig/" + win.selected.steamAppId)
                     }
                 }
+                // Achievements: the count; a click lists them one by one (AchievementsDialog.qml).
                 Pill {
-                    visible: !!detail.ach.total
-                    label: "\u{1F3C6}  " + (detail.ach.done || 0) + " / " + (detail.ach.total || 0) + qsTr(" achievements")
+                    visible: !!detail.ach.total || (!!detail.ach.partial && !!detail.ach.done)
+                    label: "\u{1F3C6}  " + (detail.ach.partial ? (detail.ach.done || 0) + qsTr(" achievements unlocked")
+                                           : (detail.ach.done || 0) + " / " + (detail.ach.total || 0) + qsTr(" achievements"))
                            + (detail.ach.scoreTotal ? "  ·  " + (detail.ach.score || 0) + " / " + detail.ach.scoreTotal + " G" : "")
+                           + qsTr("  ·  see all")
                     accent: !!detail.ach.total && detail.ach.done === detail.ach.total
+                    Accessible.role: Accessible.Button
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: win.need(win.parts.achBoxLoader).show(win.selectedKey, win.selected.title) }
                 }
                 // What others think (Steam's reviews, Metacritic) and Valve's Steam Deck rating (details.py)
                 Pill {
@@ -1178,7 +1192,7 @@ KDialog {
                     id: tipRow
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
                     spacing: 12
-                    Icon { name: ({ hot: "zap", uneven: "gauge", proton: "sparkles", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info"
+                    Icon { name: ({ slower: "history", hot: "zap", uneven: "gauge", proton: "sparkles", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info"
                            size: 18; color: theme.primary; Layout.alignment: Qt.AlignTop }
                     ColumnLayout {
                         Layout.fillWidth: true; spacing: 2
@@ -1192,8 +1206,10 @@ KDialog {
                         onClicked: {
                             const a = tipCard.modelData.action
                             if (a.kind === "storage") win.need(win.parts.storageLoader).show()
+                            else if (a.kind === "changes") win.need(win.parts.changesBoxLoader).show(win.selectedKey, (app.game(win.selectedKey) || {}).title || "", a.since || 0)
                             else app.applyTip(win.selectedKey, a)
-                            detail.tips = app.perfTips(win.selectedKey).filter(t => t.id !== tipCard.modelData.id)
+                            if (a.kind !== "changes")  // a list to look at: the tip stays until it runs well again
+                                detail.tips = app.perfTips(win.selectedKey).filter(t => t.id !== tipCard.modelData.id)
                         }
                     }
                 }

@@ -21,16 +21,19 @@ Item {
     visible: false
     z: 120
 
-    function ask(t, h, isSecret) {
+    // initial: text to start from (editing a game's launch options); emptyOk: done with nothing
+    // typed is an answer too (clears that option).
+    property bool emptyOk: false
+    function ask(t, h, isSecret, initial, allowEmpty) {
         title = t; hint = h || ""; secret = isSecret !== false
-        text = ""; reveal = false; caps = false; symbols = false
+        text = initial || ""; emptyOk = allowEmpty === true; reveal = false; caps = false; symbols = false
         board.row = 1; board.col = 0
         visible = true
         board.forceActiveFocus()
         app.uiSound("select")
     }
     function close() { visible = false; closed() }
-    function finish() { if (!text) return; app.uiSound("select"); visible = false; accepted(text) }
+    function finish() { if (!text && !emptyOk) return; app.uiSound("select"); visible = false; accepted(text) }
 
     Rectangle { anchors.fill: parent; color: Qt.alpha("black", 0.62)
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: tp.close(); onWheel: w => w.accepted = true } }

@@ -120,3 +120,78 @@ def test_launch_without_battlenet_for_wow(tmp_path, monkeypatch):
     monkeypatch.setattr(B.game_options, "get", lambda k: {})
     monkeypatch.setattr(B, "keep_signed_in", lambda p: None)
     assert s.launch(g).argv[-1] == "--exec=launch WoW"
+
+
+def test_agent_progress_from_log(tmp_path):
+    """product.db stays at 0 while Battle.net downloads; the Agent's log (CRLF) has the live figure."""
+    logs = tmp_path / "Agent.9886" / "Logs"
+    logs.mkdir(parents=True)
+    now = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
+
+    def reply(stamp, progress):
+        return (f"[I {stamp}.0555] Request GET /install/ark \r\nResponse 200 (0.2570 ms): {{\r\n"
+                f'  "download_rate": 107871567,\r\n  "estimated_time_in_sec": 622,\r\n'
+                f'  "paused": false,\r\n  "progress": {progress},\r\n  "product_family": "ark"\r\n}}\r\n')
+    (logs / "Agent-20261209T141237.log").write_text(
+        reply("2026-12-09 14:18:48", 0.29) + reply(now, 0.4) + f"[I {now}.0600] Request GET /install/ark \r\nResponse 200 (0.1 ms): {{\r\n  \"progr",
+        newline="")
+    got = B.agent_progress(str(tmp_path / "product.db"))
+    assert got == {"ark": {"progress": 0.4, "paused": False, "speed": 107871567.0, "eta": 622}}
+    # An old reply (the Agent stopped answering): its progress still, no speed or time left.
+    (logs / "Agent-20261209T141237.log").write_text(reply("2026-12-09 14:18:48", 0.29), newline="")
+    assert B.agent_progress(str(tmp_path / "product.db"))["ark"] == {"progress": 0.29, "paused": False, "speed": 0.0, "eta": None}
+
+
+def test_save_backups_look_in_the_battlenet_prefix():
+    """Battle.net games share the app's prefix: their saves are found (and restored) there."""
+    from cornerplay import savebackup
+    from cornerplay.runner import prefix_path
+    g = types.SimpleNamespace(store="battlenet", id="ark", install_path="", title="The Outer Worlds 2", extra={})
+    pfx = prefix_path("battlenet", "launcher")
+    assert savebackup.prefix_for(g) == pfx
+    save = pfx + "/drive_c/users/steamuser/Saved Games/TheOuterWorlds2/slot1.sav"
+    port = savebackup.portable(save, g)
+    assert port == "<prefix>/drive_c/users/steamuser/Saved Games/TheOuterWorlds2/slot1.sav"
+    assert savebackup.local_path(port, g) == save
+
+
+def test_live_progress_overrides_stale_product_db(tmp_path, monkeypatch):
+    """product.db says 0% while Battle.net downloads: the Agent's figure wins, and once the
+    download is done (1.0) but the game is not playable yet, a spinner instead of 0%."""
+    db = tmp_path / "product.db"
+    db.write_bytes(_product("ark", "ark", "C:/Program Files (x86)/The Outer Worlds 2", False, False, False, 0.0, ""))
+    live = {"ark": {"progress": 0.4, "paused": False, "speed": 1e8, "eta": 470}}
+    monkeypatch.setattr(B, "agent_progress", lambda _p: live)
+    assert B.products(str(db))[0]["busy"] == {"kind": "install", "progress": 40.0, "speed": 1e8, "eta": 470}
+    live["ark"] = {"progress": 1.0, "paused": False, "speed": 0.0, "eta": None}
+    assert B.products(str(db))[0]["busy"] == {"kind": "install", "progress": -1.0}
+
+
+def test_battlenet_windows_stay_once_the_game_runs(monkeypatch, tmp_path):
+    """Hidden while the game starts; once it has run a while, a Battle.net window opened from
+    its tray icon stays where you are (the hide rule is dropped, nothing is parked)."""
+    from cornerplay import bnethide, session
+    from cornerplay.config import settings
+    clock = [1000.0]
+    monkeypatch.setattr(session.time, "time", lambda: clock[0])
+    monkeypatch.setattr(settings, "get", lambda k, *d: {"launchers_hide": True, "battlenet_warm": False}.get(k, d[0] if d else None))
+    monkeypatch.setattr(bnethide, "available", lambda: True)
+    parks, rules = [], []
+    monkeypatch.setattr(bnethide, "park", lambda: parks.append(clock[0]) or 0)
+    monkeypatch.setattr(bnethide, "asking", lambda: {})
+    monkeypatch.setattr(bnethide, "rule", lambda on: rules.append(on) or True)
+    monkeypatch.setattr(bnethide, "show", lambda *a: True)
+    monkeypatch.setattr(B, "launcher_running", lambda s: True)
+    monkeypatch.setattr(B, "close_launcher", lambda s: True)
+
+    def fake_watch(store, game, proc, on_change, on_tick=None, **_k):
+        for t, running in ((0, False), (5, True), (15, True), (30, True), (60, True)):
+            clock[0] = 1000.0 + t
+            on_tick(running)
+        return 1005.0, 1060.0
+    monkeypatch.setattr(B, "watch", fake_watch)
+    g = types.SimpleNamespace(key="battlenet:ark", id="ark", title="The Outer Worlds 2", store="battlenet", extra={})
+    proc = types.SimpleNamespace(poll=lambda: 0)
+    session._battlenet(g, proc, str(tmp_path / "s.json"), 1000.0)
+    assert parks == [1000.0, 1005.0, 1015.0]  # not after the game has run 20 s
+    assert rules[:2] == [True, False]

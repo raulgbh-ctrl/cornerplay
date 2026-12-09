@@ -111,6 +111,7 @@ class AccountsMixin:
     # --- Steam account on the web: for every owned game without a Web API key, and Steam Family ---
     steamWebLinked = Property(bool, lambda s: steamweb.signed_in(), notify=SharedSignals.storesChanged)
     steamWebAccount = Property(str, lambda s: steamweb.account(), notify=SharedSignals.storesChanged)
+    steamWebExpired = Property(bool, lambda s: steamweb.expired(), notify=SharedSignals.storesChanged)
 
     @Slot()
     def steamWebLink(self):

@@ -131,8 +131,7 @@ def test_windows_hides_by_program(monkeypatch):
 def test_steam_games_started_from_the_app_get_a_hider(monkeypatch):
     """Steam is not started through session.py, so nothing hid its "Launching..." window: the app does."""
     import types
-    from cornerplay import app
-    holder = next(c for c in vars(app).values() if isinstance(c, type) and "_hide_steam" in vars(c))
+    from cornerplay.appparts.launch import LaunchMixin as holder
     made = []
 
     class FakeHider:

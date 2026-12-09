@@ -70,7 +70,7 @@ def summarize(path):
             "samples": len(fps)}
 
 
-def record(key, store, game_id, started, ended, proton=""):
+def record(key, store, game_id, started, ended, proton="", setup=""):
     """After a session: the newest log written during it, summed up and kept. Returns the entry."""
     folder = log_dir(store, game_id)
     logs = [os.path.join(folder, f) for f in os.listdir(folder)
@@ -94,6 +94,8 @@ def record(key, store, game_id, started, ended, proton=""):
     if not entry:
         return None
     entry.update(t=int(ended), minutes=max(1, int((ended - started) // 60)), proton=proton or "default")
+    if setup:  # the cap and profile it ran with (slowdown.py compares like with like)
+        entry["setup"] = setup
     data = read_json(STORE, {}) or {}
     data[key] = ((data.get(key) or []) + [entry])[-KEEP:]
     write_json(STORE, data)

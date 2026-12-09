@@ -63,6 +63,7 @@ DEFAULTS = {
     "stream_pc": "",             # the gaming PC Moonlight streams from (its name or address; stream.py)
     "stream_mac": "",            # its network card's MAC address, to wake it (Wake-on-LAN)
     "stream_fit": True,          # this PC hosts: the display switches to the stream's size while it runs
+    "stream_exact": True,        # ...to exactly the receiving screen's size, even a mode the display does not list (Hyprland, Sway)
     "stream_screen_off": True,   # this PC hosts: its own screen goes dark while it streams (backlight 0)
     "stream_size": "screen",     # this PC plays: "screen" (fit this screen), "1080", "1440", "2160" or "" (Moonlight's own)
     "profiles": [],        # people using this PC (personal.py); empty: one profile, "Me"
@@ -163,6 +164,8 @@ DEFAULTS = {
     "phone_remote": False,      # the phone remote and web library on the home network (remote.py), off by default
     "prelaunch_checks": True,   # before a game: battery, downloads, a missing controller, a full drive (toasts)
     "pad_battery_alerts": True, # a wireless controller at 20 % or less: say so (also over a game)
+    "gog_comet": True,          # GOG games: comet beside them (comet.py), so achievements unlock without GOG Galaxy
+    "ach_watch": True,          # while a game runs: look for new achievements, and tell you of each (achieve.py)
     "pad_standin": True,        # Play: a stand-in controller (standin.py) the game sees from the start; your pad joins it when it wakes
     "wait_for_pad": True,       # Play with the controller asleep: hold the start (15 s at most) until it wakes, or the game never sees it
     "tv_library_view": "grid",  # TV mode's Library page: "grid" (covers) or "list"

@@ -1,23 +1,28 @@
 """Humble Bundle: the DRM-free games in your Humble library (bundles, the store, Humble Choice).
 
-Humble has no public API: Cornerplay asks the same pages the Humble library page does
-(/api/v1/user/order and /api/v1/orders), signed in with your session cookies, as Lutris does.
-Since November 2026 Humble signs you in at auth.humblebundle.com (a code by email, no password)
-and its session is no longer the single _simpleauth_sess cookie, so every humblebundle.com cookie
-from the sign-in window is kept (the password never is), or you paste a Cookie header / the old
-cookie's value. Kept in ~/.config/cornerplay/humble_auth.json, readable only by you.
+Humble has no public API. Since its November 2026 rebuild the library page is a Next.js app
+that reads everything through "server actions": POSTs to the page with a Next-Action header
+naming the action by a build hash. Cornerplay finds those hashes the way the page does, by
+name in the page's own scripts (filterUserLibrary on the library page; getSignedUrlsForEntitlements
+on a game's page), keeps them, and looks again when Humble answers 409 (a new build).
+Humble signs you in at auth.humblebundle.com (a code by email, no password); its session is
+several humblebundle.com cookies, all kept from the sign-in window (the password never is), or
+you paste a Cookie header. Kept in ~/.config/cornerplay/humble_auth.json, readable only by you.
 
-A game is listed when one of its downloads is for Linux or Windows (soundtracks, books and
-Android files are left out; Steam keys from bundles show up through Steam once redeemed).
+A game is listed when its download (a "download_drm_free" entitlement) has files for Linux or
+Windows: Steam, Epic and Battle.net keys show up in those stores once redeemed, and Humble's
+giveaway info pages have no files.
 Games install into <games>/humble/<machine name>: the Linux download when there is one, else
 the Windows one through Proton. Downloading and unpacking run in cornerplay.humbledl.
 """
 import json
 import os
+import re
 import shutil
+import time
 from urllib.parse import quote
 
-from ..config import CONFIG_DIR, read_json, settings, write_private
+from ..config import CACHE_DIR, CONFIG_DIR, read_json, settings, write_json, write_private
 from ..net import redact, requests
 from ..osinfo import python_argv
 from ..runner import StoreError, extras, perf_env, user_env, wine_env, wrapper_argv
@@ -32,7 +37,13 @@ COOKIE = "_simpleauth_sess"
 AUTH_FILE = CONFIG_DIR / "humble_auth.json"
 MANIFEST = ".cornerplay-humble.json"
 PLATFORMS = ("linux", "windows")
-BATCH = 40  # orders asked for at once
+ACTIONS_FILE = CACHE_DIR / "humble_actions.json"  # server action name -> its id in Humble's current build
+FILES_FILE = CACHE_DIR / "humble_files.json"      # entitlement -> {"machine", "platforms", "t"}
+FILES_DAYS = 7                                    # a game's platforms are asked again after this
+# Cloudflare in front of Humble turns away python-requests' own User-Agent on POSTs.
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+_REF = re.compile(r'createServerReference\)\("([0-9a-f]{20,})",[\w$]+\.callServer,void 0,[\w$]+\.findSourceMapURL,"(\w+)"\)')
+_SCRIPT = re.compile(r'src="(/_next/static/[^"]+\.js)"')
 
 
 def install_root():
@@ -92,85 +103,148 @@ def signed_in(jar):
     return bool(status) and status != "anonymous"
 
 
-def get(path, params=None, value=None):
-    """A Humble API call with the session cookies; StoreError when signed out or unreachable."""
+def _page_url(entitlement_page=""):
+    return f"{SITE}/home/library/{entitlement_page}" if entitlement_page else LIBRARY_URL
+
+
+def _find_actions(page, jar):
+    """Every server action the page's scripts name: {name: id}."""
+    try:
+        html = requests.get(page, cookies=jar, timeout=30, headers={"User-Agent": UA}).text
+        found = {}
+        for src in dict.fromkeys(_SCRIPT.findall(html)):
+            found.update((name, aid) for aid, name in _REF.findall(
+                requests.get(SITE + src, timeout=30, headers={"User-Agent": UA}).text))
+    except requests.RequestException as e:
+        raise StoreError(f"Could not reach Humble Bundle ({type(e).__name__})") from None
+    return found
+
+
+def _action_id(name, page, jar, fresh=False):
+    known = read_json(ACTIONS_FILE) or {}
+    if not fresh and known.get(name):
+        return known[name]
+    known.update(_find_actions(page, jar))
+    write_json(ACTIONS_FILE, known)
+    if not known.get(name):
+        raise StoreError("Humble Bundle changed its website again: Cornerplay cannot read your library yet")
+    return known[name]
+
+
+def _rsc_value(text):
+    """The action's answer: row 1 of the React Server Components reply ("1:{...}")."""
+    for line in text.splitlines():
+        if line.startswith("1:"):
+            body = line[2:]
+            if body.startswith("E"):
+                raise StoreError("Humble Bundle could not answer (its server failed); try again later")
+            try:
+                return json.loads(body)
+            except ValueError:
+                break
+    raise StoreError("Humble Bundle sent something Cornerplay could not read")
+
+
+def call(name, fields, page="", value=None):
+    """Call one of the page's server actions. fields: the encoded arguments as React sends them:
+    the parts of a FormData argument first ("_1_<field>"), then "0", the argument list."""
     jar = value if isinstance(value, dict) else {COOKIE: value} if value else cookies()
     if not jar:
         raise StoreError("Not signed in to Humble Bundle")
-    try:
-        r = requests.get(API + path, params=params, timeout=30, cookies=jar,
-                         headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"})
-    except requests.RequestException as e:
-        raise StoreError(f"Could not reach Humble Bundle ({type(e).__name__})") from None
-    if r.status_code in (401, 403) or "/login" in r.url or "auth.humblebundle.com" in r.url:
-        raise StoreError("Humble Bundle signed you out: sign in again in Accounts")
-    if r.status_code == 404 and "json" not in r.headers.get("Content-Type", ""):
-        raise LibraryGone("Humble Bundle rebuilt its website and the library list Cornerplay read is gone")
-    if not r.ok:
-        raise StoreError(redact(f"Humble Bundle: {r.status_code} {r.text[:120]}"))
-    try:
-        return r.json()
-    except ValueError:
-        raise StoreError("Humble Bundle sent something Cornerplay could not read") from None
-
-
-def orders(value=None):
-    """Every order in the library, with its products: {gamekey: order}."""
-    keys = [o.get("gamekey") for o in get("/user/order", value=value) or [] if isinstance(o, dict) and o.get("gamekey")]
-    out = {}
-    for i in range(0, len(keys), BATCH):
-        chunk = keys[i:i + BATCH]
+    url = _page_url(page)
+    for fresh in (False, True):
+        aid = _action_id(name, url, jar, fresh)
         try:
-            data = get("/orders", [("all_tpkds", "false")] + [("gamekeys", k) for k in chunk], value=value)
-            if isinstance(data, dict):
-                out.update(data)
+            r = requests.post(url, cookies=jar, timeout=30, files=[(k, (None, v)) for k, v in fields],
+                              headers={"User-Agent": UA, "Accept": "text/x-component", "Next-Action": aid,
+                                       "Origin": SITE, "Referer": url})
+        except requests.RequestException as e:
+            raise StoreError(f"Could not reach Humble Bundle ({type(e).__name__})") from None
+        if r.status_code == 409 and not fresh:
+            continue  # a new Humble build: its actions have new ids
+        if r.status_code in (401, 403):
+            raise StoreError("Humble Bundle turned the request away; sign in again in Accounts")
+        if not r.ok:
+            raise StoreError(redact(f"Humble Bundle: {r.status_code} {r.text[:120]}"))
+        data = _rsc_value(r.text)
+        if isinstance(data, dict) and data.get("error") in ("not_authenticated", "unauthorized"):
+            raise StoreError("Humble Bundle signed you out: sign in again in Accounts")
+        return data
+    raise StoreError("Humble Bundle changed its website again: Cornerplay cannot read your library yet")
+
+
+_EMPTY = {"results": [], "pagination": {"page": 1, "totalPages": 1, "totalDocs": 0}, "success": True}
+
+
+def library(value=None, limit=100):
+    """Every item in the Humble library (keys, downloads, Choice games), as the library page lists them."""
+    items, n, pages = [], 1, 1
+    while n <= pages and n <= 100:
+        form = {"requestId": str(n), "query": "", "sort": "mostRecent", "cursor": str(limit * n), "page": str(n),
+                "limit": str(limit), "hideRevealed": "false", "hideExpired": "false", "dateExpires": ""}
+        data = call("filterUserLibrary", [("_1_" + k, v) for k, v in form.items()]
+                    + [("0", json.dumps([_EMPTY, "$K1"]))], value=value)
+        if not isinstance(data, dict) or data.get("success") is False:
+            raise StoreError(f"Humble Bundle did not list your library ({(data or {}).get('error') or 'no answer'})")
+        items += [i for i in data.get("results") or [] if isinstance(i, dict)]
+        pages = int((data.get("pagination") or {}).get("totalPages") or 1)
+        n += 1
+    return items
+
+
+def downloads_in(items):
+    """The DRM-free downloads in the library: [{"entitlement", "page", "title"}], one per download."""
+    out, seen = [], set()
+    for item in items:
+        for d in (item.get("entitlements") or {}).get("downloads") or []:
+            if not isinstance(d, dict) or d.get("type") != "download_drm_free" or not d.get("id") or d["id"] in seen:
                 continue
+            seen.add(d["id"])
+            out.append({"entitlement": d["id"], "page": item.get("productEntitlementId") or "",
+                        "title": d.get("title") or item.get("title") or ""})
+    return out
+
+
+def files_for(entitlement, page="", value=None):
+    """A download's files, with fresh signed links (they expire): (machine name,
+    {"linux": [{"name", "url", "size", "md5"}], "windows": [...]}). Humble gives no size or
+    checksum here any more (0 and "")."""
+    data = call("getSignedUrlsForEntitlements", [("0", json.dumps([[entitlement]]))], page=page, value=value)
+    if not isinstance(data, dict) or not data.get("ok"):
+        raise StoreError("Humble Bundle would not hand out this game's download links")
+    machine, out = "", {}
+    for name, keys in ((data.get("data") or {}).get("signedUrls") or {}).items():
+        machine = machine or name
+        for key, files in (keys or {}).items():
+            platform = key.rsplit("_", 1)[-1]  # "astoryaboutmyuncle_linux"
+            if platform not in PLATFORMS or not isinstance(files, dict):
+                continue
+            for rel, url in files.items():
+                if isinstance(url, str) and url and not rel.lower().endswith(".torrent"):
+                    out.setdefault(platform, []).append({"name": rel, "url": url, "size": 0, "md5": ""})
+    return machine, out
+
+
+def known_files(rows, value=None):
+    """Which downloads have Linux or Windows files, kept for FILES_DAYS (one call per game):
+    {entitlement: {"machine", "platforms"}}. Info pages with no files have no platforms."""
+    cache = read_json(FILES_FILE) or {}
+    now, changed = time.time(), False
+    for row in rows:
+        hit = cache.get(row["entitlement"])
+        if hit and now - hit.get("t", 0) < FILES_DAYS * 86400:
+            continue
+        try:
+            machine, files = files_for(row["entitlement"], row["page"], value=value)
         except StoreError as e:
             if "signed you out" in str(e):
                 raise
-        for k in chunk:  # the batch page failed: one order at a time
-            try:
-                out[k] = get(f"/order/{k}", value=value)
-            except StoreError as e:
-                if "signed you out" in str(e):
-                    raise
-    return out
-
-
-def downloads(sub):
-    """{"linux": [file, ...], "windows": [...]} for one product (files: name, url, size, md5)."""
-    out = {}
-    for d in sub.get("downloads") or []:
-        platform = d.get("platform")
-        if platform not in PLATFORMS:
-            continue
-        for f in d.get("download_struct") or []:
-            url = (f.get("url") or {}).get("web") or ""
-            if url:
-                out.setdefault(platform, []).append({"name": f.get("name") or "", "url": url,
-                                                     "size": int(f.get("file_size") or 0), "md5": f.get("md5") or ""})
-    return out
-
-
-def games_in(orders_):
-    """The games in the orders, one per product (bought twice: listed once)."""
-    games = {}
-    for key, order in orders_.items():
-        if not isinstance(order, dict):
-            continue
-        for sub in order.get("subproducts") or []:
-            files = downloads(sub)
-            machine = sub.get("machine_name") or ""
-            if not files or not machine:
-                continue
-            games.setdefault(machine, {"machine": machine, "title": sub.get("human_name") or machine,
-                                       "icon": sub.get("icon") or "", "gamekey": key, "url": sub.get("url") or "",
-                                       "linux": "linux" in files, "windows": "windows" in files})
-    return list(games.values())
-
-
-class LibraryGone(StoreError):
-    """The old library address answers 404 since Humble's November 2026 rebuild."""
+            continue  # try that one again next time
+        cache[row["entitlement"]] = {"machine": machine, "platforms": sorted(files), "t": now}
+        changed = True
+    if changed:
+        write_json(FILES_FILE, cache)
+    return cache
 
 
 class Humble(Store):
@@ -207,20 +281,24 @@ class Humble(Store):
     def fetch(self):
         if not self.logged_in():
             return []
-        try:
-            found = orders()
-        except LibraryGone:
-            return []  # nothing to list (the Humble page still shows Choice and the bundles); no error on every refresh
-        out = []
-        for g in games_in(found):
-            m = manifest(g["machine"])
+        rows = downloads_in(library())
+        files = known_files(rows)
+        out, seen = [], set()
+        for row in rows:
+            got = files.get(row["entitlement"]) or {}
+            machine, platforms = got.get("machine") or "", got.get("platforms") or []
+            if not machine or not platforms or machine in seen:
+                continue  # an info page, or bought twice
+            seen.add(machine)
+            m = manifest(machine)
             exe = m.get("exe", "")
-            path = exe if os.path.isabs(exe) else os.path.join(game_dir(g["machine"]), exe)
-            game = Game(store=self.id, id=g["machine"], title=g["title"], cover=g["icon"],
+            path = exe if os.path.isabs(exe) else os.path.join(game_dir(machine), exe)
+            game = Game(store=self.id, id=machine, title=row["title"] or machine,
                         installed=bool(exe) and os.path.exists(path),
-                        install_path=str(game_dir(g["machine"])) if m else "")
-            game.extra.update(gamekey=g["gamekey"], url=g["url"], linux=g["linux"], windows=g["windows"],
-                              platform=m.get("platform", "linux" if g["linux"] else "windows"))
+                        install_path=str(game_dir(machine)) if m else "")
+            game.extra.update(gamekey=row["entitlement"], page=row["page"], url=_page_url(row["page"]),
+                              linux="linux" in platforms, windows="windows" in platforms,
+                              platform=m.get("platform", "linux" if "linux" in platforms else "windows"))
             out.append(game)
         return out
 
@@ -232,7 +310,7 @@ class Humble(Store):
                             if game.extra.get("windows") else "linux")
         os.makedirs(install_root(), exist_ok=True)
         return Command([*python_argv("cornerplay.humbledl"), game.id, game.extra.get("gamekey", ""),
-                        str(game_dir(game.id)), want])
+                        str(game_dir(game.id)), want, game.extra.get("page", "")])
 
     update = install  # a newer download simply replaces the old files
 

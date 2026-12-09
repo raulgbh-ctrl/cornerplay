@@ -172,7 +172,7 @@ def test_screen_mode_switches_and_puts_back(tmp_path, monkeypatch):
     from cornerplay import hypr, screenmode, stream
     calls = []
     monkeypatch.setattr(screenmode, "STATE_DIR", tmp_path)
-    monkeypatch.setattr(stream, "fit_display", lambda w, h, hz, state_dir=None: calls.append(("fit", w, h, hz)) or "eDP-1 at ...")
+    monkeypatch.setattr(stream, "fit_display", lambda w, h, hz, state_dir=None, exact=False: calls.append(("fit", w, h, hz)) or "eDP-1 at ...")
     monkeypatch.setattr(stream, "restore_display", lambda state_dir=None: calls.append(("restore",)) or True)
     monkeypatch.setattr(stream, "display_backend", lambda: "hyprland")
     vrr = {"misc:vrr": 0}
