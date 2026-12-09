@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.34.0 (2026-12-10)
+
 **New**
 - **Achievements, one by one** (Steam, GOG, Epic and Xbox): click the count on a game's page, or Achievements on its page in TV mode, for the whole list: what you have and when, what is still to get and how far along, how rare each is, secret ones kept secret. Unlocked first, then the most common of those left.
 - **Achievement pop-ups while you play** (Settings > Games & Proton > While you play): GOG, Epic and Xbox games tell you of each new achievement within a minute (Steam shows its own), and the after-session card lists the ones you got. Cornerplay's own Do not disturb lets them through.
