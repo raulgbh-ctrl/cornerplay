@@ -28,6 +28,13 @@ def load_fonts(app):
         font.setPointSizeF(app.font().pointSizeF())
         font.setHintingPreference(QFont.PreferNoHinting)
         app.setFont(font)
+        # A platform theme (qt6ct, qt5ct, KDE's) applies the desktop's own font a moment after
+        # start, over this one: every pop-up and page then came out in it, next to Nunito text.
+        # Put Nunito back whenever that happens.
+        def keep(now):
+            if now.family() != font.family():
+                app.setFont(font)
+        app.fontChanged.connect(keep)
 
 
 def auto_scale():

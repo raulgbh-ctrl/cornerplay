@@ -856,7 +856,8 @@ FocusScope {
                 // The focused game's animated cover, over its still one.
                 RoundedArt {
                     anchors.fill: parent
-                    anchors.margins: 8
+                    anchors.margins: tvCard.gap
+                    scale: tvCard.frameScale  // grows with the cover under it, or the still one shows round its edge
                     radius: app.settingsMap.card_radius
                     visible: tvCard.current && tv.animOk && !!tv.anim.grid && animCover.status === Image.Ready
                     AnimatedImage {

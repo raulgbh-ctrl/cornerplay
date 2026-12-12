@@ -81,6 +81,53 @@ Rectangle {
             HoverHandler { cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: footCard.playing ? win.select(footCard.g.key) : win.need(downloadsBoxLoader).open() }
         }
+        // Downloads in the rail (or under a game that is running): the cover of what downloads
+        // inside a ring that fills as it goes; a count when more wait. Opens Downloads.
+        Item {
+            id: dlRail
+            readonly property var list: app.downloads || []
+            readonly property var running: list.find(d => d.state === "running") || null
+            readonly property var shown: running || list[0] || null
+            readonly property real pct: running && running.progress >= 0 ? running.progress / 100 : 0
+            visible: list.length > 0 && (win.rail || !footCard.visible || !!footCard.playing)
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: 6
+            implicitWidth: 40; implicitHeight: 40
+            Rectangle { anchors.fill: parent; radius: 12; color: dlRailHover.hovered ? theme.surfaceContainerHigh : "transparent" }
+            Canvas {
+                anchors.fill: parent
+                property real p: dlRail.pct
+                property color c: theme.primary
+                property color t: Qt.alpha(theme.onSurface, 0.15)
+                onPChanged: requestPaint(); onCChanged: requestPaint(); onTChanged: requestPaint()
+                onPaint: {
+                    const x = getContext("2d"); x.reset(); x.lineWidth = 3; x.lineCap = "round"
+                    x.strokeStyle = t; x.beginPath(); x.arc(20, 20, 17, 0, Math.PI * 2); x.stroke()
+                    if (p > 0) { x.strokeStyle = c; x.beginPath(); x.arc(20, 20, 17, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); x.stroke() }
+                }
+            }
+            RoundedArt {
+                id: dlRailArt
+                anchors.centerIn: parent
+                width: 18; height: 24; radius: 4
+                visible: dlRailImg.status === Image.Ready
+                ArtImage { id: dlRailImg; anchors.fill: parent; sources: dlRail.shown ? (dlRail.shown.covers || []) : []; sourceSize.width: 48 }
+            }
+            Icon { anchors.centerIn: parent; visible: !dlRailArt.visible; name: "download"; size: 16; color: theme.primary }
+            Rectangle {
+                visible: dlRail.list.length > 1
+                anchors { right: parent.right; top: parent.top; rightMargin: -2; topMargin: -2 }
+                width: Math.max(16, dlRailCount.implicitWidth + 8); height: 16; radius: 8
+                color: theme.primary
+                Text { id: dlRailCount; anchors.centerIn: parent; text: dlRail.list.length; color: theme.onPrimary
+                       font.pixelSize: 10; font.weight: Font.Bold }
+            }
+            HoverHandler { id: dlRailHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: win.need(downloadsBoxLoader).open() }
+            ToolTip.visible: dlRailHover.hovered; ToolTip.delay: 300
+            ToolTip.text: qsTr("Downloads") + (dlRail.shown && dlRail.shown.title ? " · " + dlRail.shown.title : "")
+                          + (dlRail.running && dlRail.running.progress >= 0 ? " · " + Math.floor(dlRail.running.progress) + "%" : "")
+        }
         Rectangle { Layout.fillWidth: true; height: 1; color: theme.outlineVariant; opacity: sideFlick.contentHeight > sideFlick.height + 1 ? 1 : 0 }
         NavItem { Layout.fillWidth: true; label: qsTr("TV mode"); icon: "tv"; count: "F11"; onPicked: win.tv = true }
         // Three things only: the tools (a labelled menu), Accounts and Settings.

@@ -57,6 +57,7 @@ Item {
     readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate"
     readonly property color storeTile: (app.storesInfo.find(s => s.id === card.store) || {}).tile || "#5f646b"
     property real focusScale: 1.03
+    readonly property real frameScale: frame.scale  // the cover's own size step, for things laid over it (TV mode)
     // One colour per status, the same everywhere a card shows: NEW the theme's own, an update
     // green, new DLC amber (outlined, so it never reads as NEW), downloads the theme's.
     readonly property color updateColour: "#3fb27f"

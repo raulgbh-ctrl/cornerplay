@@ -69,7 +69,10 @@ KDialog {
     // Look > Game page: a taller banner that drifts, washed in the game's colour.
     readonly property bool rich: !!app.settingsMap.look_page && !app.light
     readonly property int bannerH: rich ? Math.round(Math.min(height * 0.66, width * 0.5)) : Math.round(Math.min(height * 0.5, width * 0.4))
-    topPadding: bannerH - 150
+    // The whole page scrolls, art and all: the cover and title start bannerH - 150 down the
+    // page (pageTop), inside the art's faded lower part; the art drifts up at half speed.
+    topPadding: 0
+    readonly property real pageTop: bannerH - 150
     bottomPadding: 0
     property var similar: []
     property var plays: ({})
@@ -96,9 +99,12 @@ KDialog {
     background: Rectangle {
         radius: 0
         color: theme.surfaceContainer
+        clip: true  // the art drifts up out of the page as it scrolls
         Item {
             id: detailBanner
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
+            clip: true  // the cropped art never paints past its edge (it left a 1 px stripe by the sidebar)
+            anchors { left: parent.left; right: parent.right; margins: 1 }
+            y: 1 - Math.round(Math.min(detailFlick.contentY, detail.bannerH * 2) * 0.5)
             height: detail.bannerH
             layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
             layer.effect: MultiEffect { maskEnabled: true; maskSource: detailMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
@@ -137,8 +143,27 @@ KDialog {
                 GradientStop { position: 1.0; color: "transparent" }
             }
         }
+        // Once the page has scrolled up to the top, a band behind the Library button (and the
+        // slim bar) keeps them clear of the text going by underneath.
+        Rectangle {
+            parent: detailFlick.parent
+            z: 29
+            anchors { left: parent ? parent.left : undefined; right: parent ? parent.right : undefined; top: parent ? parent.top : undefined }
+            height: stickyBar.shown ? 150 : 72
+            radius: 0
+            opacity: detailFlick.contentY > detail.pageTop - 60 ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: 160 } }
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: theme.surfaceContainer }
+                GradientStop { position: 0.85; color: theme.surfaceContainer }
+                GradientStop { position: 1.0; color: Qt.alpha(theme.surfaceContainer, 0.0) }
+            }
+        }
         Rectangle {  // Back to the library (Esc too)
-            anchors { left: parent.left; top: parent.top; margins: 18 }
+            parent: detailFlick.parent
+            z: 31
+            anchors { left: parent ? parent.left : undefined; top: parent ? parent.top : undefined; margins: 18 }
             width: backRow.implicitWidth + 28; height: 36; radius: win.slate ? 6 : 18
             color: closeHover.hovered ? Qt.alpha("black", 0.7) : Qt.alpha("black", 0.45)
             Row { id: backRow; anchors.centerIn: parent; spacing: 6
@@ -151,12 +176,13 @@ KDialog {
         // away: the cover, the name, achievements as a ring, the sections, and Play.
         Rectangle {
             id: stickyBar
+            parent: detailFlick.parent
             z: 30
             x: detail.leftPadding
             y: 62   // under the Library button, over the art (the page scrolls below it)
             width: detail.availableWidth
             height: 64
-            readonly property bool shown: win.lkTabs && detailFlick.contentY > 240
+            readonly property bool shown: win.lkTabs && detailFlick.contentY > detail.pageTop + 240
             visible: opacity > 0
             opacity: shown ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 180 } }
@@ -211,17 +237,18 @@ KDialog {
         objectName: "detailFlick"
         function scrollTo(v) { contentY = Math.max(0, Math.min(contentHeight - height, Number(v))) }  // tools/shoot.py
         clip: true
-        contentHeight: detailPage.implicitHeight + 40
+        contentHeight: detailPage.y + detailPage.implicitHeight + 40
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: KScrollBar { }
         function jumpTo(item) {
             if (!item || !item.visible) return
-            const to = Math.max(0, Math.min(item.y - 84, contentHeight - height))
+            const to = Math.max(0, Math.min(detailPage.y + item.y - 144, contentHeight - height))  // just under the slim bar
             jumpAnim.to = to; jumpAnim.restart()
         }
         NumberAnimation { id: jumpAnim; target: detailFlick; property: "contentY"; duration: app.still ? 0 : 320; easing.type: Easing.OutCubic }
     ColumnLayout {
         id: detailPage
+        y: detail.pageTop
         width: detailFlick.width
         spacing: 28
     RowLayout {

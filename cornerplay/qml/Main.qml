@@ -3279,7 +3279,7 @@ ApplicationWindow {
         function pageRect() {
             // (the page's x reads 0 until it has opened: it always sits right of the sidebar)
             const d = win.needPage()
-            return Qt.rect(sidebar.width + d.leftPadding, d.topPadding - d.flick.contentY, 220, 320)
+            return Qt.rect(sidebar.width + d.leftPadding, d.topPadding + d.pageTop - d.flick.contentY, 220, 320)
         }
         // inset: a grid card's cover sits 8 px inside it; any other cover (Continue playing) is the item.
         // owner: the delegate the cover belongs to (a grid card, a Continue playing tile); a view

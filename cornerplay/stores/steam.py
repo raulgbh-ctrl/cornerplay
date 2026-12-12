@@ -151,6 +151,14 @@ class Steam(Store):
         read every few seconds): {appid: {"kind": "install"|"update", "progress": 0-100,
         "title": name}}. Paused or merely queued downloads are left out."""
         out = {}
+        # A Steam client that was closed mid-download leaves its manifests saying "downloading"
+        # (StateFlags 1026) until it next starts: a closed Steam downloads nothing, so such a
+        # game must not sit in Downloads for good.
+        if not WINDOWS:
+            from ..steamshortcut import steam_running
+            if not steam_running():
+                self._staged_seen = {}
+                return out
         seen = getattr(self, "_staged_seen", {})
         now = time.monotonic()
         for lib in self.library_dirs():

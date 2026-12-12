@@ -2,7 +2,15 @@
 progress comes from the files it writes in steamapps/downloading/<appid>."""
 import os
 
+import pytest
+
+from cornerplay import steamshortcut
 from cornerplay.stores import steam as S
+
+
+@pytest.fixture(autouse=True)
+def _steam_open(monkeypatch):
+    monkeypatch.setattr(steamshortcut, "steam_running", lambda: True)  # the client is up
 
 
 def _manifest(lib, appid, downloaded, to_download, staged, to_stage):
@@ -51,3 +59,17 @@ def test_no_staging_folder_keeps_the_manifest_figure(tmp_path, monkeypatch):
     s = S.Steam()
     monkeypatch.setattr(s, "library_dirs", lambda: [str(lib)])
     assert s.busy()["10"]["progress"] == 50.0
+
+
+def test_a_closed_steam_downloads_nothing(tmp_path, monkeypatch):
+    # Steam closed mid-download leaves the manifest saying "downloading" (StateFlags 1026):
+    # that game must not stay in Downloads while Steam is not even running.
+    lib = tmp_path / "Steam"
+    _manifest(lib, "502500", 50, 100, 0, 0)
+    s = S.Steam()
+    monkeypatch.setattr(s, "library_dirs", lambda: [str(lib)])
+    monkeypatch.setattr(S, "WINDOWS", False)
+    monkeypatch.setattr(steamshortcut, "steam_running", lambda: False)
+    assert s.busy() == {}
+    monkeypatch.setattr(steamshortcut, "steam_running", lambda: True)
+    assert s.busy()["502500"]["progress"] == 50.0

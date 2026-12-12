@@ -150,51 +150,6 @@ ColumnLayout {
             }
         }
         TopButton { icon: "plus"; tip: qsTr("Add a game"); label: win.topLabels ? qsTr("Add") : ""; onPicked: win.need(addBoxLoader).show() }
-        // Downloads: only while something downloads, waits or is paused.
-        // While one runs it shows how far it is, with a thin bar along the bottom (as Heroic does).
-        Rectangle {
-            id: dlButton
-            visible: app.downloads.length > 0
-            readonly property var running: app.downloads.find(d => d.state === "running") || null
-            readonly property real pct: running && running.progress >= 0 ? running.progress : -1
-            width: pct >= 0 ? dlPct.implicitWidth + 52 : 38; height: 38; radius: 19
-            Behavior on width { enabled: !app.still; NumberAnimation { duration: 160 } }
-            color: dlHover.hovered || (!!win.downloadsBox && win.downloadsBox.opened) ? theme.surfaceContainerHigh
-                   : dlButton.pct >= 0 ? Qt.alpha(theme.surfaceContainerHigh, 0.6) : "transparent"
-            clip: true
-            Icon { x: dlButton.pct >= 0 ? 12 : (parent.width - width) / 2; anchors.verticalCenter: parent.verticalCenter
-                   visible: !dlCover.visible
-                   name: "download"; size: 17; color: theme.primary }
-            // What is downloading: its cover, small, in place of the icon.
-            RoundedArt {
-                id: dlCover
-                visible: dlButton.pct >= 0 && dlCoverImg.status === Image.Ready
-                x: 10; anchors.verticalCenter: parent.verticalCenter
-                width: 18; height: 24; radius: 4
-                ArtImage { id: dlCoverImg; anchors.fill: parent; sources: dlButton.running ? (dlButton.running.covers || []) : []; sourceSize.width: 48 }
-            }
-            Text { id: dlPct; visible: dlButton.pct >= 0; x: 34; anchors.verticalCenter: parent.verticalCenter
-                   text: Math.floor(dlButton.pct) + "%"; color: theme.onSurface; font.pixelSize: 12; font.weight: Font.DemiBold
-                   font.features: { "tnum": 1 } }
-            Rectangle {
-                visible: dlButton.pct >= 0
-                anchors { left: parent.left; bottom: parent.bottom; leftMargin: 12; bottomMargin: 6 }
-                width: (parent.width - 24) * Math.max(0, dlButton.pct) / 100; height: 2; radius: 1
-                color: theme.primary
-                Behavior on width { enabled: !app.still; NumberAnimation { duration: 300 } }
-            }
-            Rectangle {
-                visible: dlButton.pct < 0
-                anchors { right: parent.right; top: parent.top; rightMargin: 2; topMargin: 2 }
-                width: Math.max(16, dlCount.implicitWidth + 8); height: 16; radius: 8
-                color: theme.primary
-                Text { id: dlCount; anchors.centerIn: parent; text: app.downloads.length; color: theme.onPrimary
-                       font.pixelSize: 10; font.weight: Font.Bold }
-            }
-            HoverHandler { id: dlHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: win.need(downloadsBoxLoader).open() }
-            ToolTip.visible: dlHover.hovered; ToolTip.text: qsTr("Downloads"); ToolTip.delay: 300
-        }
         // Refresh: Cornerplay refreshes on its own at start and when you come back to it.
         Rectangle {
             width: 38; height: 38; radius: 19
