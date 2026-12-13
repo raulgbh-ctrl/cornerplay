@@ -198,8 +198,18 @@ FocusScope {
         if (!cur.key) return
         app.uiSound("select")
         const target = app.launchTarget(cur.key)
-        if (target) app.play(target)
+        if (target) tv.playOrUpdate(target)
         else panel.show()
+    }
+    // Play, unless an update is waiting: then a sheet asks whether to update first or play now.
+    function playOrUpdate(key) {
+        const g = app.game(key)
+        if (!(g && g.installed && g.update && !g.job)) { app.play(key); return }
+        const grp = qsTr("%1 has an update waiting").arg(g.title)
+        pickList = [{ group: grp, label: qsTr("Update first"), icon: "arrow-up", value: "", act: "do", run: () => { pickSheet.hide(); app.update(key) } },
+                    { group: grp, label: qsTr("Play now"), icon: "play", value: qsTr("This version"), act: "do", run: () => { pickSheet.hide(); app.play(key) } }]
+        pickSheet.title = qsTr("Update available")
+        pickSheet.show()
     }
     function buildActions() {
         const out = []
@@ -868,6 +878,14 @@ FocusScope {
                         fillMode: Image.PreserveAspectCrop
                         playing: tv.animOk
                     }
+                    // The cover's update marker, which the animated art would cover (the game in focus is when it matters)
+                    Rectangle {
+                        visible: tvCard.installed && tvCard.update && tvCard.job === ""
+                        anchors { right: parent.right; top: parent.top; margins: 10 }
+                        width: 22; height: 22; radius: 11
+                        color: tvCard.updateColour
+                        Text { anchors.centerIn: parent; text: "↑"; color: "white"; font.pixelSize: 13; font.bold: true }
+                    }
                 }
             }
             Keys.onReturnPressed: tv.accept()
@@ -1275,7 +1293,7 @@ FocusScope {
         anchors.fill: parent; z: 42
         theme: tv.theme; tint: tv.tint
         onClosed: tv.refocus(null)
-        onPlay: key => { const t = app.launchTarget(key); if (t) app.play(t); else { tv.cur = app.game(key); panel.show() } }
+        onPlay: key => { const t = app.launchTarget(key); if (t) tv.playOrUpdate(t); else { tv.cur = app.game(key); panel.show() } }
     }
     TvLibrary {
         id: libraryPage
@@ -1366,7 +1384,7 @@ FocusScope {
             armed = -1
             if (a.act === "options") { visible = false; tv.showOptions(a.key); return }
             if (a.act === "streamgame") { app.streamGame(a.key); hide(); return }
-            if (a.act === "play") { app.preferCopy(a.key); app.play(a.key) }
+            if (a.act === "play") { app.preferCopy(a.key); tv.playOrUpdate(a.key) }
             else if (a.act === "install") { app.preferCopy(a.key); app.install(a.key) }
             else if (a.act === "tonight") { app.installTonight(a.key, app.nightQueue.indexOf(a.key) === -1); rows = tv.buildActions(); return }
             else if (a.act === "update") app.update(a.key)
@@ -1842,6 +1860,8 @@ FocusScope {
         const steam = g.store === "steam", bnet = g.store === "battlenet"
         const compat = !app.onWindows && (["epic", "gog", "amazon", "custom", "humble"].includes(g.store) || k === "battlenet:battlenet-app")
         const native = g.platform === "linux"
+        // a Steam game Steam starts through Cornerplay (steamwrap.py): Cornerplay's options work for it too
+        const tuned = compat || (steam && !app.onWindows && o.steam_wrap === true)
         const again = () => Qt.callLater(optSheet.refresh)
         const val = n => o[n] === undefined ? "default" : o[n]
         const set = n => v => { app.setGameOption(k, n, v); again() }
@@ -1871,6 +1891,9 @@ FocusScope {
                     out.push(picker(gr, qsTr("Proton version (Steam's setting)"), "settings-2", sp.choices, sp.current,
                                     v => app.setSteamProton(k, v), qsTr("Cornerplay closes and opens Steam again to change it")))
                 else out.push({ group: gr, label: qsTr("Steam is not set up yet"), icon: "settings-2", sub: qsTr("Start Steam and sign in once") })
+                if (!app.onWindows)
+                    out.push(flag(gr, qsTr("Cornerplay's options in Steam"), "settings-2", "steam_wrap",
+                                  qsTr("Frame cap, MangoHud, gamescope, HDR and the coach work for it too")))
             }
             if (compat) {
                 const versions = [{ label: qsTr("Default"), value: "default" }].concat(app.protonVersions)
@@ -1882,7 +1905,7 @@ FocusScope {
                 out.push(choice(gr, qsTr("Version"), "monitor", "platform",
                                 [{ v: "default", t: qsTr("Default") }, { v: "linux", t: qsTr("Linux (native)") }, { v: "windows", t: qsTr("Windows (Proton)") }],
                                 g.installed ? qsTr("To switch, uninstall and install again") : ""))
-            if (compat && !bnet) {
+            if (tuned && !bnet) {
                 out.push(choice(gr, qsTr("Gamescope"), "maximize", "gamescope",
                                 [{ v: "default", t: qsTr("Default") }, { v: "off", t: qsTr("Off") }, { v: "fullscreen", t: qsTr("Full screen") }, { v: "fsr", t: qsTr("FSR upscaling") }],
                                 app.hasGamescope ? "" : qsTr("gamescope is not installed")))
@@ -1890,7 +1913,7 @@ FocusScope {
             }
             const gpus = app.gpuChoices()
             if (gpus.length) out.push(choice(gr, qsTr("Graphics card"), "cpu", "gpu", [{ v: "default", t: qsTr("Default") }].concat(lv(gpus))))
-            if (compat) {
+            if (tuned) {
                 if (app.fastCores !== "") out.push(choice(gr, qsTr("Fast cores"), "cpu", "fast_cores", tri, qsTr("Only on the CPU's fastest cores")))
                 if (app.ntsyncAvailable) out.push(choice(gr, qsTr("NTSYNC"), "zap", "ntsync", tri))
                 out.push(choice(gr, qsTr("Wayland (no XWayland)"), "monitor", "wayland", tri))
@@ -1914,17 +1937,17 @@ FocusScope {
         }
         else if (tab === "perf") {
             const gr = qsTr("While it plays")
-            if (compat && !bnet) {
+            if (tuned && !bnet) {
                 out.push(choice(gr, qsTr("Performance"), "gauge", "perf",
                                 [{ v: "default", t: qsTr("Default") }, { v: "none", t: qsTr("No change") }, { v: "battery", t: qsTr("Battery saver (30 fps)") },
                                  { v: "balanced", t: qsTr("Balanced (60 fps)") }, { v: "quality", t: qsTr("Max quality (no cap)") }]))
                 out.push(choice(gr, qsTr("Frame cap"), "timer", "fps_cap",
-                                [{ v: "default", t: qsTr("Default") }, { v: 0, t: qsTr("No cap") }].concat([30, 40, 45, 60, 90, 120].map(f => ({ v: f, t: f + " fps" })))))
+                                [{ v: "default", t: qsTr("Default") }, { v: 0, t: qsTr("No cap") }].concat(app.frameCaps(o.fps_cap).map(f => ({ v: f, t: f + " fps" })))))
                 if (app.tdpAvailable)
                     out.push(choice(gr, qsTr("Power limit (TDP)"), "zap", "tdp",
                                     [{ v: "default", t: qsTr("Default") }, { v: 0, t: qsTr("Leave it to the PC") }].concat([5, 8, 10, 12, 15, 18, 20, 25, 30].map(w => ({ v: w, t: w + " W" })))))
             }
-            if (compat) {
+            if (tuned) {
                 out.push(choice(gr, qsTr("MangoHud"), "gauge", "mangohud", tri))
                 out.push(choice(gr, qsTr("FPS counter"), "gauge", "show_fps", tri))
                 out.push(choice(gr, qsTr("GameMode"), "zap", "gamemode", tri))

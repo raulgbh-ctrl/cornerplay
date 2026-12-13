@@ -1,10 +1,11 @@
 """The performance coach: a game's recorded sessions (perf.py) turned into a few plain suggestions,
 each with one action, for its page.
 
-advise(runs, opts, protons, default_proton) -> [{"id", "title", "detail", "action"}], best first.
+advise(runs, opts, protons, default_proton, caps) -> [{"id", "title", "detail", "action"}], best first.
 runs are perf.json's sessions, oldest first. An action is
 {"kind": "option", "name": "fps_cap" | "proton", "value", "label"}, {"kind": "abtest", "value", "label"}
-or {"kind": "storage", "label"}; tips without an action only say what to look at.
+or {"kind": "storage", "label"}; tips without an action only say what to look at. caps are the
+frame caps that suit the screen (framecaps.py); without them, a fixed list.
 """
 import os
 import statistics
@@ -18,9 +19,10 @@ FASTER = 1.10                       # another Proton at least 10 % faster
 RECENT = 3
 
 
-def _cap_at_or_below(fps):
-    under = [c for c in CAPS if c <= fps]
-    return under[-1] if under else CAPS[0]
+def _cap_at_or_below(fps, caps=None):
+    caps = sorted(caps or CAPS)
+    under = [c for c in caps if c <= fps]
+    return under[-1] if under else caps[0]
 
 
 def _name(value):
@@ -35,7 +37,7 @@ def _value_of(name, protons):
     return None
 
 
-def advise(runs, opts=None, protons=None, default_proton=""):
+def advise(runs, opts=None, protons=None, default_proton="", caps=None):
     runs = [r for r in (runs or []) if r.get("avgFps")]
     if len(runs) < 2:
         return []
@@ -69,7 +71,7 @@ def advise(runs, opts=None, protons=None, default_proton=""):
 
     if gpu >= HOT_GPU or cpu >= HOT_CPU:
         part = f"GPU {gpu}°C" if gpu >= HOT_GPU else f"CPU {cpu}°C"
-        target = _cap_at_or_below(avg * 0.9)
+        target = _cap_at_or_below(avg * 0.9, caps)
         tips.append({"id": "hot", "title": f"It runs hot ({part})",
                      "detail": f"Capping it at {target} fps (it averages {round(avg)}) keeps the PC cooler and quieter, "
                                "with little difference to see.",
@@ -78,7 +80,7 @@ def advise(runs, opts=None, protons=None, default_proton=""):
 
     uneven = low and avg and (low < avg * LOW_RATIO or per_min > STUTTERS_PER_MIN)
     if uneven:
-        target = _cap_at_or_below((avg + low) / 2)
+        target = _cap_at_or_below((avg + low) / 2, caps)
         why = (f"about {per_min:.0f} stutters a minute" if per_min > STUTTERS_PER_MIN
                else f"its 1% low is {round(low)} fps against an average of {round(avg)}")
         action = None if (cap and cap <= target) or target >= avg else \

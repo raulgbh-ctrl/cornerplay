@@ -30,8 +30,10 @@ def notify(title, body):
         subprocess.run(["notify-send", "-a", "Cornerplay", "-i", "cornerplay", title, body], check=False)
 
 
-def run(game, argv, env_extra, cwd, log_path, sync):
-    """Run the game, wait for it, then upload saves. Returns the game's exit code."""
+def run(game, argv, env_extra, cwd, log_path, sync, hide_launcher=True):
+    """Run the game, wait for it, then upload saves. Returns the game's exit code.
+    hide_launcher=False when the store app started it itself (a Steam game through --wrap):
+    then that app is what you are looking at, so it is left in sight."""
     out = status_file(game.key)
     write_json(out, {"key": game.key, "state": "playing", "since": time.time(), "title": game.title})
     env = dict(os.environ)
@@ -48,7 +50,7 @@ def run(game, argv, env_extra, cwd, log_path, sync):
         presence = None  # Discord is a nicety; never in the way of playing
     # Before the game starts: which of its store app's windows were already on screen (they stay).
     pid = {"pid": 0}
-    hider = _hider(game, out, started, pid)
+    hider = _hider(game, out, started, pid) if hide_launcher else None
     galaxy = _comet_start(game, env, log_path) if game.store == "gog" else None
     with open(log_path, "w", encoding="utf-8") as log:
         try:

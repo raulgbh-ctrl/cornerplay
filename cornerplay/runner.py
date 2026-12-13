@@ -63,6 +63,27 @@ def user_env() -> dict:
     return env
 
 
+def steam_env(appid: str) -> dict:
+    """A Steam game's environment when Steam starts it through `cornerplay --wrap` (steamwrap.py):
+    the frame cap and performance log, Proton's switches (HDR, Wayland, NTSYNC, DLL overrides),
+    the graphics card, the sound output and your extra variables. Not the controller ones: Steam
+    Input hands Steam's games their pad, and the stand-in pad is for games Cornerplay starts."""
+    env = perf_env("steam", appid)
+    env.update(proton_extras())
+    from . import gpu
+    card = opt("gpu") or "auto"
+    if card == "default":
+        card = settings.get("gpu") or "auto"
+    env.update(gpu.env(card))
+    sink = opt("audio_out") or ""
+    if sink and sink != "default":
+        from . import audioout
+        env.update(audioout.env(sink))
+    env.update(parse_env(settings.get("env")))
+    env.update(parse_env(_overrides.get("env", "")))
+    return env
+
+
 def proton_versions() -> list:
     """Every Proton build umu can use: [{"label", "value"}], value is a PROTONPATH.
     The builds come from protons.find(): Steam, Heroic, Lutris, umu, system, wherever they are."""
@@ -169,10 +190,37 @@ def proton_extras() -> dict:
         env["PROTON_NO_NTSYNC"] = "1"
     if opt("wayland") in (True, "on"):
         env["PROTON_ENABLE_WAYLAND"] = "1"
+    env.update(hdr_env())
     dlls = (opt("dll_overrides") or "").strip()
     if dlls and re.fullmatch(r"[A-Za-z0-9_.,;=\- ]+", dlls):
         env["WINEDLLOVERRIDES"] = dlls.replace(" ", "")
     return env
+
+
+def hdr_env() -> dict:
+    """HDR while playing (a game's Options, Hyprland): playtweaks.hdr_begin puts the screen in HDR,
+    and this lets the game itself draw in HDR. Under XWayland a Windows game never sees an HDR
+    screen, so it runs on Wine's own Wayland driver, where DXVK and VKD3D-Proton find HDR the
+    compositor offers (GE-Proton detects it from there; PROTON_ENABLE_HDR is its switch, and
+    DXVK_HDR is for builds whose script leaves HDR alone, like Proton-CachyOS). Not under gamescope
+    (it has its own HDR option), not when Wayland is turned off for the game, and only on a screen
+    whose EDID says it can show HDR."""
+    if WINDOWS or opt("hdr_desktop") is not True or opt("gamescope") is True or opt("wayland") in (False, "off"):
+        return {}
+    if not _hdr_screen():
+        return {}
+    return {"PROTON_ENABLE_WAYLAND": "1", "PROTON_ENABLE_HDR": "1", "DXVK_HDR": "1"}
+
+
+def _hdr_screen() -> bool:
+    from . import hypr
+    try:
+        if not hypr.running():
+            return False
+        m = next((x for x in hypr.monitors() if x.get("focused")), None)
+        return bool(m) and ((m.get("colorManagementPreset") or "") == "hdr" or hypr.edid_hdr(m["name"]))
+    except Exception:  # noqa: BLE001 - never stop a game from starting over this
+        return False
 
 
 # Performance profiles: a frame cap (DXVK and VKD3D-Proton cap it themselves; MangoHud too when

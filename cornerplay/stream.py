@@ -72,6 +72,19 @@ def moonlight() -> list:
     return []
 
 
+def moonlight_running(programs=None) -> bool:
+    """Moonlight is open on this PC (native or Flatpak: inside the sandbox it is /app/bin/moonlight,
+    and its process shows on the host by that name)."""
+    if programs is None:
+        from .osinfo import process_programs
+        programs = process_programs()
+    for _pid, prog in programs:
+        name = os.path.basename(prog.replace("\\", "/")).lower()
+        if name.startswith("moonlight"):
+            return True
+    return False
+
+
 def _check_pc(pc: str):
     if not pc or not re.fullmatch(r"[A-Za-z0-9.:\-\[\]_]+", pc):
         raise RuntimeError("the gaming PC's name or address looks wrong")

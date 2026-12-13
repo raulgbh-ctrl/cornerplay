@@ -107,10 +107,14 @@ class RunningMixin:
         """A game's page: the performance coach's suggestions from its recorded sessions (coach.py)."""
         from .. import coach
         g = self.model.find(key)
-        if not g or g.store == "steam":  # Steam's games: Steam runs them, Cornerplay records nothing
+        # Steam's games: Steam runs them, so Cornerplay records nothing, unless Steam starts the
+        # game through Cornerplay (steamwrap.py)
+        if not g or (g.store == "steam" and game_options.get(g.key).get("steam_wrap") is not True):
             return []
         runs = (perf.read_json(perf.STORE, {}) or {}).get(key) or []
-        tips = coach.advise(runs, self._options_for(g), runner.proton_versions(), settings.get("proton") or "")
+        from .. import framecaps
+        tips = coach.advise(runs, self._options_for(g), runner.proton_versions(), settings.get("proton") or "",
+                            framecaps.caps())
         slow = self._slowdown_tip(g, runs)
         if slow:  # it runs worse than it did: that comes first
             tips = [slow] + [t for t in tips if t["id"] != "proton" or slow["action"] is None]

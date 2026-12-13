@@ -522,6 +522,8 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         self.model.touch()
         self.storesChanged.emit()
     refreshing = Property(bool, lambda s: bool(s._pending), notify=refreshingChanged)
+    # When the last full refresh finished (ms since the epoch, 0 = not yet): the refresh button's tooltip says how long ago.
+    refreshedAt = Property(float, lambda s: getattr(s, "_refreshed_at", 0.0) * 1000, notify=refreshingChanged)
     totalCount = Property(int, lambda s: len(s.model.groups) - s._once_per_change("hidden", s._hidden_count),
                           notify=SharedSignals.storesChanged)
     # The sidebar's "Installed" tab: games with a copy on this PC (hidden ones are not counted, as in totalCount).
@@ -703,6 +705,8 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
             self._battlenet_warm()
         if error:
             self.toast.emit(error)
+        if not self._pending:
+            self._refreshed_at = time.time()
         self.refreshingChanged.emit()
         self.storesChanged.emit()
         self.gameChanged.emit("")

@@ -86,6 +86,53 @@ class ProtonMixin:
         self._touch(key)
         if name == "freeze_away":
             self._update_freezer()
+        if name == "hdr_desktop" and key.startswith("steam:"):
+            self._steam_hdr(key, value is True)
+        if name == "steam_wrap" and key.startswith("steam:"):
+            self._steam_wrap(key, value is True)
+
+    def _steam_wrap(self, key, on):
+        """Cornerplay's options for a Steam game: Cornerplay goes into its launch options in Steam
+        as a wrapper (steamwrap.py), or comes out again. Closes Steam meanwhile."""
+        from .. import steamwrap
+        g, path = self._steam_localconfig(key)
+        if not path:
+            return
+        try:
+            exe = steamwrap.command() if on else ""
+        except RuntimeError as e:
+            game_options.set(key, "steam_wrap", None)
+            self._touch(key)
+            self.toast.emit(str(e))
+            return
+
+        def fn():
+            steamwrap.set_wrap(path, g.id, on, exe)
+            return (_t("%1 now starts through Cornerplay: its options here apply in Steam too").replace("%1", g.title) if on
+                    else _t("%1 starts straight from Steam again").replace("%1", g.title))
+        self._steam_job(fn, _t("Setting up %1 in Steam…").replace("%1", g.title))
+
+    def _steam_hdr(self, key, on):
+        """HDR while playing for a Steam game: Steam starts it, so the switches that let it draw in
+        HDR go in its launch options in Steam (steamhdr.py). Closes Steam meanwhile."""
+        from .. import steamhdr
+        from ..config import DATA_DIR, read_json
+        g, path = self._steam_localconfig(key)
+        if not path:
+            return
+        record = DATA_DIR / "steam_hdr.json"
+
+        def fn():
+            mine = dict(read_json(record, {}) or {})
+            ours = steamhdr.set_hdr(path, g.id, on, mine.get(g.id))
+            if ours:
+                mine[g.id] = ours
+            else:
+                mine.pop(g.id, None)
+            write_json(record, mine)
+            return (f"{g.title} can now draw in HDR (its launch options in Steam)" if on
+                    else f"{g.title}'s launch options in Steam are back as they were")
+        self._steam_job(fn, f"Setting HDR for {g.title} in Steam…")
 
     def _proton_versions(self):
         versions = runner.proton_versions()

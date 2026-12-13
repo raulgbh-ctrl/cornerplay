@@ -213,9 +213,15 @@ ApplicationWindow {
         if (app.installAsks(key)) installBox.ask(key)
         else app.install(key)
     }
+    // Play, unless an update is waiting: then ask whether to update first or play what is installed.
+    function playOrUpdate(key) {
+        const g = app.game(key)
+        if (g && g.installed && g.update && !g.job) { win.need(updateAskLoader).ask(key, g.title || ""); return }
+        app.play(key)
+    }
     function activate(key) {
         const target = app.launchTarget(key)
-        if (target) { app.uiSound("desk:select"); app.play(target); return }
+        if (target) { app.uiSound("desk:select"); win.playOrUpdate(target); return }
         select(key)
         const g = app.game(key)
         if (g.copies.filter(c => c.installed).length > 1)
@@ -400,7 +406,8 @@ ApplicationWindow {
     // The Slate skin always uses the narrow icon rail (labels are tooltips).
     readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate" && !tv
     property int azMin: 60  // the A to Z strip shows from this many games (tests lower it)
-    readonly property bool rail: width < 1080 || slate
+    // Slate can show the names too (Settings > Appearance, or the button by Settings in the sidebar).
+    readonly property bool rail: width < 1080 || (slate && app.settingsMap.side_names !== true)
 
     // TV mode is built the first time it is opened (it costs ~45 ms at start otherwise), then kept.
     property bool tvUsed: startTv
@@ -2738,6 +2745,39 @@ ApplicationWindow {
                         Keys.onEnterPressed: smartName.save()
                     }
                     KButton { theme: win.theme; primary: true; Layout.fillWidth: true; text: qsTr("Save"); enabled: smartField.text.trim() !== ""; onClicked: smartName.save() }
+                }
+            }
+        }
+    }
+    Loader {
+        id: updateAskLoader
+        active: false
+        sourceComponent: Component {
+            KDialog {
+                id: updateAsk
+                theme: win.theme
+                property string key: ""
+                property string title: ""
+                heading: qsTr("Update available")
+                headingIcon: "arrow-up"
+                width: Math.min(win.width - 60, 440)
+                function ask(k, t) { key = k; title = t; open() }
+                onOpened: updateFirst.forceActiveFocus()
+                contentItem: ColumnLayout {
+                    spacing: 14
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        text: qsTr("%1 has an update waiting. Update it first, or play the version you have now?").arg(updateAsk.title)
+                        color: win.theme.onSurface; font.pixelSize: 14
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        KButton { id: updateFirst; theme: win.theme; primary: true; Layout.fillWidth: true; iconName: "arrow-up"; text: qsTr("Update first")
+                                  onClicked: { app.update(updateAsk.key); updateAsk.close() } }
+                        KButton { theme: win.theme; Layout.fillWidth: true; iconName: "play"; text: qsTr("Play now")
+                                  onClicked: { app.play(updateAsk.key); updateAsk.close() } }
+                    }
                 }
             }
         }

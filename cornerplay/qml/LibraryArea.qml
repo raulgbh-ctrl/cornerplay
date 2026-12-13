@@ -151,19 +151,41 @@ ColumnLayout {
         }
         TopButton { icon: "plus"; tip: qsTr("Add a game"); label: win.topLabels ? qsTr("Add") : ""; onPicked: win.need(addBoxLoader).show() }
         // Refresh: Cornerplay refreshes on its own at start and when you come back to it.
+        // Labelled like the buttons beside it, and its tooltip says how long ago it last refreshed.
         Rectangle {
-            width: 38; height: 38; radius: 19
-            color: rfHover.hovered ? theme.surfaceContainerHigh : "transparent"
-            Rectangle { visible: win.slate; anchors.centerIn: parent; width: 24; height: 24; radius: 7; color: win.navColour("refresh-cw") }
-            Icon {
-                id: rfIcon
-                anchors.centerIn: parent; name: "refresh-cw"; size: win.slate ? 14 : 17; color: win.slate ? "white" : theme.onSurfaceVariant
-                RotationAnimation on rotation { running: app.refreshing && !app.still; from: 0; to: 360; duration: 1100; loops: Animation.Infinite
-                                                onRunningChanged: if (!running) rfIcon.rotation = 0 }
+            id: rfButton
+            property real hoveredAt: 0  // the time the pointer arrived, for "2 min ago" (a tooltip doesn't tick)
+            readonly property string ago: {
+                const t = app.refreshedAt
+                if (!t || !hoveredAt) return ""
+                const m = Math.floor((hoveredAt - t) / 60000)
+                return m < 1 ? qsTr("just now") : m < 60 ? qsTr("%1 min ago").arg(m) : qsTr("%1 h ago").arg(Math.floor(m / 60))
             }
-            HoverHandler { id: rfHover; cursorShape: Qt.PointingHandCursor }
+            implicitWidth: rfLabel.visible ? rfRow.implicitWidth + 22 : 38
+            width: implicitWidth; height: 38; radius: 19
+            color: rfHover.hovered ? theme.surfaceContainerHigh : "transparent"
+            Row {
+                id: rfRow
+                anchors.centerIn: parent
+                spacing: 8
+                Item {
+                    width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
+                    Rectangle { visible: win.slate; anchors.fill: parent; radius: 7; color: win.navColour("refresh-cw") }
+                    Icon {
+                        id: rfIcon
+                        anchors.centerIn: parent; name: "refresh-cw"; size: win.slate ? 14 : 17; color: win.slate ? "white" : theme.onSurfaceVariant
+                        RotationAnimation on rotation { running: app.refreshing && !app.still; from: 0; to: 360; duration: 1100; loops: Animation.Infinite
+                                                        onRunningChanged: if (!running) rfIcon.rotation = 0 }
+                    }
+                }
+                Text { id: rfLabel; visible: win.topLabels; anchors.verticalCenter: parent.verticalCenter
+                       text: app.refreshing ? qsTr("Refreshing…") : qsTr("Refresh"); color: theme.onSurface; font.pixelSize: 13 }
+            }
+            HoverHandler { id: rfHover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) rfButton.hoveredAt = Date.now() }
             TapHandler { enabled: !app.refreshing; onTapped: app.refresh("", true) }
-            ToolTip.visible: rfHover.hovered; ToolTip.text: app.refreshing ? qsTr("Refreshing…") : qsTr("Refresh (Ctrl+R)"); ToolTip.delay: 300
+            ToolTip.visible: rfHover.hovered; ToolTip.delay: 300
+            ToolTip.text: app.refreshing ? qsTr("Refreshing every store…")
+                          : qsTr("Refresh every store (Ctrl+R)") + (ago ? "\n" + qsTr("Last refreshed %1").arg(ago) : "")
         }
     }
 
@@ -537,10 +559,24 @@ ColumnLayout {
                             elide: Text.ElideRight
                             textFormat: Text.StyledText
                             color: theme.onSurfaceVariant; font.pixelSize: 15
+                            linkColor: theme.primary
+                            onLinkActivated: link => { if (link === "dl") win.need(downloadsBoxLoader).open() }
+                            HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
                             text: {
                                 const g = welcome.g
                                 if (!g.key) return ""
-                                const parts = [qsTr("You were in <b>%1</b>").arg(g.title.replace(/&/g, "&amp;").replace(/</g, "&lt;"))]
+                                const esc = t => (t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                                // What's new comes first (the banner under this already says where you were):
+                                // what's downloading, and the updates waiting.
+                                const news = []
+                                const dls = app.downloads || []
+                                const run = dls.find(d => d.state === "running")
+                                if (run) news.push("<a href='dl'>" + (run.kind === "update" ? qsTr("Updating <b>%1</b>") : qsTr("Downloading <b>%1</b>")).arg(esc(run.title))
+                                                   + (run.progress >= 0 ? " " + Math.floor(run.progress) + "%" : "") + "</a>"
+                                                   + (dls.length > 1 ? " " + qsTr("(+%1 waiting)").arg(dls.length - 1) : ""))
+                                if (app.updateCount > 0) news.push((app.updateCount === 1 ? qsTr("1 update ready") : qsTr("%1 updates ready").arg(app.updateCount)))
+                                if (news.length) return news.join(" · ")
+                                const parts = [qsTr("You were in <b>%1</b>").arg(esc(g.title))]
                                 const when = app.playedText(0, g.lastPlayed || 0)
                                 if (when) parts.push(when.replace(/^Last played /i, ""))
                                 if (g.achieved > 0) parts.push(qsTr("%1% of achievements").arg(Math.round(g.achieved * 100)))
@@ -909,8 +945,52 @@ ColumnLayout {
                                 border.color: recentHover.hovered ? theme.primary
                                               : theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.07)
                             }
+                            // The tile's empty right side: the hours played and, while pointed at, Play.
+                            Item {
+                                id: recentSide
+                                readonly property real hours: (recentTile.g.playtime || 0) / 3600
+                                visible: !win.lkWide && recentTile.width >= 330
+                                z: 2
+                                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                                width: 64; height: 44
+                                Column {
+                                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                    opacity: recentHover.hovered ? 0 : 1
+                                    Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
+                                    visible: recentSide.hours > 0
+                                    Text { anchors.right: parent.right
+                                           text: recentSide.hours >= 10 ? Math.round(recentSide.hours) + " h"
+                                                 : recentSide.hours >= 1 ? recentSide.hours.toFixed(1).replace(/\.0$/, "") + " h"
+                                                 : Math.max(1, Math.round(recentSide.hours * 60)) + " min"
+                                           color: theme.onSurface; font.family: app.titleFamily; font.pixelSize: 20; font.weight: Font.Bold }
+                                    Text { anchors.right: parent.right; text: qsTr("played"); color: theme.outline; font.pixelSize: 11 }
+                                }
+                                Rectangle {
+                                    id: recentPlay
+                                    readonly property bool can: !!recentTile.g.installed && !recentTile.g.job
+                                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                    width: 40; height: 40; radius: 20
+                                    visible: opacity > 0
+                                    opacity: recentHover.hovered && can ? 1 : 0
+                                    scale: recentPlayHover.hovered ? 1.08 : 1
+                                    Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
+                                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120 } }
+                                    color: theme.primary
+                                    Accessible.role: Accessible.Button; Accessible.name: qsTr("Play %1").arg(recentTile.modelData.title)
+                                    Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 1; name: "play"; size: 18; color: theme.onPrimary }
+                                    HoverHandler { id: recentPlayHover; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler {  // takes the click, so the tile under it doesn't open the game too
+                                        enabled: recentPlay.visible
+                                        gesturePolicy: TapHandler.WithinBounds
+                                        grabPermissions: PointerHandler.CanTakeOverFromAnything
+                                        onTapped: if (win.pointerOk()) win.playOrUpdate(recentTile.modelData.key)
+                                    }
+                                    ToolTip.visible: recentPlayHover.hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Play")
+                                }
+                            }
                             Column {
-                                anchors { left: parent.left; leftMargin: recentTile.coverW + 16; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                                anchors { left: parent.left; leftMargin: recentTile.coverW + 16; right: parent.right
+                                          rightMargin: recentSide.visible ? recentSide.width + 24 : 14; verticalCenter: parent.verticalCenter }
                                 spacing: win.lkWide ? 8 : 6
                                 Text {
                                     width: parent.width

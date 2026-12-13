@@ -515,6 +515,8 @@ KDialog {
                             }
                         }
                         Toggle { label: qsTr("Sidebar in the game's colour"); settingKey: "look_sidebar" }
+                        Toggle { visible: (app.settingsMap.desk_skin || "") === "slate"
+                                 label: qsTr("Show the sidebar's names, not just its icons"); settingKey: "side_names" }
                         Row2 {
                             label: qsTr("Spacing")
                             Flow {
@@ -1186,6 +1188,9 @@ KDialog {
                                                            : qsTr("Find the PCs at home that share their games, then type the code each one shows.")
                             KButton { theme: win.theme; text: qsTr("Find my PCs"); iconName: "search"; onClicked: app.lanFind() }
                         }
+                        Toggle { visible: app.lanInfo.peers.length > 0
+                                 label: qsTr("Streaming a game one of them can share also copies it here, slowly while you play, so next time it runs on this PC")
+                                 settingKey: "stream_copy" }
                         Repeater {
                             model: app.lanInfo.found
                             delegate: RowLayout {

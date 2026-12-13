@@ -414,6 +414,7 @@ class TvMixin:
                     return
                 what = f"{app_name} from {pc}" if app_name else f"from {pc}"
                 self.toast.emit(f"Streaming {what}…")
+                self._stream_started()
                 self._watch_stream(log, pc, app_name or stream.TV_APP)
             return start
         self._bg(work)

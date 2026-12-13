@@ -91,7 +91,7 @@ Rectangle {
             readonly property real pct: running && running.progress >= 0 ? running.progress / 100 : 0
             visible: list.length > 0 && (win.rail || !footCard.visible || !!footCard.playing)
             Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 6
+            Layout.bottomMargin: running && running.progress >= 0 ? 20 : 6   // room for the percentage under it
             implicitWidth: 40; implicitHeight: 40
             Rectangle { anchors.fill: parent; radius: 12; color: dlRailHover.hovered ? theme.surfaceContainerHigh : "transparent" }
             Canvas {
@@ -114,6 +114,22 @@ Rectangle {
                 ArtImage { id: dlRailImg; anchors.fill: parent; sources: dlRail.shown ? (dlRail.shown.covers || []) : []; sourceSize.width: 48 }
             }
             Icon { anchors.centerIn: parent; visible: !dlRailArt.visible; name: "download"; size: 16; color: theme.primary }
+            // A download arrow on the ring, so the cover never reads as a profile picture
+            Rectangle {
+                visible: dlRailArt.visible
+                anchors { right: parent.right; bottom: parent.bottom; rightMargin: -3; bottomMargin: -3 }
+                width: 16; height: 16; radius: 8
+                color: theme.primary
+                border.width: 2; border.color: theme.surfaceContainerLow
+                Icon { anchors.centerIn: parent; name: "download"; size: 9; color: theme.onPrimary }
+            }
+            // How far it is, under the ring
+            Text {
+                visible: dlRail.running && dlRail.running.progress >= 0
+                anchors { top: parent.bottom; topMargin: 3; horizontalCenter: parent.horizontalCenter }
+                text: dlRail.running ? Math.floor(dlRail.running.progress) + "%" : ""
+                color: theme.onSurfaceVariant; font.pixelSize: 10; font.weight: Font.DemiBold
+            }
             Rectangle {
                 visible: dlRail.list.length > 1
                 anchors { right: parent.right; top: parent.top; rightMargin: -2; topMargin: -2 }
@@ -135,7 +151,7 @@ Rectangle {
             Layout.fillWidth: !win.rail
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: win.rail ? 0 : 6
-            columns: win.rail ? 1 : 4
+            columns: win.rail ? 1 : 5
             columnSpacing: 2; rowSpacing: win.rail ? 9 : 2  // the rail: the same gap as above, under TV mode
             Rectangle {
                 id: toolsButton
@@ -143,14 +159,17 @@ Rectangle {
                 implicitWidth: win.rail ? 28 : toolsRow.implicitWidth + 20
                 Layout.alignment: Qt.AlignHCenter
                 color: toolsMenu.visible ? theme.primaryContainer : toolsHover.hovered ? theme.surfaceContainerHigh : "transparent"
-                // Slate (always the rail, so only the icon shows): on a coloured tile
-                Rectangle { visible: win.slate; anchors.centerIn: parent; width: 24; height: 24; radius: 7; color: win.navColour("layout-grid") }
                 Row {
                     id: toolsRow
                     anchors.centerIn: parent
                     spacing: 7
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "layout-grid"; size: win.slate ? 14 : 16
-                           color: win.slate ? "white" : toolsMenu.visible ? theme.onPrimaryContainer : theme.onSurfaceVariant }
+                    Item {  // Slate: the icon on a coloured tile (behind the icon only, also with the names shown)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: win.slate ? 24 : 16; height: width
+                        Rectangle { visible: win.slate; anchors.fill: parent; radius: 7; color: win.navColour("layout-grid") }
+                        Icon { anchors.centerIn: parent; name: "layout-grid"; size: win.slate ? 14 : 16
+                               color: win.slate ? "white" : toolsMenu.visible ? theme.onPrimaryContainer : theme.onSurfaceVariant }
+                    }
                     Text { visible: !win.rail; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Tools")
                            color: toolsMenu.visible ? theme.onPrimaryContainer : theme.onSurfaceVariant; font.pixelSize: 13 }
                 }
@@ -206,6 +225,11 @@ Rectangle {
                 }
             }
             Item { visible: !win.rail; Layout.fillWidth: true }
+            // Slate keeps the sidebar to icons: show or hide the names (a narrow window always folds it)
+            ToolIcon { visible: win.slate && win.width >= 1080
+                       icon: win.rail ? "panel-left-open" : "panel-left-close"
+                       tip: win.rail ? qsTr("Show names") : qsTr("Icons only")
+                       onPicked: app.setSetting("side_names", win.rail) }
             ToolIcon { icon: "user-round"; tip: qsTr("Accounts"); onPicked: accounts.open() }
             ToolIcon { icon: "sliders-horizontal"; tip: qsTr("Settings (Ctrl+,)"); onPicked: win.needPrefs().open() }
         }

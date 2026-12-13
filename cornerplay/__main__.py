@@ -264,6 +264,47 @@ def play(key):
     return session.run(game, cmd.argv, cmd.env, cmd.cwd, log, sync)
 
 
+def wrap(key, argv):
+    """`cornerplay --wrap steam:<appid> -- %command%`, in a Steam game's launch options
+    (steamwrap.py): Steam starts the game through Cornerplay, which adds the game's options
+    (frame cap, MangoHud and the performance log, GameMode, gamescope, HDR, the graphics card...)
+    and runs it as a session, so Cornerplay sees it play and records how it ran. Whatever goes
+    wrong here, the game still starts as Steam meant it to."""
+    import subprocess
+    if not argv:
+        return 1
+    try:
+        return _wrapped(key, argv)
+    except Exception as e:  # noqa: BLE001 - never stand between Steam and its game
+        try:
+            from .config import LOG_DIR
+            LOG_DIR.mkdir(parents=True, exist_ok=True)
+            with open(LOG_DIR / "wrap-errors.log", "a", encoding="utf-8") as f:
+                f.write(f"{key}: {type(e).__name__}: {e}\n")
+        except OSError:
+            pass
+        return subprocess.call(argv)
+
+
+def _wrapped(key, argv):
+    from . import runner, session
+    from .config import CACHE_DIR, LOG_DIR, game_options, read_json
+    from .stores.base import Game
+    store, _, appid = key.partition(":")
+    if store != "steam" or not appid.isdigit():
+        raise ValueError(f"not a Steam game: {key}")
+    cached = next((d for d in read_json(CACHE_DIR / "library.json") or []
+                   if d.get("store") == "steam" and d.get("id") == appid), None)
+    game = Game.from_dict(cached) if cached else Game(store="steam", id=appid, title=f"Steam game {appid}")
+    opts = game_options.get(key)
+    with runner.using(opts):
+        env = runner.steam_env(appid)
+        prefix = runner.extras(gamescope=True)
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    log = str(LOG_DIR / (key.replace(":", "_") + ".log"))
+    return session.run(game, [*prefix, *argv], env, None, log, sync=False, hide_launcher=False)
+
+
 def demo_home():
     """--demo (and --smoke-test) run in a throwaway home folder, removed when they end: the
     sample library comes with no settings, Steam, prefixes or games folder of yours, so nothing
@@ -290,6 +331,9 @@ def main():
     if run_frozen_helper():  # the packaged Windows build, started as a helper (osinfo.python_argv)
         return 0
     hide_console_windows()
+    if len(sys.argv) > 2 and sys.argv[1] == "--wrap":  # Steam's %command% follows "--", as it is
+        rest = sys.argv[3:]
+        return wrap(sys.argv[2], rest[1:] if rest[:1] == ["--"] else rest)
     ap = argparse.ArgumentParser(prog="cornerplay", description=__doc__)
     ap.add_argument("--fetch-backends", action="store_true",
                     help="download the legendary, gogdl and nile CLIs into ~/.local/share/cornerplay/bin")

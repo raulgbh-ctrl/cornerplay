@@ -108,7 +108,7 @@ QtObject {
               set: v => app.setSetting("perf", v) },
             setting(group, qsTr("FPS counter"), "gauge", "show_fps"),
             { group: group, kind: "choice", label: qsTr("Frame cap"), icon: "gauge", cur: st.fps_cap || 0,
-              options: [0, 30, 40, 45, 60, 90, 120].map(v => ({ v: v, t: v ? v + " fps" : qsTr("No cap") })),
+              options: [0].concat(app.frameCaps(st.fps_cap)).map(v => ({ v: v, t: v ? v + " fps" : qsTr("No cap") })),
               set: v => app.setSetting("fps_cap", v) },
             setting(group, qsTr("MangoHud overlay"), "cpu", "mangohud"),
             setting(group, qsTr("GameMode"), "zap", "gamemode", qsTr("Feral's CPU and GPU boost while you play"))

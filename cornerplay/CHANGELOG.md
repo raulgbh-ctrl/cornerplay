@@ -5,6 +5,29 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**New**
+- **HDR while playing reaches the game too** (Linux, Hyprland): besides turning the screen to HDR, a Windows game now runs on Wine's own Wayland driver with Proton's HDR switched on, so its HDR option works (under XWayland it never saw an HDR screen). Turn Wayland off in the game's Options to keep it on XWayland; games under gamescope keep gamescope's own HDR option.
+- **Cornerplay's options for Steam games** (Linux; a Steam game's Options > "Cornerplay's options in Steam"): Steam starts the game through Cornerplay, so its frame cap, MangoHud, FPS counter, GameMode, gamescope, fast cores, NTSYNC, Wayland, HDR, graphics card and sound output apply, and Cornerplay sees the session: performance recording, the performance coach, the after-session card and Do not disturb work for Steam games too. Cornerplay goes into the game's launch options in front of what you have there, and comes out again without touching the rest. If anything goes wrong on Cornerplay's side, the game still starts as Steam meant it to.
+- **HDR while playing for Steam games**: turning it on for a Steam game puts the HDR switches in its launch options in Steam (Steam is closed for a moment meanwhile), in front of whatever you have there; turning it off takes out only what Cornerplay added.
+- **Stream now, copy meanwhile**: streaming a game from another PC at home that can also share it (Settings > People & sync) copies it to this PC at the same time, so the next Play runs it here. While Moonlight streams, the copy keeps to 15 MB/s so the stream keeps the network; when the stream ends it goes at full speed.
+- **Frame caps that fit your screen**: the frame cap lists, and the performance coach's suggestions, come from the screen in front. With VRR working, they stop just under the top of its range (291 fps on a 320 Hz screen, 138 on 144 Hz); without VRR they divide the refresh rate exactly (160, 80, 64 or 40 on 320 Hz), so frames stay evenly spaced.
+- **Play asks when an update is waiting**: Play and Resume on a game with an update ready offer "Update first" or "Play now", instead of starting the old version without a word. TV mode asks too, in a sheet you answer with the controller.
+- **The welcome line says what's new**: what's downloading and how far (click it for Downloads) and how many updates are ready; "You were in…" only when there's nothing new.
+- **Continue playing tiles use their empty side**: the hours played, and a Play button while you point at one.
+- **Downloads in the narrow sidebar**: what's downloading shows as its cover inside a ring that fills as it goes, with its percentage, a download arrow and a count when more wait; click it for Downloads.
+- **A game's page scrolls with its art**: the picture drifts up as you scroll instead of staying put behind the text.
+- **TV mode keeps the update marker on the game in focus**: its moving cover art used to hide it.
+- **The refresh button is labelled** like the buttons beside it, and its tooltip says when the library last refreshed.
+- **How it ran, on the game's page**: under the cover, the last recorded session's average frame rate and its lows.
+- **The Slate look can show the sidebar's names**: the new button by Settings at the bottom of the sidebar (or Settings > Appearance) switches between icons only and icons with names.
+- **The note sits beside the status and stars** on a game's page, so the description starts a row higher.
+
+**Fixed**
+- A Steam download that was going when Steam closed no longer sits in Downloads until Steam next starts.
+- Cornerplay keeps its own font when a desktop theme (qt6ct, qt5ct, KDE) tries to put the desktop's font on it a moment after start.
+- Several of a game's Options were not kept: HDR while playing, Wine Wayland, NTSYNC, DLL overrides, sound output, low audio latency, the graphics card, the screen mode and VRR, fast cores, pause when you switch away and Battle.net's direct start looked set and were gone the next time.
+- Switching the screen to HDR for a game keeps how SDR looks in HDR (its brightness, saturation and white level) instead of resetting them.
+
 ## 0.34.0 (2026-12-10)
 
 **New**

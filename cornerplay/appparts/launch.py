@@ -569,6 +569,21 @@ class LaunchMixin:
     clipsAvailable = Property(bool, lambda s: bool(shutil.which("gpu-screen-recorder")), constant=True)
     tdpAvailable = Property(bool, lambda s: __import__("cornerplay.tdp", fromlist=["available"]).available(), constant=True)
 
+    def _steam_proton_name(self, g):
+        from .. import steamcompat
+        root = self.stores["steam"].root() if "steam" in self.stores else None
+        try:
+            return steamcompat.current(str(root), g.id) if root else ""
+        except Exception:  # noqa: BLE001 - only a label for the coach
+            return ""
+
+    @Slot("QVariant", result="QVariantList")
+    def frameCaps(self, current=None):
+        """The frame caps to offer for the screen in front (framecaps.py), lowest first, keeping
+        the one already chosen."""
+        from .. import framecaps
+        return framecaps.caps(current)
+
     def _ws_fallback(self):
         """A minute after a start: no game running (it closed at once, or never opened its window)
         means the empty workspace is of no use: back to where you were."""
@@ -702,6 +717,8 @@ class LaunchMixin:
                 if done_game and (self._options_for(done_game).get("perf_log", settings.get("perf_log"))):
                     started, ended = data.get("started") or 0, data.get("since") or time.time()
                     proton_used = self._options_for(done_game).get("proton") or settings.get("proton") or ""
+                    if done_game.store == "steam":  # Steam's own choice for it (steamcompat.py)
+                        proton_used = self._steam_proton_name(done_game) or "Steam's default"
                     from .. import abtest as _ab
                     testing = _ab.proton_now(done_game.key) is not None
 

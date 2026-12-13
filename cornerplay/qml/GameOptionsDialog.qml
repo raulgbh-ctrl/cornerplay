@@ -25,6 +25,10 @@ KDialog {
     readonly property bool compat: !app.onWindows && (["epic", "gog", "amazon", "custom", "humble"].includes(game.store) || key === "battlenet:battlenet-app")
     // Runs without Proton: a GOG Linux version, or a Linux program added by hand.
     readonly property bool runsNative: game.platform === "linux"
+    // A Steam game that Steam starts through Cornerplay (steamwrap.py): Cornerplay's options apply to it too.
+    property bool wrapOn: false
+    readonly property bool wrapped: !app.onWindows && game.store === "steam" && wrapOn
+    readonly property bool tuned: compat || wrapped
     heading: qsTr("Options · ") + (game.title || "")
     width: Math.min(win.width - 60, 600)
     property string exe: ""
@@ -64,6 +68,8 @@ KDialog {
         optDlls.text = opts.dll_overrides || ""
         optAudioLat.select(opts.audio_lowlat === true)
         optHdrDesk.select(opts.hdr_desktop === true)
+        wrapOn = opts.steam_wrap === true
+        optWrap.select(wrapOn)
         optBnetDirect.select(opts.bnet_direct === true)
         optFreeze.select(opts.freeze_away === true)
         screenModes = app.screenModes()
@@ -143,6 +149,15 @@ KDialog {
                 }
             }
             Row2 {
+                visible: gameOpts.game.store === "steam" && !app.onWindows
+                label: qsTr("Cornerplay's options in Steam")
+                hint: qsTr("Steam starts the game through Cornerplay (in its launch options), so the frame cap, MangoHud, GameMode, gamescope, HDR and the performance coach below work for it too. Cornerplay closes and reopens Steam to change it.")
+                KCombo { id: optWrap; theme: win.theme; Layout.fillWidth: true
+                         enabled: !app.steamShortcut.busy
+                         model: [{ label: qsTr("Off"), value: false }, { label: qsTr("On"), value: true }]
+                         onActivated: { gameOpts.wrapOn = currentValue === true; app.setGameOption(gameOpts.key, "steam_wrap", currentValue) } }
+            }
+            Row2 {
                 visible: gameOpts.compat && !gameOpts.runsNative
                 label: qsTr("Proton version")
                 KCombo {
@@ -154,7 +169,7 @@ KDialog {
                 }
             }
             RowLayout {
-                visible: gameOpts.compat
+                visible: gameOpts.tuned
                 spacing: 14
                 Row2 {
                     Layout.fillHeight: true; Layout.preferredWidth: 1
@@ -183,7 +198,7 @@ KDialog {
             }
             // Performance profile: frame cap + FSR upscaling (Steam games: set in Steam).
             RowLayout {
-                visible: gameOpts.compat && gameOpts.game.store !== "battlenet"
+                visible: gameOpts.tuned && gameOpts.game.store !== "battlenet"
                 spacing: 14
                 Row2 {
                     Layout.fillHeight: true; Layout.preferredWidth: 1
@@ -204,13 +219,14 @@ KDialog {
                 }
             }
             RowLayout {
-                visible: gameOpts.compat && gameOpts.game.store !== "battlenet"
+                visible: gameOpts.tuned && gameOpts.game.store !== "battlenet"
                 spacing: 14
                 Row2 {
                     Layout.fillHeight: true; Layout.preferredWidth: 1
                     label: qsTr("Frame cap")
                     KCombo { id: optCap; theme: win.theme; Layout.fillWidth: true
-                             model: [{ label: qsTr("Use default"), value: "default" }].concat([{ label: qsTr("No cap"), value: 0 }, { label: "30 fps", value: 30 }, { label: "40 fps", value: 40 }, { label: "45 fps", value: 45 }, { label: "60 fps", value: 60 }, { label: "90 fps", value: 90 }, { label: "120 fps", value: 120 }])
+                             model: [{ label: qsTr("Use default"), value: "default" }, { label: qsTr("No cap"), value: 0 }]
+                                    .concat(app.frameCaps(gameOpts.opts ? gameOpts.opts.fps_cap : 0).map(f => ({ label: f + " fps", value: f })))
                              onActivated: app.setGameOption(gameOpts.key, "fps_cap", currentValue) }
                 }
                 Row2 {
@@ -256,7 +272,7 @@ KDialog {
             }
             // Gamescope (not for the Battle.net app, which stays open after its games close).
             RowLayout {
-                visible: gameOpts.compat && gameOpts.game.store !== "battlenet"
+                visible: gameOpts.tuned && gameOpts.game.store !== "battlenet"
                 spacing: 14
                 Row2 {
                     Layout.fillHeight: true; Layout.preferredWidth: 1
@@ -285,7 +301,7 @@ KDialog {
                          onActivated: app.setGameOption(gameOpts.key, "gpu", currentValue) }
             }
             RowLayout {
-                visible: gameOpts.compat
+                visible: gameOpts.tuned
                 Layout.fillWidth: true
                 spacing: 12
                 Row2 {

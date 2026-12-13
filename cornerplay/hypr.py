@@ -153,14 +153,23 @@ def reload() -> bool:
     return ctl("reload") is not None
 
 
-def edid_hdr(output: str) -> bool:
-    """The screen says it can show HDR: its EDID has CTA-861's HDR static metadata block."""
+def _edids(output: str) -> list:
+    """The screen's EDID, as the kernel read it (one per GPU that has that connector)."""
     import glob
+    out = []
     for path in glob.glob(f"/sys/class/drm/card*-{output}/edid"):
         try:
             edid = Path(path).read_bytes()
         except OSError:
             continue
+        if len(edid) >= 128:
+            out.append(edid)
+    return out
+
+
+def edid_hdr(output: str) -> bool:
+    """The screen says it can show HDR: its EDID has CTA-861's HDR static metadata block."""
+    for edid in _edids(output):
         for start in range(128, len(edid) - 127, 128):  # extension blocks
             block = edid[start:start + 128]
             if block[0] != 0x02:  # CTA-861
@@ -175,6 +184,35 @@ def edid_hdr(output: str) -> bool:
     return False
 
 
+def edid_refresh_range(output: str):
+    """The refresh rates the screen takes, (lowest, highest) Hz, from the EDID's Display Range
+    Limits descriptor (VRR screens list their variable range there), or None."""
+    for edid in _edids(output):
+        return parse_refresh_range(edid)
+    return None
+
+
+def parse_refresh_range(edid: bytes):
+    for off in (54, 72, 90, 108):  # the base block's four 18-byte descriptors
+        d = edid[off:off + 18]
+        if len(d) == 18 and d[0] == 0 and d[1] == 0 and d[3] == 0xFD:
+            flags = d[4]  # bit 0 / bit 1: add 255 to the lowest / highest vertical rate (EDID 1.4)
+            low = d[5] + (255 if flags & 0x01 else 0)
+            high = d[6] + (255 if flags & 0x02 else 0)
+            if 0 < low < high:
+                return low, high
+    return None
+
+
+def vrr_capable(m: dict):
+    """The display driver says this screen can do VRR right now (Hyprland's hardwareDetails), or
+    None when Hyprland does not say. A VRR screen with Adaptive-Sync off in its own menu says no."""
+    hw = m.get("hardwareDetails")
+    if isinstance(hw, dict) and "vrrCapable" in hw:
+        return bool(hw["vrrCapable"])
+    return None
+
+
 def set_color(m: dict, preset: str, bitdepth: int) -> bool:
     """A screen's colour mode ("hdr" / "srgb") and bit depth, keeping its mode and place."""
     mode = f"{m['width']}x{m['height']}@{float(m['refreshRate']):.2f}"
@@ -183,8 +221,25 @@ def set_color(m: dict, preset: str, bitdepth: int) -> bool:
                 "cm": preset, "bitdepth": bitdepth}
         if m.get("transform"):
             rule["transform"] = m["transform"]
+        rule.update(_sdr_fields(m, lua=True))
         return ctl("eval", f"hl.monitor({_lua_value(rule)})") is not None
     rule = f"{m['name']},{mode},{m['x']}x{m['y']},{m['scale']:g},bitdepth,{bitdepth},cm,{preset}"
     if m.get("transform"):
         rule += f",transform,{m['transform']}"
+    for k, v in _sdr_fields(m, lua=False).items():
+        rule += f",{k},{v:g}"
     return ctl("keyword", "monitor", rule) is not None
+
+
+def _sdr_fields(m: dict, lua: bool) -> dict:
+    """A monitor rule replaces the whole rule: carry over how SDR looks in HDR mode (brightness,
+    saturation, its white level) as the screen has it now, so switching colour mode for a game
+    does not reset what the user tuned."""
+    names = {"sdrBrightness": "sdrbrightness", "sdrSaturation": "sdrsaturation",
+             "sdrMinLuminance": "sdr_min_luminance", "sdrMaxLuminance": "sdr_max_luminance"}
+    out = {}
+    for src, dst in names.items():
+        v = m.get(src)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[dst] = v
+    return out

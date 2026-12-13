@@ -189,6 +189,7 @@ DEFAULTS = {
     "theme_pack": "",          # the last theme pack picked (theme.PACKS): colours, font, corners and spacing together
     "pack_undo": {},           # what the first pack pick replaced (setting -> old value), so Undo pack can put it back
     "sidebar_order": [],       # the stores' order in the sidebar (store ids; the rest follow in the usual order)
+    "side_names": False,       # the Slate look shows the sidebar's names, not just its icons
     "sidebar_hidden": [],      # sidebar entries you hid (Settings > Appearance > Sidebar): store ids, installed, store, shelves, friends
     "density": "comfortable",  # space between covers: "compact", "comfortable", "roomy"
     "title_font": "",          # game titles: "" (rounded, Nunito), "condensed", "serif", "pixel"
@@ -211,6 +212,8 @@ DEFAULTS = {
     "tv_music": False,         # TV mode: a calm, original ambient loop (fades out for trailers and games)
     "gpu": "auto",             # graphics card for games on two-card PCs: auto (the fast one) / discrete / integrated (gpu.py)
     "lan_share": False,        # other PCs at home may copy installed games from this one (lancopy.py)
+    "stream_copy": True,       # a game streamed from another PC is also copied here, if that PC shares it
+    "lan_stream_limit": 15,    # MB/s for copies from other PCs while Moonlight streams (0 = no limit)
     "lan_code": "",            # this PC's code for that, made when sharing is turned on
     "lan_peers": {},           # linked PCs: {name: {"host", "port", "code"}}
     "fast_cores": False,       # games pinned to the fast cores on hybrid Intel / dual-group X3D AMD CPUs (cores.py)
@@ -381,7 +384,10 @@ class GameOptions:
     """Per-game overrides, keyed "store:id". A missing key means "use the default"."""
     KEYS = ("proton", "mangohud", "gamemode", "env", "args", "cover", "prefer", "cloud_saves", "hidden", "collections",
             "status", "rating", "note", "perf", "show_fps", "platform", "gamescope", "gamescope_hdr",
-            "before", "after", "pad_layout", "put_away", "pad_keys", "gog_lang", "fps_cap", "tdp")
+            "before", "after", "pad_layout", "put_away", "pad_keys", "gog_lang", "fps_cap", "tdp",
+            # set from a game's Options too; tests/test_game_option_keys.py keeps this list complete
+            "audio_lowlat", "audio_out", "bnet_direct", "dll_overrides", "fast_cores", "freeze_away", "gpu",
+            "hdr_desktop", "ntsync", "screen_mode", "screen_vrr", "wayland", "steam_wrap")
 
     def __init__(self):
         self.path = CONFIG_DIR / "games.json"

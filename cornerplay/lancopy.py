@@ -9,6 +9,11 @@ Play anywhere: /games?all=1 also lists every game installed there (Steam and Bat
 those can be streamed, not copied), and /stream?key=... asks that PC to put one game in its
 Sunshine list (stream.ensure_game), so this PC can stream it with Moonlight right away.
 
+Stream now, copy meanwhile: a game streamed from a PC that can also share it is copied here at
+the same time. While Moonlight runs, the copy keeps to a speed limit so the stream keeps the
+network: the app writes it (MB/s) to the file named by CORNERPLAY_LAN_LIMIT_FILE, read once a
+second, and empties it when the stream ends.
+
 The copying PC runs `python -m cornerplay.lancopy fetch ...` as an ordinary install job:
 it prints progress and speed the way the store tools do (Downloads shows them), resumes
 after a pause (files already complete are skipped, a partial one continues from where it
@@ -293,6 +298,43 @@ def stream_ready(peer: dict, key: str, timeout=60) -> str:
     return d["app"]
 
 
+class Limit:
+    """A speed limit that can change while the copy runs: MB/s read from a file once a second
+    (missing, empty or 0: none). sleep() after each chunk keeps the copy at that speed."""
+
+    def __init__(self, path=""):
+        self.path = path or os.environ.get("CORNERPLAY_LAN_LIMIT_FILE", "")
+        self.rate = 0.0       # bytes a second, 0 = no limit
+        self._read_at = 0.0
+        self._t0, self._sent = time.monotonic(), 0
+
+    def _read(self, now):
+        self._read_at = now
+        try:
+            with open(self.path, encoding="utf-8") as f:
+                mb = float(f.read().strip() or 0)
+        except (OSError, ValueError):
+            mb = 0.0
+        rate = max(0.0, mb) * 1e6
+        if rate != self.rate:
+            self.rate, self._t0, self._sent = rate, now, 0  # a new limit counts from now
+
+    def sleep(self, nbytes, clock=time.monotonic, wait=time.sleep):
+        if not self.path:
+            return
+        now = clock()
+        if now - self._read_at >= 1:
+            self._read(now)
+        if not self.rate:
+            return
+        self._sent += nbytes
+        ahead = self._sent / self.rate - (now - self._t0)
+        if ahead > 0:
+            wait(min(ahead, 1.0))
+        elif ahead < -2:  # fell behind (a slow disk): never burst to catch up
+            self._t0, self._sent = now, 0
+
+
 def fetch(host, port, code, key, dest, out=sys.stdout) -> int:
     """Copy one game into dest. Prints "Progress: NN.N%" and speed lines; returns an exit code."""
     from .net import requests
@@ -301,6 +343,7 @@ def fetch(host, port, code, key, dest, out=sys.stdout) -> int:
     done = 0
     os.makedirs(dest, exist_ok=True)
     t0, last_print, bytes_since = time.time(), 0.0, 0
+    limit = Limit()
     for rel, size, mode, link in files:
         target = os.path.realpath(os.path.join(dest, rel))
         if not target.startswith(os.path.realpath(dest) + os.sep):
@@ -330,6 +373,7 @@ def fetch(host, port, code, key, dest, out=sys.stdout) -> int:
         with open(part, "ab" if have else "wb") as f:
             for chunk in r.iter_content(1 << 20):
                 f.write(chunk)
+                limit.sleep(len(chunk))
                 done += len(chunk)
                 bytes_since += len(chunk)
                 now = time.time()

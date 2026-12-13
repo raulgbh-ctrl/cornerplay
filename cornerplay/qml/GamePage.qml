@@ -346,6 +346,13 @@ KDialog {
                     value: glance.last > 0 ? new Date(glance.last * 1000).toLocaleDateString(Qt.locale(app.uiLocale), "d MMMM yyyy") : qsTr("Never")
                 }
                 GlanceRow {
+                    // The newest recorded session (perf.py): average and 1 % low, as the coach sees them
+                    readonly property var run: detail.visible && win.selected.key ? ((app.perfHistory(win.selected.key).runs || [])[0] || null) : null
+                    visible: !!run
+                    label: qsTr("HOW IT RAN")
+                    value: run ? qsTr("%1 fps, lows of %2 (%3)").arg(Math.round(run.avgFps)).arg(Math.round(run.low1 || 0)).arg(run.when || "") : ""
+                }
+                GlanceRow {
                     visible: glance.size > 0
                     label: qsTr("SIZE ON DISK")
                     value: glance.size >= 1073741824 ? (glance.size / 1073741824).toFixed(1) + qsTr(" GB") : Math.max(1, Math.round(glance.size / 1048576)) + " MB"
@@ -445,7 +452,7 @@ KDialog {
                     iconName: win.selected.installed ? "play" : "download"
                     onClicked: {
                         app.preferCopy(win.selectedKey)
-                        win.selected.installed ? (app.uiSound("desk:select"), app.play(win.selectedKey)) : win.install(win.selectedKey)
+                        win.selected.installed ? (app.uiSound("desk:select"), win.playOrUpdate(win.selectedKey)) : win.install(win.selectedKey)
                     }
                 }
                 // Play anywhere: installed on the gaming PC, so it plays now, streamed from there.
@@ -564,15 +571,16 @@ KDialog {
                     }
                     HoverHandler { id: starHover; property int at: 0; cursorShape: Qt.PointingHandCursor }
                 }
-            }
-            KField {
-                id: noteField
-                theme: win.theme
-                Layout.fillWidth: true
-                iconName: "bookmark"
-                placeholderText: qsTr("Your note (where you got to, what to try next)")
-                text: win.selected.note || ""
-                onEditingFinished: app.setNote(win.selectedKey, text)
+                Item { Layout.preferredWidth: 6 }
+                KField {
+                    id: noteField
+                    theme: win.theme
+                    Layout.fillWidth: true
+                    iconName: "bookmark"
+                    placeholderText: qsTr("Your note (where you got to, what to try next)")
+                    text: win.selected.note || ""
+                    onEditingFinished: app.setNote(win.selectedKey, text)
+                }
             }
             Text {
                 Layout.fillWidth: true

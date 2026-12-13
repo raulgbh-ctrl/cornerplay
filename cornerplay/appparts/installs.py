@@ -20,7 +20,7 @@ import sys
 
 from .. import installinfo, backup, host, hostimport, savebackup, importer, storage, updates, shelves, playtime, runner
 from .. import __version__
-from ..config import LOG_DIR, game_options, read_json, settings, write_json
+from ..config import CACHE_DIR, LOG_DIR, game_options, read_json, settings, write_json
 from ..net import redact
 from ..runner import StoreError
 from ..osinfo import python_argv
@@ -1189,7 +1189,7 @@ class InstallsMixin:
             while True:
                 try:
                     app = lancopy.stream_ready(peer, key)
-                    return lambda: self.streamApp(app)
+                    return lambda: (self.streamApp(app), self._copy_while_streaming(key, name))
                 except PermissionError:
                     return lambda: self.toast.emit(f"{name} no longer takes this PC's code: link it again in Settings > People & sync")
                 except RuntimeError as e:
@@ -1251,6 +1251,58 @@ class InstallsMixin:
         self.model.touch()
         self.lanChanged.emit()
 
+    # --- stream now, copy meanwhile (lancopy.py) ------------------------------------------------
+    LAN_LIMIT_FILE = CACHE_DIR / "lan_limit"
+    _stream_watch = False
+
+    def _copy_while_streaming(self, key, streaming_from):
+        """A game streamed from another PC that a linked PC can also share: copy it here too, so the
+        next Play runs it on this PC. Prefers the PC that streams it (it is awake already)."""
+        if not settings.get("stream_copy", True) or key in self.procs or key in self.model.jobs:
+            return
+        g = self.model.find(key)
+        sources = self._lan_have.get(key) or []
+        if not g or g.installed or not sources:
+            return
+        peer = next((x["peer"] for x in sources if x["peer"] == streaming_from), sources[0]["peer"])
+        self.copyFromPc(key, peer)
+        if key in self.model.jobs or key in self.procs:
+            self.toast.emit(_t("Copying %1 here while you play: next time it runs on this PC").replace("%1", g.title))
+
+    def _lan_limit(self, mb):
+        try:
+            self.LAN_LIMIT_FILE.parent.mkdir(parents=True, exist_ok=True)
+            self.LAN_LIMIT_FILE.write_text(str(int(mb)) if mb else "", encoding="utf-8")
+        except OSError:
+            pass
+
+    def _streaming(self) -> bool:
+        from .. import stream
+        return stream.moonlight_running()
+
+    STREAM_GRACE_S = 30  # Moonlight from Flatpak takes a moment to show up as running
+
+    def _stream_started(self):
+        """Moonlight is streaming: copies from other PCs keep to a speed limit until it closes."""
+        mb = int(settings.get("lan_stream_limit") or 0)
+        if not mb:
+            return
+        self._lan_limit(mb)
+        if self._stream_watch:
+            return
+        self._stream_watch = True
+        began = time.monotonic()
+
+        def watch():
+            if self._streaming() or time.monotonic() - began < self.STREAM_GRACE_S:
+                QTimer.singleShot(5000, watch)
+                return
+            self._stream_watch = False
+            self._lan_limit(0)
+            if self._lan_copies and any(k in self.model.jobs for k in self._lan_copies):
+                self.toast.emit(_t("Stream ended: copying at full speed"))
+        QTimer.singleShot(5000, watch)
+
     @Slot(str, str)
     def copyFromPc(self, key, peer_name):
         from .. import lancopy
@@ -1277,7 +1329,10 @@ class InstallsMixin:
             self.toast.emit(str(e))
             return
         pkg_root = str(Path(__file__).resolve().parent.parent.parent)
-        env = {"PYTHONPATH": pkg_root, "CORNERPLAY_LAN_CODE": p.get("code", "")}
+        if not self._streaming():
+            self._lan_limit(0)  # left over from a stream Cornerplay no longer watches
+        env = {"PYTHONPATH": pkg_root, "CORNERPLAY_LAN_CODE": p.get("code", ""),
+               "CORNERPLAY_LAN_LIMIT_FILE": str(self.LAN_LIMIT_FILE)}
         from ..stores.base import Command
         cmd = Command([*python_argv("cornerplay.lancopy"), "fetch", p["host"], str(p.get("port") or lancopy.PORT),
                        key, dest, *imp], env)
