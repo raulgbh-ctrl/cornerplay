@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.35.0 (2026-12-14)
+
 **New**
 - **HDR while playing reaches the game too** (Linux, Hyprland): besides turning the screen to HDR, a Windows game now runs on Wine's own Wayland driver with Proton's HDR switched on, so its HDR option works (under XWayland it never saw an HDR screen). Turn Wayland off in the game's Options to keep it on XWayland; games under gamescope keep gamescope's own HDR option.
 - **Cornerplay's options for Steam games** (Linux; a Steam game's Options > "Cornerplay's options in Steam"): Steam starts the game through Cornerplay, so its frame cap, MangoHud, FPS counter, GameMode, gamescope, fast cores, NTSYNC, Wayland, HDR, graphics card and sound output apply, and Cornerplay sees the session: performance recording, the performance coach, the after-session card and Do not disturb work for Steam games too. Cornerplay goes into the game's launch options in front of what you have there, and comes out again without touching the rest. If anything goes wrong on Cornerplay's side, the game still starts as Steam meant it to.
