@@ -5,6 +5,11 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Fixed**
+- The Windows installer for 0.35.1 did not build, so 0.35.1 was never published: everything below comes with this release.
+
+## 0.35.1 (2026-12-14)
+
 **Faster**
 - **Settings respond at once**: changing a setting used to re-run everything on screen that shows any setting (about 45 ms, a visible hitch on a fast screen); now only what shows that one setting updates.
 - **Smoother library refreshes**: each store reporting back costs about a third of what it did, and Cornerplay no longer runs a system tool five times per refresh to check Xbox's libraries.
