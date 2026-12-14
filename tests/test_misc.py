@@ -269,6 +269,35 @@ def test_stream_display_hyprland_fit_and_restore(tmp_path, monkeypatch):
     assert len(calls) == 1
 
 
+def test_stream_display_hdr_goes_srgb_and_back(tmp_path, monkeypatch):
+    """HDR with a boosted SDR saturation streams oversaturated: sRGB for the stream, HDR after."""
+    import json
+    from cornerplay import stream
+    mon = {"name": "DP-3", "width": 2560, "height": 1440, "refreshRate": 320.0, "x": 0, "y": 0, "scale": 1,
+           "focused": True, "disabled": False, "colorManagementPreset": "hdr", "currentFormat": "XRGB2101010",
+           "sdrSaturation": 1.5, "sdrBrightness": 1, "sdrMaxLuminance": 300, "sdrMinLuminance": 0,
+           "availableModes": ["2560x1440@320.00Hz", "1920x1080@120.00Hz"]}
+    calls = []
+
+    def run(argv, env=None, timeout=15):
+        calls.append(argv)
+        if argv[:2] == ["hyprctl", "monitors"]:
+            return json.dumps([mon])
+        return "ok"
+    monkeypatch.setattr(stream, "display_backend", lambda: "hyprland")
+    monkeypatch.setattr(stream, "_run", run)
+    assert stream.fit_display(2560, 1440, 120, state_dir=tmp_path) == ""   # size already right
+    assert any('cm = "srgb"' in c[-1] and "sdrsaturation = 1," in c[-1] for c in calls)
+    calls.clear()
+    assert stream.restore_display(state_dir=tmp_path)
+    back = calls[-1][-1]
+    assert 'cm = "hdr"' in back and "bitdepth = 10" in back and "sdrsaturation = 1.5" in back
+    mon["colorManagementPreset"] = "srgb"
+    calls.clear()
+    stream.fit_display(2560, 1440, 120, state_dir=tmp_path)
+    assert not any("cm =" in c[-1] for c in calls)                         # SDR screen: colour untouched
+
+
 def _hypr_display(monkeypatch, accepts):
     """A stand-in Hyprland: one 16:9 monitor; accepts(w, h) says whether a custom mode takes."""
     import json

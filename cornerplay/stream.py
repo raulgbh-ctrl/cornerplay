@@ -762,6 +762,36 @@ def _hypr_apply(name, w, h, hz, x, y, scale, env):
     _run(["hyprctl", "keyword", "monitor", f"{name},{mode},{x}x{y},{scale:g}"], env)
 
 
+def _hypr_color(mon: dict) -> dict:
+    """How a Hyprland screen's colour is set: preset, bit depth and the SDR-in-HDR tuning."""
+    out = {"cm": mon.get("colorManagementPreset") or "srgb",
+           "bitdepth": 10 if "2101010" in str(mon.get("currentFormat") or "") else 8}
+    names = {"sdrBrightness": "sdrbrightness", "sdrSaturation": "sdrsaturation",
+             "sdrMinLuminance": "sdr_min_luminance", "sdrMaxLuminance": "sdr_max_luminance"}
+    for src, dst in names.items():
+        v = mon.get(src)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[dst] = v
+    return out
+
+
+def _hypr_color_rule(name, color: dict, env) -> bool:
+    lua = "hl.monitor({ output = " + json.dumps(name) + ", " + ", ".join(
+        f"{k} = {json.dumps(v)}" for k, v in color.items()) + " })"
+    try:
+        out = _run(["hyprctl", "eval", lua], env)
+        return "error" not in out.lower() and "unknown" not in out.lower()
+    except RuntimeError:
+        return False
+
+
+def _hypr_stream_sdr(mon: dict, env) -> bool:
+    """A screen in HDR goes to plain sRGB for the stream (put back by restore_display)."""
+    if (mon.get("colorManagementPreset") or "srgb") in ("srgb", "auto", "default"):
+        return False
+    return _hypr_color_rule(mon["name"], {"cm": "srgb", "bitdepth": 8, "sdrsaturation": 1, "sdrbrightness": 1}, env)
+
+
 def _rates(fps: float) -> list:
     """Refresh rates to try for a mode of the stream's own size: its rate, then a safe 60."""
     return list(dict.fromkeys([round(float(fps or 60), 2), 60.0]))
@@ -785,6 +815,12 @@ def fit_display(width: int, height: int, fps: float, state_dir: Path = None, exa
         modes = _hypr_mode_list(mon)
         before = {"backend": backend, "output": mon["name"], "w": mon["width"], "h": mon["height"],
                   "hz": mon["refreshRate"], "x": mon["x"], "y": mon["y"], "scale": mon["scale"]}
+        if _hypr_stream_sdr(mon, env):
+            # HDR with the user's SDR boost (saturation, white level) is captured as it looks on
+            # this panel, so on an ordinary screen the stream comes out oversaturated
+            before["color"] = _hypr_color(mon)
+            if not state.exists():
+                state.write_text(json.dumps(before))
         listed = any((w, h) == (width, height) for w, h, _ in modes)
         tried = False
         if exact and not listed and width > 0 and height > 0:
@@ -871,8 +907,11 @@ def restore_display(state_dir: Path = None) -> bool:
         return False
     try:
         if before["backend"] == "hyprland":
+            env = _hypr_env()
             _hypr_apply(before["output"], before["w"], before["h"], before["hz"], before["x"], before["y"],
-                        before["scale"], _hypr_env())
+                        before["scale"], env)
+            if before.get("color"):
+                _hypr_color_rule(before["output"], before["color"], env)
         elif before["backend"] == "sway":
             _run(["swaymsg", "output", before["output"], "mode", f"{before['w']}x{before['h']}@{before['hz']:.3f}Hz"])
         elif before["backend"] == "kde":
