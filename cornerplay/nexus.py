@@ -73,7 +73,7 @@ def _has_lib(lib) -> bool:
     except OSError:
         stamp = None
     hit = _found.get(lib)
-    if stamp is None or not hit or hit[0] != stamp:
+    if not hit or hit[0] != stamp:  # no ld.so.cache (Windows, some systems): asked once
         hit = _found[lib] = (stamp, bool(ctypes.util.find_library(lib)))
     return hit[1]
 
