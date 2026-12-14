@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.35.2 (2026-12-14)
+
 **Fixed**
 - The Windows installer for 0.35.1 did not build, so 0.35.1 was never published: everything below comes with this release.
 
