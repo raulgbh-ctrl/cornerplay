@@ -5,6 +5,21 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Faster**
+- **Settings respond at once**: changing a setting used to re-run everything on screen that shows any setting (about 45 ms, a visible hitch on a fast screen); now only what shows that one setting updates.
+- **Smoother library refreshes**: each store reporting back costs about a third of what it did, and Cornerplay no longer runs a system tool five times per refresh to check Xbox's libraries.
+
+**Fixed**
+- **Streams from an HDR screen look right**: with HDR's SDR boost on, the stream came out oversaturated on the other screen. The screen goes to plain colours while streaming and back to HDR after.
+- TV mode's Library shows covers in their real shape; they were stretched, cutting the sides off the games' logos.
+- A downloading game's title no longer sits under its "Installing" strip.
+- TV mode's messages appear along the top instead of over the game in focus, and its menus no longer let the clock show through.
+- A game page's scrollbar sits at the window's edge instead of over the game's art.
+- The card you get by pointing at a cover no longer opens with an empty block where its art goes.
+- The in-game panel's outline runs all the way round.
+- "Closed right away" no longer says it twice, and an empty search no longer shows "0 games" too.
+- A view setting from an older version shows your covers instead of an empty library.
+
 ## 0.35.0 (2026-12-14)
 
 **New**
