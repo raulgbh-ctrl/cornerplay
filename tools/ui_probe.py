@@ -141,10 +141,14 @@ def step7():
     later(700, step8)
 
 
-def step8():
+def step8(tries=[0]):
     win = window()
     mods = win.property("modsPage")
     out["mods_open"] = bool(mods and mods.property("opened"))
+    if not out["mods_open"] and tries[0] < 12:  # built on first use: on a busy PC 700 ms was sometimes not enough
+        tries[0] += 1
+        later(200, step8)
+        return
     if mods:
         mods.close()
     out["prefs_before"] = win.property("prefs") is not None
