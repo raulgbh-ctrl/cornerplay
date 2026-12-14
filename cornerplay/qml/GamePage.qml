@@ -239,7 +239,7 @@ KDialog {
         clip: true
         contentHeight: detailPage.y + detailPage.implicitHeight + 40
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: KScrollBar { }
+        ScrollBar.vertical: KScrollBar { atEdge: true }
         function jumpTo(item) {
             if (!item || !item.visible) return
             const to = Math.max(0, Math.min(detailPage.y + item.y - 144, contentHeight - height))  // just under the slim bar

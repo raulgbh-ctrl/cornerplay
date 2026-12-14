@@ -174,10 +174,21 @@ def test_nexus_needs_x86_and_new_glibc(monkeypatch):
 
 
 def test_appimage_runs_without_fuse(monkeypatch):
+    monkeypatch.setattr(nexus, "_found", {})
     monkeypatch.setattr(nexus.ctypes.util, "find_library", lambda n: None)
     assert nexus.env() == {"APPIMAGE_EXTRACT_AND_RUN": "1"}
+    nexus._found.clear()  # remembered until ld.so.cache changes (a package installed)
     monkeypatch.setattr(nexus.ctypes.util, "find_library", lambda n: "libfuse.so.2")
     assert nexus.env() == {}
+
+
+def test_library_lookups_are_remembered(monkeypatch):
+    monkeypatch.setattr(nexus, "_found", {})
+    asked = []
+    monkeypatch.setattr(nexus.ctypes.util, "find_library", lambda n: asked.append(n) or "lib.so")
+    nexus.missing_libs()
+    nexus.missing_libs()
+    assert len(asked) == len(nexus.LIBS)  # ldconfig once per library, not on every storesChanged
     assert os.environ.get("APPIMAGE_EXTRACT_AND_RUN") is None
 
 

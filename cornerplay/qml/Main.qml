@@ -491,6 +491,7 @@ ApplicationWindow {
     // store or a list, the matching games show as covers, and the shelves come back after.
     readonly property string libView: {
         let v = app.settingsMap.view || "grid"
+        if (["grid", "list", "logos", "boxes", "shelves"].indexOf(v) === -1) v = "grid"  // an old or hand-edited value: covers, never a blank page
         // Home layout (Bento, Console, Magazine, Cover Flow): Home only, while nothing is searched,
         // filtered or picked; anything else shows the covers.
         if (app.settingsMap.home_layout && library.search === "" && !((library && library.tags) || []).length && library.storeFilter === ""
@@ -2088,7 +2089,9 @@ ApplicationWindow {
                 width: Math.min(win.width - 60, 540)
                 contentItem: ColumnLayout {
                     spacing: 12
-                    Text { Layout.fillWidth: true; text: problemBox.p.cause || ""; color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold; wrapMode: Text.WordWrap }
+                    // The cause, unless it only says again what the heading says ("It closed right away").
+                    Text { Layout.fillWidth: true; text: problemBox.p.cause || ""; color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold; wrapMode: Text.WordWrap
+                           visible: text !== "" && problemBox.heading.toLowerCase().indexOf(text.toLowerCase().replace(/^it /, "")) === -1 }
                     Text { Layout.fillWidth: true; text: problemBox.p.detail || ""; color: theme.onSurfaceVariant; font.pixelSize: 13; wrapMode: Text.WordWrap }
                     // What the log said, word for word (as Lutris shows it), to search for or to share.
                     Rectangle {
@@ -3600,8 +3603,11 @@ ApplicationWindow {
         visible: false
         z: 50
         width: 260
-        readonly property bool art: (g.heroes || []).length > 0
+        // Room for the wide art only once it has loaded: a link that fails (or is slow) left an
+        // empty block on top of the card. The card grows into it smoothly when it arrives.
+        readonly property bool art: (g.heroes || []).length > 0 && previewArt.status === Image.Ready
         height: pcol.implicitHeight + 26 + (art ? 78 : 0)
+        Behavior on height { enabled: !app.still && preview.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         opacity: visible ? 1 : 0
         scale: visible ? 1 : 0.96
         Behavior on opacity { NumberAnimation { duration: 140 } }
@@ -3619,7 +3625,6 @@ ApplicationWindow {
             // The game's wide art along the top, fading into the card.
             ArtImage {
                 id: previewArt
-                visible: preview.art
                 width: parent.width; height: 104
                 sources: preview.visible ? (preview.g.heroes || []) : []
                 sourceSize.width: 520
@@ -3642,6 +3647,7 @@ ApplicationWindow {
         Column {
             id: pcol
             x: 16; y: preview.art ? 90 : 14
+            Behavior on y { enabled: !app.still && preview.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             width: parent.width - 32
             spacing: 6
             Text { width: parent.width; text: preview.g.title || ""; color: theme.onSurface; font.pixelSize: 15; font.weight: Font.Bold; wrapMode: Text.WordWrap }
@@ -3856,7 +3862,10 @@ ApplicationWindow {
     Column {
         z: 1000
         parent: Overlay.overlay
-        anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 24 }
+        // TV mode: along the top, in the empty band between the menu and the clock. At the bottom
+        // a message sat on the focused cover's frame and the button hints.
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: win.tv ? Math.round(parent.height * 0.05) : parent.height - height - 24
         spacing: 8
         Repeater {
             model: toasts
@@ -3889,7 +3898,7 @@ ApplicationWindow {
                 NumberAnimation on life { from: 1; to: 0; duration: 5000; running: !app.still }
                 // Slide up and fade in.
                 opacity: 0
-                transform: Translate { id: toastShift; y: 14 }
+                transform: Translate { id: toastShift; y: win.tv ? -14 : 14 }  // in from the edge it sits at
                 Component.onCompleted: toastIn.start()
                 ParallelAnimation {
                     id: toastIn

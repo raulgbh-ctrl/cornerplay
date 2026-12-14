@@ -82,6 +82,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         _DEMO["on"] = bool(demo)
         statsdata.LANG = ui_language()  # month names in the interface language
         self.stores = {s.id: s for s in all_stores()}
+        self._tiles = {s.id: getattr(s, "tile", s.color) for s in self.stores.values()}
         self.model = LibraryModel(self.stores)
         self.proxy = LibraryProxy(self.model)
         self.tvProxy = LibraryProxy(self.model)  # TV mode's own list: its shelves leave the main view alone
@@ -112,6 +113,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         self._per_settings = {}  # settingsMap and light: hundreds of reads at start-up, one value per change
         self.settingsChanged.connect(self._per_settings.clear)
         settings.listeners.append(self._per_settings.clear)  # also changes made without the signal
+        self._make_settings_map()
         self._updates_seen = set()
         self._colour_pending = set()
         self._details_pending = set()
@@ -249,6 +251,9 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         return out
 
     storesInfo = Property("QVariantList", _stores_info, notify=SharedSignals.storesChanged)
+    # Each store's tile colour, fixed: every game card and store tile reads one, and asking
+    # storesInfo for it rebuilt that whole list (and re-ran every card) on each storesChanged.
+    storeTiles = Property("QVariantMap", lambda s: s._tiles, constant=True)
 
     # Store logos as SVG text (white); QML recolours them (see qml/StoreIcon.qml).
     _icons = {p.stem: p.read_text() for p in (Path(__file__).parent / "icons").glob("*.svg")}
@@ -1166,8 +1171,38 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
                 and c.id != "battlenet-app" and covers.norm(c.title) == n]
 
     # --- settings and helpers --------------------------------------------
-    settingsMap = Property("QVariantMap", lambda s: s._per_settings.setdefault("map", {k: settings.get(k) for k in DEFAULTS})
-                           if "map" not in s._per_settings else s._per_settings["map"], notify=SharedSignals.settingsChanged)
+    # Every setting, by key, for QML (app.settingsMap.<key>). A property map: a binding on one key
+    # runs again only when that key changes. As one QVariantMap it was rebuilt into a new JS
+    # object on each of its ~850 reads, and every binding on any setting ran on each change
+    # (~45 ms, frames dropped, at every toggle).
+    settingsMap = Property(QObject, lambda s: s._settings_map, constant=True)
+
+    def _make_settings_map(self):
+        import copy
+        import warnings
+        from PySide6.QtQml import QQmlPropertyMap
+        with warnings.catch_warnings():  # PySide marks its plain constructor deprecated; it is fine
+            warnings.simplefilter("ignore", DeprecationWarning)
+            self._settings_map = QQmlPropertyMap(self)
+        self._settings_seen = {}
+
+        def sync():
+            for k in DEFAULTS:  # every key there from the start: a binding never meets a missing one
+                v = settings.get(k)
+                if k not in self._settings_seen or self._settings_seen[k] != v:
+                    self._settings_seen[k] = copy.deepcopy(v)  # a list changed in place still counts
+                    self._settings_map.insert(k, v)
+        sync()
+        self._sync_settings_map = sync
+        import threading
+
+        def changed():  # settings.set from a worker thread: the map is the interface's, update it there
+            if threading.current_thread() is threading.main_thread():
+                sync()
+            else:
+                self._after.emit(sync)
+        settings.listeners.append(changed)
+        self.settingsChanged.connect(sync)
 
     @Slot(str, "QVariant")
     def setSetting(self, key, value):

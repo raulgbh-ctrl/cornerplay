@@ -2178,7 +2178,7 @@ FocusScope {
             height: parent.height
             x: sheet.side === "left" ? (sheet.open ? 0 : -width) : (sheet.open ? parent.width - width : parent.width)
             Behavior on x { enabled: !app.still; NumberAnimation { id: slide; duration: 220; easing.type: Easing.OutCubic } }
-            color: Qt.alpha(theme.surfaceContainerLow, 0.9)
+            color: Qt.alpha(theme.surfaceContainerLow, 0.97)  // at 0.9 the clock and the button hints behind showed through
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: w => w.accepted = true }
             RectangularShadow {
                 z: -1

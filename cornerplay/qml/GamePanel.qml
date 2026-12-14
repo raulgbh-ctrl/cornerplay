@@ -68,10 +68,14 @@ Window {
         implicitHeight: col.implicitHeight + 36
         radius: 22
         color: ov.theme.surfaceContainer
-        border.width: 1
-        border.color: Qt.alpha(ov.theme.outline, 0.35)
         clip: true
         focus: true
+        // The outline above everything inside: drawn by the panel itself, the art along the top
+        // covered it there, and it came back below the art as a step on both sides.
+        Rectangle {
+            anchors.fill: parent; z: 100; radius: panel.radius; color: "transparent"
+            border.width: 1; border.color: Qt.alpha(ov.theme.outline, 0.35)
+        }
         Keys.onPressed: (event) => {
             if (noteField.activeFocus && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Down) return
             if (event.key === Qt.Key_Down) { noteField.focus = false; panel.forceActiveFocus(); ov.choice = Math.min(ov.actions.length - 1, ov.choice + 1) }
@@ -83,21 +87,25 @@ Window {
         }
         onActiveFocusChanged: if (!activeFocus && !noteField.activeFocus) ov.confirmQuit = false
 
-        // the game's wide art, faded, behind the heading
-        ArtImage {
+        // the game's wide art, faded, behind the heading (cut to the panel's round corners:
+        // clip alone is square, and the art's corners showed past them)
+        RoundedArt {
             width: parent.width; height: 150
-            clip: true
-            sources: ov.info.heroes && ov.info.heroes.length ? ov.info.heroes : (ov.info.covers || [])
-            sourceSize.width: 960  // a 150 px band at 0.35 opacity: not the 4K original
-            fillMode: Image.PreserveAspectCrop
-            opacity: 0.35
-            visible: !!ov.info.key
-        }
-        Rectangle {
-            width: parent.width; height: 150
-            gradient: Gradient {
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 0.8; color: ov.theme.surfaceContainer }
+            radius: panel.radius
+            ArtImage {
+                anchors.fill: parent
+                sources: ov.info.heroes && ov.info.heroes.length ? ov.info.heroes : (ov.info.covers || [])
+                sourceSize.width: 960  // a 150 px band at 0.35 opacity: not the 4K original
+                fillMode: Image.PreserveAspectCrop
+                opacity: 0.35
+                visible: !!ov.info.key
+            }
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "transparent" }
+                    GradientStop { position: 0.8; color: ov.theme.surfaceContainer }
+                }
             }
         }
 

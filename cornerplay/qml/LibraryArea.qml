@@ -87,9 +87,9 @@ ColumnLayout {
         }
         // How many games, when it tells you something (a search, a filter, a store or a list).
         Text {
-            // (Not "0 games" on the Humble page, where the shop window is what there is to see.)
+            // Never "0 games": the empty page below says what happened and how to get back.
             visible: (!!library.search || ((library && library.tags) || []).length > 0 || library.installedOnly || !!library.storeFilter || !!library.shelf)
-                     && !(grid.count === 0 && library.storeFilter === "humble" && !library.search)
+                     && grid.count > 0
             text: grid.count + (grid.count === 1 ? qsTr(" game") : qsTr(" games"))
             color: theme.onSurfaceVariant
             font.pixelSize: 13

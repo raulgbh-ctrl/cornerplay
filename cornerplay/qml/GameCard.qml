@@ -55,7 +55,7 @@ Item {
     readonly property bool lit: hover.hovered || current
     // The Slate skin (Settings > Appearance): an accent outline instead of the glow, and store tiles.
     readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate"
-    readonly property color storeTile: (app.storesInfo.find(s => s.id === card.store) || {}).tile || "#5f646b"
+    readonly property color storeTile: app.storeTiles[card.store] || "#5f646b"
     property real focusScale: 1.03
     readonly property real frameScale: frame.scale  // the cover's own size step, for things laid over it (TV mode)
     // One colour per status, the same everywhere a card shows: NEW the theme's own, an update
@@ -388,7 +388,8 @@ Item {
             Rectangle {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: Math.min(110, parent.height * 0.45)
-                opacity: (card.lit || card.showTitle) && img.status === Image.Ready ? 1 : 0
+                // Not under the install / update strip: the two texts were drawn over each other.
+                opacity: (card.lit || card.showTitle) && img.status === Image.Ready && card.job === "" ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
                 gradient: Gradient {
                     GradientStop { position: 0; color: "transparent" }

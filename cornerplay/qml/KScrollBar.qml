@@ -20,6 +20,9 @@ ScrollBar {
     // content instead of over it (Qt's documented "scroll bar outside the Flickable" pattern).
     // A view sized some other way (a dialog's content) keeps the bar at its edge.
     property bool ownLane: true
+    // A page with art behind its centred column (a game's page): the bar at the page's right edge,
+    // not floating over the art beside the column.
+    property bool atEdge: false
     readonly property int laneWidth: 14
     Component.onCompleted: Qt.callLater(takeLane)
     function takeLane() {
@@ -30,6 +33,13 @@ ScrollBar {
         if (/^QQuick(Column|Row|Grid|Stack)Layout|^QQuick(Column|Row|Grid|Flow)(_QML|\(|$)/.test(String(f.parent)))
             return
         const bar = sb
+        if (atEdge) {  // at the right edge of what holds the view, over the page's own margin
+            parent = f.parent
+            y = Qt.binding(() => f.y)
+            height = Qt.binding(() => f.height)
+            x = Qt.binding(() => bar.parent.width - bar.width - 2)
+            return
+        }
         if (f.anchors.fill || f.anchors.right) {  // anchored: the view gives up a strip for the bar
             f.anchors.rightMargin = Math.max(f.anchors.rightMargin, laneWidth + 2)
             parent = f.parent

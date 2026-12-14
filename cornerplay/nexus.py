@@ -62,14 +62,30 @@ def unsupported() -> str:
     return ""
 
 
+_found = {}  # library -> (ld.so.cache's mtime, found)
+
+
+def _has_lib(lib) -> bool:
+    """ctypes.util.find_library, remembered until the system's library list changes: each call
+    runs ldconfig (a process, a few ms), and the Xbox store's problem() asked on every storesChanged."""
+    try:
+        stamp = os.stat("/etc/ld.so.cache").st_mtime_ns
+    except OSError:
+        stamp = None
+    hit = _found.get(lib)
+    if stamp is None or not hit or hit[0] != stamp:
+        hit = _found[lib] = (stamp, bool(ctypes.util.find_library(lib)))
+    return hit[1]
+
+
 def missing_libs() -> list:
     """The pkgs.NAMES keys of the system libraries Nexus needs and this PC lacks."""
-    return [key for lib, key in LIBS.items() if not ctypes.util.find_library(lib)]
+    return [key for lib, key in LIBS.items() if not _has_lib(lib)]
 
 
 def env() -> dict:
     """Extra environment for starting the AppImage: without FUSE 2 it unpacks itself and runs."""
-    return {} if ctypes.util.find_library("fuse") else {"APPIMAGE_EXTRACT_AND_RUN": "1"}
+    return {} if _has_lib("fuse") else {"APPIMAGE_EXTRACT_AND_RUN": "1"}
 
 
 # --- what Nexus has installed -------------------------------------------------------------------

@@ -12,7 +12,7 @@ Rectangle {
     property color ink: "white"
     width: size; height: size
     radius: Math.round(size * 0.28)
-    color: st.plain ? "transparent" : st.tint.a > 0 ? st.tint : (app.storesInfo.find(s => s.id === st.store) || {}).tile || "#5f646b"
+    color: st.plain ? "transparent" : st.tint.a > 0 ? st.tint : app.storeTiles[st.store] || "#5f646b"
     StoreIcon { visible: st.glyph === ""; anchors.centerIn: parent; size: Math.round(st.size * (st.plain ? 0.78 : 0.62)); store: st.store; color: st.plain ? st.ink : "white" }
     Icon { visible: st.glyph !== ""; anchors.centerIn: parent; name: st.glyph; size: Math.round(st.size * (st.plain ? 0.78 : 0.64)); color: st.plain ? st.ink : "white" }
 }

@@ -36,8 +36,8 @@ class Xbox(Store):
         why = nexus.unsupported()
         if why:
             return why
-        missing = nexus.missing_libs()
-        if missing and nexus.appimage():
+        missing = nexus.appimage() and nexus.missing_libs()
+        if missing:
             from .. import pkgs
             return "Nexus Launcher needs a few system libraries: " + "; ".join(pkgs.hint(m) for m in missing)
         return ""

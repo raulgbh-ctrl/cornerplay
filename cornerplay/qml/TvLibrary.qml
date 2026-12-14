@@ -342,7 +342,9 @@ FocusScope {
                 // Covers about a sixth of the screen tall; as many across as fit.
                 readonly property int across: Math.max(3, Math.floor(width / Math.max(150, lib.height * 0.155)))
                 cellWidth: Math.floor(width / across)
-                cellHeight: Math.round(cellWidth * 1.46) + 44
+                // A cover's own shape (2:3), as on the desktop: 44 px more (for a caption these cards do
+                // not have) stretched every cover and cut the sides off its logo.
+                cellHeight: Math.round(cellWidth * 1.46)
                 keyNavigationEnabled: true
                 keyNavigationWraps: false
                 boundsBehavior: Flickable.StopAtBounds
