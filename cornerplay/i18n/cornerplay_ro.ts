@@ -12223,8 +12223,13 @@
     </message>
     <message>
         <location filename="../appcore.py" line="142"/>
-        <source>The Cornerplay folder has changes of its own: update it with git yourself</source>
-        <translation>Folderul Cornerplay are modificări proprii: actualizează-l tu cu git</translation>
+        <source>The update did not install: %1</source>
+        <translation>Actualizarea nu s-a instalat: %1</translation>
+    </message>
+    <message>
+        <location filename="../appcore.py" line="143"/>
+        <source>your own edits to %1 are in the way</source>
+        <translation>modificările tale din %1 stau în cale</translation>
     </message>
     <message>
         <location filename="../appcore.py" line="143"/>

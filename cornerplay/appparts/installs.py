@@ -230,7 +230,7 @@ class InstallsMixin:
         if self._demo_refuses():
             return
         info = self._update
-        if not info.get("asset") or self._updating:
+        if not (info.get("asset") or info.get("kind") == "git") or self._updating:  # a git copy has no download
             return
         self._updating = True
         self.updateChanged.emit()
@@ -240,13 +240,22 @@ class InstallsMixin:
             self.toast.emit(_t("Settings were not backed up before the update: %1").replace("%1", str(e)))
 
         if info.get("kind") == "git":
-            if info.get("dirty"):
-                self._updating = False
-                self.updateChanged.emit()
-                self.toast.emit(_t("The Cornerplay folder has changes of its own: update it with git yourself"))
-                return
+            # Edits of your own in the folder are fine: git pulls around them and refuses only
+            # when the new commits touch the same files (then its own words say which).
             p = QProcess(self)
-            p.finished.connect(lambda code, _s: self._update_done(code, info["version"]))
+
+            def pulled(code, _s):
+                err = bytes(p.readAllStandardError()).decode(errors="replace").strip()
+                if code and err:
+                    self._updating = False
+                    self.updateChanged.emit()
+                    clash = [ln.strip() for ln in err.splitlines() if ln.startswith("\t")]  # git lists the files tab-indented
+                    why = (_t("your own edits to %1 are in the way").replace("%1", ", ".join(clash[:3])) if clash
+                           else err.splitlines()[0].removeprefix("error: ").removeprefix("fatal: "))
+                    self.toast.emit(_t("The update did not install: %1").replace("%1", why[:200]))
+                    return
+                self._update_done(code, info["version"])
+            p.finished.connect(pulled)
             argv = updates.git_pull_argv()
             p.start(argv[0], argv[1:])
             self._update_proc = p
