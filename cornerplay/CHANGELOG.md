@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.35.4 (2026-12-15)
+
 **Fixed**
 - **Steam is never closed under a running game**: changing Steam HDR, "Cornerplay's options in Steam", a game's Proton or Steam Input, or syncing your games into Steam closes Steam for a moment. With a Steam game running it now says so and waits for you, instead of closing the game with it.
 - **DLC you own show as owned on Epic**: the store and your library name some DLC differently ("AWE: Expansion 2" and "Control Expansion 2 AWE"); they are now matched. A season pass shows as owned when you own everything in it.
