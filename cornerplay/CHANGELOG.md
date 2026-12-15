@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.35.3 (2026-12-15)
+
 **Fixed**
 - **Update works for a copy run from git**: the banner's Update button did nothing there. It now pulls the new version, even with edits of your own in the folder; only when the new version changes the same files does it stop, and it says which files.
 
