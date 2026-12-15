@@ -82,6 +82,14 @@ def find(store, title, finder):
 
 
 # --- Steam -------------------------------------------------------------------
+def forget_owned():
+    """Ask the stores again which DLC you own (the Refresh button: something was just bought)."""
+    global _gog_owned
+    _gog_owned = (0.0, set())
+    from . import steamweb
+    steamweb.forget_owned()
+
+
 def steam_owned():
     """Your Steam app ids (games and DLC) when signed in to Steam in Cornerplay, else None."""
     from . import steamweb

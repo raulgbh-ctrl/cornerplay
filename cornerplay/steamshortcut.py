@@ -320,10 +320,22 @@ def add(theme: dict, launch_options="--tv"):
     return len(accts)
 
 
+GAME_RUNNING = "A Steam game is running: quit it first, then try again (closing Steam would close the game)"
+
+
+def game_running():
+    """A game started through Steam runs now (closing Steam would take it down)."""
+    from . import steamrun
+    return bool(steamrun.running())
+
+
 def close_steam(timeout=40):
-    """Ask Steam to quit and wait for it. Returns True when it is closed."""
+    """Ask Steam to quit and wait for it. Returns True when it is closed. Never closes Steam under
+    a running game: raises RuntimeError(GAME_RUNNING) instead."""
     if not steam_running():
         return True
+    if game_running():
+        raise RuntimeError(GAME_RUNNING)
     from .stores.steam import Steam
     client = Steam().client()
     if client:

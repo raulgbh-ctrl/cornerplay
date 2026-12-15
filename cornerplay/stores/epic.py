@@ -1,5 +1,6 @@
 """Epic Games Store through the legendary CLI."""
 import json
+import re
 import os
 
 import time
@@ -10,6 +11,22 @@ from ..runner import StoreError, wine_env, wrapper_flags
 from .base import Command, Game, PartialResult, Store, run
 
 LOGIN_URL = "https://legendary.gl/epiclogin"
+
+
+PASS = re.compile(r"\b(season|expansion|dlc)\s+pass\b", re.I)
+
+
+def covered_passes(rows):
+    """A season pass is no download of its own: legendary lists what it unlocks (Control's two
+    expansions), never the pass. When you own every other add-on, the pass is shown as owned
+    rather than as one more thing to buy."""
+    passes = [r for r in rows if PASS.search(r.get("title") or "")]
+    rest = [r for r in rows if r not in passes]
+    if passes and rest and all(r["status"] in ("owned", "installed") for r in rest):
+        for r in passes:
+            if r["status"] == "available":
+                r.update(status="owned", price="", canInstall=False, covered=True)
+    return rows
 
 
 class Epic(Store):
@@ -152,10 +169,13 @@ class Epic(Store):
         # The store's catalog and legendary do not always share an id for the same DLC (Borderlands
         # 2's Commander Lilith): what the ids missed is matched by name, so it is one owned row,
         # not an owned one and a "not owned" one.
-        from ..dlcfinder import norm
-        have = {norm(d["title"]): d for d in mine if d.get("cid") not in seen and d["id"] not in seen}
+        # Words in another order count too: the store's "AWE: Expansion 2" is your library's
+        # "Control Expansion 2 AWE" (the game's name in front is dropped first).
+        from ..dlcfinder import norm, dlc_key
+        same = lambda t: " ".join(sorted(dlc_key(t, game.title).split())) or norm(t)  # noqa: E731
+        have = {same(d["title"]): d for d in mine if d.get("cid") not in seen and d["id"] not in seen}
         for r in rows:
-            d = have.get(norm(r["title"])) if r["status"] == "available" else None
+            d = have.get(same(r["title"])) if r["status"] == "available" else None
             if d:
                 r.update(id=d["id"], price="", status="installed" if d["id"] in installed else "owned",
                          canInstall=d["id"] not in installed and game.installed)
@@ -167,7 +187,7 @@ class Epic(Store):
             rows.append({"id": d["id"], "title": d["title"] or d["id"], "status": status,
                          "image": d.get("image", ""), "price": "", "url": "",
                          "canInstall": status == "owned" and game.installed})
-        return rows
+        return covered_passes(rows)
 
     def changed(self):
         self._inst_cache = (0.0, {})

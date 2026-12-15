@@ -297,7 +297,12 @@ def run_helper(log=print, wait_back=25, close=None, start=None, running=None):
     running = running or steamshortcut.steam_running
     games = candidates_from_cache()
     time.sleep(1.5)  # let Cornerplay finish what it was doing
-    if not close(timeout=60):
+    try:
+        closed = close(timeout=60)
+    except RuntimeError as e:  # a Steam game runs: never closed under it
+        log(f"{e}; nothing changed")
+        return 1
+    if not closed:
         log("Steam did not close; nothing changed")
         return 1
     try:

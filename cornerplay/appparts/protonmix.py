@@ -278,6 +278,9 @@ class ProtonMixin:
         if steamshortcut.in_game_mode():
             self.toast.emit("Switch to Desktop Mode to change Steam's library")
             return
+        if steamshortcut.steam_running() and steamshortcut.game_running():
+            self.toast.emit(steamshortcut.GAME_RUNNING)
+            return
         self._set_shortcut(busy=True, progress="")
         self.toast.emit(("Closing Steam… " if steamshortcut.steam_running() else "") + start_msg)
 

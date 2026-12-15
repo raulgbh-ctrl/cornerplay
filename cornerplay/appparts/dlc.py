@@ -223,6 +223,20 @@ class DlcMixin:
         return job == "dlc" or bool(self._dlc_pending.get(key)) or any(
             q[0].key == key and q[1] == "dlc" for q in self._queue)
 
+    def _dlcs_owned_changed(self, keys):
+        """A store's library now lists other DLC for these copies (bought, or refunded): every
+        DLC list that shows one of them is looked up again, an open DLC window at once."""
+        if not keys:
+            return
+        for k, (_t, rows) in list(self._dlc_cache.items()):
+            if k in keys or any(r.get("gameKey") in keys for r in rows):
+                self._dlc_cache.pop(k, None)
+                self.dlcsStale.emit(k)
+        for k in keys:
+            g = self.model.find(k)
+            if g and g.store in self.stores:
+                self.stores[g.store].changed()
+
     def _forget_dlcs(self, key):
         """Drop every DLC list that shows this copy (its own, and other copies' windows)."""
         for k, (_t, rows) in list(self._dlc_cache.items()):

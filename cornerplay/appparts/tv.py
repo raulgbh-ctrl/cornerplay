@@ -38,6 +38,14 @@ class TvMixin:
     _sunshine = {}
 
     @Slot()
+    def tvKeepFullscreen(self):
+        """TV mode's window lost full screen without Qt hearing of it (Hyprland, after a game's
+        window opened over it): ask Hyprland to put it back. Off the UI thread."""
+        from .. import hypr
+        if hypr.running():
+            self.pool.submit(lambda: hypr.fullscreen_pid(os.getpid()))
+
+    @Slot()
     def refreshSunshine(self):
         """This PC hosts: is Sunshine installed and running, can Cornerplay sign in to it, which
         devices are paired; and this PC plays: is Moonlight there."""

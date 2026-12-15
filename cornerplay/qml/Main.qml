@@ -86,6 +86,19 @@ ApplicationWindow {
         screenBeforeTv = null
     }
     Component.onCompleted: if (tv) placeForTv()   // started straight in TV mode (--tv)
+    // TV mode stays full screen. A game's window opening on the same workspace takes full screen
+    // from it (Hyprland's misc:on_focus_under_fullscreen, other compositors alike), and nothing
+    // asked for it back: after the game, TV mode was a small window. Asked again once no game
+    // is running (never during one: that would take full screen from the game), and whenever
+    // the window is used again.
+    function keepFullscreen() {
+        if (!tv || !tvPlaced || hiddenAtStart || !win.visible || (app.nowPlaying || []).length > 0) return
+        if (win.visibility !== Window.FullScreen) win.showFullScreen()
+        else app.tvKeepFullscreen()  // Qt thinks it still is: ask the compositor (Hyprland)
+    }
+    Timer { id: refull; interval: 600; onTriggered: win.keepFullscreen() }
+    onVisibilityChanged: if (tv && tvPlaced && visibility === Window.Windowed) refull.restart()
+    Connections { target: app; function onNowPlayingChanged() { if (win.tv && (app.nowPlaying || []).length === 0) refull.restart() } }
     property string selectedKey: ""
     // Dialogs built on first use (see their Loaders): null until then. win.need(loader) builds
     // one (synchronously) and returns it; reads elsewhere check for null first.
@@ -263,7 +276,7 @@ ApplicationWindow {
         return {}
     }
 
-    onActiveChanged: if (active) app.windowActivated()
+    onActiveChanged: if (active) { app.windowActivated(); if (tv) refull.restart() }  // refull: TV mode back to full screen
 
     Connections {
         target: app

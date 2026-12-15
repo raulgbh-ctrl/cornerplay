@@ -142,6 +142,20 @@ def focus_window(address: str) -> bool:
     return ctl("dispatch", "focuswindow", f"address:{address}") is not None
 
 
+def fullscreen_pid(pid: int) -> bool:
+    """Put this process's window back in full screen if Hyprland took it away (it un-fullscreens
+    a window when another one opens over it: misc:on_focus_under_fullscreen). The dispatcher
+    toggles, so it is only sent when the window is known to be out of full screen."""
+    win = next((c for c in clients() if c.get("pid") == pid and c.get("mapped", True)
+                and not str((c.get("workspace") or {}).get("name", "")).startswith("special")), None)
+    if not win or win.get("fullscreen"):
+        return False
+    address = win.get("address", "")
+    if lua():
+        return ctl("dispatch", f"hl.dsp.window.fullscreen({{ window = {json.dumps('address:' + address)} }})") is not None
+    return focus_window(address) and ctl("dispatch", "fullscreen", "0") is not None
+
+
 def close_window(address: str) -> bool:
     """Close one window as its close button would (Steam's then goes to the tray)."""
     if lua():

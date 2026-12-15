@@ -151,3 +151,42 @@ def test_a_short_and_a_long_name_of_one_dlc_are_one_row():
     assert next(r for r in lilith if r["store"] == "steam")["ownedOn"] == ["Epic Games"]  # don't buy it twice
     passes = [r for r in rows if "Season" in r["title"]]
     assert passes[0]["group"] != passes[1]["group"]  # a numbered sequel is another DLC
+
+
+def _epic_control(monkeypatch, catalog_titles, mine):
+    """Control on Epic: the store's add-ons by title (no ids shared with your library)."""
+    from cornerplay.stores import epic as E
+    rows = [{"id": f"offer{i}", "title": t, "status": "available", "image": "", "price": "A$10",
+             "url": "", "canInstall": False} for i, t in enumerate(catalog_titles)]
+    monkeypatch.setattr(dlcfinder, "epic_rows", lambda *a, **k: ([dict(r) for r in rows], set()))
+    s = E.Epic.__new__(E.Epic)
+    s._installed_recent = lambda: {}
+    g = NS(title="Control", installed=False, extra={"dlcs": mine, "epic_ns": "calluna"})
+    return {r["title"]: r for r in s.dlcs(g)}
+
+
+CONTROL_MINE = [{"id": "awe", "cid": "x1", "title": "Control Expansion 2 AWE", "image": ""},
+                {"id": "fnd", "cid": "x2", "title": "The Foundation DLC", "image": ""}]
+
+
+def test_epic_dlc_names_match_in_any_word_order_and_a_covered_pass_is_owned(monkeypatch):
+    got = _epic_control(monkeypatch, ["AWE: Expansion 2", "Control Season Pass", "The Foundation DLC"], CONTROL_MINE)
+    assert got["AWE: Expansion 2"]["status"] == "owned" and got["AWE: Expansion 2"]["id"] == "awe"
+    assert got["The Foundation DLC"]["status"] == "owned"
+    assert got["Control Season Pass"]["status"] == "owned" and got["Control Season Pass"]["price"] == ""
+    assert len(got) == 3  # no extra "owned" rows for the library's own names
+
+
+def test_a_season_pass_is_still_to_buy_while_part_of_it_is_not_owned(monkeypatch):
+    got = _epic_control(monkeypatch, ["AWE: Expansion 2", "Control Season Pass", "The Foundation DLC"],
+                        CONTROL_MINE[:1])
+    assert got["The Foundation DLC"]["status"] == "available"
+    assert got["Control Season Pass"]["status"] == "available"
+
+
+def test_forget_owned_asks_gog_and_steam_again(monkeypatch):
+    from cornerplay import steamweb
+    monkeypatch.setattr(dlcfinder, "_gog_owned", (9e18, {"1"}))
+    monkeypatch.setattr(steamweb, "_owned_apps", (9e18, {"2"}))
+    dlcfinder.forget_owned()
+    assert dlcfinder._gog_owned[0] == 0 and steamweb._owned_apps == (0.0, None)

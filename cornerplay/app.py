@@ -66,6 +66,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
     loginDone = Signal(str, bool, str)   # store, ok, message
     dlcsReady = Signal(str, "QVariantList", str)  # key, rows, note
     dlcsSearching = Signal(str, bool)  # key, still looking on the other stores
+    dlcsStale = Signal(str)  # key: a library refresh changed which DLC you own; an open DLC window looks again
     saveConflict = Signal(str, str, str)          # key, local date, cloud date
     storageReady = Signal("QVariantMap")
     achievementsReady = Signal(str, "QVariantMap")  # key, {"done", "total"}
@@ -120,6 +121,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         self._sounds = None  # TV-mode sound effects, created on first use
         self._dlc_cache = {}  # key -> (time, rows)
         self._last_local = 0.0
+        self._last_owned = time.time()  # the start-up refresh just asked every store
         self._fetched.connect(self._on_fetched)
         personal.on_change(self._personal_changed)
         game_options.listeners.append(self._personal_changed)  # a game's settings travel too (gamesync.py)
@@ -550,6 +552,9 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
             self.syncPersonal()
         if self.demo:
             return
+        if force:
+            from . import dlcfinder
+            dlcfinder.forget_owned()  # a purchase made a moment ago shows in the DLC lists too
         for s in ([self.stores[store_id]] if store_id else self.stores.values()):
             if s.id in self._pending:
                 continue
@@ -636,6 +641,13 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
             self._last_local = time.time()
             self.refresh("steam")
             self.refresh("battlenet")
+            # Back from a store's web page: what you just bought there (a game, a DLC) shows
+            # without a restart. Epic and GOG ask their servers, so at most every 10 minutes.
+            if time.time() - self._last_owned > 600:
+                self._last_owned = time.time()
+                for sid in ("epic", "gog"):
+                    if sid in self.stores:
+                        self.refresh(sid)
 
     def _fetch(self, store, force=False):
         games, error = None, ""
@@ -703,8 +715,10 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, ShopMixin, M
         if store_id == "steam":
             self._load_couch()
             self._steam_progress()
+        before = {g.key: g.extra.get("dlcs") for g in self.model.games if g.store == store_id}
         if games is not None and self.model.replace_store(store_id, games):
             write_json(LIBRARY_CACHE, [g.to_dict() for g in self.model.games])
+            self._dlcs_owned_changed({g.key for g in games if g.extra.get("dlcs") != before.get(g.key)})
         if store_id == "battlenet" and games is not None:
             self._bnet_progress(games)
             self._battlenet_warm()

@@ -66,6 +66,8 @@ KDialog {
             if (dlc.storeFilter && !rows.some(r => r.store === dlc.storeFilter)) dlc.storeFilter = ""
         }
         function onDlcsSearching(key, on) { if (key === dlc.key) dlc.searching = on }
+        // the library refresh found DLC you just bought (or refunded): look again, keeping the list shown meanwhile
+        function onDlcsStale(key) { if (key === dlc.key && dlc.opened) app.loadDlcs(dlc.key, true) }
         function onGameChanged(key) {
             // the DLC install finished: show the new state
             if (dlc.copyKeys.indexOf(key) === -1) return

@@ -809,3 +809,23 @@ def test_couch_data_only_refilters_the_lists_that_use_it():
     p.shelf = ""
     p.tags = ["couch"]
     assert p.uses_couch()
+
+
+def test_steam_is_never_closed_under_a_running_game(monkeypatch):
+    import time as _time
+    import pytest
+    from cornerplay import steamrun, steamshortcut, steamgames
+    monkeypatch.setattr(steamshortcut, "steam_running", lambda: True)
+    monkeypatch.setattr(steamrun, "running", lambda: {"1145360"})
+    asked = []
+    monkeypatch.setattr(steamshortcut.subprocess, "run", lambda *a, **k: asked.append(a))
+    with pytest.raises(RuntimeError, match="game is running"):
+        steamshortcut.close_steam()
+    assert not asked  # Steam was never told to shut down
+    logs = []
+    monkeypatch.setattr(steamgames, "candidates_from_cache", lambda: [])
+    monkeypatch.setattr(_time, "sleep", lambda s: None)
+    synced = []
+    monkeypatch.setattr(steamgames, "sync_games", lambda g: synced.append(g) or (0, 0))
+    assert steamgames.run_helper(log=logs.append) == 1
+    assert not synced and "nothing changed" in logs[-1]

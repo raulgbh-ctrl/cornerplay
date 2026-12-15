@@ -5,6 +5,12 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Fixed**
+- **Steam is never closed under a running game**: changing Steam HDR, "Cornerplay's options in Steam", a game's Proton or Steam Input, or syncing your games into Steam closes Steam for a moment. With a Steam game running it now says so and waits for you, instead of closing the game with it.
+- **DLC you own show as owned on Epic**: the store and your library name some DLC differently ("AWE: Expansion 2" and "Control Expansion 2 AWE"); they are now matched. A season pass shows as owned when you own everything in it.
+- **DLC you just bought show without a restart**: coming back to Cornerplay looks at Epic and GOG again (at most every 10 minutes), and an open DLC window updates by itself. Refresh asks GOG and Steam again which DLC you own.
+- **TV mode goes back to full screen after a game**: on Hyprland a game's window took full screen from TV mode, which then stayed a small window.
+
 ## 0.35.3 (2026-12-15)
 
 **Fixed**

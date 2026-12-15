@@ -180,6 +180,12 @@ def person(sid: str) -> str:
     return name
 
 
+def forget_owned():
+    """The next owned_apps() asks Steam again (kept for an hour otherwise)."""
+    global _owned_apps
+    _owned_apps = (0.0, None)
+
+
 def owned_apps() -> set:
     """Every app id the account owns, DLC included, from the store's own userdata (the list the
     store uses to show "In library"); asked for at most once an hour. Raises NotSignedIn."""

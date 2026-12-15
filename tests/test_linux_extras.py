@@ -249,3 +249,18 @@ def test_system_changes_since_a_game_last_worked(tmp_path, monkeypatch):
     snaps = [{"number": 180, "when": syschanges._ts("2026-11-21T12:09:58+0200"), "what": "pacman -Syu", "kind": "pre"},
              {"number": 181, "when": syschanges._ts("2026-11-21T12:10:09+0200"), "what": "", "kind": "post"}]
     assert syschanges.snapshot_before(ch[0]["when"], snaps)["number"] == 180
+
+
+def test_tv_fullscreen_comes_back_only_when_hyprland_took_it(monkeypatch):
+    """TV mode after a game: Hyprland un-fullscreened the window; the toggle is sent only then."""
+    from cornerplay import hypr
+    sent = []
+    wins = [{"pid": 4242, "address": "0xabc", "fullscreen": 0, "mapped": True, "workspace": {"name": "1"}}]
+    monkeypatch.setattr(hypr, "clients", lambda: wins)
+    monkeypatch.setattr(hypr, "lua", lambda: True)
+    monkeypatch.setattr(hypr, "ctl", lambda *a, **k: sent.append(a) or "ok")
+    assert hypr.fullscreen_pid(4242) and "address:0xabc" in sent[-1][1]
+    wins[0]["fullscreen"] = 2
+    sent.clear()
+    assert not hypr.fullscreen_pid(4242) and not sent   # already full screen: the toggle would undo it
+    assert not hypr.fullscreen_pid(1) and not sent      # not our window
