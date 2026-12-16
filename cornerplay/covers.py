@@ -226,7 +226,7 @@ def fill_all(games) -> str:
 # --- backup covers and banners --------------------------------------------
 
 def steam_assets(appids) -> dict:
-    """{appid: {"cover", "cover2x", "hero", "header"}} from Steam's store API.
+    """{appid: {"cover", "cover2x", "hero", "hero2x", "header", "header2x"}} from Steam's store API.
 
     Up to 50 apps per request; cached for ASSET_TTL. These are the exact file names,
     so they work for newer games whose art is not at the old fixed CDN paths.
@@ -235,7 +235,9 @@ def steam_assets(appids) -> dict:
     with _lock:
         cache = read_json(ASSETS_FILE) or {}
     now = time.time()
-    stale = [a for a in appids if now - (cache.get(a) or {}).get("t", 0) > ASSET_TTL]
+    def is_stale(e):  # entries from before hero2x/header2x were kept are asked again once
+        return now - e.get("t", 0) > ASSET_TTL or ("cover" in e and "hero2x" not in e)
+    stale = [a for a in appids if is_stale(cache.get(a) or {})]
     fresh = {}
     for i in range(0, len(stale), 50):
         if QUITTING.is_set():
@@ -260,7 +262,8 @@ def steam_assets(appids) -> dict:
                 return STEAM_ASSETS + fmt.replace("${FILENAME}", assets[name]) if fmt and assets.get(name) else ""
             got[str(it.get("appid") or it.get("id"))] = {
                 "cover": url("library_capsule"), "cover2x": url("library_capsule_2x"),
-                "hero": url("library_hero"), "header": url("header"), "t": now}
+                "hero": url("library_hero"), "hero2x": url("library_hero_2x"),
+                "header": url("header"), "header2x": url("header_2x"), "t": now}
         for a in chunk:
             fresh[a] = got.get(a, {"t": now})
     if fresh:
@@ -379,12 +382,19 @@ def add_backup_art(games):
             if sharp:
                 _add(covers, f"{STEAM_CDN}/{appid(g)}/library_600x900_2x.jpg")
             _add(covers, f"{STEAM_CDN}/{appid(g)}/library_600x900.jpg")
+        # The store API's hashed links first: they exist for every game, while the old fixed
+        # paths (library_hero.jpg, header.jpg) answer 404 for most games from 2025 on, and their
+        # _2x for many older ones. The fixed paths stay as backups for when the API is unreachable.
+        if sharp:
+            _add(heroes, a.get("hero2x"))
+        _add(heroes, a.get("hero"), sgdb.get(g.title))
         if sharp and appid(g):  # not every game has it: the next one is tried when it fails
             _add(heroes, f"{STEAM_CDN}/{appid(g)}/library_hero_2x.jpg")
-        _add(heroes, a.get("hero"), sgdb.get(g.title))
         if appid(g):
             _add(heroes, f"{STEAM_CDN}/{appid(g)}/library_hero.jpg")
-        _add(heroes, g.cover_fallback, a.get("header"))  # wide store art: better than nothing
+        if sharp:
+            _add(heroes, a.get("header2x"))
+        _add(heroes, a.get("header"), g.cover_fallback)  # wide store art: better than nothing
         logos = list(g.extra.get("store_logos") or [])
         if appid(g):
             local = steam_known.get(appid(g)) or {}  # the Steam client's own, hashed logo path
