@@ -1,12 +1,12 @@
-"""Stream now, copy meanwhile, the app's side (appparts/installs.py): which PC the copy comes
+"""Stream now, copy meanwhile, the app's side (appparts/lan.py): which PC the copy comes
 from, when it is left alone, and the speed limit around a stream."""
 from types import SimpleNamespace
 
-from cornerplay.appparts import installs
-from cornerplay.appparts.installs import InstallsMixin
+from cornerplay.appparts import lan
+from cornerplay.appparts.lan import LanMixin
 
 
-class Fake(InstallsMixin):
+class Fake(LanMixin):
     def __init__(self, tmp_path, installed=False, have=None):
         self.procs, self.copied, self.toasts = {}, [], []
         game = SimpleNamespace(key="epic:a", title="A Game", installed=installed)
@@ -37,7 +37,7 @@ def test_left_alone_when_installed_unshared_or_off(tmp_path, monkeypatch):
     for f in (Fake(tmp_path, installed=True), Fake(tmp_path, have=[])):
         f._copy_while_streaming("epic:a", "desk")
         assert f.copied == []
-    monkeypatch.setattr(installs.settings, "get", lambda k, d=None: False if k == "stream_copy" else d)
+    monkeypatch.setattr(lan.settings, "get", lambda k, d=None: False if k == "stream_copy" else d)
     f = Fake(tmp_path)
     f._copy_while_streaming("epic:a", "desk")
     assert f.copied == []
@@ -45,8 +45,8 @@ def test_left_alone_when_installed_unshared_or_off(tmp_path, monkeypatch):
 
 def test_the_limit_file(tmp_path, monkeypatch):
     f = Fake(tmp_path)
-    monkeypatch.setattr(installs.settings, "get", lambda k, d=None: 15 if k == "lan_stream_limit" else d)
-    monkeypatch.setattr(installs.QTimer, "singleShot", lambda *a: None)
+    monkeypatch.setattr(lan.settings, "get", lambda k, d=None: 15 if k == "lan_stream_limit" else d)
+    monkeypatch.setattr(lan.QTimer, "singleShot", lambda *a: None)
     f._stream_started()
     assert f.LAN_LIMIT_FILE.read_text() == "15"
     f._lan_limit(0)

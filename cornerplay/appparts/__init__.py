@@ -5,11 +5,14 @@ its slots, signals and properties to AioLaunch (PySide registers a mixin's like 
 
     accounts  store accounts: Blizzard, Humble, Steam on the web, sign-ins kept fresh, Xbox
     dlc       DLC: what each copy has, what is new, installing it
-    installs  overnight installs, Cornerplay's updates, the tray, storage, the Install window, copying from other PCs
+    gameinfo  one game's details, similar games, colours from its cover, patch notes, animated art
+    installs  overnight installs and updates, storage, the Install window, downloads and their queue
+    lan       games from your other PCs: copying them over the network, Play anywhere, stream-and-copy
     modding   mods (Thunderstore, Nexus Mods), the Steam Workshop
     people    profiles and sync, family limits, favourites, collections, smart lists, stats, friends
     remote    the phone remote and game night
     running   how games run: the Proton A/B test, will it run here, what changed, logs, compression
+    selfupdate  Cornerplay itself: what is new, its own updates, the tray, the Flatpak import
     shop      deals: Epic's free games, Humble's shop, Steam bundles, wishlist sales, giveaways
     shots     screenshots
     system    this PC: the health check, launch problems, known fixes, prefix tools, backups, clean-ups

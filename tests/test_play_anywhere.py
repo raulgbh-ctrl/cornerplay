@@ -77,7 +77,7 @@ def test_without_streaming_offered():
 
 
 def test_which_linked_pc_is_the_gaming_pc(monkeypatch):
-    from cornerplay.appparts.installs import InstallsMixin as M
+    from cornerplay.appparts.lan import LanMixin as M
     from cornerplay.config import settings
     monkeypatch.setattr(settings, "get", lambda k, d=None: {"stream_pc": "Desk.local"}.get(k, d))
     assert M._is_stream_pc("desk", {"host": "192.168.1.20"})
