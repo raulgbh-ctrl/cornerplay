@@ -13,4 +13,4 @@ def test_every_language_ships_and_loads(lang):
     assert (I18N / f"cornerplay_{lang}.qm").is_file()
     tr = QtCore.QTranslator()
     assert tr.load(str(I18N / f"cornerplay_{lang}.qm"))
-    assert tr.translate("Main", "Settings") not in ("", "Settings")
+    assert tr.translate("SettingsPage", "Settings") not in ("", "Settings")
