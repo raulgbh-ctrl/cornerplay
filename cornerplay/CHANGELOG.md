@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.35.5 (2026-12-16)
+
 **Fixed**
 - **Art for newer Steam games comes in straight away**: Steam moved the pictures of games from 2025 on to new addresses, so their banners and headers only appeared after a few failed tries. Cornerplay now asks Steam for the right address first, and on a large screen more games get their sharp double-size banner (Hollow Knight among them).
 - **Cornerplay in Romanian is Romanian again everywhere**: about 130 bits of text added in recent versions (the update question before playing, the library's refresh button, TV mode's game options, several messages) showed in English. All are translated.
