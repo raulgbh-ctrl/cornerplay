@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.35.6 (2026-12-19)
+
 **Fixed**
 - **The right-click menu fits the window**: on a cover near the bottom, the menu ran past the window's edge and its last rows could not be reached. It now opens upward when there is no room below.
 - **TV mode's quick menu shows every tab**: on a smaller screen the last tab (TV mode) was cut off at the edge.
