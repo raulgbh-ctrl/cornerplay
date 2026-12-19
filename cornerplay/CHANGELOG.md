@@ -5,6 +5,15 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Fixed**
+- **The right-click menu fits the window**: on a cover near the bottom, the menu ran past the window's edge and its last rows could not be reached. It now opens upward when there is no room below.
+- **TV mode's quick menu shows every tab**: on a smaller screen the last tab (TV mode) was cut off at the edge.
+- **A game's Proton log, before there is one**: it said "Nothing in this log looks wrong" for a log that does not exist yet. It now says the log is written the next time the game starts.
+
+**Better**
+- Short windows are short: What changed, Proton log and Downloads are as tall as what they show, not a big empty box.
+- Small touches all over: Battle.net's line in Accounts is no longer cut short, the TV screen choice in Settings shows in full, "Custom Proton folder" says what it does, an empty Shelves heading no longer shows in the sidebar, the numbers in TV mode's yearly stats line up, the look preview greets you by the time of day, and Options has its icon like every other window.
+
 ## 0.35.5 (2026-12-16)
 
 **Fixed**

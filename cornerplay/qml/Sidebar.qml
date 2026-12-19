@@ -423,8 +423,8 @@ Rectangle {
         }
 
         // Shelves: ready-made views of the library, always there (the sidebar was empty without lists).
-        Text {
-            visible: !win.rail
+        Text {  // hidden with every shelf under it (Settings can hide each one)
+            visible: !win.rail && ["playing", "added", "together", "friends"].some(id => win.sideOn(id))
             Layout.fillWidth: true
             Layout.topMargin: 14; Layout.leftMargin: 14; Layout.bottomMargin: 2
             text: qsTr("SHELVES"); color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.2

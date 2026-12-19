@@ -14,7 +14,7 @@ Actions run one after another, 0.6 s apart after a 2.5 s start:
     panel:NAME    save the in-game panel   quick:NAME    save quick access over a game (cshift:A opens it)
     size:WxH      resize the window    recap:KEY     show the after-session card for a demo game
     unlocks:KEY   sample achievements on that card
-    tv            start in TV mode
+    tv            start in TV mode     js:EXPR       run QML in the main window (js:win.need(statsBoxLoader).show())
 Environment: SHOT_CFG='{"view": "list"}' runs with these settings in a throwaway copy of your
 config; SHOT_SEEN=key1,key2 marks demo games as bought an hour ago (the NEW ribbon);
 SHOT_SESSIONS='epic:504230=95,40,130' gives a demo game play sessions (minutes, newest first)
@@ -125,6 +125,16 @@ def run(*_):
                     obj = x.findChild(_QO, "gameOpts") if hasattr(x, "findChild") else None
                     if obj is not None:
                         QMetaObject.invokeMethod(obj, "show", Q_ARG("QVariant", v))
+                        break
+            elif k == "js":  # js:EXPR evaluated in the main window's QML scope: js:win.need(statsBoxLoader).show()
+                from PySide6.QtCore import QObject as _QO
+                from PySide6.QtQml import QQmlEngine, QQmlExpression
+                for x in QGuiApplication.topLevelWindows():
+                    if hasattr(x, "findChild") and x.findChild(_QO, "libraryGrid") is not None:
+                        ex = QQmlExpression(QQmlEngine.contextForObject(x), x, v)
+                        ex.evaluate()
+                        if ex.hasError():
+                            print("js error:", ex.error().toString(), flush=True)
                         break
             elif k == "crash":  # crash:KEY:log text  -> the "closed right away" window for that game
                 import cornerplay.app as A

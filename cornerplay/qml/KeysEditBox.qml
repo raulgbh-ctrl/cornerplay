@@ -39,10 +39,11 @@ KDialog {
             text: qsTr("/dev/uinput is not writable here, so the layout cannot be used yet. Steam's udev rules (the steam-devices package) allow it.")
             color: theme.error; font.pixelSize: 12
         }
+        // The label on a line of its own: the ready-made layouts then wrap under each other, not under it.
+        Text { text: qsTr("Start from"); color: theme.onSurfaceVariant; font.pixelSize: 13 }
         Flow {
             Layout.fillWidth: true
             spacing: 8
-            Text { height: 36; verticalAlignment: Text.AlignVCenter; text: qsTr("Start from"); color: theme.onSurfaceVariant; font.pixelSize: 13 }
             Repeater {
                 model: keysEdit.info.templates || []
                 KButton { required property var modelData; theme: win.theme; text: modelData.name

@@ -15,9 +15,11 @@ KDialog {
     function show(k, title, since) { heading = qsTr("What changed · ") + (title || app.game(k).title || ""); r = since ? app.whatChangedSince(k, since) : app.whatChanged(k); open() }
     function showKey(k) { show(k, "") }
     width: Math.min(win.width - 60, 680)
-    height: Math.min(win.height - 60, 640)
+    // As tall as what it holds, up to the window: a short answer makes a short dialog.
+    height: Math.min(win.height - 60, 640, implicitHeight)
     contentItem: Flickable {
         clip: true
+        implicitHeight: contentHeight
         contentHeight: chCol.implicitHeight
         ScrollBar.vertical: KScrollBar { }
         ColumnLayout {

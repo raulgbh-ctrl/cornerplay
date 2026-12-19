@@ -16,7 +16,7 @@ KDialog {
         { title: qsTr("Library"), keys: [
             ["Ctrl+F", qsTr("Search (or just start typing)")],
             ["Enter", qsTr("Play the selected game")],
-            ["\u2190 \u2191 \u2192 \u2193", qsTr("Move between covers")],
+            ["\u2190 \u2192 \u2191 \u2193", qsTr("Move between covers")],
             ["Ctrl+R / F5", qsTr("Refresh every store")],
             ["Ctrl+N", qsTr("Add a game")],
             ["Esc", qsTr("Close a page or pop-up")] ] },

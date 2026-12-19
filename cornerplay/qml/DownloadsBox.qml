@@ -13,7 +13,7 @@ KDialog {
     heading: qsTr("Downloads")
     headingIcon: "download"
     width: Math.min(win.width - 60, 640)
-    height: Math.min(win.height - 60, 560)
+    height: Math.min(win.height - 60, 560, implicitHeight)  // as tall as the list, up to the window
     function nice(secs) { return secs < 60 ? qsTr("under a minute left") : secs < 3600 ? Math.round(secs / 60) + qsTr(" min left")
                                  : Math.floor(secs / 3600) + " h " + Math.round((secs % 3600) / 60) + qsTr(" min left") }
     contentItem: ColumnLayout {
@@ -35,6 +35,7 @@ KDialog {
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            implicitHeight: contentHeight
             clip: true
             spacing: 8
             model: app.downloads

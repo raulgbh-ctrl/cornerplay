@@ -121,7 +121,9 @@ Rectangle {
             spacing: 6
             Text {  // the greeting
                 visible: !!pv.st.look_welcome || !!pv.st.look_titles
-                text: pv.st.look_welcome && pv.lead.title ? qsTr("Good evening · you were in %1").arg(pv.lead.title) : qsTr("Good evening")
+                // the greeting of the hour, as the library says it (LibraryArea.qml)
+                readonly property string hello: { const h = new Date().getHours(); return h < 5 ? qsTr("Good night") : h < 12 ? qsTr("Good morning") : h < 18 ? qsTr("Good afternoon") : qsTr("Good evening") }
+                text: pv.st.look_welcome && pv.lead.title ? qsTr("%1 · you were in %2").arg(hello).arg(pv.lead.title) : hello
                 color: pv.theme.onSurface
                 font.pixelSize: pv.st.look_titles ? 15 : 11
                 font.weight: pv.st.look_titles ? Font.Bold : Font.DemiBold

@@ -52,6 +52,7 @@ KDialog {
                             }
                             Text {
                                 width: parent.parent.width - 15
+                                wrapMode: Text.WordWrap; maximumLineCount: 2  // Battle.net's line is long: two lines, not cut short
                                 elide: Text.ElideRight
                                 font.pixelSize: 12
                                 color: modelData.problem ? theme.error : theme.onSurfaceVariant

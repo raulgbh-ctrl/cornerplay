@@ -19,9 +19,18 @@ Popup {
         removeRow.armed = false
         const p = item.mapToItem(win.contentItem, at.x, at.y)
         x = Math.max(8, Math.min(p.x, win.width - width - 8))
-        y = Math.max(8, Math.min(p.y, win.height - implicitHeight - 8))
+        wantY = p.y
         open()
+        place()
     }
+    // Where the click was. The rows show or hide by the game, so the height is only right once the
+    // menu is open: placed again then, it opens upward from the click when there is no room below.
+    property real wantY: 0
+    function place() {
+        const h = implicitHeight
+        y = wantY + h > win.height - 8 ? Math.max(8, wantY - h) : wantY
+    }
+    onImplicitHeightChanged: if (visible) place()
     Connections { target: app; function onGameChanged(k) { if (gameMenu.opened && (k === gameMenu.key || k === "")) gameMenu.g = app.game(gameMenu.key) } }
     parent: win.contentItem
     z: 900

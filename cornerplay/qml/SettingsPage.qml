@@ -687,7 +687,7 @@ KDialog {
                             hint: qsTr("Automatic: a TV or monitor plugged in next to this PC's own screen, at its best resolution and refresh rate on Hyprland; everything goes back when you leave TV mode.")
                             KCombo {
                                 theme: win.theme
-                                Layout.preferredWidth: 260
+                                Layout.preferredWidth: 340
                                 model: [{ label: qsTr("Automatic (a TV when one is plugged in)"), value: "auto" },
                                         { label: qsTr("The screen the window is on"), value: "" }]
                                        .concat(Qt.application.screens.map(x => ({ label: x.name + (x.model ? "  ·  " + x.model : ""), value: x.name })))
@@ -1606,7 +1606,8 @@ KDialog {
                         }
                         Row2 {
                             linuxOnly: true
-                            label: qsTr("Or a custom Proton folder")
+                            label: qsTr("Custom Proton folder")
+                            hint: qsTr("A Proton you keep somewhere else, used instead of the default version (Games & Proton) by every game that has no version of its own.")
                             KField {
                                 theme: win.theme; Layout.fillWidth: true
                                 placeholderText: qsTr("/path/to/a/Proton/folder")

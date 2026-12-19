@@ -13,19 +13,24 @@ KDialog {
     headingIcon: "search"
     property string key: ""
     property var r: ({})
+    readonly property bool none: !r.path   // no log written yet (the game never started through Proton here)
     function show(k, title) { key = k; heading = qsTr("Proton log · ") + (title || app.game(k).title || ""); r = app.readProtonLog(k); open() }
     function showKey(k) { show(k, "") }
     width: Math.min(win.width - 60, 680)
-    height: Math.min(win.height - 60, 640)
+    // As tall as what it holds, up to the window: a short answer makes a short dialog.
+    height: Math.min(win.height - 60, 640, implicitHeight)
     contentItem: Flickable {
         clip: true
+        implicitHeight: contentHeight
         contentHeight: logCol.implicitHeight
         ScrollBar.vertical: KScrollBar { }
         ColumnLayout {
             id: logCol
             width: parent.width
             spacing: 12
-            Text { Layout.fillWidth: true; color: theme.outline; font.pixelSize: 12
+            Text { visible: logBox.none; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 14
+                   text: qsTr("No Proton log for this game yet: one is written each time it starts.") }
+            Text { visible: !logBox.none; Layout.fillWidth: true; color: theme.outline; font.pixelSize: 12
                    text: qsTr("From %1 · %2 lines").replace("%1", logBox.r.when || "").replace("%2", logBox.r.lines || 0) }
             // The verdict, with its fix
             Rectangle {
@@ -42,7 +47,7 @@ KDialog {
                               text: logBox.r.fixLabel || qsTr("Fix it"); onClicked: { app.fixProblem(logBox.key, logBox.r.fix); logBox.close() } }
                 }
             }
-            Text { visible: !logBox.r.cause && !(logBox.r.errors || []).length && !(logBox.r.crash || {}).what; Layout.fillWidth: true
+            Text { visible: !logBox.none && !logBox.r.cause && !(logBox.r.errors || []).length && !(logBox.r.crash || {}).what; Layout.fillWidth: true
                    text: qsTr("Nothing in this log looks wrong."); color: theme.onSurfaceVariant; font.pixelSize: 14 }
             // Where it crashed
             Text { visible: !!(logBox.r.crash && logBox.r.crash.what); Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -75,9 +80,9 @@ KDialog {
             }
             RowLayout {
                 spacing: 8
-                KButton { theme: win.theme; text: qsTr("Open the whole log"); iconName: "folder-open"; onClicked: app.openProtonLog(logBox.key) }
-                KButton { theme: win.theme; text: qsTr("Copy its path"); onClicked: app.copyText(logBox.r.path || "") }
-                KButton { theme: win.theme; text: qsTr("Copy a report"); iconName: "copy"; primary: !logBox.r.cause
+                KButton { visible: !logBox.none; theme: win.theme; text: qsTr("Open the whole log"); iconName: "folder-open"; onClicked: app.openProtonLog(logBox.key) }
+                KButton { visible: !logBox.none; theme: win.theme; text: qsTr("Copy its path"); onClicked: app.copyText(logBox.r.path || "") }
+                KButton { theme: win.theme; text: qsTr("Copy a report"); iconName: "copy"; primary: !logBox.none && !logBox.r.cause
                           onClicked: app.copyReport(logBox.key) }
             }
         }

@@ -65,7 +65,9 @@ Rectangle {
                         color: Qt.alpha(st.theme.surfaceContainerHigh, 0.9)
                         Column {
                             id: tileCol
-                            anchors.centerIn: parent
+                            // From the same height in every tile, so the numbers line up when a label takes two lines.
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: st.u * 2.2
                             width: parent.width - st.u * 1.5
                             spacing: st.u * 0.6
                             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.big; color: st.theme.onSurface

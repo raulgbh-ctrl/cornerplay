@@ -2229,6 +2229,7 @@ FocusScope {
                 }
                 // The tabs: LB / RB (or a tap). The open one shows its name.
                 Row {
+                    id: tabRow
                     visible: sheet.tabs.length > 0
                     Layout.fillWidth: true
                     spacing: 8
@@ -2241,14 +2242,17 @@ FocusScope {
                             required property int index
                             readonly property bool on: index === sheet.tab
                             height: 44; radius: 22
-                            width: on ? tabName.implicitWidth + 70 : 50
+                            // The open tab takes what the others leave, so the last one is never cut off
+                            // on a narrow sheet: a long name is shortened instead.
+                            width: on ? Math.min(tabName.implicitWidth + 70, tabRow.width - (sheet.tabs.length - 1) * 58 - (pad.connected ? 64 : 0)) : 50
                             Behavior on width { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             color: on ? Qt.alpha(tv.tint.primary, 0.22) : tabHov.hovered ? Qt.alpha(theme.onSurface, 0.08) : Qt.alpha(theme.onSurface, 0.04)
                             border.width: on ? 1 : 0; border.color: tv.tint.primary
                             clip: true
                             Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: tabPill.modelData.icon; size: 22
                                    color: tabPill.on ? tv.tint.primary : theme.onSurfaceVariant }
-                            Text { id: tabName; x: 46; anchors.verticalCenter: parent.verticalCenter; visible: tabPill.on
+                            Text { id: tabName; x: 46; width: Math.min(implicitWidth, parent.width - 60); elide: Text.ElideRight
+                                   anchors.verticalCenter: parent.verticalCenter; visible: tabPill.on
                                    text: tabPill.modelData.label; color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold }
                             HoverHandler { id: tabHov; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: { sheet.setTab(tabPill.index); sheetList.forceActiveFocus() } }

@@ -30,6 +30,7 @@ KDialog {
     readonly property bool wrapped: !app.onWindows && game.store === "steam" && wrapOn
     readonly property bool tuned: compat || wrapped
     heading: qsTr("Options · ") + (game.title || "")
+    headingIcon: "settings-2"  // as on the game menu's Options row
     width: Math.min(win.width - 60, 600)
     property string exe: ""
     function show(k) {
