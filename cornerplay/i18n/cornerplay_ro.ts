@@ -5873,7 +5873,7 @@
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="250"/>
-        <location filename="../qml/SettingsPage.qml" line="1601"/>
+        <location filename="../qml/SettingsPage.qml" line="1604"/>
         <source>Light</source>
         <translation>Ușor</translation>
     </message>
@@ -6046,7 +6046,7 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="313"/>
         <location filename="../qml/SettingsPage.qml" line="750"/>
-        <location filename="../qml/SettingsPage.qml" line="1295"/>
+        <location filename="../qml/SettingsPage.qml" line="1298"/>
         <source>None</source>
         <translation>Niciunul</translation>
     </message>
@@ -6212,7 +6212,7 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="660"/>
         <location filename="../qml/SettingsPage.qml" line="764"/>
-        <location filename="../qml/SettingsPage.qml" line="1028"/>
+        <location filename="../qml/SettingsPage.qml" line="1031"/>
         <source>Off</source>
         <translation>Oprit</translation>
     </message>
@@ -6617,77 +6617,77 @@
         <translation>Arată nota ProtonDB pe copertă când e indicată</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1435"/>
+        <location filename="../qml/SettingsPage.qml" line="1438"/>
         <source>Retro games (ROM folders)</source>
         <translation>Jocuri retro (foldere ROM)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1438"/>
+        <location filename="../qml/SettingsPage.qml" line="1441"/>
         <source>Add a folder with ROMs (a folder per system works best: snes, psx, gba ...). They play in RetroArch, with box art, playtime and TV mode.</source>
         <translation>Adaugă un folder cu ROM-uri (cel mai bine un folder pe sistem: snes, psx, gba ...). Rulează în RetroArch, cu coperți, timp de joc și mod TV.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1441"/>
+        <location filename="../qml/SettingsPage.qml" line="1444"/>
         <source>Add folder</source>
         <translation>Adaugă folder</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1442"/>
+        <location filename="../qml/SettingsPage.qml" line="1445"/>
         <source>Clear</source>
         <translation>Golește</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1389"/>
+        <location filename="../qml/SettingsPage.qml" line="1392"/>
         <source>Show games from my Steam and GOG wishlists that are on sale</source>
         <translation>Arată jocurile la reducere din listele mele de dorințe Steam și GOG</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1390"/>
+        <location filename="../qml/SettingsPage.qml" line="1393"/>
         <source>Look for new DLC for my favourite, installed and recently played games once a day</source>
         <translation>Caută zilnic DLC-uri noi pentru jocurile favorite, instalate și jucate recent</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1393"/>
+        <location filename="../qml/SettingsPage.qml" line="1396"/>
         <source>Country for store prices</source>
         <translation>Țara pentru prețurile din magazine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1394"/>
+        <location filename="../qml/SettingsPage.qml" line="1397"/>
         <source>Two letters, like AU or RO. Empty: your GOG account&apos;s country, else your system&apos;s.</source>
         <translation>Două litere, ca AU sau RO. Gol: țara contului GOG, altfel cea a sistemului.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1397"/>
+        <location filename="../qml/SettingsPage.qml" line="1400"/>
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1405"/>
+        <location filename="../qml/SettingsPage.qml" line="1408"/>
         <source>Best price on any store (IsThereAnyDeal)</source>
         <translation>Cel mai bun preț din orice magazin (IsThereAnyDeal)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1406"/>
+        <location filename="../qml/SettingsPage.qml" line="1409"/>
         <source>With a free IsThereAnyDeal API key, each wishlist game and each DLC you don&apos;t own shows its cheapest deal on any store (Steam, GOG, Epic, Humble, Fanatical and more) and Cornerplay tells you when one is at least as much off as you choose here, or at its lowest price ever. Get one free: sign in at isthereanydeal.com and register an app (the Get a key button).</source>
         <translation>Cu o cheie API IsThereAnyDeal gratuită, fiecare joc din lista de dorințe și fiecare DLC pe care nu îl deții arată cea mai bună ofertă din orice magazin (Steam, GOG, Epic, Humble, Fanatical și altele), iar Cornerplay te anunță când una are cel puțin reducerea aleasă aici sau e la cel mai mic preț din istorie. Obține una gratuit: conectează-te pe isthereanydeal.com și înregistrează o aplicație (butonul Obține o cheie).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1412"/>
+        <location filename="../qml/SettingsPage.qml" line="1415"/>
         <source>API key</source>
         <translation>Cheie API</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1417"/>
+        <location filename="../qml/SettingsPage.qml" line="1420"/>
         <source>Get a key</source>
         <translation>Obține o cheie</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1423"/>
+        <location filename="../qml/SettingsPage.qml" line="1426"/>
         <source>Tell me at</source>
         <translation>Spune-mi la</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1430"/>
+        <location filename="../qml/SettingsPage.qml" line="1433"/>
         <source>% off, or at the lowest price ever</source>
         <translation>% reducere, sau la cel mai mic preț de până acum</translation>
     </message>
@@ -6743,7 +6743,7 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="845"/>
         <location filename="../qml/SettingsPage.qml" line="890"/>
-        <location filename="../qml/SettingsPage.qml" line="1654"/>
+        <location filename="../qml/SettingsPage.qml" line="1657"/>
         <source>Check again</source>
         <translation>Verifică din nou</translation>
     </message>
@@ -6784,22 +6784,22 @@
         <translation>Caută din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="979"/>
+        <location filename="../qml/SettingsPage.qml" line="982"/>
         <source>MangoHud overlay</source>
         <translation>Overlay MangoHud</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="980"/>
+        <location filename="../qml/SettingsPage.qml" line="983"/>
         <source>Feral GameMode</source>
         <translation>Feral GameMode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="981"/>
+        <location filename="../qml/SettingsPage.qml" line="984"/>
         <source>FPS counter in games</source>
         <translation>Contor FPS în jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="982"/>
+        <location filename="../qml/SettingsPage.qml" line="985"/>
         <source>Performance overlay levels in quick access (off / FPS / basic / full, while playing)</source>
         <translation>Niveluri pentru suprapunerea de performanță în acces rapid (oprit / FPS / de bază / complet, în timpul jocului)</translation>
     </message>
@@ -6809,7 +6809,7 @@
         <translation>NTSYNC pentru jocurile Proton (mai fluid; nucleul îl are)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1045"/>
+        <location filename="../qml/SettingsPage.qml" line="1048"/>
         <source>Games on the fast cores (%1); other programs keep the rest</source>
         <translation>Jocurile pe nucleele rapide (%1); celelalte programe le folosesc pe restul</translation>
     </message>
@@ -6819,12 +6819,12 @@
         <translation>O copie de siguranță gratuită înainte de actualizarea unui joc (btrfs), ca să anulezi o actualizare proastă timp de o săptămână</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1039"/>
+        <location filename="../qml/SettingsPage.qml" line="1042"/>
         <source>Graphics card for games</source>
         <translation>Placa video pentru jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1040"/>
+        <location filename="../qml/SettingsPage.qml" line="1043"/>
         <source>This PC has two. Each game can choose its own under Options. Steam games: Steam picks.</source>
         <translation>Acest PC are două. Fiecare joc își poate alege placa în Opțiuni. Jocurile Steam: alege Steam.</translation>
     </message>
@@ -6899,77 +6899,77 @@
         <translation>Verificări înainte de joc (baterie slabă, o descărcare în curs, disc plin)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="959"/>
+        <location filename="../qml/SettingsPage.qml" line="962"/>
         <source>Tell me when a wireless controller&apos;s battery is low</source>
         <translation>Spune-mi când bateria unui controler wireless e slabă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="961"/>
+        <location filename="../qml/SettingsPage.qml" line="964"/>
         <source>Controller layout for every game</source>
         <translation>Configurația controlerului pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="962"/>
+        <location filename="../qml/SettingsPage.qml" line="965"/>
         <source>Swaps buttons for games that read the controller through SDL (most Proton and native games). Each game can choose its own under Options. Steam games use Steam Input.</source>
         <translation>Schimbă butoanele între ele pentru jocurile care citesc controlerul prin SDL (majoritatea jocurilor Proton și native). Fiecare joc își poate alege una în Opțiuni. Jocurile Steam folosesc Steam Input.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="965"/>
+        <location filename="../qml/SettingsPage.qml" line="968"/>
         <source>Standard</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="965"/>
+        <location filename="../qml/SettingsPage.qml" line="968"/>
         <source>Swap A and B</source>
         <translation>Schimbă A cu B</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="966"/>
+        <location filename="../qml/SettingsPage.qml" line="969"/>
         <source>Nintendo (A/B and X/Y swapped)</source>
         <translation>Nintendo (A/B și X/Y inversate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="966"/>
+        <location filename="../qml/SettingsPage.qml" line="969"/>
         <source>Southpaw (sticks swapped)</source>
         <translation>Southpaw (stickuri inversate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="967"/>
+        <location filename="../qml/SettingsPage.qml" line="970"/>
         <source>Bumpers and triggers swapped</source>
         <translation>Bumpere și trăgaci inversați</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="978"/>
+        <location filename="../qml/SettingsPage.qml" line="981"/>
         <source>Record how games run (FPS, stutters, temperatures; needs MangoHud). A game&apos;s page shows it, by Proton version too</source>
         <translation>Înregistrează cum merg jocurile (FPS, sacadări, temperaturi; cere MangoHud). Pagina jocului le arată, și pe versiuni Proton</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1022"/>
+        <location filename="../qml/SettingsPage.qml" line="1025"/>
         <source>Gamescope for every game</source>
         <translation>Gamescope pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1024"/>
+        <location filename="../qml/SettingsPage.qml" line="1027"/>
         <source>Runs Epic, GOG, Amazon and added games inside Valve&apos;s gamescope: a clean full-screen window at your screen&apos;s resolution, or drawn smaller and upscaled with FSR for more frames. Each game can choose its own under Options. Steam games: use Steam&apos;s launch options.</source>
         <translation>Rulează jocurile Epic, GOG, Amazon și cele adăugate în gamescope de la Valve: o fereastră curată pe tot ecranul la rezoluția ta, sau desenată mai mic și mărită cu FSR pentru mai multe cadre. Fiecare joc își poate alege setarea în Opțiuni. Jocuri Steam: folosește opțiunile de lansare din Steam.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1025"/>
+        <location filename="../qml/SettingsPage.qml" line="1028"/>
         <source>gamescope is not installed (%1). Until it is, games start without it.</source>
         <translation>gamescope nu e instalat (%1). Până atunci, jocurile pornesc fără el.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1028"/>
+        <location filename="../qml/SettingsPage.qml" line="1031"/>
         <source>Full screen at screen resolution</source>
         <translation>Ecran complet la rezoluția ecranului</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1029"/>
+        <location filename="../qml/SettingsPage.qml" line="1032"/>
         <source>FSR upscaling (draws at 2/3 size)</source>
         <translation>Scalare FSR (randează la 2/3)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1034"/>
+        <location filename="../qml/SettingsPage.qml" line="1037"/>
         <source>HDR in gamescope (HDR screen and compositor needed)</source>
         <translation>HDR în gamescope (necesită ecran și compositor HDR)</translation>
     </message>
@@ -6979,62 +6979,62 @@
         <translation>GOG: instalează versiunea Linux când jocul are una (fără Proton)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="985"/>
+        <location filename="../qml/SettingsPage.qml" line="988"/>
         <source>Performance profile for every game</source>
         <translation>Profil de performanță pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="986"/>
+        <location filename="../qml/SettingsPage.qml" line="989"/>
         <source>Battery saver caps at 30 fps and Balanced at 60, both with FSR upscaling. Each game can choose its own under Options. Steam games use Steam&apos;s settings.</source>
         <translation>Economie baterie limitează la 30 fps, Echilibrat la 60, ambele cu scalare FSR. Fiecare joc își poate alege propriul profil în Opțiuni. Jocurile Steam folosesc setările Steam.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="989"/>
+        <location filename="../qml/SettingsPage.qml" line="992"/>
         <source>No change</source>
         <translation>Fără schimbare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="989"/>
+        <location filename="../qml/SettingsPage.qml" line="992"/>
         <source>Battery saver (30 fps)</source>
         <translation>Economie baterie (30 fps)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="990"/>
+        <location filename="../qml/SettingsPage.qml" line="993"/>
         <source>Balanced (60 fps)</source>
         <translation>Echilibrat (60 fps)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="990"/>
+        <location filename="../qml/SettingsPage.qml" line="993"/>
         <source>Max quality (no cap)</source>
         <translation>Calitate maximă (fără limită)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="997"/>
+        <location filename="../qml/SettingsPage.qml" line="1000"/>
         <source>Frame cap for every game</source>
         <translation>Limită de cadre pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="998"/>
+        <location filename="../qml/SettingsPage.qml" line="1001"/>
         <source>Steadier and cooler, and longer on battery. Each game can choose its own under Options. Works through DXVK, VKD3D-Proton and MangoHud.</source>
         <translation>Mai constant, mai rece și mai mult pe baterie. Fiecare joc își poate alege propria limită în Opțiuni. Merge prin DXVK, VKD3D-Proton și MangoHud.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1001"/>
+        <location filename="../qml/SettingsPage.qml" line="1004"/>
         <source>No cap</source>
         <translation>Fără limită</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1009"/>
+        <location filename="../qml/SettingsPage.qml" line="1012"/>
         <source>Power limit for every game (TDP)</source>
         <translation>Limită de putere pentru toate jocurile (TDP)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1010"/>
+        <location filename="../qml/SettingsPage.qml" line="1013"/>
         <source>AMD handhelds and laptops, through ryzenadj (it needs root once: the first game tells you how). Each game can choose its own under Options; it goes back when the game closes.</source>
         <translation>Console portabile și laptopuri AMD, prin ryzenadj (are nevoie de root o dată: primul joc îți spune cum). Fiecare joc își poate alege propria limită în Opțiuni; revine când se închide jocul.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1013"/>
+        <location filename="../qml/SettingsPage.qml" line="1016"/>
         <source>Leave it to the PC</source>
         <translation>Lasă PC-ul să decidă</translation>
     </message>
@@ -7213,950 +7213,955 @@
         <translation>Așteaptă un controler adormit: Joacă amână jocul (cel mult 15 s) până trezești controlerul, ca jocul să-l vadă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="975"/>
+        <location filename="../qml/SettingsPage.qml" line="960"/>
+        <source>Keep Steam off the Guide button on the desktop, so it never opens Big Picture (Steam&apos;s games still get the controller)</source>
+        <translation>Ține Steam departe de butonul Guide pe desktop, ca să nu mai deschidă Big Picture (jocurile Steam primesc în continuare controlerul)</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="978"/>
         <source>Steam games: Steam Input steers the controller. Turn it on or off for one game under its Options.</source>
         <translation>Jocuri Steam: Steam Input controlează controlerul. Activează-l sau dezactivează-l pentru un joc din Opțiunile lui.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1055"/>
+        <location filename="../qml/SettingsPage.qml" line="1058"/>
         <source>Each person gets their own favourites, collections, statuses, stars, notes and play stats. Games, sign-ins and settings are shared. Switch from the name at the top of the sidebar.</source>
         <translation>Fiecare persoană are propriile favorite, colecții, stări, stele, notițe și statistici. Jocurile, conectările și setările sunt comune. Schimbi din numele din partea de sus a barei laterale.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1071"/>
+        <location filename="../qml/SettingsPage.qml" line="1074"/>
         <source>  (now)</source>
         <translation>  (acum)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1076"/>
+        <location filename="../qml/SettingsPage.qml" line="1079"/>
         <source>Switch</source>
         <translation>Schimbă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1085"/>
+        <location filename="../qml/SettingsPage.qml" line="1088"/>
         <source>Add a person (name)</source>
         <translation>Adaugă o persoană (nume)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1087"/>
+        <location filename="../qml/SettingsPage.qml" line="1090"/>
         <source>Add</source>
         <translation>Adaugă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1092"/>
+        <location filename="../qml/SettingsPage.qml" line="1095"/>
         <source>Family limits</source>
         <translation>Limite pentru familie</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1095"/>
+        <location filename="../qml/SettingsPage.qml" line="1098"/>
         <source>For a family PC or the TV: Cornerplay will not start games past a person&apos;s daily time or bedtime, closes them when time is up (with a warning five minutes before), and shows only the games in their allowed collection. With a PIN, leaving that person or changing these takes the PIN. A gentle limit, not a lock.</source>
         <translation>Pentru un PC de familie sau televizor: Cornerplay nu pornește jocuri după timpul zilnic sau ora de culcare a cuiva, le închide când timpul s-a terminat (cu un avertisment cu cinci minute înainte) și arată doar jocurile din colecția permisă. Cu un PIN, ieșirea din acea persoană sau schimbarea acestor limite cere PIN-ul. O limită blândă, nu un lacăt.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1107"/>
+        <location filename="../qml/SettingsPage.qml" line="1110"/>
         <source>%1 a day</source>
         <translation>%1 pe zi</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1107"/>
+        <location filename="../qml/SettingsPage.qml" line="1110"/>
         <source>No daily limit</source>
         <translation>Fără limită zilnică</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1113"/>
+        <location filename="../qml/SettingsPage.qml" line="1116"/>
         <source>Bedtime %1</source>
         <translation>Culcarea la %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1113"/>
+        <location filename="../qml/SettingsPage.qml" line="1116"/>
         <source>No bedtime</source>
         <translation>Fără oră de culcare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1119"/>
+        <location filename="../qml/SettingsPage.qml" line="1122"/>
         <source>Every game</source>
         <translation>Toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1119"/>
+        <location filename="../qml/SettingsPage.qml" line="1122"/>
         <source>Only: %1</source>
         <translation>Doar: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1129"/>
+        <location filename="../qml/SettingsPage.qml" line="1132"/>
         <source>New PIN (empty: remove it)</source>
         <translation>PIN nou (gol: îl șterge)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1129"/>
+        <location filename="../qml/SettingsPage.qml" line="1132"/>
         <source>Set a PIN (4 or more digits)</source>
         <translation>Setează un PIN (4 sau mai multe cifre)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1130"/>
+        <location filename="../qml/SettingsPage.qml" line="1133"/>
         <source>Change PIN</source>
         <translation>Schimbă PIN-ul</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1130"/>
+        <location filename="../qml/SettingsPage.qml" line="1133"/>
         <source>Set PIN</source>
         <translation>Setează PIN</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1135"/>
+        <location filename="../qml/SettingsPage.qml" line="1138"/>
         <source>Sync with your other PCs</source>
         <translation>Sincronizează cu celelalte PC-uri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1136"/>
+        <location filename="../qml/SettingsPage.qml" line="1139"/>
         <source>Pick a folder that Syncthing, Nextcloud, Dropbox or similar already keeps in step between your PCs (and the Steam Deck). Cornerplay keeps everyone&apos;s favourites, collections, statuses, notes and playtime in a Cornerplay folder inside it, merged game by game. Your games themselves are not copied.</source>
         <translation>Alege un folder pe care Syncthing, Nextcloud, Dropbox sau ceva similar îl ține deja sincronizat între PC-urile tale (și Steam Deck). Cornerplay păstrează favoritele, colecțiile, stările, notițele și timpul de joc ale tuturor într-un folder Cornerplay din el, îmbinate joc cu joc. Jocurile în sine nu se copiază.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1140"/>
+        <location filename="../qml/SettingsPage.qml" line="1143"/>
         <source>Not syncing</source>
         <translation>Fără sincronizare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1143"/>
+        <location filename="../qml/SettingsPage.qml" line="1146"/>
         <source>Choose…</source>
         <translation>Alege…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1148"/>
+        <location filename="../qml/SettingsPage.qml" line="1151"/>
         <source>Back up Cornerplay</source>
         <translation>Fă o copie de rezervă Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1149"/>
+        <location filename="../qml/SettingsPage.qml" line="1152"/>
         <source>One file with your settings, people, favourites, collections, notes and playtime: for a new PC, or before trying things. Store sign-ins are not in it (sign in again on the new PC).</source>
         <translation>Un singur fișier cu setările, persoanele, favoritele, colecțiile, notițele și timpul de joc: pentru un PC nou sau înainte să încerci ceva. Conectările la magazine nu sunt incluse (conectează-te din nou pe PC-ul nou).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1152"/>
+        <location filename="../qml/SettingsPage.qml" line="1155"/>
         <source>Save a backup…</source>
         <translation>Salvează o copie de rezervă…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1153"/>
+        <location filename="../qml/SettingsPage.qml" line="1156"/>
         <source>Restore…</source>
         <translation>Restaurează…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1159"/>
+        <location filename="../qml/SettingsPage.qml" line="1162"/>
         <source>Undo the last update&apos;s settings</source>
         <translation>Anulează setările ultimei actualizări</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1162"/>
+        <location filename="../qml/SettingsPage.qml" line="1165"/>
         <source>Puts back your settings as they were before Cornerplay last updated itself. Cornerplay restarts.</source>
         <translation>Pune la loc setările așa cum erau înainte ca Cornerplay să se actualizeze ultima dată. Cornerplay repornește.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1169"/>
+        <location filename="../qml/SettingsPage.qml" line="1172"/>
         <source>Syncing…</source>
         <translation>Se sincronizează…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1169"/>
+        <location filename="../qml/SettingsPage.qml" line="1172"/>
         <source>Sync now</source>
         <translation>Sincronizează acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1171"/>
+        <location filename="../qml/SettingsPage.qml" line="1174"/>
         <source>Stop syncing</source>
         <translation>Oprește sincronizarea</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1172"/>
+        <location filename="../qml/SettingsPage.qml" line="1175"/>
         <source>Last sync failed: </source>
         <translation>Ultima sincronizare a eșuat: </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1173"/>
+        <location filename="../qml/SettingsPage.qml" line="1176"/>
         <source>Last synced </source>
         <translation>Sincronizat ultima dată </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1178"/>
+        <location filename="../qml/SettingsPage.qml" line="1181"/>
         <source>Let my other PCs copy games from this one (Epic, GOG, Amazon), instead of downloading them again</source>
         <translation>Lasă celelalte PC-uri ale mele să copieze jocuri de pe acesta (Epic, GOG, Amazon), în loc să le descarce din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1182"/>
+        <location filename="../qml/SettingsPage.qml" line="1185"/>
         <source>This PC (%1) gives its code to your other PCs: %2. With a firewall, open port 47113 (TCP and UDP) on your home network.</source>
         <translation>Acest PC (%1) le dă celorlalte PC-uri ale tale codul: %2. Dacă ai firewall, deschide portul 47113 (TCP și UDP) în rețeaua de acasă.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1186"/>
+        <location filename="../qml/SettingsPage.qml" line="1189"/>
         <source>Copy games from my other PCs</source>
         <translation>Copiază jocuri de pe celelalte PC-uri ale mele</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1187"/>
+        <location filename="../qml/SettingsPage.qml" line="1190"/>
         <source>Linked: %1. A game they have shows Copy from in its menu.</source>
         <translation>Legate: %1. Un joc pe care îl au arată „Copiază de pe” în meniul lui.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1188"/>
+        <location filename="../qml/SettingsPage.qml" line="1191"/>
         <source>Find the PCs at home that share their games, then type the code each one shows.</source>
         <translation>Găsește PC-urile de acasă care își împart jocurile, apoi scrie codul pe care îl arată fiecare.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1189"/>
+        <location filename="../qml/SettingsPage.qml" line="1192"/>
         <source>Find my PCs</source>
         <translation>Găsește PC-urile mele</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1192"/>
+        <location filename="../qml/SettingsPage.qml" line="1195"/>
         <source>Streaming a game one of them can share also copies it here, slowly while you play, so next time it runs on this PC</source>
         <translation>Când faci stream la un joc pe care unul dintre ele îl poate partaja, îl și copiază aici, încet, cât joci, ca data viitoare să ruleze pe acest PC</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1201"/>
+        <location filename="../qml/SettingsPage.qml" line="1204"/>
         <source>Its code</source>
         <translation>Codul lui</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1202"/>
+        <location filename="../qml/SettingsPage.qml" line="1205"/>
         <source>Link</source>
         <translation>Leagă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1213"/>
+        <location filename="../qml/SettingsPage.qml" line="1216"/>
         <source>Unlink</source>
         <translation>Dezleagă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1219"/>
+        <location filename="../qml/SettingsPage.qml" line="1222"/>
         <source>Bring over from the regular install</source>
         <translation>Adu din instalarea obișnuită</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1220"/>
+        <location filename="../qml/SettingsPage.qml" line="1223"/>
         <source>Copies the library, settings and store sign-ins of Cornerplay installed outside Flatpak on this PC (the .run installer or the AUR package). What the Flatpak has now is kept aside, and the other install is left as it is.</source>
         <translation>Copiază biblioteca, setările și conectările la magazine ale Cornerplay instalat în afara Flatpak pe acest PC (instalatorul .run sau pachetul AUR). Ce are acum Flatpak-ul este păstrat deoparte, iar cealaltă instalare rămâne neschimbată.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1221"/>
+        <location filename="../qml/SettingsPage.qml" line="1224"/>
         <source>Bringing over…</source>
         <translation>Se aduce…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1221"/>
+        <location filename="../qml/SettingsPage.qml" line="1224"/>
         <source>Bring over</source>
         <translation>Adu</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1229"/>
+        <location filename="../qml/SettingsPage.qml" line="1232"/>
         <source>Downloads and installs</source>
         <translation>Descărcări și instalări</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1231"/>
+        <location filename="../qml/SettingsPage.qml" line="1234"/>
         <source>Download speed limit</source>
         <translation>Limita de viteză la descărcare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1232"/>
+        <location filename="../qml/SettingsPage.qml" line="1235"/>
         <source>For Epic, GOG and Amazon downloads, so a big game leaves room for everything else on your internet. Empty: as fast as it goes. Steam has its own limit in its Downloads settings.</source>
         <translation>Pentru descărcările Epic, GOG și Amazon, ca un joc mare să lase loc pentru restul internetului tău. Gol: cât de repede merge. Steam are propria limită în setările sale de descărcări.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1238"/>
+        <location filename="../qml/SettingsPage.qml" line="1241"/>
         <source>none</source>
         <translation>fără</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1243"/>
+        <location filename="../qml/SettingsPage.qml" line="1246"/>
         <source>MB/s</source>
         <translation>MB/s</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1246"/>
+        <location filename="../qml/SettingsPage.qml" line="1249"/>
         <source>Limit downloads in the daytime only: full speed in the overnight hours (%1:00 to %2:00)</source>
         <translation>Limitează descărcările doar ziua: viteză maximă noaptea (%1:00 - %2:00)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1249"/>
+        <location filename="../qml/SettingsPage.qml" line="1252"/>
         <source>Games folder</source>
         <translation>Folderul jocurilor</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1250"/>
+        <location filename="../qml/SettingsPage.qml" line="1253"/>
         <source>Where Epic, GOG and Amazon games and all Proton prefixes are stored. Steam keeps using its own libraries.</source>
         <translation>Unde se păstrează jocurile Epic, GOG și Amazon și toate prefixele Proton. Steam își folosește în continuare bibliotecile proprii.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1282"/>
+        <location filename="../qml/SettingsPage.qml" line="1285"/>
         <source>Stores</source>
         <translation>Magazine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1316"/>
+        <location filename="../qml/SettingsPage.qml" line="1319"/>
         <source>Your games in Steam &amp; Game Mode</source>
         <translation>Jocurile tale în Steam și Game Mode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1323"/>
+        <location filename="../qml/SettingsPage.qml" line="1326"/>
         <source>Working… </source>
         <translation>Se lucrează… </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1324"/>
+        <location filename="../qml/SettingsPage.qml" line="1327"/>
         <source>Steam isn&apos;t installed or hasn&apos;t been signed in to yet.</source>
         <translation>Steam nu e instalat sau nu te-ai conectat încă.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1325"/>
+        <location filename="../qml/SettingsPage.qml" line="1328"/>
         <source>Sign in to Steam once, then come back here.</source>
         <translation>Conectează-te o dată în Steam, apoi revino aici.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1326"/>
+        <location filename="../qml/SettingsPage.qml" line="1329"/>
         <source>No installed Epic, GOG, Amazon or Battle.net games yet.</source>
         <translation>Niciun joc Epic, GOG, Amazon sau Battle.net instalat încă.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1327"/>
+        <location filename="../qml/SettingsPage.qml" line="1330"/>
         <source>All </source>
         <translation>Toate cele </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1327"/>
+        <location filename="../qml/SettingsPage.qml" line="1330"/>
         <source> installed games are in Steam with cover, banner, background and logo.</source>
         <translation> jocuri instalate sunt în Steam cu copertă, banner, fundal și logo.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1328"/>
+        <location filename="../qml/SettingsPage.qml" line="1331"/>
         <source> installed games are in Steam. Adding them gives each its cover, banner, background and logo in Game Mode.</source>
         <translation> jocuri instalate sunt în Steam. Adăugându-le, fiecare primește copertă, banner, fundal și logo în Game Mode.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1329"/>
+        <location filename="../qml/SettingsPage.qml" line="1332"/>
         <source> Steam restarts to do this (about 20 seconds).</source>
         <translation> Steam repornește pentru asta (cam 20 de secunde).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1330"/>
+        <location filename="../qml/SettingsPage.qml" line="1333"/>
         <source> Steam is closed and reopened to do this.</source>
         <translation> Steam se închide și se redeschide pentru asta.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1338"/>
+        <location filename="../qml/SettingsPage.qml" line="1341"/>
         <source>Refresh in Steam</source>
         <translation>Reîmprospătează în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1338"/>
+        <location filename="../qml/SettingsPage.qml" line="1341"/>
         <source>Add games to Steam</source>
         <translation>Adaugă jocurile în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1342"/>
+        <location filename="../qml/SettingsPage.qml" line="1345"/>
         <source>Keep installed games in Steam automatically</source>
         <translation>Ține automat jocurile instalate în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1348"/>
+        <location filename="../qml/SettingsPage.qml" line="1351"/>
         <source>Automatic adds newly installed games and removes uninstalled or hidden ones whenever Steam is closed; it never closes Steam by itself (in Game Mode it tells you when new games are waiting). Games bought on Steam are already there.</source>
         <translation>Automat adaugă jocurile instalate nou și le scoate pe cele dezinstalate sau ascunse când Steam e închis; nu închide niciodată Steam singur (în Game Mode îți spune când așteaptă jocuri noi). Jocurile cumpărate pe Steam sunt deja acolo.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1357"/>
+        <location filename="../qml/SettingsPage.qml" line="1360"/>
         <source>Also add Cornerplay itself, so the whole library opens in TV mode from Game Mode.</source>
         <translation>Adaugă și Cornerplay, ca toată biblioteca să se deschidă în modul TV din Game Mode.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1363"/>
+        <location filename="../qml/SettingsPage.qml" line="1366"/>
         <source>Add Cornerplay</source>
         <translation>Adaugă Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1609"/>
+        <location filename="../qml/SettingsPage.qml" line="1612"/>
         <source>Custom Proton folder</source>
         <translation>Folder Proton propriu</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1610"/>
+        <location filename="../qml/SettingsPage.qml" line="1613"/>
         <source>A Proton you keep somewhere else, used instead of the default version (Games &amp; Proton) by every game that has no version of its own.</source>
         <translation>Un Proton ținut în altă parte, folosit în locul versiunii implicite (Jocuri și Proton) de fiecare joc care nu are o versiune proprie.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1257"/>
+        <location filename="../qml/SettingsPage.qml" line="1260"/>
         <source>Before installing from Epic, GOG or Amazon, ask where, which language and which DLCs</source>
         <translation>Înainte de a instala din Epic, GOG sau Amazon, întreabă unde, în ce limbă și ce DLC-uri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1283"/>
+        <location filename="../qml/SettingsPage.qml" line="1286"/>
         <source>Show a game owned on several stores only once</source>
         <translation>Arată o singură dată un joc deținut în mai multe magazine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1284"/>
+        <location filename="../qml/SettingsPage.qml" line="1287"/>
         <source>Xbox / Game Pass: the PC Game Pass games you have not installed, ready to install</source>
         <translation>Xbox / Game Pass: jocurile din PC Game Pass pe care nu le ai instalate, gata de instalat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1286"/>
+        <location filename="../qml/SettingsPage.qml" line="1289"/>
         <source>Which Game Pass do you have?</source>
         <translation>Ce Game Pass ai?</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1287"/>
+        <location filename="../qml/SettingsPage.qml" line="1290"/>
         <source>Windows cannot tell Cornerplay, so its games only show once you pick yours.</source>
         <translation>Windows nu-i poate spune lui Cornerplay, așa că jocurile apar doar după ce îl alegi pe al tău.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1288"/>
+        <location filename="../qml/SettingsPage.qml" line="1291"/>
         <source>Find out: Cornerplay asks Microsoft for your account and shows only the games in your tier.</source>
         <translation>Află: Cornerplay întreabă Microsoft despre contul tău și arată doar jocurile din abonamentul tău.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1291"/>
+        <location filename="../qml/SettingsPage.qml" line="1294"/>
         <source>I&apos;m not sure (hide them)</source>
         <translation>Nu știu sigur (ascunde-le)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1291"/>
+        <location filename="../qml/SettingsPage.qml" line="1294"/>
         <source>Find out for me</source>
         <translation>Află tu pentru mine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1292"/>
+        <location filename="../qml/SettingsPage.qml" line="1295"/>
         <source>Ultimate or PC Game Pass (every PC game)</source>
         <translation>Ultimate sau PC Game Pass (toate jocurile de PC)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1293"/>
+        <location filename="../qml/SettingsPage.qml" line="1296"/>
         <source>Premium</source>
         <translation>Premium</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1294"/>
+        <location filename="../qml/SettingsPage.qml" line="1297"/>
         <source>Essential</source>
         <translation>Essential</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1379"/>
+        <location filename="../qml/SettingsPage.qml" line="1382"/>
         <source>Store prices in</source>
         <translation>Prețuri în magazin în</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1380"/>
+        <location filename="../qml/SettingsPage.qml" line="1383"/>
         <source>Every store&apos;s price on the Store page in one currency; ≈ marks a converted one (European Central Bank rates).</source>
         <translation>Prețul fiecărui magazin, pe pagina Magazin, într-o singură monedă; ≈ arată un preț convertit (cursul Băncii Centrale Europene).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1383"/>
+        <location filename="../qml/SettingsPage.qml" line="1386"/>
         <source>Automatic (euros in Europe, else dollars)</source>
         <translation>Automat (euro în Europa, altfel dolari)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1384"/>
+        <location filename="../qml/SettingsPage.qml" line="1387"/>
         <source>Euros (€)</source>
         <translation>Euro (€)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1384"/>
+        <location filename="../qml/SettingsPage.qml" line="1387"/>
         <source>Dollars ($)</source>
         <translation>Dolari ($)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1371"/>
+        <location filename="../qml/SettingsPage.qml" line="1374"/>
         <source>Back up a game&apos;s saves before it starts (keeps the last 5; a game&apos;s More &gt; Save backups to restore)</source>
         <translation>Salvează salvările unui joc înainte să pornească (păstrează ultimele 5; restaurezi din Mai mult &gt; Copii ale salvărilor)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1258"/>
+        <location filename="../qml/SettingsPage.qml" line="1261"/>
         <source>Update Epic, GOG and Amazon games overnight (plugged in, not on a metered connection, while Cornerplay is open)</source>
         <translation>Actualizează jocurile Epic, GOG și Amazon peste noapte (la priză, fără conexiune contorizată, cât Cornerplay e deschis)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1262"/>
+        <location filename="../qml/SettingsPage.qml" line="1265"/>
         <source>Between</source>
         <translation>Între</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1275"/>
+        <location filename="../qml/SettingsPage.qml" line="1278"/>
         <source>When overnight installs finish (a game&apos;s menu &gt; Install tonight)</source>
         <translation>Când se termină instalările de noapte (meniul jocului &gt; Instalează la noapte)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1278"/>
+        <location filename="../qml/SettingsPage.qml" line="1281"/>
         <source>Stay on</source>
         <translation>Rămâi pornit</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1278"/>
+        <location filename="../qml/SettingsPage.qml" line="1281"/>
         <source>Sleep</source>
         <translation>Somn</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1278"/>
+        <location filename="../qml/SettingsPage.qml" line="1281"/>
         <source>Shut down</source>
         <translation>Oprește</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1374"/>
+        <location filename="../qml/SettingsPage.qml" line="1377"/>
         <source>Epic and GOG saves are downloaded before you play and uploaded when the game closes. Steam and Battle.net sync saves in their own apps; Amazon has no cloud saves.</source>
         <translation>Salvările Epic și GOG se descarcă înainte să joci și se încarcă la închiderea jocului. Steam și Battle.net sincronizează salvările în aplicațiile lor; Amazon nu are salvări în cloud.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1375"/>
+        <location filename="../qml/SettingsPage.qml" line="1378"/>
         <source>Sync cloud saves</source>
         <translation>Sincronizează salvările în cloud</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1448"/>
+        <location filename="../qml/SettingsPage.qml" line="1451"/>
         <source>Steam Web API key (optional)</source>
         <translation>Cheie Steam Web API (opțional)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1449"/>
+        <location filename="../qml/SettingsPage.qml" line="1452"/>
         <source>Not needed when you sign in to Steam in Accounts. Without either, Cornerplay shows the Steam games installed on this PC. With a key it also lists everything you own. Get a key at &lt;a href=&apos;https://steamcommunity.com/dev/apikey&apos;&gt;steamcommunity.com/dev/apikey&lt;/a&gt;.</source>
         <translation>Nu e nevoie dacă te conectezi la Steam în Conturi. Fără niciuna, Cornerplay arată jocurile Steam instalate pe acest PC. Cu o cheie le listează și pe toate cele deținute. Ia o cheie de la &lt;a href=&apos;https://steamcommunity.com/dev/apikey&apos;&gt;steamcommunity.com/dev/apikey&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1458"/>
+        <location filename="../qml/SettingsPage.qml" line="1461"/>
         <source>Artwork</source>
         <translation>Imagini</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1459"/>
+        <location filename="../qml/SettingsPage.qml" line="1462"/>
         <source>Covers follow the stores&apos; current art: Steam&apos;s is checked every 2 days, GOG&apos;s every week, Epic&apos;s game data every week. This fetches everything again now.</source>
         <translation>Copertele urmează imaginile actuale ale magazinelor: Steam se verifică la 2 zile, GOG săptămânal, datele Epic săptămânal. Asta le descarcă din nou pe toate acum.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1463"/>
+        <location filename="../qml/SettingsPage.qml" line="1466"/>
         <source>Refresh artwork now</source>
         <translation>Reîmprospătează imaginile acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1469"/>
+        <location filename="../qml/SettingsPage.qml" line="1472"/>
         <source>SteamGridDB API key (optional)</source>
         <translation>Cheie API SteamGridDB (opțional)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1470"/>
+        <location filename="../qml/SettingsPage.qml" line="1473"/>
         <source>Games without box art are matched by title against Steam&apos;s store. A SteamGridDB key also finds art for games Steam does not sell: &lt;a href=&apos;https://www.steamgriddb.com/profile/preferences/api&apos;&gt;steamgriddb.com/profile/preferences/api&lt;/a&gt;.</source>
         <translation>Jocurile fără copertă sunt căutate după titlu în magazinul Steam. O cheie SteamGridDB găsește imagini și pentru jocuri pe care Steam nu le vinde: &lt;a href=&apos;https://www.steamgriddb.com/profile/preferences/api&apos;&gt;steamgriddb.com/profile/preferences/api&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1479"/>
+        <location filename="../qml/SettingsPage.qml" line="1482"/>
         <source>IGDB time to beat (optional)</source>
         <translation>Durata IGDB (opțional)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1480"/>
+        <location filename="../qml/SettingsPage.qml" line="1483"/>
         <source>Shows how long a game takes (main story, with extras, 100%) on its page. Make a free app at &lt;a href=&apos;https://dev.twitch.tv/console/apps&apos;&gt;dev.twitch.tv/console/apps&lt;/a&gt; (OAuth redirect: http://localhost, category: Application Integration, client type: Confidential) and paste its Client ID and a new secret.</source>
         <translation>Arată cât durează un joc (povestea principală, cu extra, 100%) pe pagina lui. Creează o aplicație gratuită la &lt;a href=&apos;https://dev.twitch.tv/console/apps&apos;&gt;dev.twitch.tv/console/apps&lt;/a&gt; (OAuth redirect: http://localhost, categorie: Application Integration, tip client: Confidential) și lipește-i Client ID-ul și un secret nou.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1486"/>
+        <location filename="../qml/SettingsPage.qml" line="1489"/>
         <source>Client ID</source>
         <translation>ID client</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1492"/>
+        <location filename="../qml/SettingsPage.qml" line="1495"/>
         <source>Client secret</source>
         <translation>Secret client</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1508"/>
+        <location filename="../qml/SettingsPage.qml" line="1511"/>
         <source>Things most people never need to change.</source>
         <translation>Lucruri pe care majoritatea nu trebuie să le schimbe niciodată.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1511"/>
+        <location filename="../qml/SettingsPage.qml" line="1514"/>
         <source>Plugins</source>
         <translation>Pluginuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1514"/>
+        <location filename="../qml/SettingsPage.qml" line="1517"/>
         <source>Small Python files in Cornerplay&apos;s plugins folder can add Home rows, menu actions and things to do when a game starts or stops. They run with your rights, like any program: switch on only plugins you wrote or trust.</source>
         <translation>Fișiere Python mici din dosarul de pluginuri al Cornerplay pot adăuga rânduri pe Acasă, acțiuni în meniu și lucruri de făcut când un joc pornește sau se oprește. Rulează cu drepturile tale, ca orice program: pornește doar pluginuri scrise de tine sau în care ai încredere.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1525"/>
+        <location filename="../qml/SettingsPage.qml" line="1528"/>
         <source>Stopped: %1</source>
         <translation>Oprit: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1528"/>
+        <location filename="../qml/SettingsPage.qml" line="1531"/>
         <source>Open the plugins folder (with an example)</source>
         <translation>Deschide dosarul de pluginuri (cu un exemplu)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1583"/>
+        <location filename="../qml/SettingsPage.qml" line="1586"/>
         <source>Show what I play on Discord (Epic, GOG, Amazon and added games)</source>
         <translation>Arată pe Discord ce joc (Epic, GOG, Amazon și jocuri adăugate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1586"/>
+        <location filename="../qml/SettingsPage.qml" line="1589"/>
         <source>Discord application ID</source>
         <translation>ID-ul aplicației Discord</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1587"/>
+        <location filename="../qml/SettingsPage.qml" line="1590"/>
         <source>Discord shows Steam games by itself. For the others, make a free application named Cornerplay at &lt;a href=&apos;https://discord.com/developers/applications&apos;&gt;discord.com/developers/applications&lt;/a&gt; and paste its Application ID. The desktop Discord app must be open; nothing is sent anywhere else.</source>
         <translation>Discord arată singur jocurile Steam. Pentru celelalte, creează o aplicație gratuită numită Cornerplay la &lt;a href=&apos;https://discord.com/developers/applications&apos;&gt;discord.com/developers/applications&lt;/a&gt; și lipește-i Application ID-ul. Aplicația Discord pentru desktop trebuie să fie deschisă; nu se trimite nimic în altă parte.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="977"/>
-        <location filename="../qml/SettingsPage.qml" line="1596"/>
+        <location filename="../qml/SettingsPage.qml" line="980"/>
+        <location filename="../qml/SettingsPage.qml" line="1599"/>
         <source>Performance</source>
         <translation>Performanță</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1370"/>
+        <location filename="../qml/SettingsPage.qml" line="1373"/>
         <source>Saves</source>
         <translation>Salvări</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1377"/>
+        <location filename="../qml/SettingsPage.qml" line="1380"/>
         <source>Shop and deals</source>
         <translation>Magazin și oferte</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1433"/>
+        <location filename="../qml/SettingsPage.qml" line="1436"/>
         <source>Retro games</source>
         <translation>Jocuri retro</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1446"/>
+        <location filename="../qml/SettingsPage.qml" line="1449"/>
         <source>Keys and artwork</source>
         <translation>Chei și imagini</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1535"/>
+        <location filename="../qml/SettingsPage.qml" line="1538"/>
         <source>Plugin store</source>
         <translation>Magazinul de pluginuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1536"/>
+        <location filename="../qml/SettingsPage.qml" line="1539"/>
         <source>Look again</source>
         <translation>Caută din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1536"/>
+        <location filename="../qml/SettingsPage.qml" line="1539"/>
         <source>Show plugins</source>
         <translation>Arată pluginurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1543"/>
+        <location filename="../qml/SettingsPage.qml" line="1546"/>
         <source>No plugins in the store yet.</source>
         <translation>Încă nu sunt pluginuri în magazin.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1562"/>
+        <location filename="../qml/SettingsPage.qml" line="1565"/>
         <source>  ·  by %1</source>
         <translation>  ·  de %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1570"/>
+        <location filename="../qml/SettingsPage.qml" line="1573"/>
         <source>Update</source>
         <translation>Actualizează</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1570"/>
+        <location filename="../qml/SettingsPage.qml" line="1573"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1579"/>
+        <location filename="../qml/SettingsPage.qml" line="1582"/>
         <source>A plugin from the store is checked against the store&apos;s list before it is put in place, and starts switched off. Read its page first: it can do anything you can.</source>
         <translation>Un plugin din magazin este verificat cu lista magazinului înainte de a fi pus la locul lui și pornește dezactivat. Citește-i întâi pagina: poate face orice poți face tu.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1597"/>
+        <location filename="../qml/SettingsPage.qml" line="1600"/>
         <source>Light turns off rounded-cover effects, blur and animations so older PCs stay smooth. Automatic picks Light on PCs with 2 or fewer CPU cores, under 6 GB of memory, or no graphics acceleration.</source>
         <translation>Ușor oprește efectele copertelor, estomparea și animațiile ca PC-urile mai vechi să meargă fluid. Automat alege Ușor pe PC-uri cu cel mult 2 nuclee, sub 6 GB de memorie sau fără accelerare grafică.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1601"/>
+        <location filename="../qml/SettingsPage.qml" line="1604"/>
         <source>Automatic (now: </source>
         <translation>Automat (acum: </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1601"/>
+        <location filename="../qml/SettingsPage.qml" line="1604"/>
         <source>Full</source>
         <translation>Complet</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1602"/>
+        <location filename="../qml/SettingsPage.qml" line="1605"/>
         <source>Full effects</source>
         <translation>Toate efectele</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1602"/>
+        <location filename="../qml/SettingsPage.qml" line="1605"/>
         <source>Light, for older PCs</source>
         <translation>Ușor, pentru PC-uri mai vechi</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1613"/>
+        <location filename="../qml/SettingsPage.qml" line="1616"/>
         <source>/path/to/a/Proton/folder</source>
         <translation>/cale/către/un/folder/Proton</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1618"/>
+        <location filename="../qml/SettingsPage.qml" line="1621"/>
         <source>Keep each game&apos;s shader cache (less stutter after the first run)</source>
         <translation>Păstrează cache-ul de shadere al fiecărui joc (mai puțină sacadare după prima rulare)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1619"/>
+        <location filename="../qml/SettingsPage.qml" line="1622"/>
         <source>After a graphics driver update, get games&apos; shaders ready again in the background (Steam&apos;s Fossilize; not for Steam games, Steam does it)</source>
         <translation>După un update de driver video, pregătește din nou shaderele jocurilor în fundal (Fossilize de la Steam; nu pentru jocurile Steam, Steam o face singur)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1621"/>
+        <location filename="../qml/SettingsPage.qml" line="1624"/>
         <source>On a game&apos;s page, what players with a PC like yours did to run it (ProtonDB&apos;s open data, about 70 MB once a month)</source>
         <translation>Pe pagina jocului, ce au făcut jucătorii cu un PC ca al tău ca să-l pornească (datele deschise ProtonDB, cam 70 MB o dată pe lună)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1624"/>
+        <location filename="../qml/SettingsPage.qml" line="1627"/>
         <source>Environment variables for every game</source>
         <translation>Variabile de mediu pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1625"/>
+        <location filename="../qml/SettingsPage.qml" line="1628"/>
         <source>Space separated, for example: SDL_HINT_JOYSTICK_RAWINPUT=0. Each game can override all of this from its Options button.</source>
         <translation>Separate prin spațiu, de exemplu: SDL_HINT_JOYSTICK_RAWINPUT=0. Fiecare joc le poate suprascrie din butonul Opțiuni.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1625"/>
+        <location filename="../qml/SettingsPage.qml" line="1628"/>
         <source>Space separated, for example: DXVK_HUD=fps PROTON_ENABLE_WAYLAND=1. Each game can override all of this from its Options button.</source>
         <translation>Separate prin spațiu, de exemplu: DXVK_HUD=fps PROTON_ENABLE_WAYLAND=1. Fiecare joc le poate suprascrie din butonul Opțiuni.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1628"/>
+        <location filename="../qml/SettingsPage.qml" line="1631"/>
         <source>KEY=value KEY2=value</source>
         <translation>CHEIE=valoare CHEIE2=valoare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1638"/>
+        <location filename="../qml/SettingsPage.qml" line="1641"/>
         <source>This PC is the gaming PC (Sunshine)</source>
         <translation>Acest PC e PC-ul de gaming (Sunshine)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1639"/>
+        <location filename="../qml/SettingsPage.qml" line="1642"/>
         <source>Moonlight on the TV, a laptop or a Steam Deck then plays this PC&apos;s games: Cornerplay&apos;s TV mode, your favourites and your recently played games, with their covers.</source>
         <translation>Moonlight pe televizor, pe un laptop sau pe un Steam Deck joacă apoi jocurile acestui PC: modul TV Cornerplay, favoritele și jocurile jucate recent, cu copertele lor.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1643"/>
+        <location filename="../qml/SettingsPage.qml" line="1646"/>
         <source>Sunshine is not installed.</source>
         <translation>Sunshine nu este instalat.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1644"/>
+        <location filename="../qml/SettingsPage.qml" line="1647"/>
         <source>Sunshine is installed but not running.</source>
         <translation>Sunshine e instalat, dar nu rulează.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1646"/>
+        <location filename="../qml/SettingsPage.qml" line="1649"/>
         <source>Sunshine is running. These can stream from this PC:</source>
         <translation>Sunshine rulează. Acestea pot face stream de pe acest PC:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1647"/>
+        <location filename="../qml/SettingsPage.qml" line="1650"/>
         <source>Sunshine is running. No device is paired yet: open Moonlight on it, add this PC, then Pair a device here with the PIN it shows.</source>
         <translation>Sunshine rulează. Niciun dispozitiv asociat încă: deschide Moonlight pe el, adaugă acest PC, apoi Asociază un dispozitiv aici cu PIN-ul pe care îl arată.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1653"/>
-        <location filename="../qml/SettingsPage.qml" line="1720"/>
+        <location filename="../qml/SettingsPage.qml" line="1656"/>
+        <location filename="../qml/SettingsPage.qml" line="1723"/>
         <source>Copy</source>
         <translation>Copiază</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1653"/>
-        <location filename="../qml/SettingsPage.qml" line="1720"/>
+        <location filename="../qml/SettingsPage.qml" line="1656"/>
+        <location filename="../qml/SettingsPage.qml" line="1723"/>
         <source>Copied: paste it in a terminal</source>
         <translation>Copiat: lipește-l într-un terminal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1659"/>
+        <location filename="../qml/SettingsPage.qml" line="1662"/>
         <source>Start Sunshine</source>
         <translation>Pornește Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1660"/>
+        <location filename="../qml/SettingsPage.qml" line="1663"/>
         <source>Add Cornerplay to Sunshine</source>
         <translation>Adaugă Cornerplay în Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1661"/>
+        <location filename="../qml/SettingsPage.qml" line="1664"/>
         <source>Pair a device</source>
         <translation>Asociază un dispozitiv</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1662"/>
+        <location filename="../qml/SettingsPage.qml" line="1665"/>
         <source>Sunshine&apos;s page</source>
         <translation>Pagina Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1672"/>
+        <location filename="../qml/SettingsPage.qml" line="1675"/>
         <source>Remove</source>
         <translation>Elimină</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1679"/>
+        <location filename="../qml/SettingsPage.qml" line="1682"/>
         <source>Sunshine username</source>
         <translation>Utilizator Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1680"/>
+        <location filename="../qml/SettingsPage.qml" line="1683"/>
         <source>Sunshine password</source>
         <translation>Parolă Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1682"/>
+        <location filename="../qml/SettingsPage.qml" line="1685"/>
         <source>Sign in</source>
         <translation>Conectează-te</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1690"/>
+        <location filename="../qml/SettingsPage.qml" line="1693"/>
         <source>Sunshine&apos;s page signs in as &lt;b&gt;%1&lt;/b&gt;.</source>
         <translation>Pagina Sunshine se conectează ca &lt;b&gt;%1&lt;/b&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1690"/>
+        <location filename="../qml/SettingsPage.qml" line="1693"/>
         <source>Copy the password</source>
         <translation>Copiază parola</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1691"/>
+        <location filename="../qml/SettingsPage.qml" line="1694"/>
         <source>Password copied</source>
         <translation>Parolă copiată</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1696"/>
+        <location filename="../qml/SettingsPage.qml" line="1699"/>
         <source>While streaming, switch this PC&apos;s display to the stream&apos;s size (a laptop gets its 16:10, a TV its 4K); put back after</source>
         <translation>În timpul stream-ului, ecranul acestui PC trece pe mărimea stream-ului (un laptop își primește 16:10, un televizor 4K); revine după</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1697"/>
+        <location filename="../qml/SettingsPage.qml" line="1700"/>
         <source> (works on Hyprland, Sway and KDE)</source>
         <translation> (merge pe Hyprland, Sway și KDE)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1702"/>
+        <location filename="../qml/SettingsPage.qml" line="1705"/>
         <source>Use exactly the receiving screen&apos;s size, even one this display does not list, so the stream fills it with no black bars (if the display refuses it, the closest size it has)</source>
         <translation>Folosește exact dimensiunea ecranului care primește, chiar și una pe care acest ecran nu o are în listă, ca streamul să-l umple fără benzi negre (dacă ecranul o refuză, cea mai apropiată pe care o are)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1707"/>
+        <location filename="../qml/SettingsPage.qml" line="1710"/>
         <source>While streaming, turn this PC&apos;s own screen dark (it lights up again when the stream ends)</source>
         <translation>În timpul stream-ului, ecranul acestui PC se stinge (se aprinde la loc când se termină stream-ul)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1713"/>
+        <location filename="../qml/SettingsPage.qml" line="1716"/>
         <source>This PC is the screen (Moonlight)</source>
         <translation>Acest PC e ecranul (Moonlight)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1714"/>
+        <location filename="../qml/SettingsPage.qml" line="1717"/>
         <source>Plays the gaming PC&apos;s games here. It is woken first when its MAC address is set; TV mode&apos;s menu gets Play on it too.</source>
         <translation>Joacă aici jocurile PC-ului de gaming. E trezit întâi când adresa lui MAC e setată; meniul modului TV primește și Joacă pe el.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1718"/>
+        <location filename="../qml/SettingsPage.qml" line="1721"/>
         <source>Moonlight is not installed:</source>
         <translation>Moonlight nu este instalat:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1725"/>
+        <location filename="../qml/SettingsPage.qml" line="1728"/>
         <source>Gaming PC (name or address)</source>
         <translation>PC-ul de jocuri (nume sau adresă)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1727"/>
+        <location filename="../qml/SettingsPage.qml" line="1730"/>
         <source>MAC address (to wake it)</source>
         <translation>Adresa MAC (ca să-l trezești)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1733"/>
+        <location filename="../qml/SettingsPage.qml" line="1736"/>
         <source>Its games</source>
         <translation>Jocurile lui</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1734"/>
+        <location filename="../qml/SettingsPage.qml" line="1737"/>
         <source>Pair with it</source>
         <translation>Asociază-te cu el</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1735"/>
+        <location filename="../qml/SettingsPage.qml" line="1738"/>
         <source>Wake it</source>
         <translation>Trezește-l</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1749"/>
+        <location filename="../qml/SettingsPage.qml" line="1752"/>
         <source>Type this PIN on %1: Cornerplay &gt; Settings &gt; Advanced &gt; Pair a device, or Sunshine&apos;s page &gt; PIN.</source>
         <translation>Scrie acest PIN pe %1: Cornerplay &gt; Setări &gt; Avansat &gt; Asociază un dispozitiv, sau pagina Sunshine &gt; PIN.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1754"/>
+        <location filename="../qml/SettingsPage.qml" line="1757"/>
         <source>Stream at</source>
         <translation>Stream la</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1757"/>
+        <location filename="../qml/SettingsPage.qml" line="1760"/>
         <source>This screen&apos;s size and refresh rate</source>
         <translation>Mărimea și frecvența acestui ecran</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1759"/>
+        <location filename="../qml/SettingsPage.qml" line="1762"/>
         <source>Moonlight&apos;s own setting</source>
         <translation>Setarea lui Moonlight</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1765"/>
+        <location filename="../qml/SettingsPage.qml" line="1768"/>
         <source>Check for new Cornerplay versions (once a day)</source>
         <translation>Caută versiuni noi de Cornerplay (o dată pe zi)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1773"/>
+        <location filename="../qml/SettingsPage.qml" line="1776"/>
         <source>Cornerplay %1</source>
         <translation>Cornerplay %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1774"/>
+        <location filename="../qml/SettingsPage.qml" line="1777"/>
         <source>runs from a git folder: updates come from GitHub with git pull</source>
         <translation>rulează dintr-un folder git: actualizările vin de pe GitHub cu git pull</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1775"/>
+        <location filename="../qml/SettingsPage.qml" line="1778"/>
         <source>installed by your package manager, which updates it</source>
         <translation>instalat de managerul de pachete, care îl actualizează</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1776"/>
+        <location filename="../qml/SettingsPage.qml" line="1779"/>
         <source>updates come from GitHub&apos;s releases</source>
         <translation>actualizările vin din release-urile de pe GitHub</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1778"/>
+        <location filename="../qml/SettingsPage.qml" line="1781"/>
         <source>Check now</source>
         <translation>Verifică acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1781"/>
+        <location filename="../qml/SettingsPage.qml" line="1784"/>
         <source>Step aside into the tray while a game runs</source>
         <translation>Retrage-te în bara de sistem cât rulează un joc</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1782"/>
+        <location filename="../qml/SettingsPage.qml" line="1785"/>
         <source>Keep running in the tray when the window is closed</source>
         <translation>Rămâi în bara de sistem când închizi fereastra</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1783"/>
+        <location filename="../qml/SettingsPage.qml" line="1786"/>
         <source>Use less memory in the tray (the window takes a moment longer to open)</source>
         <translation>Folosește mai puțină memorie în bara de sistem (fereastra se deschide puțin mai greu)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1784"/>
+        <location filename="../qml/SettingsPage.qml" line="1787"/>
         <source>Start with the PC (in the tray)</source>
         <translation>Pornește odată cu PC-ul (în bara de sistem)</translation>
     </message>

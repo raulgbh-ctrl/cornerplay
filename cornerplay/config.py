@@ -167,6 +167,7 @@ DEFAULTS = {
     "gog_comet": True,          # GOG games: comet beside them (comet.py), so achievements unlock without GOG Galaxy
     "ach_watch": True,          # while a game runs: look for new achievements, and tell you of each (achieve.py)
     "pad_standin": True,        # Play: a stand-in controller (standin.py) the game sees from the start; your pad joins it when it wakes
+    "pad_from_steam": False,    # on the desktop, no game running: hold the controllers away from Steam, so Guide never opens Big Picture (gamepad.py)
     "wait_for_pad": True,       # Play with the controller asleep: hold the start (15 s at most) until it wakes, or the game never sees it
     "tv_library_view": "grid",  # TV mode's Library page: "grid" (covers) or "list"
     "tv_library_sort": "name",  # TV mode's Library page's own order

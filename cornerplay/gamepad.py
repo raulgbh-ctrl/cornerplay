@@ -70,6 +70,8 @@ def _repeat_gap(held_for):
     return gap
 
 
+GUIDE_LONG_S = 1.0  # Guide held this long is not a press: the pad is being switched off
+DESKTOP_HOLD_CHECK_S = 2.0  # how often _desktop_hold looks for Steam and its games again
 START_DELAY_MS = 300  # SDL_Init scans every input device (~150 ms); do it after the window is up
 
 
@@ -95,6 +97,7 @@ class Gamepad(QObject):
         self._held = {}    # Qt key -> time of next repeat
         self._stick = {}   # (pad, axis) -> key currently held by that stick axis
         self._guide = None  # None, "held" (Guide down) or "chord" (Guide + A used: no menu on release)
+        self._guide_at = 0.0  # when Guide went down (a long hold switches the pad off: no menu)
         self._swallow = set()  # buttons whose release must not send anything (the A of Guide + A)
         self._event = ctypes.create_string_buffer(128)
         self._timer = None
@@ -109,6 +112,8 @@ class Gamepad(QObject):
         self._slot_of = {}   # real pad's instance id -> index in _slots
         self._notes = {}     # fd -> QSocketNotifier (grabbed pads, stand-ins): read at once
         self._grab_failed = set()
+        self._from_steam = False  # the pads are held away from Steam on the desktop (_desktop_hold)
+        self._from_steam_at = 0.0
         self._buttons = dict(BUTTONS)
         self._deck = self._is_deck()
         self._handheld = self._is_handheld()
@@ -498,6 +503,25 @@ class Gamepad(QObject):
             self._grabs = {}
             self._grab_failed = set()
 
+    def _desktop_hold(self):
+        """Settings > Controllers > "Keep Steam off the Guide button": while Steam runs on the
+        desktop and no Steam game does, the pads are grabbed, so Steam never hears Guide (with a
+        controller it manages, Steam opens Big Picture on it whatever its own settings say).
+        Cornerplay still reads them. Let go as soon as a Steam game starts, so Steam Input and
+        the game get the pad. Looked at every couple of seconds: it scans /proc."""
+        now = time.monotonic()
+        if now - self._from_steam_at < DESKTOP_HOLD_CHECK_S:
+            return self._from_steam
+        self._from_steam_at = now
+        from .config import settings
+        hold = False
+        if self._pads and settings.get("pad_from_steam"):
+            from . import steamrun
+            from .steamshortcut import in_game_mode
+            hold = not in_game_mode() and _steam_client_running() and not steamrun.running()
+        self._from_steam = hold
+        return hold
+
     def _notify(self, fd, slot):
         note = QSocketNotifier(fd, QSocketNotifier.Read, self)
         note.activated.connect(lambda *_a: slot())
@@ -653,7 +677,7 @@ class Gamepad(QObject):
                 self._on_axis(which, ev.raw[12], ctypes.c_int16.from_buffer(ev, 16).value)
         # Grabbed pads (padgrab.py): SDL no longer hears them, so their events come from here.
         # While stand-ins are in, every pad is held: the game hears it through its stand-in.
-        self._exclusive(bool(self._slots) or self._target is not None
+        self._exclusive(bool(self._slots) or self._target is not None or self._desktop_hold()
                         or (self._mapper is not None and not self._capture and QGuiApplication.focusWindow() is None))
         self._drain_grabs()
         for i, pad in enumerate(self._slots):  # timed rumble that ran out
@@ -696,11 +720,14 @@ class Gamepad(QObject):
     def _button(self, button, down):
         # Guide opens the main menu when let go, unless it was held for Guide + A (quick access),
         # the way Steam treats its own button.
+        # A long hold is the controller switching off (most pads: hold the button a few seconds):
+        # nothing opens on its release.
         if button == GUIDE:
             if down:
                 self._guide = "held"
+                self._guide_at = time.monotonic()
             else:
-                if self._guide == "held":
+                if self._guide == "held" and time.monotonic() - self._guide_at < GUIDE_LONG_S:
                     self._send(MAIN_MENU)
                 self._guide = None
             return
@@ -782,3 +809,20 @@ class Gamepad(QObject):
         self.activity.emit()  # TV mode's screensaver waits for a quiet controller
         for kind in (QEvent.KeyPress, QEvent.KeyRelease):
             QGuiApplication.postEvent(window, QKeyEvent(kind, key, mods, "", repeat))
+
+
+def _steam_client_running():
+    """Steam's client runs (a process named steam), found in /proc without starting pgrep."""
+    import os
+    try:
+        pids = [p for p in os.listdir("/proc") if p.isdigit()]
+    except OSError:
+        return False
+    for pid in pids:
+        try:
+            with open(f"/proc/{pid}/comm", "rb") as f:
+                if f.read().strip() == b"steam":
+                    return True
+        except OSError:
+            continue
+    return False

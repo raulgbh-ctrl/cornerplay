@@ -956,6 +956,9 @@ KDialog {
                                         ? qsTr("Wait for a sleeping controller in Steam's games: Play holds the game (15 s at most) until you wake the pad")
                                         : qsTr("Wait for a sleeping controller: Play holds the game (15 s at most) until you wake the pad, so the game sees it")
                                  settingKey: "wait_for_pad" }
+                        Toggle { linuxOnly: true
+                                 label: qsTr("Keep Steam off the Guide button on the desktop, so it never opens Big Picture (Steam's games still get the controller)")
+                                 settingKey: "pad_from_steam" }
                         Toggle { label: qsTr("Tell me when a wireless controller's battery is low"); settingKey: "pad_battery_alerts" }
                         Row2 {
                             label: qsTr("Controller layout for every game")
