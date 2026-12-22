@@ -61,13 +61,12 @@ def test_the_banner_keeps_its_picture_when_the_list_is_reordered(tmp_path):
     code = r"""
 import sys
 from pathlib import Path
-from PIL import Image
 from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QColor, QGuiApplication, QImage
 from PySide6.QtQuick import QQuickView
 d, qml = Path(sys.argv[1]), sys.argv[2]
 for n in "abc":
-    Image.new("RGB", (64, 36), (200, 60, 40)).save(d / (n + ".png"))
+    img = QImage(64, 36, QImage.Format_RGB32); img.fill(QColor(200, 60, 40)); img.save(str(d / (n + ".png")))
 a, b, c = (QUrl.fromLocalFile(str(d / (n + ".png"))).toString() for n in "abc")
 class App(QObject):
     stageReady = Signal(str, "QVariantMap")

@@ -20,7 +20,7 @@ def test_the_helper_finds_cornerplay_without_a_path_set(monkeypatch, tmp_path):
     argv, env = seen[0]
     assert seen[1] == "ok" and argv[2] == "cornerplay.session"
     found = subprocess.run([sys.executable, "-c", "import cornerplay.session"], cwd=tmp_path, capture_output=True, text=True,
-                           env={"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "PYTHONPATH": env["PYTHONPATH"]})
+                           env=dict(os.environ, PYTHONPATH=env["PYTHONPATH"]))
     assert found.returncode == 0, found.stderr
 
 
