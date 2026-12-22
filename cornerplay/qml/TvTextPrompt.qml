@@ -43,7 +43,7 @@ Item {
         anchors.centerIn: parent
         width: Math.min(parent.width - 64, 940)
         height: col.implicitHeight + 48
-        radius: 30
+        radius: 8
         color: Qt.alpha(tp.theme.surfaceContainer, 0.97)
         border.width: 1; border.color: Qt.alpha("white", 0.1)
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
@@ -61,13 +61,13 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
-                Icon { name: tp.secret ? "lock" : "keyboard"; size: 24; color: tp.tint.primary }
+                Icon { name: tp.secret ? "lock" : "keyboard"; size: 24; color: tp.theme.onSurfaceVariant }
                 Text { Layout.fillWidth: true; text: tp.title; color: tp.theme.onSurface; font.pixelSize: 24; font.weight: Font.DemiBold; elide: Text.ElideRight }
             }
             Text { visible: tp.hint !== ""; Layout.fillWidth: true; text: tp.hint; color: tp.theme.onSurfaceVariant; font.pixelSize: 16; wrapMode: Text.WordWrap }
             Rectangle {
                 Layout.fillWidth: true
-                height: 58; radius: 29
+                height: 58; radius: 8
                 color: tp.theme.surfaceContainerHighest
                 Text {
                     id: field
@@ -168,7 +168,7 @@ Item {
                                 x: board.startOf(keyRow.index, index) * board.unit + 4
                                 width: modelData[1] * board.unit - 8
                                 height: board.rowH - 10
-                                radius: 15
+                                radius: 8
                                 z: lit ? 1 : 0
                                 scale: lit && !app.still ? 1.08 : 1
                                 Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }

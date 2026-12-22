@@ -439,7 +439,7 @@ KDialog {
                 signal saved(string text)
                 Layout.fillWidth: true
                 implicitHeight: Math.max(64, sbArea.implicitHeight + 12)
-                radius: 10
+                radius: 8
                 color: theme.surfaceContainerHigh
                 border.width: sbArea.activeFocus ? 1 : 0; border.color: theme.primary
                 TextArea {

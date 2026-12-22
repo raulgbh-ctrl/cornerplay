@@ -30,10 +30,10 @@ ComboBox {
         font.pixelSize: 13
     }
     background: Rectangle {
-        radius: 10
-        color: c.theme.surfaceContainerHigh
-        border.width: c.activeFocus || c.popup.visible ? 2 : 1
-        border.color: c.activeFocus || c.popup.visible ? c.theme.primary : c.theme.outlineVariant
+        radius: 8
+        color: c.hovered ? c.theme.surfaceContainerHighest : c.theme.surfaceContainerHigh
+        border.width: c.activeFocus || c.popup.visible ? 1 : 0
+        border.color: c.theme.primary
     }
     delegate: ItemDelegate {
         id: row
@@ -49,7 +49,7 @@ ComboBox {
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
         }
-        background: Rectangle { radius: 8; color: row.highlighted ? c.theme.surfaceContainerHighest : "transparent" }
+        background: Rectangle { radius: 6; color: row.highlighted ? c.theme.surfaceContainerHighest : "transparent" }
     }
     popup: Popup {
         id: comboPopup
@@ -67,7 +67,7 @@ ComboBox {
             ScrollBar.vertical: KScrollBar { }
         }
         background: Rectangle {
-            radius: 10
+            radius: 8
             color: c.theme.surfaceContainerHigh
             border.width: 1
             border.color: c.theme.outlineVariant

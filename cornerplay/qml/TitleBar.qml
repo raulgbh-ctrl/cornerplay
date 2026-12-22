@@ -61,7 +61,7 @@ Rectangle {
             hoverEnabled: true
             focusPolicy: Qt.NoFocus
             background: Rectangle {
-                radius: 10
+                radius: 8
                 color: b.danger && b.hovered ? bar.theme.error
                      : b.hovered ? Qt.alpha(bar.theme.onSurface, b.down ? 0.16 : 0.09) : "transparent"
                 Behavior on color { enabled: !app.still; ColorAnimation { duration: 120 } }

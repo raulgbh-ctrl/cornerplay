@@ -279,32 +279,17 @@ _VENDORS = {"0x8086": ("Intel", "intel", "vulkan-intel"),   # (name, ICD file wo
 
 
 def _vulkan_gpus() -> int:
-    """How many GPUs Vulkan can use right now (-1: Vulkan itself is missing). A GPU that is
-    switched off (a laptop's second GPU) or has no driver does not count."""
-    import ctypes
+    """How many GPUs Vulkan can use right now (-1: Vulkan itself is missing). Asked in a process
+    of its own: asking loads the GPU's whole driver (with LLVM on AMD), which then never leaves
+    Cornerplay's memory, and a driver that crashes would take Cornerplay with it."""
+    import subprocess
+    from .osinfo import python_argv
     try:
-        vk = ctypes.CDLL("vulkan-1.dll" if WINDOWS else "libvulkan.so.1")  # the loader ships with the GPU driver on Windows
-    except OSError:
-        return -1
-
-    class AppInfo(ctypes.Structure):
-        _fields_ = [("sType", ctypes.c_int), ("pNext", ctypes.c_void_p), ("name", ctypes.c_char_p),
-                    ("version", ctypes.c_uint32), ("engine", ctypes.c_char_p), ("engineVersion", ctypes.c_uint32),
-                    ("apiVersion", ctypes.c_uint32)]
-
-    class CreateInfo(ctypes.Structure):
-        _fields_ = [("sType", ctypes.c_int), ("pNext", ctypes.c_void_p), ("flags", ctypes.c_uint32),
-                    ("app", ctypes.POINTER(AppInfo)), ("layers", ctypes.c_uint32), ("layerNames", ctypes.c_void_p),
-                    ("exts", ctypes.c_uint32), ("extNames", ctypes.c_void_p)]
-    app = AppInfo(0, None, b"cornerplay", 1, b"cornerplay", 1, (1 << 22) | (1 << 12))
-    info = CreateInfo(1, None, 0, ctypes.pointer(app), 0, None, 0, None)
-    inst = ctypes.c_void_p()
-    if vk.vkCreateInstance(ctypes.byref(info), None, ctypes.byref(inst)) != 0:
-        return 0
-    count = ctypes.c_uint32(0)
-    ok = vk.vkEnumeratePhysicalDevices(inst, ctypes.byref(count), None) == 0
-    vk.vkDestroyInstance(inst, None)
-    return count.value if ok else 0
+        out = subprocess.run(python_argv("cornerplay.vkcheck"), capture_output=True, text=True, timeout=15,
+                             stdin=subprocess.DEVNULL).stdout
+        return int(out.split()[-1])
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return 1  # could not ask: no warning about a driver that may well be fine
 
 
 _vulkan_cache = None

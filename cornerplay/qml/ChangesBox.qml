@@ -39,7 +39,7 @@ KDialog {
                     required property var modelData
                     Layout.fillWidth: true
                     implicitHeight: Math.max(52, gcol.implicitHeight + 16)
-                    radius: 12; color: theme.surfaceContainerHigh
+                    radius: 8; color: theme.surfaceContainerHigh
                     Column {
                         id: gcol
                         x: 14; anchors.verticalCenter: parent.verticalCenter
@@ -65,7 +65,7 @@ KDialog {
             // The whole system as it was: the snapshot from before these updates
             Rectangle {
                 visible: !!(changesBox.r.snapshot && changesBox.r.snapshot.number) && (changesBox.r.groups || []).length > 0
-                Layout.fillWidth: true; radius: 12; color: Qt.alpha(theme.primary, 0.1)
+                Layout.fillWidth: true; radius: 8; color: Qt.alpha(theme.primary, 0.1)
                 implicitHeight: snapCol.implicitHeight + 24
                 ColumnLayout {
                     id: snapCol

@@ -121,13 +121,13 @@ KDialog {
                 required property var modelData
                 Layout.fillWidth: true
                 implicitHeight: noteRow.implicitHeight + 20
-                radius: 10
+                radius: 8
                 color: theme.surfaceContainer
                 RowLayout {
                     id: noteRow
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
                     spacing: 10
-                    Icon { name: "info"; size: 16; color: theme.primary }
+                    Icon { name: "info"; size: 16; color: theme.onSurfaceVariant }
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 6
@@ -161,7 +161,7 @@ KDialog {
                 Rectangle {
                     required property var modelData
                     readonly property int index: modelData.i
-                    radius: 10; implicitHeight: 34; implicitWidth: tabText.implicitWidth + 28
+                    radius: 6; implicitHeight: 34; implicitWidth: tabText.implicitWidth + 28
                     color: page.tab === index ? theme.primaryContainer : (tabHover.hovered ? theme.surfaceContainerHigh : "transparent")
                     Text { id: tabText; anchors.centerIn: parent; text: modelData.label; font.pixelSize: 13; font.weight: Font.DemiBold
                            color: page.tab === index ? theme.onPrimaryContainer : theme.onSurfaceVariant }
@@ -214,7 +214,7 @@ KDialog {
                 required property var modelData
                 width: installedList.width - 12
                 implicitHeight: Math.max(64, modInfoCol.implicitHeight + 18)
-                radius: 10
+                radius: 8
                 color: rowHover.hovered ? theme.surfaceContainerHigh : theme.surfaceContainer
                 opacity: modelData.enabled ? 1 : 0.7
                 HoverHandler { id: rowHover }
@@ -290,7 +290,7 @@ KDialog {
                         enabled: page.busy === "" && !page.v.playing
                         onToggled: app.toggleMod(page.gameKey, modRow.modelData.id, checked)
                         indicator: Rectangle {
-                            implicitWidth: 40; implicitHeight: 22; radius: 11
+                            implicitWidth: 40; implicitHeight: 22; radius: 6
                             y: parent.height / 2 - height / 2
                             color: modSwitch.checked ? theme.primary : theme.surfaceContainerHighest
                             Rectangle {
@@ -318,7 +318,7 @@ KDialog {
                 visible: page.nexus
                 Layout.fillWidth: true
                 implicitHeight: nexusCol.implicitHeight + 20
-                radius: 10
+                radius: 8
                 color: theme.surfaceContainer
                 ColumnLayout {
                     id: nexusCol
@@ -414,7 +414,7 @@ KDialog {
                     required property var modelData
                     width: foundList.width - 12
                     implicitHeight: 76
-                    radius: 10
+                    radius: 8
                     color: hitHover.hovered ? theme.surfaceContainerHigh : theme.surfaceContainer
                     HoverHandler { id: hitHover }
                     RowLayout {
@@ -507,7 +507,7 @@ KDialog {
                     required property var modelData
                     width: workshopList.width - 12
                     implicitHeight: 64
-                    radius: 10
+                    radius: 8
                     color: wsHover.hovered ? theme.surfaceContainerHigh : theme.surfaceContainer
                     HoverHandler { id: wsHover }
                     RowLayout {

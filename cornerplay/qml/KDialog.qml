@@ -46,14 +46,18 @@ Popup {
             autoPaddingEnabled: false
             blurEnabled: true; blur: 0.8; blurMax: 48
         }
-        // Dark themes dim; light ones get a soft veil instead of turning grey.
-        Rectangle { anchors.fill: parent; color: d.theme.dark === false ? Qt.alpha(d.theme.onSurface, 0.16) : Qt.alpha("black", 0.5) }
+        Rectangle { anchors.fill: parent; color: Qt.alpha("black", 0.6) }
     }
     background: Rectangle {
-        radius: (app.settingsMap.desk_skin || "") === "slate" ? 10 : 22  // Slate: sharper, like its cards
-        color: Qt.alpha(d.theme.surfaceContainer, 0.96)
+        id: frame
+        radius: 10
+        color: Qt.alpha(d.theme.surfaceContainerLow, 0.98)
         border.width: 1
-        border.color: d.theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.08)
+        border.color: d.theme.surfaceContainerHighest
+        // The window's light runs along its edges too.
+        readonly property var lamp: ApplicationWindow.window ? ApplicationWindow.window.lamp || null : null
+        HoverHandler { enabled: !!frame.lamp; onPointChanged: if (hovered) frame.lamp.move(point.scenePosition) }
+        Loader { anchors.fill: parent; active: !!frame.lamp && frame.lamp.on && d.visible; sourceComponent: PanelLight { lamp: frame.lamp; radius: 10 } }
         RectangularShadow {
             z: -1
             anchors.fill: parent
@@ -66,18 +70,17 @@ Popup {
             visible: d.headingIcon !== "" && d.heading !== ""
             x: 24; y: 25
             name: d.headingIcon; size: 20
-            color: d.theme.primary
+            color: d.theme.onSurfaceVariant
         }
         Text {
-            x: d.headingIcon ? 54 : 24; y: 22
+            x: d.headingIcon ? 54 : 24; y: 21
             text: d.heading
             color: d.theme.onSurface
-            font.pixelSize: 19
-            font.weight: Font.Bold
+            font.pixelSize: 23; font.weight: Font.DemiBold; font.family: app.titleFamily; font.letterSpacing: .5
         }
-        Rectangle {  // close: a round button
+        Rectangle {  // close
             anchors { right: parent.right; top: parent.top; margins: 16 }
-            width: 32; height: 32; radius: 16
+            width: 32; height: 32; radius: 8
             color: closeHover.hovered ? d.theme.surfaceContainerHighest : Qt.alpha(d.theme.surfaceContainerHigh, 0.8)
             Behavior on color { ColorAnimation { duration: 120 } }
             Icon { anchors.centerIn: parent; name: "x"; size: 16; color: d.theme.onSurfaceVariant }

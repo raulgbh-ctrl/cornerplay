@@ -128,9 +128,6 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
         self._fetched.connect(self._on_fetched)
         personal.on_change(self._personal_changed)
         game_options.listeners.append(self._personal_changed)  # a game's settings travel too (gamesync.py)
-        self._scheme_timer = QTimer(self, interval=20000)  # light/dark following the desktop or the clock
-        self._scheme_timer.timeout.connect(self._check_scheme)
-        self._scheme_timer.start()
         self._night = QTimer(self, interval=10 * 60 * 1000)
         self._night.timeout.connect(self._night_tick)
         self._night.timeout.connect(self._shader_tick)
@@ -171,7 +168,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
         from . import wallpaper
         self._wall_watch = QFileSystemWatcher(wallpaper.watch_paths(), self)
         self._wall_pending = QTimer(self, singleShot=True, interval=800)
-        self._wall_pending.timeout.connect(lambda: themes.follows_wallpaper() and (self._load_theme(), self._find_wallpaper()))
+        self._wall_pending.timeout.connect(lambda: themes.follows_wallpaper() and self._load_theme())
         self._wall_files = [p for p in wallpaper.watch_paths() if not os.path.isdir(p)]
         self._wall_watch.fileChanged.connect(lambda _: self._wall_changed())
         self._wall_watch.directoryChanged.connect(lambda _: self._wall_changed())
@@ -183,7 +180,6 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
         self._warm_timer.timeout.connect(self._load_theme)
         self._warm_timer.start()
         self._arm_wall_poll()
-        self._find_wallpaper()
 
         session.SESSIONS.mkdir(parents=True, exist_ok=True)
         self._sessions = QFileSystemWatcher([str(session.SESSIONS)], self)
@@ -353,7 +349,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
 
     @Slot("QVariant", "QVariant", result=str)
     def playedText(self, seconds, last):
-        """ "12 h played · last played 3 days ago", or "" for a game never played."""
+        """ "12 h played  ·  last played 3 days ago", or "" for a game never played."""
         seconds, last = int(seconds or 0), int(last or 0)
         parts = []
         if seconds >= 3600:
@@ -366,7 +362,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
                     else QCoreApplication.translate("app", "%1 days ago").replace("%1", str(int(days) + 1)) if days < 6
                     else _short_date(last, with_year=days > 300))
             parts.append(QCoreApplication.translate("app", "last played %1").replace("%1", when))
-        text = " · ".join(parts)
+        text = "  ·  ".join(parts)
         return text[:1].upper() + text[1:]
 
     def _reload_playtime(self):
@@ -1046,12 +1042,9 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
             settings.set(key, value)
             self.settingsChanged.emit()
             if key.startswith("theme_"):
-                self._scheme_dark = None
                 self._load_theme()
-            if key in ("evening_warmth", "a11y_contrast", "a11y_colours", "seasonal"):
+            if key in ("evening_warmth", "a11y_contrast", "a11y_colours"):
                 self._load_theme()
-            if key == "wallpaper_backdrop":
-                self._find_wallpaper()
             if key == "steam_games" and value:
                 self._auto_steam()
             if key == "merge_duplicates":

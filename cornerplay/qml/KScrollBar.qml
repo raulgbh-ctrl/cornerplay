@@ -13,7 +13,8 @@ ScrollBar {
     readonly property real thick: lively ? 10 : 6
     implicitWidth: upright ? thick + 2 * padding : 100
     implicitHeight: upright ? 100 : thick + 2 * padding
-    visible: size < 0.995  // nothing to scroll: no bar at all
+    property Item view: null  // what it scrolls, once the bar sits beside it (takeLane)
+    visible: size < 0.995 && (!view || view.visible)  // nothing to scroll, or a hidden page: no bar at all
 
     // Its own lane: where the scrolled view is anchored to its container (the library, the game
     // page, most lists), the view gives up a strip on its right and the bar sits there, beside the
@@ -33,6 +34,7 @@ ScrollBar {
         if (/^QQuick(Column|Row|Grid|Stack)Layout|^QQuick(Column|Row|Grid|Flow)(_QML|\(|$)/.test(String(f.parent)))
             return
         const bar = sb
+        view = f
         if (atEdge) {  // at the right edge of what holds the view, over the page's own margin
             parent = f.parent
             y = Qt.binding(() => f.y)

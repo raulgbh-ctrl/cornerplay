@@ -6,7 +6,7 @@ from cornerplay import theme
 
 @pytest.mark.parametrize("name", sorted(theme.PRESETS))
 def test_preset_text_reads(name):
-    t = theme.build(*theme.PRESETS[name])
+    t = theme.preset(name)
     assert theme.contrast(t["outline"], t["surfaceContainerHigh"]) >= 4.5
     assert theme.contrast(t["onSurfaceVariant"], t["surfaceContainer"]) >= 4.5
     assert theme.contrast(t["primary"], t["background"]) >= 4.5
@@ -18,23 +18,25 @@ def test_contrast_known_values():
     assert theme.contrast("#777777", "#777777") == 1.0
 
 
-def test_packs_use_real_settings():
+def test_settings_in_use_exist():
+    """Every setting the interface reads or saves is a real one (a retired one would read as undefined)."""
+    import re
+    from pathlib import Path
+
     from cornerplay.config import DEFAULTS
-    for name, pack in theme.PACKS.items():
-        assert pack["theme_mode"] in theme.PRESETS, name
-        for key, value in pack.items():
-            assert key in DEFAULTS, (name, key)
-            assert type(value) is type(DEFAULTS[key]), (name, key)
+    qml = Path(theme.__file__).parent / "qml"
+    for f in qml.glob("*.qml"):
+        text = f.read_text()
+        for key in re.findall(r'settingsMap\.(\w+)|settingKey: "(\w+)"|setSetting\("(\w+)"', text):
+            key = next(k for k in key if k)
+            assert key in DEFAULTS, (f.name, key)
 
 
-def test_seasons_and_tint_stay_readable():
-    assert theme.season(12, 24) == "winter" and theme.season(10, 31) == "halloween"
-    assert theme.season(10, 20) == "autumn" and theme.season(7, 1, 21) == ""
-    for bg, acc in theme.PRESETS.values():
-        for kind in theme.SEASON_TINT:
-            t = theme.seasonal(theme.build(bg, acc), kind)
-            assert theme.contrast(t["primary"], t["background"]) >= 4.5
-            assert theme.contrast(t["onPrimary"], t["primary"]) >= 4.5
+def test_the_accent_that_showed_in_the_dark_stays(tmp_path, monkeypatch):
+    from cornerplay import config
+    monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
+    (tmp_path / "settings.json").write_text('{"theme_auto": "system", "theme_dark": "Crimson", "theme_mode": "Slate"}')
+    assert config.Settings().get("theme_mode") == "Crimson"
 
 
 def test_preview_picks_360p_stream():

@@ -93,13 +93,6 @@ KDialog {
             }
         }
 
-        // Appearance: the library as these settings draw it, pinned while the page scrolls under it.
-        LookPreview {
-            id: lookPreview
-            theme: win.theme
-            Layout.fillWidth: true
-            visible: prefs.tab === 0 && !prefs.query && win.height > 640
-        }
         // The pages scroll when they are taller than the window.
         Flickable {
             id: prefsScroll
@@ -111,7 +104,7 @@ KDialog {
                 const stack = prefsStack.item
                 return stack && stack.children.length > prefs.tab ? stack.children[prefs.tab].implicitHeight : prefsStack.implicitHeight
             }
-            Layout.preferredHeight: Math.min(pageHeight, win.height - 220 - (lookPreview.visible ? lookPreview.height + 18 : 0))
+            Layout.preferredHeight: Math.min(pageHeight, win.height - 220)
             contentHeight: pageHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -126,297 +119,16 @@ KDialog {
 
                     // ---- Appearance
                     ColumnLayout {
-                        spacing: 16
-                        KButton {
-                            theme: win.theme
-                            iconName: "eye"
-                            text: qsTr("Try them one by one")
-                            onClicked: { prefs.close(); win.parts.lookTour.start("settings") }
-                        }
-                        Text { text: qsTr("Theme"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        spacing: 6
+                        Heading { text: qsTr("Colour") }
                         Row2 {
-                            label: qsTr("Theme pack")
-                            hint: qsTr("Colours, title font, corners, spacing and the little touches in one pick. TV mode takes the look too. Anything below can still be changed after.")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 10
-                                Repeater {
-                                    model: app.themePacks
-                                    Rectangle {
-                                        id: packTile
-                                        required property var modelData
-                                        readonly property bool on: app.settingsMap.theme_pack === modelData.name
-                                        width: 132; height: 84
-                                        radius: Math.max(4, Math.min(18, modelData.settings.card_radius))
-                                        color: modelData.colours[0]
-                                        border.width: on ? 3 : 1
-                                        border.color: on ? theme.primary : theme.outlineVariant
-                                        Rectangle {  // the accent, as a little Play button
-                                            x: 12; y: 12; width: 34; height: 14
-                                            radius: Math.min(7, packTile.modelData.settings.card_radius / 2)
-                                            color: packTile.modelData.colours[1]
-                                        }
-                                        // a glimpse of the layout: the icon rail (Slate) and three covers with
-                                        // the pack's own corners; the first one lit the way the pack lights it
-                                        readonly property bool railed: modelData.settings.desk_skin === "slate"
-                                        readonly property color shade: Qt.tint(modelData.colours[0], Qt.alpha(modelData.ink, 0.16))
-                                        Rectangle {
-                                            visible: packTile.railed
-                                            x: 3; y: 3; width: 5; height: parent.height - 6
-                                            radius: 2
-                                            color: packTile.shade
-                                        }
-                                        Row {
-                                            anchors { right: parent.right; top: parent.top; margins: 10 }
-                                            spacing: 4
-                                            Repeater {
-                                                model: 3
-                                                Rectangle {
-                                                    required property int index
-                                                    width: 15; height: 21
-                                                    radius: Math.max(1, Math.min(5, packTile.modelData.settings.card_radius / 4))
-                                                    color: index === 0 ? Qt.tint(packTile.shade, Qt.alpha(packTile.modelData.colours[1], 0.35)) : packTile.shade
-                                                    border.width: index === 0 && packTile.railed ? 1.5 : 0
-                                                    border.color: packTile.modelData.colours[1]
-                                                }
-                                            }
-                                        }
-                                        Text {
-                                            x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 10
-                                            text: ({ Cozy: qsTr("Cozy"), Console: qsTr("Console"), Retro: qsTr("Retro"),
-                                                     Gallery: qsTr("Gallery") })[packTile.modelData.name] || packTile.modelData.name
-                                            font.family: packTile.modelData.font; font.pixelSize: 17; font.weight: Font.Bold
-                                            color: packTile.modelData.ink
-                                        }
-                                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                                        TapHandler { onTapped: { app.uiSound("desk:select"); app.applyPack(packTile.modelData.name) } }
-                                        Accessible.role: Accessible.Button
-                                        Accessible.name: packTile.modelData.name
-                                    }
-                                }
-                                Chip {  // back to how it looked before the first pack pick
-                                    visible: Object.keys(app.settingsMap.pack_undo || {}).length > 0
-                                    label: qsTr("Undo pack")
-                                    icon: "history"
-                                    onPicked: app.undoPack()
-                                }
-                                // your whole look in one file: to keep, or to give to someone
-                                Chip { label: qsTr("Save look…"); icon: "download"; onPicked: win.parts.lookSave.open() }
-                                Chip { label: qsTr("Load look…"); icon: "folder-open"; onPicked: win.parts.lookLoad.open() }
+                            label: qsTr("Accent")
+                            hint: qsTr("The buttons, the marks and the light when a game has no colour of its own. Follow the wallpaper takes it from your desktop and changes with it.")
+                            Chip {
+                                label: qsTr("Follow the wallpaper"); icon: "eye"
+                                active: app.settingsMap.theme_mode === "ryoku"
+                                onPicked: app.setSetting("theme_mode", "ryoku")
                             }
-                        }
-                        Row2 {
-                            label: qsTr("Theme")
-                            hint: qsTr("Follow wallpaper picks Cornerplay's colours from your desktop wallpaper and changes with it. Works with Ryoku, GNOME, KDE, Xfce, Cinnamon, MATE, Hyprland (hyprpaper, swww) and Sway.")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Chip {
-                                    label: qsTr("Follow wallpaper")
-                                    active: app.settingsMap.theme_mode === "ryoku"
-                                    onPicked: app.setSetting("theme_mode", "ryoku")
-                                }
-                                Repeater {
-                                    model: app.themePresets
-                                    Chip {
-                                        required property string modelData
-                                        label: win.themeName(modelData)
-                                        active: app.settingsMap.theme_mode === modelData
-                                        onPicked: app.setSetting("theme_mode", modelData)
-                                    }
-                                }
-                                Chip {
-                                    label: qsTr("Custom")
-                                    active: app.settingsMap.theme_mode === "custom"
-                                    onPicked: app.setCustomColor("theme_accent", win.theme.primary)
-                                }
-                            }
-                        }
-                        Row2 {
-                            label: qsTr("Light and dark")
-                            hint: app.settingsMap.theme_auto === "system" ? qsTr("Switches when your desktop switches between light and dark.")
-                                  : app.settingsMap.theme_auto === "sunset" ? qsTr("Dark from 7 in the evening to 7 in the morning.")
-                                  : qsTr("Keep the theme above, or switch between a light and a dark one with your desktop or the time of day.")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Chip { label: qsTr("As chosen above"); active: !app.settingsMap.theme_auto; onPicked: app.setSetting("theme_auto", "") }
-                                Chip { label: qsTr("Follow the desktop"); active: app.settingsMap.theme_auto === "system"; onPicked: app.setSetting("theme_auto", "system") }
-                                Chip { label: qsTr("Dark after sunset"); active: app.settingsMap.theme_auto === "sunset"; onPicked: app.setSetting("theme_auto", "sunset") }
-                            }
-                            RowLayout {
-                                visible: !!app.settingsMap.theme_auto
-                                spacing: 10
-                                Text { text: qsTr("Light"); color: theme.onSurfaceVariant; font.pixelSize: 13 }
-                                KCombo {
-                                    theme: win.theme; Layout.preferredWidth: 150
-                                    model: app.lightPresets.map(n => ({ label: win.themeName(n), value: n }))
-                                    Component.onCompleted: select(app.settingsMap.theme_light)
-                                    onActivated: app.setSetting("theme_light", currentValue)
-                                }
-                                Text { text: qsTr("Dark"); color: theme.onSurfaceVariant; font.pixelSize: 13 }
-                                KCombo {
-                                    theme: win.theme; Layout.preferredWidth: 150
-                                    model: app.darkPresets.map(n => ({ label: win.themeName(n), value: n }))
-                                    Component.onCompleted: select(app.settingsMap.theme_dark)
-                                    onActivated: app.setSetting("theme_dark", currentValue)
-                                }
-                            }
-                        }
-                        // Look > Complete themes: colours, corners and the title font, set together.
-                        Row2 {
-                            label: qsTr("Complete themes")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Repeater {
-                                    model: [
-                                        { name: qsTr("Midnight"), theme: "Midnight", radius: 18, font: "geometric", bg: "#141218", fg: "#d2bcfd" },
-                                        { name: qsTr("Paper"), theme: "Paper", radius: 10, font: "serif", bg: "#f6f3ee", fg: "#6750a4" },
-                                        { name: qsTr("Neon"), theme: "Neon", radius: 6, font: "grotesk", bg: "#0a0a12", fg: "#3dffa8" },
-                                        { name: "Nord", theme: "Nord", radius: 12, font: "geometric", bg: "#2e3440", fg: "#88c0d0" },
-                                        { name: "Catppuccin", theme: "Catppuccin", radius: 20, font: "", bg: "#1e1e2e", fg: "#cba6f7" }
-                                    ]
-                                    Rectangle {
-                                        id: pack
-                                        required property var modelData
-                                        readonly property bool on: app.settingsMap.theme_mode === modelData.theme && app.settingsMap.card_radius === modelData.radius
-                                                                   && (app.settingsMap.title_font || "") === modelData.font
-                                        width: packRow.implicitWidth + 24; height: 40; radius: Math.min(20, modelData.radius + 6)
-                                        color: modelData.bg
-                                        border.width: on ? 2 : 1; border.color: on ? modelData.fg : Qt.alpha(modelData.fg, 0.35)
-                                        Row {
-                                            id: packRow
-                                            anchors.centerIn: parent
-                                            spacing: 8
-                                            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: 7; color: pack.modelData.fg }
-                                            Text { anchors.verticalCenter: parent.verticalCenter; text: pack.modelData.name; color: pack.modelData.fg
-                                                   font.pixelSize: 14; font.weight: Font.DemiBold
-                                                   font.family: ({ geometric: "Outfit", grotesk: "Space Grotesk", serif: "Lora" })[pack.modelData.font] || "Nunito" }
-                                        }
-                                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                                        TapHandler { onTapped: {
-                                            app.setSetting("card_radius", pack.modelData.radius)
-                                            app.setSetting("title_font", pack.modelData.font)
-                                            app.setSetting("theme_mode", pack.modelData.theme)
-                                        } }
-                                    }
-                                }
-                            }
-                        }
-                        Row2 {
-                            label: qsTr("Desktop skin")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Repeater {
-                                    model: [{ id: "", name: qsTr("None") },
-                                            { id: "phosphor", name: qsTr("Phosphor"), theme: "Phosphor", font: "pixel", radius: 2 },
-                                            { id: "gallery", name: qsTr("Gallery"), theme: "Gallery", font: "serif", radius: 4 },
-                                            { id: "arcade", name: qsTr("Arcade Night"), theme: "Arcade", font: "condensed", radius: 8 },
-                                            { id: "slate", name: qsTr("Slate"), theme: "Slate", font: "condensed", radius: 8 }]
-                                    Chip { required property var modelData; label: modelData.name
-                                           active: (app.settingsMap.desk_skin || "") === modelData.id
-                                           onPicked: {
-                                               app.setSetting("desk_skin", modelData.id)
-                                               if (modelData.theme) {
-                                                   app.setSetting("card_radius", modelData.radius)
-                                                   app.setSetting("title_font", modelData.font)
-                                                   app.pickTheme(modelData.theme)  // also the dark/light choice when those follow the desktop
-                                               }
-                                           } }
-                                }
-                            }
-                        }
-                        Toggle {
-                            visible: (app.settingsMap.desk_skin || "") === "slate"
-                            label: qsTr("Slate: each game's own colour on Home's banner and in TV mode (off: your wallpaper's accent everywhere)")
-                            settingKey: "slate_game_accent"
-                        }
-                        Text { text: qsTr("Style"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
-                        Row2 {
-                            id: styleRow
-                            label: qsTr("How much the library does")
-                            // the style whose touches all match the settings now, or "" (your own mix)
-                            readonly property string current: {
-                                const m = app.settingsMap
-                                for (const s of app.lookStyles)
-                                    if (Object.keys(s.settings).every(k => !!m[k] === s.settings[k])) return s.name
-                                return ""
-                            }
-                            hint: qsTr("Calm keeps it quiet. Rich adds titles, big Continue cards and the game's colour. Showcase adds the moving banner, rows, aurora and frosted glass. Colours stay as they are; every touch below can still be changed one by one.")
-                                  + (styleRow.current ? "" : "  " + qsTr("Now: your own mix."))
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 10
-                                Repeater {
-                                    model: app.lookStyles
-                                    Rectangle {
-                                        id: styleTile
-                                        required property var modelData
-                                        readonly property var on_: modelData.settings
-                                        readonly property bool picked: styleRow.current === modelData.name
-                                        width: 150; height: 92
-                                        radius: 12
-                                        color: theme.surfaceContainerHigh
-                                        border.width: picked ? 3 : 1
-                                        border.color: picked ? theme.primary : theme.outlineVariant
-                                        clip: true
-                                        Rectangle {  // the game's colour, for the richer styles
-                                            visible: styleTile.on_.look_ambient || styleTile.on_.look_aurora
-                                            anchors.fill: parent; radius: parent.radius
-                                            gradient: Gradient {
-                                                orientation: Gradient.Horizontal
-                                                GradientStop { position: 0; color: Qt.alpha(theme.primary, styleTile.on_.look_aurora ? 0.3 : 0.16) }
-                                                GradientStop { position: 1; color: "transparent" }
-                                            }
-                                        }
-                                        Rectangle {  // the banner: taller with Showcase
-                                            x: 10; y: 10; width: parent.width - 20
-                                            height: styleTile.on_.look_showcase ? 22 : 12
-                                            radius: 4
-                                            color: Qt.alpha(theme.onSurfaceVariant, 0.25)
-                                        }
-                                        Row {
-                                            x: 10; y: styleTile.on_.look_showcase ? 38 : 28
-                                            spacing: 5
-                                            Repeater {
-                                                model: 5
-                                                Column {
-                                                    required property int index
-                                                    spacing: 2
-                                                    Rectangle {
-                                                        width: 18; height: 24; radius: 3
-                                                        color: Qt.alpha(theme.onSurfaceVariant, 0.35)
-                                                        border.width: index === 0 && styleTile.on_.look_coverglow ? 1.5 : 0
-                                                        border.color: theme.primary
-                                                    }
-                                                    Rectangle { visible: !!styleTile.on_.look_rich; width: 16; height: 3; radius: 1.5; color: Qt.alpha(theme.onSurfaceVariant, 0.4) }
-                                                }
-                                            }
-                                        }
-                                        Text {
-                                            x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 7
-                                            text: ({ Calm: qsTr("Calm"), Rich: qsTr("Rich"), Showcase: qsTr("Showcase") })[styleTile.modelData.name] || styleTile.modelData.name
-                                            color: theme.onSurface; font.pixelSize: 13; font.weight: Font.DemiBold
-                                        }
-                                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                                        TapHandler { onTapped: { app.uiSound("desk:select"); app.applyStyle(styleTile.modelData.name) } }
-                                        Accessible.role: Accessible.Button
-                                        Accessible.name: styleTile.modelData.name
-                                    }
-                                }
-                                Chip {
-                                    visible: Object.keys(app.settingsMap.style_undo || {}).length > 0
-                                    label: qsTr("Undo style")
-                                    icon: "history"
-                                    onPicked: app.undoStyle()
-                                }
-                            }
-                        }
-                        Text { text: qsTr("Colours and background"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
-                        Row2 {
-                            label: qsTr("Accent colour")
                             Swatches {
                                 theme: win.theme
                                 Layout.fillWidth: true
@@ -425,51 +137,30 @@ KDialog {
                                 onPicked: colour => app.setCustomColor("theme_accent", colour)
                             }
                         }
-                        Row2 {
-                            label: qsTr("Background colour")
-                            hint: qsTr("Picking a colour switches to a custom theme; text and panel shades are worked out from these two.")
-                            Swatches {
-                                theme: win.theme
-                                Layout.fillWidth: true
-                                choices: app.backgroundChoices
-                                value: win.theme.background
-                                onPicked: colour => app.setCustomColor("theme_bg", colour)
-                            }
-                        }
-                        Row2 {
-                            label: qsTr("Background")
-                            hint: qsTr("Behind the library. A collection can have its own picture too (the \u00D7 next to it in the sidebar).")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Chip { label: qsTr("Plain"); active: !app.settingsMap.bg_mode; onPicked: app.setSetting("bg_mode", "") }
-                                Chip { label: qsTr("Moving gradient"); active: app.settingsMap.bg_mode === "gradient"; onPicked: app.setSetting("bg_mode", "gradient") }
-                                Chip { label: qsTr("Last played game"); active: app.settingsMap.bg_mode === "game"; onPicked: app.setSetting("bg_mode", "game") }
-                                Chip { label: qsTr("Picture…"); active: app.settingsMap.bg_mode === "picture"; onPicked: win.parts.bgFile.open() }
-                            }
-                        }
-                        Toggle { visible: app.settingsMap.theme_mode === "ryoku"; label: qsTr("Show the wallpaper behind Cornerplay (blurred)"); settingKey: "wallpaper_backdrop" }
                         Toggle { label: qsTr("Warmer colours in the evening and at night"); settingKey: "evening_warmth" }
-                        Toggle { label: qsTr("Seasonal touches: snow in winter, leaves in autumn and Halloween, petals in spring, and the accent leaning toward the season"); settingKey: "seasonal" }
-                        Toggle { label: qsTr("The game's colour: a soft glow behind the library and coloured shadows under covers"); settingKey: "look_ambient" }
-                        Toggle { label: qsTr("Aurora: three colours from the game's cover drift behind the library"); settingKey: "look_aurora" }
-                        Toggle { label: qsTr("Frosted glass: the sidebar over the last game's art"); settingKey: "look_glass" }
-                        Toggle { label: qsTr("The window as art: the game under the pointer fills the whole window"); settingKey: "look_fullart" }
-                        Text { text: qsTr("Layout"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Covers"); Layout.topMargin: 14 }
                         Row2 {
-                            label: qsTr("Home layout")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Repeater {
-                                    model: [{ id: "", name: qsTr("Covers") }, { id: "bento", name: qsTr("Bento") }, { id: "console", name: qsTr("Console") },
-                                            { id: "magazine", name: qsTr("Magazine") }, { id: "coverflow", name: qsTr("Cover Flow") }]
-                                    Chip { required property var modelData; label: modelData.name
-                                           active: (app.settingsMap.home_layout || "") === modelData.id
-                                           onPicked: app.setSetting("home_layout", modelData.id) }
-                                }
+                            label: qsTr("Cover size")
+                            KSlider {
+                                theme: win.theme; Layout.fillWidth: true; unit: " px"
+                                from: 130; to: 320; stepSize: 2
+                                value: app.settingsMap.card_size
+                                onMoved: app.setSetting("card_size", value)
                             }
                         }
+                        KButton {
+                            theme: win.theme
+                            text: app.settingsMap.card_size >= 250 ? qsTr("Back to normal tiles") : qsTr("Large tiles (touchscreens)")
+                            iconName: "layout-grid"
+                            onClicked: app.setSetting("card_size", app.settingsMap.card_size >= 250 ? 196 : 270)
+                        }
+                        Toggle { label: qsTr("Show the store on a cover when pointed at"); settingKey: "show_badges" }
+                        Toggle { label: qsTr("Show the ProtonDB rating on a cover when pointed at"); settingKey: "show_protondb" }
+                        Toggle { label: qsTr("Dim games that are not installed"); settingKey: "dim_uninstalled" }
+                        Toggle { label: qsTr("A card with the game's details when the pointer rests on a cover"); settingKey: "hover_preview" }
+                        Toggle { label: qsTr("Play a game's trailer inside its cover while pointed at"); settingKey: "hover_trailers" }
+                        Toggle { label: qsTr("Animated covers: the covers on screen move, when SteamGridDB has animated art for them (needs its key, under Advanced)"); settingKey: "desk_animated" }
+                        Heading { text: qsTr("Window"); Layout.topMargin: 14 }
                         Row2 {
                             label: qsTr("Sidebar")
                             hint: qsTr("Put the stores in your own order with the arrows, and hide what you do not use with the eye. All games always stays.")
@@ -480,7 +171,7 @@ KDialog {
                                         .concat([{ id: "playing", name: qsTr("Recently played"), icon: "history" },
                                                  { id: "added", name: qsTr("Recently added"), icon: "sparkles" },
                                                  { id: "together", name: qsTr("Play together"), icon: "gamepad-2" },
-                                                 { id: "friends", name: qsTr("Play with friends"), icon: "user-round" }])
+                                                 { id: "friends", name: qsTr("Play with friends"), icon: "users" }])
                                 RowLayout {
                                     id: sideRow
                                     required property var modelData
@@ -488,7 +179,7 @@ KDialog {
                                     spacing: 10
                                     readonly property bool shown: win.sideOn(modelData.id)
                                     StoreTile { size: 22; store: sideRow.modelData.store || ""; glyph: sideRow.modelData.icon || ""
-                                                tint: sideRow.modelData.icon ? win.navColour(sideRow.modelData.icon) : "transparent"
+                                                tint: sideRow.modelData.icon ? win.tile : "transparent"
                                                 opacity: sideRow.shown ? 1 : 0.35 }
                                     Text { Layout.fillWidth: true; text: sideRow.modelData.name; color: theme.onSurface; opacity: sideRow.shown ? 1 : 0.5; font.pixelSize: 13 }
                                     Repeater {
@@ -514,107 +205,9 @@ KDialog {
                                 }
                             }
                         }
-                        Toggle { label: qsTr("Sidebar in the game's colour"); settingKey: "look_sidebar" }
-                        Toggle { visible: (app.settingsMap.desk_skin || "") === "slate"
-                                 label: qsTr("Show the sidebar's names, not just its icons"); settingKey: "side_names" }
-                        Row2 {
-                            label: qsTr("Spacing")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Repeater {
-                                    model: [{ id: "compact", name: qsTr("Compact") }, { id: "comfortable", name: qsTr("Comfortable") }, { id: "roomy", name: qsTr("Roomy") }]
-                                    Chip { required property var modelData; label: modelData.name
-                                           active: (app.settingsMap.density || "comfortable") === modelData.id
-                                           onPicked: app.setSetting("density", modelData.id) }
-                                }
-                            }
-                        }
-                        Toggle { label: qsTr("Floating search with quick filters"); settingKey: "look_search" }
+                        Toggle { label: qsTr("Show the sidebar's names, not just its icons"); settingKey: "side_names" }
                         Toggle { label: qsTr("Cornerplay draws its own title bar, in its colours (the same on every desktop)"); settingKey: "own_titlebar" }
-                        Toggle { label: qsTr("Island: a pill at the top for the download, the game running, or the time"); settingKey: "look_island" }
-                        Text { text: qsTr("Home"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
-                        Toggle { label: qsTr("Welcome back: Home says which game you were in, when and how far"); settingKey: "look_welcome" }
-                        Toggle { label: qsTr("Big titles and a greeting"); settingKey: "look_titles" }
-                        Toggle { label: qsTr("Showcase banner: taller, drifting, turns between your last three games"); settingKey: "look_showcase" }
-                        Toggle { label: qsTr("Home as rows: Continue, Ready to play, Recently added, Not played yet"); settingKey: "look_shelves" }
-                        Toggle { label: qsTr("Big Continue playing cards, with hours and achievements"); settingKey: "look_wide" }
-                        Text { text: qsTr("Covers"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
-                        Row2 {
-                            label: qsTr("Cover size")
-                            KSlider {
-                                theme: win.theme; Layout.fillWidth: true; unit: " px"
-                                from: 130; to: 320; stepSize: 2
-                                value: app.settingsMap.card_size
-                                onMoved: app.setSetting("card_size", value)
-                            }
-                        }
-                        KButton {
-                            theme: win.theme
-                            text: app.settingsMap.card_size >= 250 ? qsTr("Back to normal tiles") : qsTr("Large tiles (touchscreens)")
-                            iconName: "layout-grid"
-                            onClicked: app.setSetting("card_size", app.settingsMap.card_size >= 250 ? 196 : 270)
-                        }
-                        Row2 {
-                            label: qsTr("Corner roundness")
-                            KSlider {
-                                theme: win.theme; Layout.fillWidth: true; unit: " px"
-                                from: 0; to: 28; stepSize: 1
-                                value: app.settingsMap.card_radius
-                                onMoved: app.setSetting("card_radius", value)
-                            }
-                        }
-                        Row2 {
-                            label: qsTr("Cover shadows")
-                            KCombo {
-                                theme: win.theme; Layout.fillWidth: true
-                                model: [{ label: qsTr("None (flat)"), value: "none" }, { label: qsTr("Soft"), value: "soft" }, { label: qsTr("Deep"), value: "deep" }]
-                                Component.onCompleted: select(app.settingsMap.card_shadow || "none")
-                                onActivated: app.setSetting("card_shadow", currentValue)
-                            }
-                        }
-                        Toggle { label: qsTr("Always show game titles"); settingKey: "show_titles" }
-                        Toggle { label: qsTr("Rich covers: title and time played under them, grey until pointed at when not installed"); settingKey: "look_rich" }
-                        Toggle { label: qsTr("Show the store on a cover when pointed at"); settingKey: "show_badges" }
-                        Toggle { label: qsTr("Show the ProtonDB rating on a cover when pointed at"); settingKey: "show_protondb" }
-                        Toggle { label: qsTr("Dim games that are not installed"); settingKey: "dim_uninstalled" }
-                        Toggle { label: qsTr("A card with the game's details when the pointer rests on a cover"); settingKey: "hover_preview" }
-                        Toggle { label: qsTr("Covers open up into a wide card with art, trailer and Play"); settingKey: "look_expand" }
-                        Toggle { label: qsTr("Covers tilt toward the pointer"); settingKey: "card_tilt" }
-                        Toggle { label: qsTr("Cover glow: the cover you point at glows in its own colours"); settingKey: "look_coverglow" }
-                        Toggle { label: qsTr("Play a game's trailer inside its cover while pointed at"); settingKey: "hover_trailers" }
-                        Toggle { label: qsTr("Animated covers: the covers on screen move, when SteamGridDB has animated art for them (needs its key, under Advanced)"); settingKey: "desk_animated" }
-                        Toggle { label: qsTr("Covers shimmer while their art loads"); settingKey: "look_skeleton" }
-                        Toggle { label: qsTr("Motion: covers come in one after another"); settingKey: "look_motion" }
-                        Text { text: qsTr("Game page"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
-                        Toggle { label: qsTr("Game page: tall drifting art in the game's colour"); settingKey: "look_page" }
-                        Toggle { label: qsTr("Game page: section tabs, a header that stays, achievements as a ring"); settingKey: "look_pagetabs" }
-                        Toggle { label: qsTr("Play turns into a ring while the game starts"); settingKey: "look_playring" }
-                        Text { text: qsTr("Text and size"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
-                        Row2 {
-                            label: qsTr("Font for game titles")
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 8
-                                Repeater {
-                                    model: [{ id: "", name: qsTr("Rounded"), family: "Nunito" }, { id: "condensed", name: qsTr("Condensed"), family: "Barlow Condensed" },
-                                            { id: "serif", name: qsTr("Serif"), family: "Lora" }, { id: "pixel", name: qsTr("Pixel"), family: "Silkscreen" },
-                                            { id: "geometric", name: qsTr("Geometric"), family: "Outfit" }, { id: "grotesk", name: qsTr("Grotesk"), family: "Space Grotesk" }]
-                                    Rectangle {  // each choice shown in its own font
-                                        required property var modelData
-                                        readonly property bool on: (app.settingsMap.title_font || "") === modelData.id
-                                        width: fontName.implicitWidth + 28; height: 34; radius: 17
-                                        color: on ? theme.primaryContainer : fontHover.hovered ? theme.surfaceContainerHighest : theme.surfaceContainerHigh
-                                        border.width: 1; border.color: on ? theme.primary : theme.outlineVariant
-                                        Text { id: fontName; anchors.centerIn: parent; text: modelData.name; font.family: modelData.family
-                                               font.pixelSize: 14; font.weight: Font.DemiBold
-                                               color: parent.on ? theme.onPrimaryContainer : theme.onSurface }
-                                        HoverHandler { id: fontHover; cursorShape: Qt.PointingHandCursor }
-                                        TapHandler { onTapped: app.setSetting("title_font", modelData.id) }
-                                    }
-                                }
-                            }
-                        }
+                        Heading { text: qsTr("Text and size"); Layout.topMargin: 14 }
                         RowLayout {
                             spacing: 10
                             Row2 {
@@ -667,20 +260,8 @@ KDialog {
 
                     // ---- TV & sound
                     ColumnLayout {
-                        spacing: 16
-                        Text { text: qsTr("TV mode"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
-                        Row2 {
-                            label: qsTr("TV mode's look")
-                            hint: qsTr("Phosphor: an old screen's scanlines and pixel titles. Gallery: calm and flat, bigger covers, no moving art. Arcade Night: a dark room with a neon glow around the game in focus. Slate: condensed titles and a crisp outline in your accent around the game in focus.")
-                            KCombo {
-                                theme: win.theme; Layout.fillWidth: true
-                                model: [{ label: qsTr("Cornerplay"), value: "" }, { label: qsTr("Phosphor"), value: "phosphor" },
-                                        { label: qsTr("Gallery"), value: "gallery" }, { label: qsTr("Arcade Night"), value: "arcade" },
-                                        { label: qsTr("Slate"), value: "slate" }]
-                                Component.onCompleted: select(app.settingsMap.tv_skin || "")
-                                onActivated: app.setSetting("tv_skin", currentValue)
-                            }
-                        }
+                        spacing: 6
+                        Heading { text: qsTr("TV mode") }
                         // Which screen TV mode opens on (tvscreen.py): the TV when one is plugged in.
                         Row2 {
                             label: qsTr("Screen for TV mode")
@@ -739,7 +320,7 @@ KDialog {
                         Text { visible: !app.onWindows && (app.sessionPackaged || app.sessionInstalled) && !!app.sessionAutologin.why && !app.sessionAutologin.on
                                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.outline; font.pixelSize: 12
                                text: app.sessionAutologin.why }
-                        Text { text: qsTr("Sound"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Sound"); Layout.topMargin: 14 }
                         Toggle { label: qsTr("Soft sounds when opening a game and pressing Play"); settingKey: "desk_sounds" }
                         Row2 {
                             visible: typeof canPlayVideo !== "undefined" && canPlayVideo
@@ -753,9 +334,14 @@ KDialog {
                                 onActivated: app.setSetting("desk_ambience", currentValue)
                             }
                         }
+                        Toggle {
+                            visible: typeof canPlayVideo !== "undefined" && canPlayVideo
+                            label: qsTr("A game's page sounds like the place it happens in: wind over snow, a deep sea, rain on the city")
+                            settingKey: "place_sounds"
+                        }
                         Toggle { label: qsTr("TV mode: soft sounds when moving and choosing"); settingKey: "tv_sounds" }
                         Toggle { visible: typeof canPlayVideo !== "undefined" && canPlayVideo; label: qsTr("TV mode: calm background music (quiet during trailers and games)"); settingKey: "tv_music" }
-                        Text { text: qsTr("Room lights"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Room lights"); Layout.topMargin: 14 }
                         Row2 {
                             label: qsTr("Room lights in the game's colour")
                             hint: qsTr("Follows the game in focus in TV mode and the game you play. OpenRGB: turn on its SDK server (OpenRGB's SDK Server tab). Philips Hue: type the bridge's address, press its round button, then Pair.")
@@ -777,7 +363,7 @@ KDialog {
                             KButton { theme: win.theme; text: app.settingsMap.hue_user ? qsTr("Paired · Pair again") : qsTr("Pair"); iconName: "link"
                                       enabled: hueIp.text.trim() !== ""; onClicked: app.pairHue(hueIp.text) }
                         }
-                        Text { text: qsTr("Phone remote"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Phone remote"); Layout.topMargin: 14 }
                         Toggle { label: qsTr("Phone remote and web library on your home network (a code keeps others out)"); settingKey: "phone_remote" }
                         Text {
                             visible: !!app.remoteInfo.on || !!app.remoteInfo.error
@@ -794,8 +380,8 @@ KDialog {
 
                     // ---- Games & Proton
                     ColumnLayout {
-                        spacing: 16
-                        Text { text: qsTr("Proton"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        spacing: 6
+                        Heading { text: qsTr("Proton") }
                         Row2 {
                             linuxOnly: true
                             label: qsTr("Default Proton version")
@@ -814,7 +400,7 @@ KDialog {
                             Layout.fillWidth: true
                             visible: !app.onWindows
                             implicitHeight: cachyRow.implicitHeight + 28
-                            radius: 12
+                            radius: 8
                             color: theme.surfaceContainerHigh
                             Component.onCompleted: if (!app.onWindows) app.checkCachy()
                             ColumnLayout {
@@ -859,7 +445,7 @@ KDialog {
                             Layout.fillWidth: true
                             visible: !app.onWindows
                             implicitHeight: geCol.implicitHeight + 28
-                            radius: 12
+                            radius: 8
                             color: theme.surfaceContainerHigh
                             Component.onCompleted: if (!app.onWindows) app.checkGe()
                             ColumnLayout {
@@ -915,7 +501,7 @@ KDialog {
                         }
                         // Linux extras: NTSYNC, the graphics card on two-card PCs, safety copies on btrfs.
                         Toggle { visible: app.ntsyncAvailable; label: qsTr("NTSYNC for Proton games (smoother; the kernel has it)"); settingKey: "ntsync" }
-                        Text { text: qsTr("Starting games"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Starting games"); Layout.topMargin: 14 }
                         // Store apps out of sight (launcherhide.py): Hyprland moves their windows away, Windows hides them.
                         Toggle { visible: app.hyprland || app.onWindows
                                  label: app.onWindows ? qsTr("Keep store apps hidden while their games start: Steam, Battle.net, Prism (they show when they need you)")
@@ -929,7 +515,7 @@ KDialog {
                                  settingKey: "gog_comet" }
                         Toggle { label: qsTr("Checks before a game (low battery, a download running, a full drive)"); settingKey: "prelaunch_checks" }
                         Toggle { visible: app.canCompress; label: qsTr("A free safety copy before a game updates (btrfs), to undo a bad update for a week"); settingKey: "update_safety" }
-                        Text { text: qsTr("While you play"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("While you play"); Layout.topMargin: 14 }
                         Toggle { label: qsTr("Do not disturb (on Ryoku: its Game Mode)"); settingKey: "focus_dnd" }
                         Toggle { label: qsTr("Keep the screen on and the PC awake"); settingKey: "focus_awake" }
                         Toggle { label: qsTr("Performance power mode, back to yours after"); settingKey: "focus_power" }
@@ -947,7 +533,7 @@ KDialog {
                                  enabled: app.clipsAvailable }
                         Text { visible: !app.clipsAvailable; text: qsTr("Clips need gpu-screen-recorder (install it from your distribution's packages).")
                                color: theme.outline; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                        Text { text: qsTr("Controllers"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Controllers"); Layout.topMargin: 14 }
                         Toggle { linuxOnly: true
                                  label: qsTr("Stand-in controller: games Cornerplay starts see a controller at once, and yours joins it when it wakes (rumble too)")
                                  settingKey: "pad_standin" }
@@ -977,7 +563,7 @@ KDialog {
                             color: theme.outline; font.pixelSize: 12
                             text: qsTr("Steam games: Steam Input steers the controller. Turn it on or off for one game under its Options.")
                         }
-                        Text { text: qsTr("Performance"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Performance"); Layout.topMargin: 14 }
                         Toggle { label: qsTr("Record how games run (FPS, stutters, temperatures; needs MangoHud). A game's page shows it, by Proton version too"); settingKey: "perf_log" }
                         Toggle { label: qsTr("MangoHud overlay"); settingKey: "mangohud" }
                         Toggle { label: qsTr("Feral GameMode"); settingKey: "gamemode" }
@@ -1050,7 +636,7 @@ KDialog {
 
                     // ---- People & sync
                     ColumnLayout {
-                        spacing: 16
+                        spacing: 6
                         Text {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
@@ -1062,11 +648,11 @@ KDialog {
                             Rectangle {
                                 required property string modelData
                                 Layout.fillWidth: true
-                                height: 48; radius: 12
+                                height: 48; radius: 8
                                 color: theme.surfaceContainerHigh
                                 Rectangle {
                                     x: 12; anchors.verticalCenter: parent.verticalCenter
-                                    width: 28; height: 28; radius: 14
+                                    width: 28; height: 28; radius: 6
                                     color: modelData === app.profile ? theme.primary : theme.surfaceContainerHighest
                                     Text { anchors.centerIn: parent; text: modelData.charAt(0).toUpperCase(); font.pixelSize: 13; font.weight: Font.Bold
                                            color: modelData === app.profile ? theme.onPrimary : theme.onSurface }
@@ -1092,7 +678,7 @@ KDialog {
                         }
                         // Family limits: a daily time, a bedtime and the games allowed, per person.
                         Rectangle { Layout.fillWidth: true; height: 1; color: theme.outlineVariant }
-                        Text { text: qsTr("Family limits"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        Heading { text: qsTr("Family limits") }
                         Text {
                             Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 13
                             text: qsTr("For a family PC or the TV: Cornerplay will not start games past a person's daily time or bedtime, closes them when time is up (with a warning five minutes before), and shows only the games in their allowed collection. With a PIN, leaving that person or changing these takes the PIN. A gentle limit, not a lock.")
@@ -1228,8 +814,8 @@ KDialog {
 
                     // ---- Library
                     ColumnLayout {
-                        spacing: 16
-                        Text { text: qsTr("Downloads and installs"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        spacing: 6
+                        Heading { text: qsTr("Downloads and installs") }
                         Row2 {
                             label: qsTr("Download speed limit")
                             hint: qsTr("For Epic, GOG and Amazon downloads, so a big game leaves room for everything else on your internet. Empty: as fast as it goes. Steam has its own limit in its Downloads settings.")
@@ -1282,7 +868,7 @@ KDialog {
                                      Component.onCompleted: select(app.settingsMap.night_after || "")
                                      onActivated: app.setSetting("night_after", currentValue) }
                         }
-                        Text { text: qsTr("Stores"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Stores"); Layout.topMargin: 14 }
                         Toggle { label: qsTr("Show a game owned on several stores only once"); settingKey: "merge_duplicates" }
                         Toggle { label: qsTr("Xbox / Game Pass: the PC Game Pass games you have not installed, ready to install"); settingKey: "gamepass_catalog" }
                         Row2 {
@@ -1304,7 +890,7 @@ KDialog {
                             Layout.fillWidth: true
                             visible: !app.onWindows  // Steam's Game Mode is SteamOS / Linux
                             implicitHeight: steamCol.implicitHeight + 28
-                            radius: 12
+                            radius: 8
                             color: theme.surfaceContainerHigh
                             readonly property var st: app.steamShortcut
                             ColumnLayout {
@@ -1370,14 +956,14 @@ KDialog {
                             }
                             Component.onCompleted: app.checkSteamShortcut()
                         }
-                        Text { text: qsTr("Saves"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Saves"); Layout.topMargin: 14 }
                         Toggle { label: qsTr("Back up a game's saves before it starts (keeps the last 5; a game's More > Save backups to restore)"); settingKey: "save_backups" }
                         Row2 {
                             label: ""
                             hint: qsTr("Epic and GOG saves are downloaded before you play and uploaded when the game closes. Steam and Battle.net sync saves in their own apps; Amazon has no cloud saves.")
                             Toggle { label: qsTr("Sync cloud saves"); settingKey: "cloud_saves" }
                         }
-                        Text { text: qsTr("Shop and deals"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Shop and deals"); Layout.topMargin: 14 }
                         Row2 {
                             label: qsTr("Store prices in")
                             hint: qsTr("Every store's price on the Store page in one currency; ≈ marks a converted one (European Central Bank rates).")
@@ -1433,7 +1019,7 @@ KDialog {
                                 Text { text: qsTr("% off, or at the lowest price ever"); color: theme.onSurface; font.pixelSize: 13 }
                             }
                         }
-                        Text { text: qsTr("Retro games"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Retro games"); Layout.topMargin: 14 }
                         Row2 {
                             label: qsTr("Retro games (ROM folders)")
                             hint: (app.settingsMap.rom_dirs || []).length
@@ -1446,7 +1032,7 @@ KDialog {
                                           onClicked: { app.setSetting("rom_dirs", []); app.refresh("retro") } }
                             }
                         }
-                        Text { text: qsTr("Keys and artwork"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+                        Heading { text: qsTr("Keys and artwork"); Layout.topMargin: 14 }
                         Row2 {
                             label: qsTr("Steam Web API key (optional)")
                             hint: qsTr("Not needed when you sign in to Steam in Accounts. Without either, Cornerplay shows the Steam games installed on this PC. With a key it also lists everything you own. Get a key at <a href='https://steamcommunity.com/dev/apikey'>steamcommunity.com/dev/apikey</a>.")
@@ -1503,7 +1089,7 @@ KDialog {
 
                     // ---- Advanced
                     ColumnLayout {
-                        spacing: 16
+                        spacing: 6
                         Text {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
@@ -1511,7 +1097,7 @@ KDialog {
                             text: qsTr("Things most people never need to change.")
                         }
                         // Plugins: your own Python files that add rows, actions and game hooks (plugins.py).
-                        Text { text: qsTr("Plugins"); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        Heading { text: qsTr("Plugins") }
                         Text {
                             Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 12
                             text: qsTr("Small Python files in Cornerplay's plugins folder can add Home rows, menu actions and things to do when a game starts or stops. They run with your rights, like any program: switch on only plugins you wrote or trust.")
@@ -1552,7 +1138,7 @@ KDialog {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     implicitHeight: storeCol.implicitHeight + 20
-                                    radius: 10
+                                    radius: 8
                                     color: theme.surfaceContainerHigh
                                     RowLayout {
                                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
@@ -1742,7 +1328,7 @@ KDialog {
                                 visible: app.pairPin !== ""
                                 Layout.fillWidth: true
                                 implicitHeight: pinCol.implicitHeight + 24
-                                radius: 10; color: Qt.alpha(theme.primary, 0.12); border.width: 1; border.color: Qt.alpha(theme.primary, 0.4)
+                                radius: 8; color: Qt.alpha(theme.primary, 0.12); border.width: 1; border.color: Qt.alpha(theme.primary, 0.4)
                                 ColumnLayout {
                                     id: pinCol
                                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }

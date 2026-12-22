@@ -27,7 +27,7 @@ KDialog {
             Layout.fillWidth: true
             visible: !!problemBox.p.line
             implicitHeight: lineText.implicitHeight + 20
-            radius: 10
+            radius: 8
             color: theme.surfaceContainerHighest
             Text {
                 id: lineText
@@ -39,7 +39,7 @@ KDialog {
             Rectangle {
                 id: copyLine
                 anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                width: 30; height: 30; radius: 15
+                width: 30; height: 30; radius: 6
                 color: copyHover.hovered ? theme.surfaceContainerHigh : "transparent"
                 Icon { anchors.centerIn: parent; name: "copy"; size: 15; color: theme.onSurfaceVariant }
                 HoverHandler { id: copyHover; cursorShape: Qt.PointingHandCursor }

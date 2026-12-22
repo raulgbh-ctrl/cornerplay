@@ -20,10 +20,9 @@ Rectangle {
     Accessible.checked: on
     Accessible.focusable: true
     Accessible.onPressAction: picked()
-    height: 30; radius: 15
+    height: 30; radius: 6
     width: c2row.implicitWidth + 24
-    color: on ? app.theme.primaryContainer : c2Hover.hovered ? app.theme.surfaceContainerHigh : "transparent"
-    border.width: on ? 0 : 1; border.color: app.theme.outlineVariant
+    color: on ? app.theme.primaryContainer : c2Hover.hovered ? app.theme.surfaceContainerHighest : app.theme.surfaceContainerHigh
     Row {
         id: c2row
         anchors.centerIn: parent

@@ -4,7 +4,7 @@
 <context>
     <name></name>
     <message>
-        <location filename="../appparts/running.py" line="449"/>
+        <location filename="../appparts/running.py" line="451"/>
         <location filename="../appparts/system.py" line="121"/>
         <source>It needs %1. </source>
         <translation>Are nevoie de %1. </translation>
@@ -511,130 +511,6 @@
     </message>
 </context>
 <context>
-    <name>DeskHome</name>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="86"/>
-        <source>Back in your corner</source>
-        <translation>Înapoi în colțul tău</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="90"/>
-        <location filename="../qml/DeskHome.qml" line="343"/>
-        <source>Resume</source>
-        <translation>Continuă</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="90"/>
-        <location filename="../qml/DeskHome.qml" line="283"/>
-        <location filename="../qml/DeskHome.qml" line="343"/>
-        <location filename="../qml/DeskHome.qml" line="495"/>
-        <source>Install</source>
-        <translation>Instalează</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="97"/>
-        <source>Continue playing</source>
-        <translation>Continuă să joci</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="121"/>
-        <source>Downloads</source>
-        <translation>Descărcări</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="129"/>
-        <source>games installed</source>
-        <translation>jocuri instalate</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="137"/>
-        <source>This week</source>
-        <translation>Săptămâna asta</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="143"/>
-        <source>the last two weeks</source>
-        <translation>ultimele două săptămâni</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="167"/>
-        <source>Free this week</source>
-        <translation>Gratuite săptămâna asta</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="182"/>
-        <source>yours</source>
-        <translation>al tău</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="192"/>
-        <source>Your library</source>
-        <translation>Biblioteca ta</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="198"/>
-        <source>games</source>
-        <translation>jocuri</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="198"/>
-        <source>hours played</source>
-        <translation>ore jucate</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="199"/>
-        <source>never started</source>
-        <translation>neîncepute</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="283"/>
-        <location filename="../qml/DeskHome.qml" line="495"/>
-        <source>Play</source>
-        <translation>Joacă</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="285"/>
-        <location filename="../qml/DeskHome.qml" line="497"/>
-        <source>Details</source>
-        <translation>Detalii</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="338"/>
-        <source>COVER STORY</source>
-        <translation>POVESTEA DE COPERTĂ</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="355"/>
-        <source>ALSO PLAYING</source>
-        <translation>MAI JOCI</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="356"/>
-        <source>ON SALE FROM YOUR WISHLIST</source>
-        <translation>LA REDUCERE DIN WISHLIST</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="358"/>
-        <source>THE WEEK IN NUMBERS</source>
-        <translation>SĂPTĂMÂNA ÎN CIFRE</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="358"/>
-        <source>%1 h played</source>
-        <translation>%1 h jucate</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="358"/>
-        <source>%1 sessions in all</source>
-        <translation>%1 sesiuni în total</translation>
-    </message>
-    <message>
-        <location filename="../qml/DeskHome.qml" line="387"/>
-        <source>Picks for tonight</source>
-        <translation>Pentru diseară</translation>
-    </message>
-</context>
-<context>
     <name>DlcDialog</name>
     <message>
         <location filename="../qml/DlcDialog.qml" line="48"/>
@@ -892,34 +768,6 @@
     </message>
 </context>
 <context>
-    <name>ExpandCard</name>
-    <message>
-        <location filename="../qml/ExpandCard.qml" line="107"/>
-        <source>Play</source>
-        <translation>Joacă</translation>
-    </message>
-    <message>
-        <location filename="../qml/ExpandCard.qml" line="107"/>
-        <source>Install</source>
-        <translation>Instalează</translation>
-    </message>
-    <message>
-        <location filename="../qml/ExpandCard.qml" line="113"/>
-        <source>Details</source>
-        <translation>Detalii</translation>
-    </message>
-    <message>
-        <location filename="../qml/ExpandCard.qml" line="119"/>
-        <source>%1 h played</source>
-        <translation>%1 h jucate</translation>
-    </message>
-    <message>
-        <location filename="../qml/ExpandCard.qml" line="119"/>
-        <source>Not played yet</source>
-        <translation>Nejucat încă</translation>
-    </message>
-</context>
-<context>
     <name>FriendsDialog</name>
     <message>
         <location filename="../qml/FriendsDialog.qml" line="15"/>
@@ -993,117 +841,452 @@
     </message>
 </context>
 <context>
-    <name>GameCard</name>
+    <name>GameAbout</name>
     <message>
-        <location filename="../qml/GameCard.qml" line="446"/>
+        <location filename="../qml/GameAbout.qml" line="61"/>
         <source>Removing…</source>
         <translation>Se elimină…</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="446"/>
-        <source>Queued</source>
-        <translation>În așteptare</translation>
-    </message>
-    <message>
-        <location filename="../qml/GameCard.qml" line="447"/>
-        <source>Paused</source>
-        <translation>În pauză</translation>
-    </message>
-    <message>
-        <location filename="../qml/GameCard.qml" line="448"/>
-        <location filename="../qml/GameCard.qml" line="679"/>
-        <location filename="../qml/GameCard.qml" line="717"/>
+        <location filename="../qml/GameAbout.qml" line="62"/>
         <source>Starting…</source>
         <translation>Pornește…</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="449"/>
+        <location filename="../qml/GameAbout.qml" line="63"/>
+        <source>Updating  </source>
+        <translation>Se actualizează  </translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="63"/>
+        <source>Installing DLC  </source>
+        <translation>Se instalează DLC  </translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="63"/>
+        <source>Installing  </source>
+        <translation>Se instalează  </translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="86"/>
+        <source>Sign in and install Blizzard games inside this app; installed games then show up here as their own tiles.</source>
+        <translation>Conectează-te și instalează jocuri Blizzard din această aplicație; cele instalate apar apoi aici, fiecare separat.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="87"/>
+        <source>Installs Blizzard&apos;s launcher under Proton. Its own setup window opens; the first run also downloads Proton.</source>
+        <translation>Instalează launcherul Blizzard prin Proton. Se deschide fereastra lui de instalare; prima rulare descarcă și Proton.</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="97"/>
+        <source>Stream from %1</source>
+        <translation>Stream de la %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="105"/>
+        <source>Play on TV</source>
+        <translation>Joacă pe TV</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="112"/>
+        <source>Update</source>
+        <translation>Actualizează</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="119"/>
+        <source>Cancel</source>
+        <translation>Anulează</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="126"/>
+        <source>DLC · </source>
+        <translation>DLC · </translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="126"/>
+        <source>DLC</source>
+        <translation>DLC</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="135"/>
+        <source>Mods · </source>
+        <translation>Moduri · </translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="135"/>
+        <source>Mods</source>
+        <translation>Moduri</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="141"/>
+        <source>Favourited</source>
+        <translation>La favorite</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="141"/>
+        <source>Favourite</source>
+        <translation>Favorit</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="149"/>
+        <source>More</source>
+        <translation>Mai mult</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="163"/>
+        <source>Collections · </source>
+        <translation>Colecții · </translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="163"/>
+        <source>Add to a collection</source>
+        <translation>Adaugă într-o colecție</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="165"/>
+        <source>Options</source>
+        <translation>Opțiuni</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="166"/>
+        <source>Save backups</source>
+        <translation>Copii ale salvărilor</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="167"/>
+        <source>Unhide</source>
+        <translation>Reafișează</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="167"/>
+        <source>Hide</source>
+        <translation>Ascunde</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="174"/>
+        <source>Really uninstall?</source>
+        <translation>Sigur dezinstalezi?</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="174"/>
+        <source>Uninstall</source>
+        <translation>Dezinstalează</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="191"/>
+        <source>About</source>
+        <translation>Despre</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="207"/>
+        <source>Your take</source>
+        <translation>Părerea ta</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="215"/>
+        <source>No status</source>
+        <translation>Fără stare</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="243"/>
+        <source>Your note (where you got to, what to try next)</source>
+        <translation>Notița ta (unde ai ajuns, ce să încerci mai departe)</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="258"/>
+        <source>You own this on </source>
+        <translation>Îl deții pe </translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="258"/>
+        <source> stores. Launcher to use:</source>
+        <translation> magazine. Lansatorul folosit:</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="269"/>
+        <source> · installed</source>
+        <translation> · instalat</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="299"/>
+        <source>The facts</source>
+        <translation>Pe scurt</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="300"/>
+        <source>Developer</source>
+        <translation>Dezvoltator</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="301"/>
+        <source>Released</source>
+        <translation>Lansat</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="302"/>
+        <source>How long</source>
+        <translation>Cât durează</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="303"/>
+        <source>Time played</source>
+        <translation>Timp jucat</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="304"/>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="304"/>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="304"/>
+        <source>Not yet</source>
+        <translation>Încă nu</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="305"/>
+        <source>Last played</source>
+        <translation>Ultima dată</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="308"/>
+        <source>Achievements</source>
+        <translation>Realizări</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="310"/>
+        <source>%1 unlocked</source>
+        <translation>%1 deblocate</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="315"/>
+        <source>How it ran</source>
+        <translation>Cum a mers</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="315"/>
+        <source>%1 fps, lows of %2 (%3)</source>
+        <translation>%1 fps, minime de %2 (%3)</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="319"/>
+        <source>Steam reviews</source>
+        <translation>Recenzii Steam</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="331"/>
+        <source>trending %1</source>
+        <translation>în ultima vreme %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="338"/>
+        <source>Verified</source>
+        <translation>Verificat</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="338"/>
+        <source>Playable</source>
+        <translation>Jucabil</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="338"/>
+        <source>Not supported</source>
+        <translation>Nu e acceptat</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="342"/>
+        <source>Controller</source>
+        <translation>Controler</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="344"/>
+        <source>Full support</source>
+        <translation>Acceptat complet</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="345"/>
+        <source>Partial support</source>
+        <translation>Acceptat parțial</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="345"/>
+        <source>Mouse and keyboard</source>
+        <translation>Mouse și tastatură</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="346"/>
+        <source>Set one up in Steam</source>
+        <translation>Configurează unul în Steam</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="349"/>
+        <source>Version</source>
+        <translation>Versiune</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="349"/>
+        <source>Linux version</source>
+        <translation>Versiune Linux</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="349"/>
+        <source>Has a Linux version</source>
+        <translation>Are versiune de Linux</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="351"/>
+        <source>Store</source>
+        <translation>Magazin</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="352"/>
+        <source>Why it&apos;s here</source>
+        <translation>De ce e aici</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="353"/>
+        <source>Size on disk</source>
+        <translation>Spațiu pe disc</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="353"/>
+        <source> GB</source>
+        <translation> GB</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameAbout.qml" line="354"/>
+        <source>Folder</source>
+        <translation>Dosar</translation>
+    </message>
+</context>
+<context>
+    <name>GameCard</name>
+    <message>
+        <location filename="../qml/GameCard.qml" line="405"/>
+        <location filename="../qml/GameCard.qml" line="629"/>
+        <source>Removing…</source>
+        <translation>Se elimină…</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameCard.qml" line="405"/>
+        <source>Queued</source>
+        <translation>În așteptare</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameCard.qml" line="406"/>
+        <source>Paused</source>
+        <translation>În pauză</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameCard.qml" line="407"/>
+        <location filename="../qml/GameCard.qml" line="625"/>
+        <location filename="../qml/GameCard.qml" line="629"/>
+        <location filename="../qml/GameCard.qml" line="670"/>
+        <source>Starting…</source>
+        <translation>Pornește…</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameCard.qml" line="408"/>
         <source>Updating </source>
         <translation>Se actualizează </translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="449"/>
+        <location filename="../qml/GameCard.qml" line="408"/>
         <source>DLC </source>
         <translation>DLC </translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="449"/>
+        <location filename="../qml/GameCard.qml" line="408"/>
         <source>Moving </source>
         <translation>Se mută </translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="449"/>
+        <location filename="../qml/GameCard.qml" line="408"/>
         <source>Checking </source>
         <translation>Se verifică </translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="449"/>
+        <location filename="../qml/GameCard.qml" line="408"/>
         <source>Fixing </source>
         <translation>Se repară </translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="449"/>
+        <location filename="../qml/GameCard.qml" line="408"/>
         <source>Installing </source>
         <translation>Se instalează </translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="531"/>
+        <location filename="../qml/GameCard.qml" line="478"/>
         <source>Play</source>
         <translation>Joacă</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="531"/>
+        <location filename="../qml/GameCard.qml" line="478"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="572"/>
+        <location filename="../qml/GameCard.qml" line="518"/>
         <source>NEW</source>
         <translation>NOU</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="591"/>
+        <location filename="../qml/GameCard.qml" line="537"/>
         <source>NEW DLC</source>
         <translation>DLC NOU</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="607"/>
+        <location filename="../qml/GameCard.qml" line="553"/>
         <source>%1 DLC to get</source>
         <translation>%1 DLC de luat</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="680"/>
-        <source>Not played yet</source>
-        <translation>Nejucat încă</translation>
+        <location filename="../qml/GameCard.qml" line="625"/>
+        <source>Update ready</source>
+        <translation>Actualizare gata</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="680"/>
-        <location filename="../qml/GameCard.qml" line="718"/>
+        <location filename="../qml/GameCard.qml" line="626"/>
+        <location filename="../qml/GameCard.qml" line="671"/>
         <source>Not installed</source>
         <translation>Neinstalat</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="717"/>
+        <location filename="../qml/GameCard.qml" line="630"/>
+        <source>Updating %1%</source>
+        <translation>Se actualizează %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameCard.qml" line="630"/>
+        <source>Downloading %1%</source>
+        <translation>Se descarcă %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/GameCard.qml" line="670"/>
         <source>%1% done</source>
         <translation>%1% gata</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="718"/>
+        <location filename="../qml/GameCard.qml" line="671"/>
         <source>Installed</source>
         <translation>Instalat</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="719"/>
+        <location filename="../qml/GameCard.qml" line="672"/>
         <source>Update available</source>
         <translation>Actualizare disponibilă</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="720"/>
+        <location filename="../qml/GameCard.qml" line="673"/>
         <source>New</source>
         <translation>Nou</translation>
     </message>
     <message>
-        <location filename="../qml/GameCard.qml" line="721"/>
+        <location filename="../qml/GameCard.qml" line="674"/>
         <source>Favourite</source>
         <translation>Favorit</translation>
     </message>
@@ -1892,736 +2075,419 @@
 <context>
     <name>GamePage</name>
     <message>
-        <location filename="../qml/GamePage.qml" line="171"/>
+        <location filename="../qml/GamePage.qml" line="165"/>
         <source>Library</source>
         <translation>Bibliotecă</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="204"/>
+        <location filename="../qml/GamePage.qml" line="202"/>
         <source>Overview</source>
         <translation>Pe scurt</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="204"/>
+        <location filename="../qml/GamePage.qml" line="202"/>
         <source>Will it run</source>
         <translation>Merge pe PC?</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="204"/>
-        <location filename="../qml/GamePage.qml" line="1093"/>
+        <location filename="../qml/GamePage.qml" line="202"/>
+        <location filename="../qml/GamePage.qml" line="500"/>
         <source>Your sessions</source>
         <translation>Sesiunile tale</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="205"/>
+        <location filename="../qml/GamePage.qml" line="202"/>
+        <source>About</source>
+        <translation>Despre</translation>
+    </message>
+    <message>
+        <location filename="../qml/GamePage.qml" line="202"/>
+        <source>Pictures</source>
+        <translation>Imagini</translation>
+    </message>
+    <message>
+        <location filename="../qml/GamePage.qml" line="203"/>
         <source>News</source>
         <translation>Noutăți</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="205"/>
+        <location filename="../qml/GamePage.qml" line="203"/>
         <source>More like this</source>
         <translation>Asemănătoare</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="226"/>
-        <location filename="../qml/GamePage.qml" line="451"/>
-        <location filename="../qml/GamePage.qml" line="1175"/>
+        <location filename="../qml/GamePage.qml" line="219"/>
+        <location filename="../qml/GamePage.qml" line="582"/>
         <source>Play</source>
         <translation>Joacă</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="226"/>
-        <location filename="../qml/GamePage.qml" line="451"/>
+        <location filename="../qml/GamePage.qml" line="219"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="340"/>
-        <source>TIME PLAYED</source>
-        <translation>TIMP JUCAT</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="341"/>
-        <source>%1 h</source>
-        <translation>%1 h</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="342"/>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="342"/>
-        <source>Not yet</source>
-        <translation>Încă nu</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="345"/>
-        <source>LAST PLAYED</source>
-        <translation>ULTIMA DATĂ</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="346"/>
-        <source>Never</source>
-        <translation>Niciodată</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="352"/>
-        <source>HOW IT RAN</source>
-        <translation>CUM A MERS</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="353"/>
-        <source>%1 fps, lows of %2 (%3)</source>
-        <translation>%1 fps, minime de %2 (%3)</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="357"/>
-        <source>SIZE ON DISK</source>
-        <translation>SPAȚIU PE DISC</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="358"/>
-        <source> GB</source>
-        <translation> GB</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="364"/>
-        <source>WHY IT&apos;S HERE</source>
-        <translation>DE CE E AICI</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="370"/>
-        <source>FOLDER</source>
-        <translation>DOSAR</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="397"/>
-        <source>Not installed</source>
-        <translation>Neinstalat</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="397"/>
-        <source>↑  Update available</source>
-        <translation>↑  Actualizare disponibilă</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="397"/>
-        <source>Installed</source>
-        <translation>Instalat</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="415"/>
-        <source>Removing…</source>
-        <translation>Se elimină…</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="416"/>
-        <source>Starting…</source>
-        <translation>Pornește…</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="417"/>
-        <source>Updating  </source>
-        <translation>Se actualizează  </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="417"/>
-        <source>Installing DLC  </source>
-        <translation>Se instalează DLC  </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="417"/>
-        <source>Installing  </source>
-        <translation>Se instalează  </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="440"/>
-        <source>Sign in and install Blizzard games inside this app; installed games then show up here as their own tiles.</source>
-        <translation>Conectează-te și instalează jocuri Blizzard din această aplicație; cele instalate apar apoi aici, fiecare separat.</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="441"/>
-        <source>Installs Blizzard&apos;s launcher under Proton. Its own setup window opens; the first run also downloads Proton.</source>
-        <translation>Instalează launcherul Blizzard prin Proton. Se deschide fereastra lui de instalare; prima rulare descarcă și Proton.</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="462"/>
-        <source>Stream from %1</source>
-        <translation>Stream de la %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="470"/>
-        <source>Play on TV</source>
-        <translation>Joacă pe TV</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="477"/>
-        <source>Update</source>
-        <translation>Actualizează</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="484"/>
-        <source>Cancel</source>
-        <translation>Anulează</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="491"/>
-        <source>DLC · </source>
-        <translation>DLC · </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="491"/>
-        <source>DLC</source>
-        <translation>DLC</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="500"/>
-        <source>Mods · </source>
-        <translation>Moduri · </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="500"/>
-        <source>Mods</source>
-        <translation>Moduri</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="506"/>
-        <source>Favourited</source>
-        <translation>La favorite</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="506"/>
-        <source>Favourite</source>
-        <translation>Favorit</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="514"/>
-        <source>More</source>
-        <translation>Mai mult</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="527"/>
-        <source>Collections · </source>
-        <translation>Colecții · </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="527"/>
-        <source>Add to a collection</source>
-        <translation>Adaugă într-o colecție</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="529"/>
-        <source>Options</source>
-        <translation>Opțiuni</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="530"/>
-        <source>Save backups</source>
-        <translation>Copii ale salvărilor</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="531"/>
-        <source>Unhide</source>
-        <translation>Reafișează</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="531"/>
-        <source>Hide</source>
-        <translation>Ascunde</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="538"/>
-        <source>Really uninstall?</source>
-        <translation>Sigur dezinstalezi?</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="538"/>
-        <source>Uninstall</source>
-        <translation>Dezinstalează</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="553"/>
-        <source>No status</source>
-        <translation>Fără stare</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="580"/>
-        <source>Your note (where you got to, what to try next)</source>
-        <translation>Notița ta (unde ai ajuns, ce să încerci mai departe)</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="656"/>
-        <source>🐧  Linux version</source>
-        <translation>🐧  Versiune Linux</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="656"/>
-        <source>🐧  Has a Linux version</source>
-        <translation>🐧  Are versiune Linux</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="661"/>
-        <source>🎮  Full controller support</source>
-        <translation>🎮  Suport complet pentru controller</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="662"/>
-        <source>🎮  Partial controller support</source>
-        <translation>🎮  Suport parțial pentru controller</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="663"/>
-        <source>⌨  Mouse and keyboard</source>
-        <translation>⌨  Mouse și tastatură</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="664"/>
-        <source>  ·  set up ↗</source>
-        <translation>  ·  configurează ↗</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="675"/>
-        <source> achievements unlocked</source>
-        <translation> realizări deblocate</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="676"/>
-        <source> achievements</source>
-        <translation> realizări</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="678"/>
-        <source>  ·  see all</source>
-        <translation>  ·  vezi toate</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="689"/>
-        <source>Steam reviews</source>
-        <translation>Recenzii Steam</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="690"/>
-        <source> reviews</source>
-        <translation> recenzii</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="699"/>
-        <source>Metacritic </source>
-        <translation>Metacritic </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="708"/>
-        <source>Steam Deck Verified</source>
-        <translation>Verificat pe Steam Deck</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="708"/>
-        <source>Steam Deck Playable</source>
-        <translation>Jucabil pe Steam Deck</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="708"/>
-        <source>Not supported on Steam Deck</source>
-        <translation>Nu e suportat pe Steam Deck</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="713"/>
-        <source>▶  Watch trailer</source>
-        <translation>▶  Vezi trailerul</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="722"/>
-        <source>ProtonDB: </source>
-        <translation>ProtonDB: </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="734"/>
-        <source>Your screenshots  ·  </source>
-        <translation>Capturile tale  ·  </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="773"/>
-        <source>From the store</source>
-        <translation>Din magazin</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="824"/>
-        <source>You own this on </source>
-        <translation>Îl deții pe </translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="824"/>
-        <source> stores. Launcher to use:</source>
-        <translation> magazine. Lansatorul folosit:</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="835"/>
-        <source> · installed</source>
-        <translation> · instalat</translation>
-    </message>
-    <message>
-        <location filename="../qml/GamePage.qml" line="868"/>
+        <location filename="../qml/GamePage.qml" line="276"/>
         <source>Known fixes</source>
         <translation>Remedieri cunoscute</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="869"/>
+        <location filename="../qml/GamePage.qml" line="277"/>
         <source>PCGamingWiki ↗</source>
         <translation>PCGamingWiki ↗</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="894"/>
+        <location filename="../qml/GamePage.qml" line="302"/>
         <source>Copy %1</source>
         <translation>Copiază %1</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="894"/>
+        <location filename="../qml/GamePage.qml" line="302"/>
         <source>Add %1</source>
         <translation>Adaugă %1</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="896"/>
+        <location filename="../qml/GamePage.qml" line="304"/>
         <source>Copied: paste it into the game&apos;s launch options in Steam</source>
         <translation>Copiat: lipește-l în opțiunile de lansare ale jocului în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="923"/>
+        <location filename="../qml/GamePage.qml" line="330"/>
         <source>Runs well on this PC</source>
         <translation>Merge bine pe acest PC</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="923"/>
+        <location filename="../qml/GamePage.qml" line="330"/>
         <source>Should run on this PC</source>
         <translation>Ar trebui să meargă pe acest PC</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="923"/>
+        <location filename="../qml/GamePage.qml" line="330"/>
         <source>Borderline on this PC: lower settings</source>
         <translation>La limită pe acest PC: setări mai mici</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="924"/>
+        <location filename="../qml/GamePage.qml" line="331"/>
         <source>Probably too much for this PC</source>
         <translation>Probabil prea greu pentru acest PC</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="924"/>
+        <location filename="../qml/GamePage.qml" line="331"/>
         <source>Players report it does not run on Linux</source>
         <translation>Jucătorii spun că nu merge pe Linux</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="924"/>
+        <location filename="../qml/GamePage.qml" line="331"/>
         <source>On this PC</source>
         <translation>Pe acest PC</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="929"/>
+        <location filename="../qml/GamePage.qml" line="336"/>
         <source> GB RAM</source>
         <translation> GB RAM</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="934"/>
+        <location filename="../qml/GamePage.qml" line="341"/>
         <source>Players with a PC like yours</source>
         <translation>Jucători cu un PC ca al tău</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="960"/>
+        <location filename="../qml/GamePage.qml" line="367"/>
         <source>your graphics card</source>
         <translation>placa ta video</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="960"/>
+        <location filename="../qml/GamePage.qml" line="367"/>
         <source>a similar card</source>
         <translation>o placă asemănătoare</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="966"/>
+        <location filename="../qml/GamePage.qml" line="373"/>
         <source>Copy launch options</source>
         <translation>Copiază opțiunile de lansare</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="966"/>
+        <location filename="../qml/GamePage.qml" line="373"/>
         <source>Use these settings</source>
         <translation>Folosește aceste setări</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="979"/>
+        <location filename="../qml/GamePage.qml" line="386"/>
         <source>Proton: </source>
         <translation>Proton: </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="992"/>
+        <location filename="../qml/GamePage.qml" line="399"/>
         <source>From ProtonDB reports (open data, updated monthly)</source>
         <translation>Din rapoartele ProtonDB (date deschise, actualizate lunar)</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1003"/>
+        <location filename="../qml/GamePage.qml" line="410"/>
         <source>Its anti-cheat needs Steam&apos;s free %1 (Cornerplay uses it by itself once it is installed).</source>
         <translation>Anti-cheat-ul lui are nevoie de %1, gratuit în Steam (Cornerplay îl folosește singur după ce e instalat).</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1006"/>
+        <location filename="../qml/GamePage.qml" line="413"/>
         <source>Install in Steam</source>
         <translation>Instalează în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1007"/>
+        <location filename="../qml/GamePage.qml" line="414"/>
         <source>Steam is installing it; open the game&apos;s page again afterwards</source>
         <translation>Steam îl instalează; deschide din nou pagina jocului după aceea</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1017"/>
+        <location filename="../qml/GamePage.qml" line="424"/>
         <source>Uses Denuvo: each change of Proton version can count as a new PC, and Denuvo allows only a few a day. Pick one that works and keep it.</source>
         <translation>Folosește Denuvo: fiecare schimbare de Proton poate conta ca un PC nou, iar Denuvo permite doar câteva pe zi. Alege una care merge și păstreaz-o.</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1033"/>
+        <location filename="../qml/GamePage.qml" line="440"/>
         <source>needs </source>
         <translation>cere </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1052"/>
+        <location filename="../qml/GamePage.qml" line="459"/>
         <source>If it misbehaves, try</source>
         <translation>Dacă face figuri, încearcă</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1095"/>
+        <location filename="../qml/GamePage.qml" line="502"/>
         <source> in all</source>
         <translation> în total</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1095"/>
+        <location filename="../qml/GamePage.qml" line="502"/>
         <source>  ·  </source>
         <translation>  ·  </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1095"/>
+        <location filename="../qml/GamePage.qml" line="502"/>
         <source> h in the last 30 days</source>
         <translation> h în ultimele 30 de zile</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1130"/>
+        <location filename="../qml/GamePage.qml" line="537"/>
         <source>UMU-Proton</source>
         <translation>UMU-Proton</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1143"/>
+        <location filename="../qml/GamePage.qml" line="550"/>
         <source>Which Proton runs it best?</source>
         <translation>Cu ce Proton merge cel mai bine?</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1149"/>
+        <location filename="../qml/GamePage.qml" line="556"/>
         <source>Compare yours with</source>
         <translation>Compară-l pe al tău cu</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1152"/>
+        <location filename="../qml/GamePage.qml" line="559"/>
         <source>for</source>
         <translation>timp de</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1154"/>
+        <location filename="../qml/GamePage.qml" line="561"/>
         <source>5 min</source>
         <translation>5 min</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1154"/>
+        <location filename="../qml/GamePage.qml" line="561"/>
         <source>10 min</source>
         <translation>10 min</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1154"/>
+        <location filename="../qml/GamePage.qml" line="561"/>
         <source>15 min</source>
         <translation>15 min</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1156"/>
+        <location filename="../qml/GamePage.qml" line="563"/>
         <source>Start test</source>
         <translation>Pornește testul</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1162"/>
+        <location filename="../qml/GamePage.qml" line="569"/>
         <source>Play the game for a few minutes and quit, then once more: it starts on the other version. Cornerplay measures both with MangoHud (frames, 1% lows, stutters, start-up time) and says which to keep.</source>
         <translation>Joacă câteva minute și închide jocul, apoi încă o dată: pornește pe cealaltă versiune. Cornerplay le măsoară pe amândouă cu MangoHud (cadre, 1% low, sacadări, timp de pornire) și îți spune pe care s-o păstrezi.</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1171"/>
+        <location filename="../qml/GamePage.qml" line="578"/>
         <source>Step 1 of 2</source>
         <translation>Pasul 1 din 2</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1171"/>
+        <location filename="../qml/GamePage.qml" line="578"/>
         <source>Step 2 of 2</source>
         <translation>Pasul 2 din 2</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1171"/>
+        <location filename="../qml/GamePage.qml" line="578"/>
         <source>play for %1 minutes on %2, then quit.</source>
         <translation>joacă %1 minute pe %2, apoi închide.</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1172"/>
+        <location filename="../qml/GamePage.qml" line="579"/>
         <source>(The last go was too short.)</source>
         <translation>(Data trecută a fost prea scurt.)</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1176"/>
+        <location filename="../qml/GamePage.qml" line="583"/>
         <source>Stop the test</source>
         <translation>Oprește testul</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1183"/>
+        <location filename="../qml/GamePage.qml" line="590"/>
         <source>FPS</source>
         <translation>FPS</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1183"/>
+        <location filename="../qml/GamePage.qml" line="590"/>
         <source>1% low</source>
         <translation>1% low</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1183"/>
+        <location filename="../qml/GamePage.qml" line="590"/>
         <source>Stutters</source>
         <translation>Sacadări</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1183"/>
+        <location filename="../qml/GamePage.qml" line="590"/>
         <source>Start-up</source>
         <translation>Pornire</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1195"/>
+        <location filename="../qml/GamePage.qml" line="602"/>
         <source>They ran about the same: keeping yours is fine.</source>
         <translation>Au mers cam la fel: îl poți păstra pe al tău.</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1196"/>
+        <location filename="../qml/GamePage.qml" line="603"/>
         <source>Keep %1: </source>
         <translation>Păstrează %1: </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1203"/>
+        <location filename="../qml/GamePage.qml" line="610"/>
         <source>Keep %1</source>
         <translation>Păstrează %1</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1205"/>
+        <location filename="../qml/GamePage.qml" line="612"/>
         <source>Done</source>
         <translation>Gata</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1214"/>
+        <location filename="../qml/GamePage.qml" line="621"/>
         <source>How it ran</source>
         <translation>Cum a mers</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1267"/>
+        <location filename="../qml/GamePage.qml" line="674"/>
         <source>1% low </source>
         <translation>1% minim </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1270"/>
+        <location filename="../qml/GamePage.qml" line="677"/>
         <source> min  ·  </source>
         <translation> min  ·  </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1272"/>
+        <location filename="../qml/GamePage.qml" line="679"/>
         <source> stutters</source>
         <translation> sacadări</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1272"/>
+        <location filename="../qml/GamePage.qml" line="679"/>
         <source>smooth</source>
         <translation>fluid</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1273"/>
+        <location filename="../qml/GamePage.qml" line="680"/>
         <source>  ·  GPU </source>
         <translation>  ·  GPU </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1274"/>
+        <location filename="../qml/GamePage.qml" line="681"/>
         <source>  ·  CPU </source>
         <translation>  ·  CPU </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1284"/>
+        <location filename="../qml/GamePage.qml" line="691"/>
         <source>By Proton version</source>
         <translation>După versiunea Proton</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1290"/>
+        <location filename="../qml/GamePage.qml" line="697"/>
         <source> fps, 1% low </source>
         <translation> fps, 1% minim </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1291"/>
+        <location filename="../qml/GamePage.qml" line="698"/>
         <source> stutters a session</source>
         <translation> sacadări pe sesiune</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1308"/>
+        <location filename="../qml/GamePage.qml" line="716"/>
         <source>Patch notes and news</source>
         <translation>Note de actualizare și noutăți</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1308"/>
+        <location filename="../qml/GamePage.qml" line="716"/>
         <source>%1 new since you last played</source>
         <translation>%1 noi de când ai jucat ultima dată</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1313"/>
+        <location filename="../qml/GamePage.qml" line="720"/>
         <source>All news</source>
         <translation>Toate noutățile</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1345"/>
+        <location filename="../qml/GamePage.qml" line="752"/>
         <source>NEW</source>
         <translation>NOU</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1354"/>
+        <location filename="../qml/GamePage.qml" line="761"/>
         <source>Patch notes</source>
         <translation>Note de actualizare</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1370"/>
+        <location filename="../qml/GamePage.qml" line="777"/>
         <source>Read it on Steam</source>
         <translation>Citește pe Steam</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1387"/>
+        <location filename="../qml/GamePage.qml" line="794"/>
         <source>Bundles with this game on Steam</source>
         <translation>Pachete cu acest joc pe Steam</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1390"/>
+        <location filename="../qml/GamePage.qml" line="796"/>
         <source>All on Steam</source>
         <translation>Toate pe Steam</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1418"/>
+        <location filename="../qml/GamePage.qml" line="824"/>
         <source>Adds </source>
         <translation>Adaugă </translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1422"/>
+        <location filename="../qml/GamePage.qml" line="828"/>
         <source>%1 for you</source>
         <translation>%1 pentru tine</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1424"/>
+        <location filename="../qml/GamePage.qml" line="830"/>
         <source>%1 separately</source>
         <translation>%1 separat</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1436"/>
+        <location filename="../qml/GamePage.qml" line="842"/>
         <source>More like this in your library</source>
         <translation>Mai multe asemănătoare în biblioteca ta</translation>
     </message>
     <message>
-        <location filename="../qml/GamePage.qml" line="1455"/>
+        <location filename="../qml/GamePage.qml" line="861"/>
         <source>Not played</source>
         <translation>Nejucat</translation>
     </message>
@@ -3607,17 +3473,17 @@
 <context>
     <name>LaunchCard</name>
     <message>
-        <location filename="../qml/LaunchCard.qml" line="112"/>
+        <location filename="../qml/LaunchCard.qml" line="135"/>
         <source>Could not start it (see the message below)</source>
         <translation>Nu a putut porni (vezi mesajul de mai jos)</translation>
     </message>
     <message>
-        <location filename="../qml/LaunchCard.qml" line="113"/>
+        <location filename="../qml/LaunchCard.qml" line="136"/>
         <source>Starting… have fun!</source>
         <translation>Pornește… distracție plăcută!</translation>
     </message>
     <message>
-        <location filename="../qml/LaunchCard.qml" line="113"/>
+        <location filename="../qml/LaunchCard.qml" line="136"/>
         <source>Getting ready…</source>
         <translation>Se pregătește…</translation>
     </message>
@@ -3625,619 +3491,499 @@
 <context>
     <name>LibraryArea</name>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="83"/>
-        <source>Search your games  (Ctrl+F)</source>
-        <translation>Caută în jocurile tale  (Ctrl+F)</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="93"/>
+        <location filename="../qml/LibraryArea.qml" line="69"/>
         <source> game</source>
         <translation> joc</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="93"/>
+        <location filename="../qml/LibraryArea.qml" line="69"/>
         <source> games</source>
         <translation> jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="100"/>
-        <location filename="../qml/LibraryArea.qml" line="101"/>
+        <location filename="../qml/LibraryArea.qml" line="76"/>
+        <location filename="../qml/LibraryArea.qml" line="77"/>
         <source>Filters</source>
         <translation>Filtre</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="109"/>
-        <location filename="../qml/LibraryArea.qml" line="110"/>
+        <location filename="../qml/LibraryArea.qml" line="85"/>
+        <location filename="../qml/LibraryArea.qml" line="86"/>
         <source>View</source>
         <translation>Vizualizare</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="122"/>
+        <location filename="../qml/LibraryArea.qml" line="99"/>
         <source>Show as</source>
         <translation>Afișează ca</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="127"/>
+        <location filename="../qml/LibraryArea.qml" line="104"/>
         <source>Covers</source>
         <translation>Coperți</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="127"/>
+        <location filename="../qml/LibraryArea.qml" line="104"/>
         <source>Logos</source>
         <translation>Logo-uri</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="128"/>
+        <location filename="../qml/LibraryArea.qml" line="105"/>
         <source>Boxes</source>
         <translation>Cutii</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="128"/>
+        <location filename="../qml/LibraryArea.qml" line="105"/>
         <source>Shelves</source>
         <translation>Rafturi</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="129"/>
+        <location filename="../qml/LibraryArea.qml" line="106"/>
         <source>List</source>
         <translation>Listă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="134"/>
+        <location filename="../qml/LibraryArea.qml" line="111"/>
         <source>Sort by</source>
         <translation>Sortează după</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="139"/>
+        <location filename="../qml/LibraryArea.qml" line="116"/>
         <source>Name</source>
         <translation>Nume</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="139"/>
-        <location filename="../qml/LibraryArea.qml" line="1057"/>
+        <location filename="../qml/LibraryArea.qml" line="116"/>
+        <location filename="../qml/LibraryArea.qml" line="563"/>
         <source>Recently played</source>
         <translation>Jucate recent</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="139"/>
+        <location filename="../qml/LibraryArea.qml" line="116"/>
         <source>Most played</source>
         <translation>Cele mai jucate</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="140"/>
+        <location filename="../qml/LibraryArea.qml" line="117"/>
         <source>My rating</source>
         <translation>Nota mea</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="140"/>
-        <location filename="../qml/LibraryArea.qml" line="1301"/>
+        <location filename="../qml/LibraryArea.qml" line="117"/>
+        <location filename="../qml/LibraryArea.qml" line="777"/>
         <source>Size</source>
         <translation>Mărime</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="145"/>
+        <location filename="../qml/LibraryArea.qml" line="122"/>
         <source>Cover size</source>
         <translation>Mărimea copertelor</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="152"/>
-        <location filename="../qml/LibraryArea.qml" line="1479"/>
+        <location filename="../qml/LibraryArea.qml" line="129"/>
+        <location filename="../qml/LibraryArea.qml" line="955"/>
         <source>Add a game</source>
         <translation>Adaugă un joc</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="152"/>
+        <location filename="../qml/LibraryArea.qml" line="129"/>
         <source>Add</source>
         <translation>Adaugă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="182"/>
+        <location filename="../qml/LibraryArea.qml" line="161"/>
         <source>Refreshing…</source>
         <translation>Se reîmprospătează…</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="200"/>
-        <location filename="../qml/LibraryArea.qml" line="1056"/>
+        <location filename="../qml/LibraryArea.qml" line="562"/>
         <source>Favourites</source>
         <translation>Favorite</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="201"/>
+        <location filename="../qml/LibraryArea.qml" line="547"/>
         <source>Not played yet</source>
         <translation>Nejucat încă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="202"/>
-        <location filename="../qml/LibraryArea.qml" line="1059"/>
+        <location filename="../qml/LibraryArea.qml" line="565"/>
         <source>Play together</source>
         <translation>Jucați împreună</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="203"/>
-        <source>Controller</source>
-        <translation>Controler</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="255"/>
+        <location filename="../qml/LibraryArea.qml" line="198"/>
         <source>Never played</source>
         <translation>Nejucate niciodată</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="255"/>
+        <location filename="../qml/LibraryArea.qml" line="198"/>
         <source>Linux version</source>
         <translation>Versiune Linux</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="256"/>
+        <location filename="../qml/LibraryArea.qml" line="199"/>
         <source>Full controller support</source>
         <translation>Suport complet pentru controller</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="256"/>
+        <location filename="../qml/LibraryArea.qml" line="199"/>
         <source>Play together (same screen)</source>
         <translation>Jucați împreună (același ecran)</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="256"/>
+        <location filename="../qml/LibraryArea.qml" line="199"/>
         <source>Runs well (ProtonDB Gold+)</source>
         <translation>Merge bine (ProtonDB Gold+)</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="257"/>
+        <location filename="../qml/LibraryArea.qml" line="200"/>
         <source>Owned on 2+ stores</source>
         <translation>Deținut în 2+ magazine</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="257"/>
+        <location filename="../qml/LibraryArea.qml" line="200"/>
         <source>Has DLC to get</source>
         <translation>Are DLC-uri de luat</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="266"/>
-        <location filename="../qml/LibraryArea.qml" line="1481"/>
+        <location filename="../qml/LibraryArea.qml" line="209"/>
+        <location filename="../qml/LibraryArea.qml" line="957"/>
         <source>Clear filters</source>
         <translation>Șterge filtrele</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="267"/>
+        <location filename="../qml/LibraryArea.qml" line="210"/>
         <source>Save as a list</source>
         <translation>Salvează ca listă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="274"/>
+        <location filename="../qml/LibraryArea.qml" line="217"/>
         <source>Also free on Epic right now: </source>
         <translation>Tot gratuit pe Epic acum: </translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="298"/>
+        <location filename="../qml/LibraryArea.qml" line="241"/>
         <source>Playing </source>
         <translation>Se joacă </translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="298"/>
-        <location filename="../qml/LibraryArea.qml" line="298"/>
-        <location filename="../qml/LibraryArea.qml" line="1397"/>
+        <location filename="../qml/LibraryArea.qml" line="241"/>
+        <location filename="../qml/LibraryArea.qml" line="241"/>
+        <location filename="../qml/LibraryArea.qml" line="873"/>
         <source> min</source>
         <translation> min</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="301"/>
+        <location filename="../qml/LibraryArea.qml" line="244"/>
         <source>Quit game</source>
         <translation>Închide jocul</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="302"/>
+        <location filename="../qml/LibraryArea.qml" line="245"/>
         <source>Force close</source>
         <translation>Închide forțat</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="322"/>
+        <location filename="../qml/LibraryArea.qml" line="265"/>
         <source>Bringing over your library…</source>
         <translation>Se aduce biblioteca…</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="323"/>
+        <location filename="../qml/LibraryArea.qml" line="266"/>
         <source>Cornerplay is also installed outside Flatpak. Bring over its library, settings and sign-ins?</source>
         <translation>Cornerplay este instalat și în afara Flatpak. Aduci de acolo biblioteca, setările și conectările?</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="326"/>
+        <location filename="../qml/LibraryArea.qml" line="269"/>
         <source>Bring over</source>
         <translation>Adu</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="328"/>
+        <location filename="../qml/LibraryArea.qml" line="271"/>
         <source>Not now</source>
         <translation>Nu acum</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="346"/>
+        <location filename="../qml/LibraryArea.qml" line="289"/>
         <source>Cornerplay </source>
         <translation>Cornerplay </translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="346"/>
+        <location filename="../qml/LibraryArea.qml" line="289"/>
         <source> is installed. Restart to use it.</source>
         <translation> este instalat. Repornește ca să-l folosești.</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="347"/>
+        <location filename="../qml/LibraryArea.qml" line="290"/>
         <source>Updating to Cornerplay %1…</source>
         <translation>Se actualizează la Cornerplay %1…</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="348"/>
+        <location filename="../qml/LibraryArea.qml" line="291"/>
         <source>Cornerplay %1 has %2 new change(s) on GitHub.</source>
         <translation>Cornerplay %1 are %2 modificări noi pe GitHub.</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="349"/>
+        <location filename="../qml/LibraryArea.qml" line="292"/>
         <source>Cornerplay %1 is out.</source>
         <translation>A apărut Cornerplay %1.</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="352"/>
+        <location filename="../qml/LibraryArea.qml" line="295"/>
         <source>What&apos;s new</source>
         <translation>Ce e nou</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="354"/>
+        <location filename="../qml/LibraryArea.qml" line="297"/>
         <source>Restart</source>
         <translation>Repornește</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="354"/>
-        <location filename="../qml/LibraryArea.qml" line="1182"/>
-        <location filename="../qml/LibraryArea.qml" line="1182"/>
+        <location filename="../qml/LibraryArea.qml" line="297"/>
+        <location filename="../qml/LibraryArea.qml" line="676"/>
+        <location filename="../qml/LibraryArea.qml" line="676"/>
         <source>Update</source>
         <translation>Actualizează</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="448"/>
+        <location filename="../qml/LibraryArea.qml" line="391"/>
         <source>Jump to %1</source>
         <translation>Sari la %1</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="535"/>
-        <source>Good night</source>
-        <translation>Noapte bună</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="535"/>
-        <source>Good morning</source>
-        <translation>Bună dimineața</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="535"/>
-        <source>Good afternoon</source>
-        <translation>Bună ziua</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="535"/>
-        <source>Good evening</source>
-        <translation>Bună seara</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="553"/>
-        <source>%1, welcome back</source>
-        <translation>%1, bine ai revenit</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="574"/>
-        <source>Updating &lt;b&gt;%1&lt;/b&gt;</source>
-        <translation>Se actualizează &lt;b&gt;%1&lt;/b&gt;</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="574"/>
-        <source>Downloading &lt;b&gt;%1&lt;/b&gt;</source>
-        <translation>Se descarcă &lt;b&gt;%1&lt;/b&gt;</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="576"/>
-        <source>(+%1 waiting)</source>
-        <translation>(+%1 în așteptare)</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="577"/>
-        <source>1 update ready</source>
-        <translation>1 actualizare pregătită</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="577"/>
-        <source>%1 updates ready</source>
-        <translation>%1 actualizări pregătite</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="579"/>
-        <source>You were in &lt;b&gt;%1&lt;/b&gt;</source>
-        <translation>Ai fost în &lt;b&gt;%1&lt;/b&gt;</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="582"/>
-        <location filename="../qml/LibraryArea.qml" line="805"/>
-        <source>%1% of achievements</source>
-        <translation>%1% din achievements</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="604"/>
-        <source>Back in your corner: </source>
-        <translation>Înapoi în colțul tău: </translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="834"/>
-        <source>Resume</source>
-        <translation>Continuă</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="834"/>
-        <location filename="../qml/LibraryArea.qml" line="1180"/>
-        <location filename="../qml/LibraryArea.qml" line="1180"/>
-        <location filename="../qml/LibraryArea.qml" line="1375"/>
+        <location filename="../qml/LibraryArea.qml" line="674"/>
+        <location filename="../qml/LibraryArea.qml" line="674"/>
+        <location filename="../qml/LibraryArea.qml" line="851"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="847"/>
+        <location filename="../qml/LibraryArea.qml" line="547"/>
         <source>Update ready</source>
         <translation>Actualizare gata</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="854"/>
-        <source>Updating </source>
-        <translation>Se actualizează </translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="854"/>
-        <source>Working…</source>
-        <translation>Se lucrează…</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="861"/>
-        <source>Details</source>
-        <translation>Detalii</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="875"/>
-        <source>Continue playing</source>
-        <translation>Continuă să joci</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="875"/>
-        <source>%1 games</source>
-        <translation>%1 jocuri</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="966"/>
-        <source>played</source>
-        <translation>jucate</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="979"/>
-        <source>Play %1</source>
-        <translation>Joacă %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="1021"/>
-        <source>%1 h played</source>
-        <translation>%1 h jucate</translation>
-    </message>
-    <message>
-        <location filename="../qml/LibraryArea.qml" line="1055"/>
+        <location filename="../qml/LibraryArea.qml" line="561"/>
         <source>Library</source>
         <translation>Bibliotecă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1055"/>
+        <location filename="../qml/LibraryArea.qml" line="561"/>
         <source>  &lt;font color=&apos;</source>
         <translation>  &lt;font color=&apos;</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1055"/>
+        <location filename="../qml/LibraryArea.qml" line="561"/>
         <source> games&lt;/font&gt;</source>
         <translation> jocuri&lt;/font&gt;</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1058"/>
+        <location filename="../qml/LibraryArea.qml" line="564"/>
         <source>Recently added</source>
         <translation>Adăugate recent</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1173"/>
+        <location filename="../qml/LibraryArea.qml" line="667"/>
         <source>%1 picked</source>
         <translation>%1 alese</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1174"/>
-        <location filename="../qml/LibraryArea.qml" line="1174"/>
+        <location filename="../qml/LibraryArea.qml" line="668"/>
+        <location filename="../qml/LibraryArea.qml" line="668"/>
         <source>Favourite</source>
         <translation>Favorit</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1176"/>
-        <location filename="../qml/LibraryArea.qml" line="1176"/>
+        <location filename="../qml/LibraryArea.qml" line="670"/>
+        <location filename="../qml/LibraryArea.qml" line="670"/>
         <source>Collection</source>
         <translation>Colecție</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1178"/>
-        <location filename="../qml/LibraryArea.qml" line="1178"/>
-        <location filename="../qml/LibraryArea.qml" line="1299"/>
+        <location filename="../qml/LibraryArea.qml" line="672"/>
+        <location filename="../qml/LibraryArea.qml" line="672"/>
+        <location filename="../qml/LibraryArea.qml" line="775"/>
         <source>Status</source>
         <translation>Stare</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1184"/>
-        <location filename="../qml/LibraryArea.qml" line="1184"/>
+        <location filename="../qml/LibraryArea.qml" line="678"/>
+        <location filename="../qml/LibraryArea.qml" line="678"/>
         <source>Hide</source>
         <translation>Ascunde</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1187"/>
+        <location filename="../qml/LibraryArea.qml" line="681"/>
         <source>Clear (Esc)</source>
         <translation>Golește (Esc)</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1299"/>
+        <location filename="../qml/LibraryArea.qml" line="775"/>
         <source>Game</source>
         <translation>Joc</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1299"/>
+        <location filename="../qml/LibraryArea.qml" line="775"/>
         <source>Store</source>
         <translation>Magazin</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1300"/>
+        <location filename="../qml/LibraryArea.qml" line="776"/>
         <source>Rating</source>
         <translation>Notă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1300"/>
+        <location filename="../qml/LibraryArea.qml" line="776"/>
         <source>Played</source>
         <translation>Jucat</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1301"/>
+        <location filename="../qml/LibraryArea.qml" line="777"/>
         <source>Last played</source>
         <translation>Ultima dată</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1324"/>
+        <location filename="../qml/LibraryArea.qml" line="800"/>
         <source>  ▾</source>
         <translation>  ▾</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="988"/>
-        <location filename="../qml/LibraryArea.qml" line="1375"/>
+        <location filename="../qml/LibraryArea.qml" line="851"/>
         <source>Play</source>
         <translation>Joacă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="162"/>
+        <location filename="../qml/LibraryArea.qml" line="139"/>
         <source>just now</source>
         <translation>chiar acum</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="162"/>
+        <location filename="../qml/LibraryArea.qml" line="58"/>
+        <source>Search your games</source>
+        <translation>Caută în jocurile tale</translation>
+    </message>
+    <message>
+        <location filename="../qml/LibraryArea.qml" line="139"/>
         <source>%1 min ago</source>
         <translation>acum %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="162"/>
+        <location filename="../qml/LibraryArea.qml" line="139"/>
         <source>%1 h ago</source>
         <translation>acum %1 h</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="182"/>
+        <location filename="../qml/LibraryArea.qml" line="161"/>
         <source>Refresh</source>
         <translation>Reîmprospătează</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="187"/>
+        <location filename="../qml/LibraryArea.qml" line="166"/>
         <source>Refreshing every store…</source>
         <translation>Se reîmprospătează toate magazinele…</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="188"/>
+        <location filename="../qml/LibraryArea.qml" line="167"/>
         <source>Refresh every store (Ctrl+R)</source>
         <translation>Reîmprospătează toate magazinele (Ctrl+R)</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="188"/>
+        <location filename="../qml/LibraryArea.qml" line="167"/>
         <source>Last refreshed %1</source>
         <translation>Reîmprospătat ultima dată %1</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1393"/>
+        <location filename="../qml/LibraryArea.qml" line="869"/>
         <source>Playing</source>
         <translation>Se joacă</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1393"/>
+        <location filename="../qml/LibraryArea.qml" line="869"/>
         <source>Want to play</source>
         <translation>Vreau să joc</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1393"/>
+        <location filename="../qml/LibraryArea.qml" line="869"/>
         <source>Finished</source>
         <translation>Terminat</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1393"/>
+        <location filename="../qml/LibraryArea.qml" line="869"/>
         <source>Dropped</source>
         <translation>Abandonat</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1393"/>
+        <location filename="../qml/LibraryArea.qml" line="869"/>
         <source>Installed</source>
         <translation>Instalat</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1401"/>
+        <location filename="../qml/LibraryArea.qml" line="877"/>
         <source> GB</source>
         <translation> GB</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1457"/>
+        <location filename="../qml/LibraryArea.qml" line="933"/>
         <source>No hidden games</source>
         <translation>Niciun joc ascuns</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1458"/>
+        <location filename="../qml/LibraryArea.qml" line="934"/>
         <source>Loading your libraries…</source>
         <translation>Se încarcă bibliotecile tale…</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1459"/>
+        <location filename="../qml/LibraryArea.qml" line="935"/>
         <source>Your corner is empty</source>
         <translation>Colțul tău e gol</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1459"/>
+        <location filename="../qml/LibraryArea.qml" line="935"/>
         <source>Nothing matches</source>
         <translation>Nimic nu se potrivește</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1469"/>
+        <location filename="../qml/LibraryArea.qml" line="945"/>
         <source>Connect your stores in Accounts and every game you own settles in here.</source>
         <translation>Conectează-ți magazinele din Conturi și fiecare joc pe care îl ai se adună aici.</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1470"/>
+        <location filename="../qml/LibraryArea.qml" line="946"/>
         <source>No game called “</source>
         <translation>Niciun joc numit „</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1470"/>
+        <location filename="../qml/LibraryArea.qml" line="946"/>
         <source> with these filters.</source>
         <translation> cu aceste filtre.</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1471"/>
+        <location filename="../qml/LibraryArea.qml" line="947"/>
         <source>This list is empty. Add games to it from a game&apos;s page.</source>
         <translation>Lista e goală. Adaugă jocuri în ea din pagina unui joc.</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1472"/>
+        <location filename="../qml/LibraryArea.qml" line="948"/>
         <source>No games match these filters.</source>
         <translation>Niciun joc nu se potrivește cu aceste filtre.</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1478"/>
+        <location filename="../qml/LibraryArea.qml" line="954"/>
         <source>Connect stores</source>
         <translation>Conectează magazine</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1480"/>
+        <location filename="../qml/LibraryArea.qml" line="956"/>
         <source>Clear search</source>
         <translation>Șterge căutarea</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1482"/>
+        <location filename="../qml/LibraryArea.qml" line="958"/>
         <source>Show all games</source>
         <translation>Arată toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/LibraryArea.qml" line="1483"/>
+        <location filename="../qml/LibraryArea.qml" line="959"/>
         <source>All games</source>
         <translation>Toate jocurile</translation>
     </message>
@@ -4339,267 +4085,6 @@
     </message>
 </context>
 <context>
-    <name>LookPreview</name>
-    <message>
-        <location filename="../qml/LookPreview.qml" line="28"/>
-        <source>Preview of the library with these settings</source>
-        <translation>Previzualizarea bibliotecii cu aceste setări</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookPreview.qml" line="125"/>
-        <source>Good night</source>
-        <translation>Noapte bună</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookPreview.qml" line="125"/>
-        <source>Good morning</source>
-        <translation>Bună dimineața</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookPreview.qml" line="125"/>
-        <source>Good afternoon</source>
-        <translation>Bună ziua</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookPreview.qml" line="126"/>
-        <source>%1 · you were in %2</source>
-        <translation>%1 · erai în %2</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookPreview.qml" line="125"/>
-        <source>Good evening</source>
-        <translation>Bună seara</translation>
-    </message>
-</context>
-<context>
-    <name>LookTour</name>
-    <message>
-        <location filename="../qml/LookTour.qml" line="16"/>
-        <source>The game&apos;s colour</source>
-        <translation>Culoarea jocului</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="16"/>
-        <source>A soft glow behind the library and coloured shadows under covers. Point at a few covers.</source>
-        <translation>O strălucire blândă în spatele bibliotecii și umbre colorate sub coperți. Arată spre câteva coperți.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="17"/>
-        <source>Frosted glass</source>
-        <translation>Sticlă mată</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="17"/>
-        <source>The sidebar and toolbar over the last game&apos;s art.</source>
-        <translation>Bara laterală și bara de unelte peste imaginea ultimului joc.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="18"/>
-        <source>Showcase banner</source>
-        <translation>Banner de prezentare</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="18"/>
-        <source>A taller banner on Home that drifts and turns between your last three games.</source>
-        <translation>Un banner mai înalt pe Acasă, care plutește și se schimbă între ultimele tale trei jocuri.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="19"/>
-        <source>Rich covers</source>
-        <translation>Coperți bogate</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="19"/>
-        <source>Title and time played under covers; games not installed stay grey until pointed at.</source>
-        <translation>Titlul și timpul jucat sub coperți; jocurile neinstalate rămân gri până arăți spre ele.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="20"/>
-        <source>Big titles and a greeting</source>
-        <translation>Titluri mari și un salut</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="20"/>
-        <source>Larger section titles, and Home says hello.</source>
-        <translation>Titluri de secțiune mai mari, iar Acasă te salută.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="21"/>
-        <source>Motion</source>
-        <translation>Mișcare</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="21"/>
-        <source>Covers come in one after another. Change the store in the sidebar to see it.</source>
-        <translation>Coperțile apar una după alta. Schimbă magazinul din bara laterală ca să vezi.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="22"/>
-        <source>Home as rows</source>
-        <translation>Acasă pe rânduri</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="22"/>
-        <source>Continue, Ready to play, Recently added and Not played yet as rows.</source>
-        <translation>Continuă, Gata de joc, Adăugate recent și Nejucate încă, pe rânduri.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="23"/>
-        <source>Big Continue playing cards</source>
-        <translation>Carduri mari Continuă să joci</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="23"/>
-        <source>Art, hours, achievements and your last screenshot.</source>
-        <translation>Imagine, ore, realizări și ultima ta captură.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="24"/>
-        <source>Floating search</source>
-        <translation>Căutare plutitoare</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="24"/>
-        <source>A search pill with quick filters under it.</source>
-        <translation>O căutare rotunjită, cu filtre rapide dedesubt.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="25"/>
-        <source>Sidebar in the game&apos;s colour</source>
-        <translation>Bara laterală în culoarea jocului</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="25"/>
-        <source>With what is running or downloading at its foot.</source>
-        <translation>Cu ce rulează sau se descarcă la baza ei.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="26"/>
-        <source>Covers open up</source>
-        <translation>Coperțile se deschid</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="26"/>
-        <source>Rest the pointer on a cover: it grows into a wide card with art, trailer and Play.</source>
-        <translation>Ține cursorul pe o copertă: crește într-un card lat cu imagine, trailer și Joacă.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="27"/>
-        <source>Loading shimmer</source>
-        <translation>Sclipire la încărcare</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="27"/>
-        <source>Covers shimmer while their art loads (best seen on a fresh start).</source>
-        <translation>Coperțile sclipesc cât li se încarcă imaginea (se vede cel mai bine la o pornire nouă).</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="28"/>
-        <source>Aurora</source>
-        <translation>Auroră</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="28"/>
-        <source>Three colours from the game&apos;s cover drift behind the library. Point at a few covers.</source>
-        <translation>Trei culori din coperta jocului plutesc în spatele bibliotecii. Arată spre câteva coperți.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="29"/>
-        <source>The window as art</source>
-        <translation>Fereastra ca imagine</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="29"/>
-        <source>The game under the pointer fills the whole window, the rest frosted over it.</source>
-        <translation>Jocul de sub cursor umple toată fereastra, restul e mat deasupra lui.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="30"/>
-        <source>Island</source>
-        <translation>Insulă</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="30"/>
-        <source>A pill at the top for the download, the game running, or the time.</source>
-        <translation>O pastilă sus pentru descărcare, jocul pornit sau ora.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="31"/>
-        <source>Game page art</source>
-        <translation>Imaginea paginii jocului</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="31"/>
-        <source>A game&apos;s page on tall drifting art, in the game&apos;s colour.</source>
-        <translation>Pagina jocului pe o imagine înaltă care plutește, în culoarea jocului.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="32"/>
-        <source>Game page tabs</source>
-        <translation>File pe pagina jocului</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="32"/>
-        <source>Section tabs, a header that stays when you scroll, achievements as a ring.</source>
-        <translation>File de secțiuni, un antet care rămâne când derulezi, realizările ca un inel.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="33"/>
-        <source>Play ring</source>
-        <translation>Inel la Joacă</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="33"/>
-        <source>Play turns into a ring while the game starts, then a tick.</source>
-        <translation>Joacă devine un inel cât pornește jocul, apoi o bifă.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="90"/>
-        <source>Your looks</source>
-        <translation>Aspectele tale</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="90"/>
-        <source>Look %1 of %2</source>
-        <translation>Aspectul %1 din %2</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="93"/>
-        <source>Stop</source>
-        <translation>Oprește</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="97"/>
-        <source>None: the plain look</source>
-        <translation>Niciunul: aspectul simplu</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="104"/>
-        <source>Save switches these on and the rest off. You can change each one later in Settings &gt; Appearance &gt; Look.</source>
-        <translation>Salvează le pornește pe acestea și le oprește pe celelalte. Le poți schimba oricând în Setări &gt; Aspect &gt; Aspect.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="111"/>
-        <source>Back</source>
-        <translation>Înapoi</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="113"/>
-        <source>Skip</source>
-        <translation>Sari peste</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="114"/>
-        <source>Keep it</source>
-        <translation>Păstrează</translation>
-    </message>
-    <message>
-        <location filename="../qml/LookTour.qml" line="115"/>
-        <source>Save</source>
-        <translation>Salvează</translation>
-    </message>
-</context>
-<context>
     <name>Main</name>
     <message>
         <location filename="../qml/Main.qml" line="25"/>
@@ -4607,427 +4092,369 @@
         <translation>Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="241"/>
+        <location filename="../qml/Main.qml" line="232"/>
         <source>Installed from several stores: pick the launcher to use</source>
         <translation>Instalat din mai multe magazine: alege lansatorul</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="977"/>
+        <location filename="../qml/Main.qml" line="901"/>
         <source>No status</source>
         <translation>Fără stare</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1078"/>
+        <location filename="../qml/Main.qml" line="1002"/>
         <source>Free up space</source>
         <translation>Eliberează spațiu</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="881"/>
+        <location filename="../qml/Main.qml" line="819"/>
         <source>Save the backup in which folder?</source>
         <translation>În ce folder salvezi copia de rezervă?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="907"/>
+        <location filename="../qml/Main.qml" line="831"/>
         <source>Restore which Cornerplay backup?</source>
         <translation>Ce copie de rezervă Cornerplay restaurezi?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="913"/>
+        <location filename="../qml/Main.qml" line="837"/>
         <source>Which folder do your PCs sync?</source>
         <translation>Ce folder sincronizează PC-urile tale?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="918"/>
+        <location filename="../qml/Main.qml" line="842"/>
         <source>Which folder has your ROMs?</source>
         <translation>În ce folder sunt ROM-urile?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="923"/>
+        <location filename="../qml/Main.qml" line="847"/>
         <source>Move to which folder?</source>
         <translation>În ce folder muți?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1646"/>
+        <location filename="../qml/Main.qml" line="1524"/>
         <source>Previous screenshot</source>
         <translation>Captura anterioară</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1647"/>
+        <location filename="../qml/Main.qml" line="1525"/>
         <source>Next screenshot</source>
         <translation>Captura următoare</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1648"/>
+        <location filename="../qml/Main.qml" line="1526"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1650"/>
+        <location filename="../qml/Main.qml" line="1528"/>
         <source>Show in folder</source>
         <translation>Arată în folder</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="669"/>
+        <location filename="../qml/Main.qml" line="607"/>
         <source>You played </source>
         <translation>Ai jucat </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1396"/>
+        <location filename="../qml/Main.qml" line="1314"/>
         <source>Checking…</source>
         <translation>Se verifică…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1061"/>
+        <location filename="../qml/Main.qml" line="985"/>
         <source>Not enough space for </source>
         <translation>Nu e destul spațiu pentru </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1061"/>
+        <location filename="../qml/Main.qml" line="467"/>
+        <source>Just now: %1</source>
+        <translation>Chiar acum: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="467"/>
+        <source>%1 h %2 min</source>
+        <translation>%1 h %2 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="467"/>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="985"/>
         <source> would nearly fill your drive</source>
         <translation> ar umple aproape tot discul</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1069"/>
+        <location filename="../qml/Main.qml" line="993"/>
         <source>It needs about </source>
         <translation>Are nevoie de aproximativ </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1074"/>
+        <location filename="../qml/Main.qml" line="998"/>
         <source>Big games you haven&apos;t played for three months:</source>
         <translation>Jocuri mari pe care nu le-ai jucat de trei luni:</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1079"/>
+        <location filename="../qml/Main.qml" line="1003"/>
         <source>Install anyway</source>
         <translation>Instalează oricum</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1258"/>
+        <location filename="../qml/Main.qml" line="1182"/>
         <source>New collection</source>
         <translation>Colecție nouă</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1275"/>
+        <location filename="../qml/Main.qml" line="1199"/>
         <source>Name, e.g. Co-op nights</source>
         <translation>Nume, ex. Seri co-op</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1279"/>
+        <location filename="../qml/Main.qml" line="1203"/>
         <source>Create</source>
         <translation>Creează</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1307"/>
+        <location filename="../qml/Main.qml" line="1231"/>
         <source>Delete collection</source>
         <translation>Șterge colecția</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1353"/>
+        <location filename="../qml/Main.qml" line="1271"/>
         <source>Sign in to </source>
         <translation>Conectează-te la </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1373"/>
+        <location filename="../qml/Main.qml" line="1291"/>
         <source>Open login page again</source>
         <translation>Redeschide pagina de conectare</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1374"/>
+        <location filename="../qml/Main.qml" line="1292"/>
         <source>Copy link</source>
         <translation>Copiază linkul</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1374"/>
+        <location filename="../qml/Main.qml" line="1292"/>
         <source>Link copied</source>
         <translation>Link copiat</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1380"/>
+        <location filename="../qml/Main.qml" line="1298"/>
         <source>Paste here</source>
         <translation>Lipește aici</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1396"/>
+        <location filename="../qml/Main.qml" line="1314"/>
         <source>Finish sign-in</source>
         <translation>Termină conectarea</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1301"/>
+        <location filename="../qml/Main.qml" line="1225"/>
         <source>Clear</source>
         <translation>Golește</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="214"/>
-        <source>Midnight</source>
-        <translation>Miez de noapte</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="214"/>
-        <source>Graphite</source>
-        <translation>Grafit</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="214"/>
-        <source>Forest</source>
-        <translation>Pădure</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="214"/>
-        <source>Ember</source>
-        <translation>Jar</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="215"/>
-        <source>Ocean</source>
-        <translation>Ocean</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="215"/>
-        <source>Sakura</source>
-        <translation>Sakura</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="215"/>
-        <source>Paper</source>
-        <translation>Hârtie</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="215"/>
-        <source>Daylight</source>
-        <translation>Lumina zilei</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="216"/>
-        <source>Linen</source>
-        <translation>In</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="216"/>
-        <source>Mint</source>
-        <translation>Mentă</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="659"/>
+        <location filename="../qml/Main.qml" line="597"/>
         <source>A newer save on another PC</source>
         <translation>O salvare mai nouă pe alt PC</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="669"/>
+        <location filename="../qml/Main.qml" line="607"/>
         <source> on </source>
         <translation> pe </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="670"/>
+        <location filename="../qml/Main.qml" line="608"/>
         <source>), after the saves on this PC.</source>
         <translation>), după salvările de pe acest PC.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="674"/>
+        <location filename="../qml/Main.qml" line="612"/>
         <source>Using it keeps a backup of this PC&apos;s saves first (a game&apos;s More &gt; Save backups brings them back).</source>
         <translation>Înainte se face o copie a salvărilor de pe acest PC (le recuperezi din Mai mult &gt; Copii ale salvărilor).</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="677"/>
+        <location filename="../qml/Main.qml" line="615"/>
         <source>Use the save from </source>
         <translation>Folosește salvarea de pe </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="677"/>
+        <location filename="../qml/Main.qml" line="615"/>
         <source> and play</source>
         <translation> și joacă</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="679"/>
+        <location filename="../qml/Main.qml" line="617"/>
         <source>Keep this PC&apos;s save and play</source>
         <translation>Păstrează salvarea de aici și joacă</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="729"/>
+        <location filename="../qml/Main.qml" line="667"/>
         <source>Family PIN</source>
         <translation>PIN familie</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="741"/>
+        <location filename="../qml/Main.qml" line="679"/>
         <source>%1 has family limits. Type the PIN to switch to %2.</source>
         <translation>%1 are limite de familie. Scrie PIN-ul ca să treci la %2.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="742"/>
+        <location filename="../qml/Main.qml" line="680"/>
         <source>Type the PIN to change the family limits.</source>
         <translation>Scrie PIN-ul ca să schimbi limitele familiei.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="746"/>
+        <location filename="../qml/Main.qml" line="684"/>
         <source>Unlock</source>
         <translation>Deblochează</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="767"/>
+        <location filename="../qml/Main.qml" line="705"/>
         <source>Change Proton for a Denuvo game?</source>
         <translation>Schimbi Proton-ul unui joc cu Denuvo?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="779"/>
+        <location filename="../qml/Main.qml" line="717"/>
         <source>This game uses Denuvo. It can take a new Proton version for a new PC, and after a few changes in a day it locks the game until the next day. Change it only if the game does not run as it is.</source>
         <translation>Jocul folosește Denuvo. O versiune nouă de Proton poate părea un PC nou, iar după câteva schimbări într-o zi blochează jocul până a doua zi. Schimbă-l doar dacă jocul nu merge așa cum e.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="784"/>
+        <location filename="../qml/Main.qml" line="722"/>
         <source>Keep it</source>
         <translation>Lasă-l așa</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="785"/>
+        <location filename="../qml/Main.qml" line="723"/>
         <source>Change it</source>
         <translation>Schimbă-l</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="908"/>
+        <location filename="../qml/Main.qml" line="832"/>
         <source>Cornerplay backups (Cornerplay-backup-*.zip)</source>
         <translation>Copii Cornerplay (Cornerplay-backup-*.zip)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="908"/>
+        <location filename="../qml/Main.qml" line="832"/>
         <source>Zip files (*.zip)</source>
         <translation>Fișiere zip (*.zip)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="989"/>
+        <location filename="../qml/Main.qml" line="913"/>
         <source>No collections yet: make one with the + next to Your lists in the sidebar.</source>
         <translation>Nicio colecție încă: fă una cu + de lângă Listele tale din bara laterală.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1071"/>
+        <location filename="../qml/Main.qml" line="995"/>
         <source>, so </source>
         <translation>, deci ar rămâne </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1071"/>
+        <location filename="../qml/Main.qml" line="995"/>
         <source> would be left.</source>
         <translation>.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1072"/>
+        <location filename="../qml/Main.qml" line="996"/>
         <source> Under 10% free slows the PC down and can break updates.</source>
         <translation> Sub 10% liber încetinește PC-ul și poate strica actualizările.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="744"/>
+        <location filename="../qml/Main.qml" line="682"/>
         <source>PIN</source>
         <translation>PIN</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="887"/>
+        <location filename="../qml/Main.qml" line="825"/>
         <source>Run which program in the game&apos;s prefix?</source>
         <translation>Ce program rulezi în prefixul jocului?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="888"/>
+        <location filename="../qml/Main.qml" line="826"/>
         <source>Windows programs (*.exe *.msi *.bat)</source>
         <translation>Programe Windows (*.exe *.msi *.bat)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="888"/>
-        <location filename="../qml/Main.qml" line="902"/>
+        <location filename="../qml/Main.qml" line="826"/>
         <source>All files (*)</source>
         <translation>Toate fișierele (*)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="689"/>
+        <location filename="../qml/Main.qml" line="627"/>
         <source>What&apos;s new in Cornerplay %1</source>
         <translation>Ce e nou în Cornerplay %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="721"/>
+        <location filename="../qml/Main.qml" line="659"/>
         <source>Got it</source>
         <translation>Am înțeles</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="893"/>
-        <source>Save your look as</source>
-        <translation>Salvează aspectul ca</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="896"/>
-        <location filename="../qml/Main.qml" line="902"/>
-        <source>Cornerplay looks (*.json)</source>
-        <translation>Aspecte Cornerplay (*.json)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="901"/>
-        <source>Load which look?</source>
-        <translation>Ce aspect încarci?</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="1190"/>
+        <location filename="../qml/Main.qml" line="1114"/>
         <source>Save these filters as a list</source>
         <translation>Salvează filtrele ca listă</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1201"/>
+        <location filename="../qml/Main.qml" line="1125"/>
         <source>The list sits in the sidebar and always shows the games these filters find, new ones included.</source>
         <translation>Lista stă în bara laterală și arată mereu jocurile găsite de aceste filtre, inclusiv pe cele noi.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1207"/>
+        <location filename="../qml/Main.qml" line="1131"/>
         <source>Name, e.g. Short and unplayed</source>
         <translation>Nume, de ex. Scurte și nejucate</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1211"/>
+        <location filename="../qml/Main.qml" line="1135"/>
         <source>Save</source>
         <translation>Salvează</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1225"/>
+        <location filename="../qml/Main.qml" line="1149"/>
         <source>Update available</source>
         <translation>Actualizare disponibilă</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1234"/>
+        <location filename="../qml/Main.qml" line="1158"/>
         <source>%1 has an update waiting. Update it first, or play the version you have now?</source>
         <translation>%1 are o actualizare în așteptare. O actualizezi întâi sau joci versiunea pe care o ai acum?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1240"/>
+        <location filename="../qml/Main.qml" line="1164"/>
         <source>Update first</source>
         <translation>Actualizează întâi</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1242"/>
+        <location filename="../qml/Main.qml" line="1166"/>
         <source>Play now</source>
         <translation>Joacă acum</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1295"/>
+        <location filename="../qml/Main.qml" line="1219"/>
         <source>Its own background picture shows behind the library while you look at this collection.</source>
         <translation>Propria imagine de fundal apare în spatele bibliotecii cât te uiți la această colecție.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1299"/>
+        <location filename="../qml/Main.qml" line="1223"/>
         <source>Background picture…</source>
         <translation>Imagine de fundal…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1306"/>
+        <location filename="../qml/Main.qml" line="1230"/>
         <source>Deleting it takes the collection away; the games stay in your library.</source>
         <translation>Dacă o ștergi, colecția dispare; jocurile rămân în bibliotecă.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1313"/>
+        <location filename="../qml/Main.qml" line="1237"/>
         <source>A background picture for this collection</source>
         <translation>O imagine de fundal pentru această colecție</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1314"/>
-        <location filename="../qml/Main.qml" line="1320"/>
+        <location filename="../qml/Main.qml" line="1238"/>
         <source>Pictures (*.png *.jpg *.jpeg *.webp)</source>
         <translation>Imagini (*.png *.jpg *.jpeg *.webp)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="1319"/>
-        <source>A background picture</source>
-        <translation>O imagine de fundal</translation>
     </message>
 </context>
 <context>
@@ -5389,42 +4816,42 @@
         <translation>Doar instalate</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="89"/>
+        <location filename="../qml/PickerDialog.qml" line="96"/>
         <source>  ·  not installed</source>
         <translation>  ·  neinstalat</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="94"/>
+        <location filename="../qml/PickerDialog.qml" line="101"/>
         <source>Play</source>
         <translation>Joacă</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="94"/>
+        <location filename="../qml/PickerDialog.qml" line="101"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="96"/>
+        <location filename="../qml/PickerDialog.qml" line="103"/>
         <source>Three more</source>
         <translation>Încă trei</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="97"/>
+        <location filename="../qml/PickerDialog.qml" line="104"/>
         <source>Details</source>
         <translation>Detalii</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="102"/>
+        <location filename="../qml/PickerDialog.qml" line="109"/>
         <source>Or maybe</source>
         <translation>Sau poate</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="143"/>
+        <location filename="../qml/PickerDialog.qml" line="150"/>
         <source>No game for one screen together matches. Try Any length, or turn off Installed only.</source>
         <translation>Niciun joc de jucat împreună pe un ecran nu se potrivește. Încearcă Orice durată sau oprește Doar instalate.</translation>
     </message>
     <message>
-        <location filename="../qml/PickerDialog.qml" line="144"/>
+        <location filename="../qml/PickerDialog.qml" line="151"/>
         <source>Nothing matches: try Any length, or turn off Installed only.</source>
         <translation>Nimic nu se potrivește: încearcă Orice durată sau oprește Doar instalate.</translation>
     </message>
@@ -5768,1278 +5195,833 @@
         <translation>Avansat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="138"/>
-        <source>Theme pack</source>
-        <translation>Pachet de temă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="139"/>
-        <source>Colours, title font, corners, spacing and the little touches in one pick. TV mode takes the look too. Anything below can still be changed after.</source>
-        <translation>Culori, fontul titlurilor, colțuri, spațiere și micile detalii, dintr-o singură alegere. Modul TV preia și el aspectul. Orice de mai jos se poate schimba și după.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="186"/>
-        <source>Cozy</source>
-        <translation>Primitor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="186"/>
-        <location filename="../qml/SettingsPage.qml" line="465"/>
-        <source>Console</source>
-        <translation>Consolă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="186"/>
-        <source>Retro</source>
-        <translation>Retro</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="187"/>
-        <location filename="../qml/SettingsPage.qml" line="315"/>
-        <location filename="../qml/SettingsPage.qml" line="678"/>
-        <source>Gallery</source>
-        <translation>Galerie</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="199"/>
-        <source>Undo pack</source>
-        <translation>Anulează pachetul</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="204"/>
-        <source>Save look…</source>
-        <translation>Salvează aspectul…</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="205"/>
-        <source>Load look…</source>
-        <translation>Încarcă un aspect…</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="136"/>
-        <location filename="../qml/SettingsPage.qml" line="209"/>
-        <source>Theme</source>
-        <translation>Temă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="210"/>
-        <source>Follow wallpaper picks Cornerplay&apos;s colours from your desktop wallpaper and changes with it. Works with Ryoku, GNOME, KDE, Xfce, Cinnamon, MATE, Hyprland (hyprpaper, swww) and Sway.</source>
-        <translation>Urmează imaginea de fundal ia culorile Cornerplay din imaginea de fundal a desktopului și se schimbă odată cu ea. Merge cu Ryoku, GNOME, KDE, Xfce, Cinnamon, MATE, Hyprland (hyprpaper, swww) și Sway.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="215"/>
-        <source>Follow wallpaper</source>
-        <translation>Urmează imaginea de fundal</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="229"/>
-        <source>Custom</source>
-        <translation>Personalizat</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="236"/>
-        <source>Light and dark</source>
-        <translation>Luminos și întunecat</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="237"/>
-        <source>Switches when your desktop switches between light and dark.</source>
-        <translation>Se schimbă când desktopul trece între luminos și întunecat.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="238"/>
-        <source>Dark from 7 in the evening to 7 in the morning.</source>
-        <translation>Întunecat de la 7 seara la 7 dimineața.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="239"/>
-        <source>Keep the theme above, or switch between a light and a dark one with your desktop or the time of day.</source>
-        <translation>Păstrează tema de mai sus sau schimbă între una luminoasă și una întunecată odată cu desktopul sau cu ora din zi.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="243"/>
-        <source>As chosen above</source>
-        <translation>Ca mai sus</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="244"/>
-        <source>Follow the desktop</source>
-        <translation>Ca desktopul</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="245"/>
-        <source>Dark after sunset</source>
-        <translation>Întunecat după apus</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="250"/>
-        <location filename="../qml/SettingsPage.qml" line="1604"/>
+        <location filename="../qml/SettingsPage.qml" line="1190"/>
         <source>Light</source>
         <translation>Ușor</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="257"/>
-        <source>Dark</source>
-        <translation>Întunecat</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="440"/>
-        <source>Background</source>
-        <translation>Fundal</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="441"/>
-        <source>Behind the library. A collection can have its own picture too (the × next to it in the sidebar).</source>
-        <translation>În spatele bibliotecii. O colecție poate avea și propria imagine (× de lângă ea în bara laterală).</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="445"/>
-        <source>Plain</source>
-        <translation>Simplu</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="446"/>
-        <source>Moving gradient</source>
-        <translation>Gradient în mișcare</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="447"/>
-        <source>Last played game</source>
-        <translation>Ultimul joc jucat</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="448"/>
-        <source>Picture…</source>
-        <translation>Imagine…</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="419"/>
-        <source>Accent colour</source>
-        <translation>Culoare de accent</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="429"/>
-        <source>Background colour</source>
-        <translation>Culoare de fundal</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="430"/>
-        <source>Picking a colour switches to a custom theme; text and panel shades are worked out from these two.</source>
-        <translation>Alegerea unei culori trece la o temă personalizată; nuanțele textului și ale panourilor se calculează din acestea două.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="453"/>
-        <source>Seasonal touches: snow in winter, leaves in autumn and Halloween, petals in spring, and the accent leaning toward the season</source>
-        <translation>Detalii de sezon: zăpadă iarna, frunze toamna și de Halloween, petale primăvara, iar accentul se apropie de anotimp</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="521"/>
-        <source>Spacing</source>
-        <translation>Spațiere</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="526"/>
-        <source>Compact</source>
-        <translation>Compact</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="526"/>
-        <source>Comfortable</source>
-        <translation>Confortabil</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="526"/>
-        <source>Roomy</source>
-        <translation>Aerisit</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="460"/>
-        <source>Home layout</source>
-        <translation>Aspect Home</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="465"/>
-        <location filename="../qml/SettingsPage.qml" line="542"/>
+        <location filename="../qml/SettingsPage.qml" line="141"/>
         <source>Covers</source>
         <translation>Coperți</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="465"/>
-        <source>Bento</source>
-        <translation>Bento</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="466"/>
-        <source>Magazine</source>
-        <translation>Revistă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="466"/>
-        <source>Cover Flow</source>
-        <translation>Cover Flow</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="474"/>
+        <location filename="../qml/SettingsPage.qml" line="165"/>
         <source>Sidebar</source>
         <translation>Bara laterală</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="475"/>
+        <location filename="../qml/SettingsPage.qml" line="166"/>
         <source>Put the stores in your own order with the arrows, and hide what you do not use with the eye. All games always stays.</source>
         <translation>Pune magazinele în ordinea ta cu săgețile și ascunde ce nu folosești cu ochiul. „Toate jocurile” rămâne mereu.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="477"/>
+        <location filename="../qml/SettingsPage.qml" line="168"/>
         <source>Installed</source>
         <translation>Instalat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="478"/>
+        <location filename="../qml/SettingsPage.qml" line="169"/>
         <source>Store</source>
         <translation>Magazin</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="480"/>
+        <location filename="../qml/SettingsPage.qml" line="171"/>
         <source>Recently played</source>
         <translation>Jucate recent</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="481"/>
+        <location filename="../qml/SettingsPage.qml" line="172"/>
         <source>Recently added</source>
         <translation>Adăugate recent</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="482"/>
+        <location filename="../qml/SettingsPage.qml" line="173"/>
         <source>Play together</source>
         <translation>Jucați împreună</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="483"/>
+        <location filename="../qml/SettingsPage.qml" line="174"/>
         <source>Play with friends</source>
         <translation>Joacă cu prietenii</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="495"/>
+        <location filename="../qml/SettingsPage.qml" line="186"/>
         <source>Up</source>
         <translation>Sus</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="495"/>
+        <location filename="../qml/SettingsPage.qml" line="186"/>
         <source>Down</source>
         <translation>Jos</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="512"/>
+        <location filename="../qml/SettingsPage.qml" line="203"/>
         <source>Hide </source>
         <translation>Ascunde </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="512"/>
+        <location filename="../qml/SettingsPage.qml" line="203"/>
         <source>Show </source>
         <translation>Arată </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="308"/>
-        <source>Desktop skin</source>
-        <translation>Skin pe desktop</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="313"/>
-        <location filename="../qml/SettingsPage.qml" line="750"/>
-        <location filename="../qml/SettingsPage.qml" line="1298"/>
+        <location filename="../qml/SettingsPage.qml" line="331"/>
+        <location filename="../qml/SettingsPage.qml" line="884"/>
         <source>None</source>
         <translation>Niciunul</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="314"/>
-        <location filename="../qml/SettingsPage.qml" line="677"/>
-        <source>Phosphor</source>
-        <translation>Fosfor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="316"/>
-        <location filename="../qml/SettingsPage.qml" line="678"/>
-        <source>Arcade Night</source>
-        <translation>Noapte de arcade</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="317"/>
-        <location filename="../qml/SettingsPage.qml" line="679"/>
-        <source>Slate</source>
-        <translation>Slate</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="333"/>
-        <source>Slate: each game&apos;s own colour on Home&apos;s banner and in TV mode (off: your wallpaper&apos;s accent everywhere)</source>
-        <translation>Slate: culoarea fiecărui joc pe bannerul de pe Acasă și în Modul TV (oprit: accentul imaginii de fundal peste tot)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="268"/>
-        <source>Complete themes</source>
-        <translation>Teme complete</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="274"/>
-        <source>Midnight</source>
-        <translation>Miez de noapte</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="275"/>
-        <source>Paper</source>
-        <translation>Hârtie</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="276"/>
-        <source>Neon</source>
-        <translation>Neon</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="595"/>
-        <source>Font for game titles</source>
-        <translation>Fontul titlurilor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="600"/>
-        <source>Rounded</source>
-        <translation>Rotunjit</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="600"/>
-        <source>Condensed</source>
-        <translation>Condensat</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="601"/>
-        <source>Serif</source>
-        <translation>Serif</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="601"/>
-        <source>Pixel</source>
-        <translation>Pixel</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="602"/>
-        <source>Geometric</source>
-        <translation>Geometric</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="602"/>
-        <source>Grotesk</source>
-        <translation>Grotesc</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="544"/>
+        <location filename="../qml/SettingsPage.qml" line="143"/>
         <source>Cover size</source>
         <translation>Mărimea copertelor</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="621"/>
+        <location filename="../qml/SettingsPage.qml" line="214"/>
         <source>Interface size (text and buttons)</source>
         <translation>Mărimea interfeței (text și butoane)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="622"/>
-        <location filename="../qml/SettingsPage.qml" line="637"/>
+        <location filename="../qml/SettingsPage.qml" line="215"/>
+        <location filename="../qml/SettingsPage.qml" line="230"/>
         <source>Applies after a restart.</source>
         <translation>Se aplică după repornire.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="625"/>
+        <location filename="../qml/SettingsPage.qml" line="218"/>
         <source>Automatic (bigger on large unscaled screens)</source>
         <translation>Automat (mai mare pe ecrane mari nescalate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="626"/>
+        <location filename="../qml/SettingsPage.qml" line="219"/>
         <source>Normal (100%)</source>
         <translation>Normal (100%)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="626"/>
+        <location filename="../qml/SettingsPage.qml" line="219"/>
         <source>Larger (115%)</source>
         <translation>Mai mare (115%)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="627"/>
+        <location filename="../qml/SettingsPage.qml" line="220"/>
         <source>Larger still (130%)</source>
         <translation>Și mai mare (130%)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="628"/>
+        <location filename="../qml/SettingsPage.qml" line="221"/>
         <source>200% (4K at 100%)</source>
         <translation>200% (4K la 100%)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="633"/>
+        <location filename="../qml/SettingsPage.qml" line="226"/>
         <source>Restart now</source>
         <translation>Repornește acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="646"/>
+        <location filename="../qml/SettingsPage.qml" line="239"/>
         <source>Accessibility</source>
         <translation>Accesibilitate</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="647"/>
+        <location filename="../qml/SettingsPage.qml" line="240"/>
         <source>Interface size above makes text and buttons bigger. Read aloud uses your system&apos;s voice (speech-dispatcher or espeak-ng), or one Cornerplay downloads for you.</source>
         <translation>Mărimea interfeței de mai sus face textul și butoanele mai mari. Citirea cu voce folosește vocea sistemului (speech-dispatcher sau espeak-ng) sau una pe care ți-o descarcă Cornerplay.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="648"/>
+        <location filename="../qml/SettingsPage.qml" line="241"/>
         <source>High contrast: text, outlines and edges toward black and white</source>
         <translation>Contrast mare: text, contururi și margini spre alb și negru</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="649"/>
+        <location filename="../qml/SettingsPage.qml" line="242"/>
         <source>Reduce motion: no sliding, zooming, drifting art or trailers</source>
         <translation>Mai puțină mișcare: fără glisări, zoom, imagini în mișcare sau trailere</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="652"/>
+        <location filename="../qml/SettingsPage.qml" line="245"/>
         <source>Read aloud in TV mode: what is selected, as you move</source>
         <translation>Citește cu voce în modul TV: ce e selectat, pe măsură ce te miști</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="653"/>
+        <location filename="../qml/SettingsPage.qml" line="246"/>
         <source>Get a voice (10 MB)</source>
         <translation>Ia o voce (10 MB)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="658"/>
+        <location filename="../qml/SettingsPage.qml" line="251"/>
         <source>Colour-blind friendly colours</source>
         <translation>Culori potrivite pentru daltonism</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="660"/>
-        <location filename="../qml/SettingsPage.qml" line="764"/>
-        <location filename="../qml/SettingsPage.qml" line="1031"/>
+        <location filename="../qml/SettingsPage.qml" line="253"/>
+        <location filename="../qml/SettingsPage.qml" line="350"/>
+        <location filename="../qml/SettingsPage.qml" line="617"/>
         <source>Off</source>
         <translation>Oprit</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="660"/>
+        <location filename="../qml/SettingsPage.qml" line="253"/>
         <source>Red-green (most common)</source>
         <translation>Roșu-verde (cel mai des)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="661"/>
+        <location filename="../qml/SettingsPage.qml" line="254"/>
         <source>Blue-yellow</source>
         <translation>Albastru-galben</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="636"/>
+        <location filename="../qml/SettingsPage.qml" line="229"/>
         <source>Language</source>
         <translation>Limbă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="640"/>
+        <location filename="../qml/SettingsPage.qml" line="233"/>
         <source>Automatic (the system&apos;s)</source>
         <translation>Automat (limba sistemului)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="568"/>
-        <source>Cover shadows</source>
-        <translation>Umbrele copertelor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="571"/>
-        <source>None (flat)</source>
-        <translation>Fără (plat)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="571"/>
-        <source>Soft</source>
-        <translation>Moale</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="571"/>
-        <source>Deep</source>
-        <translation>Adâncă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="451"/>
-        <source>Show the wallpaper behind Cornerplay (blurred)</source>
-        <translation>Arată imaginea de fundal în spatele Cornerplay (estompată)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="585"/>
+        <location filename="../qml/SettingsPage.qml" line="161"/>
         <source>Play a game&apos;s trailer inside its cover while pointed at</source>
         <translation>Redă trailerul unui joc în copertă când e indicat cu mouse-ul</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="586"/>
+        <location filename="../qml/SettingsPage.qml" line="162"/>
         <source>Animated covers: the covers on screen move, when SteamGridDB has animated art for them (needs its key, under Advanced)</source>
         <translation>Coperți animate: coperțile de pe ecran se mișcă, când SteamGridDB are imagini animate pentru ele (are nevoie de cheia lui, la Avansat)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="452"/>
+        <location filename="../qml/SettingsPage.qml" line="140"/>
         <source>Warmer colours in the evening and at night</source>
         <translation>Culori mai calde seara și noaptea</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="714"/>
+        <location filename="../qml/SettingsPage.qml" line="295"/>
         <source>TV mode: covers reflected on the shelf</source>
         <translation>Mod TV: coperte reflectate pe raft</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="581"/>
+        <location filename="../qml/SettingsPage.qml" line="160"/>
         <source>A card with the game&apos;s details when the pointer rests on a cover</source>
         <translation>Un card cu detaliile jocului când cursorul stă pe o copertă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="583"/>
-        <source>Covers tilt toward the pointer</source>
-        <translation>Copertele se înclină spre cursor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="133"/>
-        <source>Try them one by one</source>
-        <translation>Încearcă-le pe rând</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="454"/>
-        <source>The game&apos;s colour: a soft glow behind the library and coloured shadows under covers</source>
-        <translation>Culoarea jocului: o lumină moale în spatele bibliotecii și umbre colorate sub coperte</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="456"/>
-        <source>Frosted glass: the sidebar over the last game&apos;s art</source>
-        <translation>Sticlă mată: bara laterală peste arta ultimului joc</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="539"/>
-        <source>Showcase banner: taller, drifting, turns between your last three games</source>
-        <translation>Banner de vitrină: mai înalt, în mișcare, trece prin ultimele trei jocuri</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="577"/>
-        <source>Rich covers: title and time played under them, grey until pointed at when not installed</source>
-        <translation>Coperte bogate: titlul și timpul jucat sub ele, gri până la hover dacă nu sunt instalate</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="538"/>
-        <source>Big titles and a greeting</source>
-        <translation>Titluri mari și un salut</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="588"/>
-        <source>Motion: covers come in one after another</source>
-        <translation>Mișcare: copertele apar una după alta</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="590"/>
-        <source>Game page: tall drifting art in the game&apos;s colour</source>
-        <translation>Pagina jocului: artă înaltă, în mișcare, în culoarea jocului</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="540"/>
-        <source>Home as rows: Continue, Ready to play, Recently added, Not played yet</source>
-        <translation>Home pe rânduri: Continuă, Gata de jucat, Adăugate recent, Nejucate încă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="541"/>
-        <source>Big Continue playing cards, with hours and achievements</source>
-        <translation>Carduri mari la Continuă să joci, cu ore și achievements</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="533"/>
-        <source>Floating search with quick filters</source>
-        <translation>Căutare plutitoare cu filtre rapide</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="517"/>
-        <source>Sidebar in the game&apos;s colour</source>
-        <translation>Bara laterală în culoarea jocului</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="582"/>
-        <source>Covers open up into a wide card with art, trailer and Play</source>
-        <translation>Copertele se deschid într-un card lat cu artă, trailer și Play</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="587"/>
-        <source>Covers shimmer while their art loads</source>
-        <translation>Copertele strălucesc cât se încarcă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="592"/>
-        <source>Play turns into a ring while the game starts</source>
-        <translation>Play devine un inel cât pornește jocul</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="455"/>
-        <source>Aurora: three colours from the game&apos;s cover drift behind the library</source>
-        <translation>Auroră: trei culori din coperta jocului plutesc în spatele bibliotecii</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="584"/>
-        <source>Cover glow: the cover you point at glows in its own colours</source>
-        <translation>Strălucirea coperții: coperta spre care arăți strălucește în propriile culori</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="537"/>
-        <source>Welcome back: Home says which game you were in, when and how far</source>
-        <translation>Bine ai revenit: Acasă spune în ce joc ai fost, când și cât de departe ai ajuns</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="591"/>
-        <source>Game page: section tabs, a header that stays, achievements as a ring</source>
-        <translation>Pagina jocului: file, antet care rămâne sus, achievements ca inel</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="457"/>
-        <source>The window as art: the game under the pointer fills the whole window</source>
-        <translation>Fereastra ca artă: jocul de sub cursor umple toată fereastra</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="535"/>
-        <source>Island: a pill at the top for the download, the game running, or the time</source>
-        <translation>Insulă: o pastilă sus cu descărcarea, jocul care rulează sau ora</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="713"/>
+        <location filename="../qml/SettingsPage.qml" line="294"/>
         <source>TV mode: start-up animation and chime</source>
         <translation>Mod TV: animație și sunet la pornire</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="554"/>
+        <location filename="../qml/SettingsPage.qml" line="153"/>
         <source>Back to normal tiles</source>
         <translation>Înapoi la plăci normale</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="554"/>
+        <location filename="../qml/SettingsPage.qml" line="153"/>
         <source>Large tiles (touchscreens)</source>
         <translation>Plăci mari (ecrane tactile)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="559"/>
-        <source>Corner roundness</source>
-        <translation>Rotunjirea colțurilor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="534"/>
+        <location filename="../qml/SettingsPage.qml" line="209"/>
         <source>Cornerplay draws its own title bar, in its colours (the same on every desktop)</source>
         <translation>Cornerplay își desenează propria bară de titlu, în culorile sale (la fel pe orice desktop)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="578"/>
+        <location filename="../qml/SettingsPage.qml" line="157"/>
         <source>Show the store on a cover when pointed at</source>
         <translation>Arată magazinul pe copertă când e indicată</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="576"/>
-        <source>Always show game titles</source>
-        <translation>Arată mereu titlurile jocurilor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="580"/>
+        <location filename="../qml/SettingsPage.qml" line="159"/>
         <source>Dim games that are not installed</source>
         <translation>Estompează jocurile neinstalate</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="715"/>
+        <location filename="../qml/SettingsPage.qml" line="296"/>
         <source>TV mode: play the focused game&apos;s trailer (muted)</source>
         <translation>Mod TV: redă trailerul jocului selectat (fără sunet)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="716"/>
+        <location filename="../qml/SettingsPage.qml" line="297"/>
         <source>TV mode: animated covers and banners (SteamGridDB key needed; only when plugged in)</source>
         <translation>Mod TV: coperte și bannere animate (necesită cheie SteamGridDB; doar când e la priză)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="743"/>
+        <location filename="../qml/SettingsPage.qml" line="324"/>
         <source>Soft sounds when opening a game and pressing Play</source>
         <translation>Sunete discrete la deschiderea unui joc și la apăsarea pe Joacă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="746"/>
+        <location filename="../qml/SettingsPage.qml" line="327"/>
         <source>Background sound</source>
         <translation>Sunet de fundal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="747"/>
+        <location filename="../qml/SettingsPage.qml" line="328"/>
         <source>Quietly, while you browse. It fades out when a game starts or Cornerplay goes to the background.</source>
         <translation>Încet, cât timp răsfoiești. Se stinge când pornește un joc sau când Cornerplay trece în fundal.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="750"/>
+        <location filename="../qml/SettingsPage.qml" line="331"/>
         <source>Rain on the window</source>
         <translation>Ploaie pe geam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="751"/>
+        <location filename="../qml/SettingsPage.qml" line="332"/>
         <source>A crackling fire</source>
         <translation>Un foc care trosnește</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="751"/>
+        <location filename="../qml/SettingsPage.qml" line="332"/>
         <source>Calm music</source>
         <translation>Muzică liniștită</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="756"/>
+        <location filename="../qml/SettingsPage.qml" line="342"/>
         <source>TV mode: soft sounds when moving and choosing</source>
         <translation>Mod TV: sunete discrete la navigare și alegere</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="717"/>
+        <location filename="../qml/SettingsPage.qml" line="298"/>
         <source>TV mode: the controller buzzes lightly when moving and choosing</source>
         <translation>Modul TV: controlerul vibrează ușor la mutare și alegere</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="757"/>
+        <location filename="../qml/SettingsPage.qml" line="343"/>
         <source>TV mode: calm background music (quiet during trailers and games)</source>
         <translation>Modul TV: muzică de fundal liniștită (tace în timpul trailerelor și jocurilor)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="712"/>
+        <location filename="../qml/SettingsPage.qml" line="293"/>
         <source>TV mode: ask &quot;Who&apos;s playing?&quot; at start (when several people use this PC)</source>
         <translation>Modul TV: întreabă &quot;Cine joacă?&quot; la pornire (când mai multe persoane folosesc acest PC)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="673"/>
-        <source>TV mode&apos;s look</source>
-        <translation>Aspectul modului TV</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="674"/>
-        <source>Phosphor: an old screen&apos;s scanlines and pixel titles. Gallery: calm and flat, bigger covers, no moving art. Arcade Night: a dark room with a neon glow around the game in focus. Slate: condensed titles and a crisp outline in your accent around the game in focus.</source>
-        <translation>Fosfor: liniile unui ecran vechi și titluri pixelate. Galerie: calm și plat, coperți mai mari, fără imagini în mișcare. Noapte de arcade: o cameră întunecată cu o strălucire neon în jurul jocului selectat. Slate: titluri condensate și un contur clar, în accentul tău, în jurul jocului selectat.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="677"/>
-        <source>Cornerplay</source>
-        <translation>Cornerplay</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="760"/>
+        <location filename="../qml/SettingsPage.qml" line="346"/>
         <source>Room lights in the game&apos;s colour</source>
         <translation>Luminile camerei în culoarea jocului</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="761"/>
+        <location filename="../qml/SettingsPage.qml" line="347"/>
         <source>Follows the game in focus in TV mode and the game you play. OpenRGB: turn on its SDK server (OpenRGB&apos;s SDK Server tab). Philips Hue: type the bridge&apos;s address, press its round button, then Pair.</source>
         <translation>Urmează jocul selectat în modul TV și jocul pe care îl joci. OpenRGB: pornește serverul SDK (fila SDK Server din OpenRGB). Philips Hue: scrie adresa bridge-ului, apasă butonul lui rotund, apoi Asociază.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="773"/>
+        <location filename="../qml/SettingsPage.qml" line="359"/>
         <source>Hue bridge address (e.g. 192.168.0.20)</source>
         <translation>Adresa bridge-ului Hue (ex. 192.168.0.20)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="775"/>
+        <location filename="../qml/SettingsPage.qml" line="361"/>
         <source>Room id (0: all)</source>
         <translation>Id cameră (0: toate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="777"/>
+        <location filename="../qml/SettingsPage.qml" line="363"/>
         <source>Paired · Pair again</source>
         <translation>Asociat · Asociază din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="777"/>
+        <location filename="../qml/SettingsPage.qml" line="363"/>
         <source>Pair</source>
         <translation>Asociază</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="781"/>
+        <location filename="../qml/SettingsPage.qml" line="367"/>
         <source>Phone remote and web library on your home network (a code keeps others out)</source>
         <translation>Telecomandă pe telefon și biblioteca web în rețeaua de acasă (un cod îi ține pe alții afară)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="786"/>
+        <location filename="../qml/SettingsPage.qml" line="372"/>
         <source>On a phone or another PC: %1  ·  code %2  (the web library is at %1web)</source>
         <translation>Pe un telefon sau alt PC: %1  ·  cod %2  (biblioteca web e la %1web)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="722"/>
+        <location filename="../qml/SettingsPage.qml" line="303"/>
         <source>&quot;Cornerplay (TV)&quot; at the login screen: straight into TV mode, like a console (asks for your password)</source>
         <translation>„Cornerplay (TV)” la ecranul de autentificare: direct în modul TV, ca o consolă (cere parola)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="686"/>
+        <location filename="../qml/SettingsPage.qml" line="267"/>
         <source>Screen for TV mode</source>
         <translation>Ecranul pentru modul TV</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="687"/>
+        <location filename="../qml/SettingsPage.qml" line="268"/>
         <source>Automatic: a TV or monitor plugged in next to this PC&apos;s own screen, at its best resolution and refresh rate on Hyprland; everything goes back when you leave TV mode.</source>
         <translation>Automat: un televizor sau monitor conectat pe lângă ecranul acestui PC, la cea mai bună rezoluție și frecvență pe Hyprland; totul revine când ieși din modul TV.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="691"/>
+        <location filename="../qml/SettingsPage.qml" line="272"/>
         <source>Automatic (a TV when one is plugged in)</source>
         <translation>Automat (un televizor când e conectat)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="692"/>
+        <location filename="../qml/SettingsPage.qml" line="273"/>
         <source>The screen the window is on</source>
         <translation>Ecranul pe care e fereastra</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="699"/>
+        <location filename="../qml/SettingsPage.qml" line="280"/>
         <source>TV mode screensaver</source>
         <translation>Protecția de ecran în modul TV</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="700"/>
+        <location filename="../qml/SettingsPage.qml" line="281"/>
         <source>Your recently played games&apos; art drifts by with the clock after a few quiet minutes. Any button wakes it.</source>
         <translation>După câteva minute fără activitate, imaginile jocurilor jucate recent trec încet, cu ceasul. Orice buton o oprește.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="705"/>
+        <location filename="../qml/SettingsPage.qml" line="286"/>
         <source>After 3 minutes</source>
         <translation>După 3 minute</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="705"/>
+        <location filename="../qml/SettingsPage.qml" line="286"/>
         <source>After 5 minutes</source>
         <translation>După 5 minute</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="706"/>
+        <location filename="../qml/SettingsPage.qml" line="287"/>
         <source>After 10 minutes</source>
         <translation>După 10 minute</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="706"/>
+        <location filename="../qml/SettingsPage.qml" line="287"/>
         <source>After 20 minutes</source>
         <translation>După 20 de minute</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="707"/>
+        <location filename="../qml/SettingsPage.qml" line="288"/>
         <source>Never</source>
         <translation>Niciodată</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="579"/>
+        <location filename="../qml/SettingsPage.qml" line="158"/>
         <source>Show the ProtonDB rating on a cover when pointed at</source>
         <translation>Arată nota ProtonDB pe copertă când e indicată</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1438"/>
+        <location filename="../qml/SettingsPage.qml" line="1024"/>
         <source>Retro games (ROM folders)</source>
         <translation>Jocuri retro (foldere ROM)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1441"/>
+        <location filename="../qml/SettingsPage.qml" line="1027"/>
         <source>Add a folder with ROMs (a folder per system works best: snes, psx, gba ...). They play in RetroArch, with box art, playtime and TV mode.</source>
         <translation>Adaugă un folder cu ROM-uri (cel mai bine un folder pe sistem: snes, psx, gba ...). Rulează în RetroArch, cu coperți, timp de joc și mod TV.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1444"/>
+        <location filename="../qml/SettingsPage.qml" line="1030"/>
         <source>Add folder</source>
         <translation>Adaugă folder</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1445"/>
+        <location filename="../qml/SettingsPage.qml" line="1031"/>
         <source>Clear</source>
         <translation>Golește</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1392"/>
+        <location filename="../qml/SettingsPage.qml" line="978"/>
         <source>Show games from my Steam and GOG wishlists that are on sale</source>
         <translation>Arată jocurile la reducere din listele mele de dorințe Steam și GOG</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1393"/>
+        <location filename="../qml/SettingsPage.qml" line="979"/>
         <source>Look for new DLC for my favourite, installed and recently played games once a day</source>
         <translation>Caută zilnic DLC-uri noi pentru jocurile favorite, instalate și jucate recent</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1396"/>
+        <location filename="../qml/SettingsPage.qml" line="982"/>
         <source>Country for store prices</source>
         <translation>Țara pentru prețurile din magazine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1397"/>
+        <location filename="../qml/SettingsPage.qml" line="983"/>
         <source>Two letters, like AU or RO. Empty: your GOG account&apos;s country, else your system&apos;s.</source>
         <translation>Două litere, ca AU sau RO. Gol: țara contului GOG, altfel cea a sistemului.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1400"/>
+        <location filename="../qml/SettingsPage.qml" line="986"/>
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1408"/>
+        <location filename="../qml/SettingsPage.qml" line="994"/>
         <source>Best price on any store (IsThereAnyDeal)</source>
         <translation>Cel mai bun preț din orice magazin (IsThereAnyDeal)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1409"/>
+        <location filename="../qml/SettingsPage.qml" line="995"/>
         <source>With a free IsThereAnyDeal API key, each wishlist game and each DLC you don&apos;t own shows its cheapest deal on any store (Steam, GOG, Epic, Humble, Fanatical and more) and Cornerplay tells you when one is at least as much off as you choose here, or at its lowest price ever. Get one free: sign in at isthereanydeal.com and register an app (the Get a key button).</source>
         <translation>Cu o cheie API IsThereAnyDeal gratuită, fiecare joc din lista de dorințe și fiecare DLC pe care nu îl deții arată cea mai bună ofertă din orice magazin (Steam, GOG, Epic, Humble, Fanatical și altele), iar Cornerplay te anunță când una are cel puțin reducerea aleasă aici sau e la cel mai mic preț din istorie. Obține una gratuit: conectează-te pe isthereanydeal.com și înregistrează o aplicație (butonul Obține o cheie).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1415"/>
+        <location filename="../qml/SettingsPage.qml" line="1001"/>
         <source>API key</source>
         <translation>Cheie API</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1420"/>
+        <location filename="../qml/SettingsPage.qml" line="1006"/>
         <source>Get a key</source>
         <translation>Obține o cheie</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1426"/>
+        <location filename="../qml/SettingsPage.qml" line="1012"/>
         <source>Tell me at</source>
         <translation>Spune-mi la</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1433"/>
+        <location filename="../qml/SettingsPage.qml" line="1019"/>
         <source>% off, or at the lowest price ever</source>
         <translation>% reducere, sau la cel mai mic preț de până acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="801"/>
+        <location filename="../qml/SettingsPage.qml" line="387"/>
         <source>Default Proton version</source>
         <translation>Versiunea Proton implicită</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="802"/>
+        <location filename="../qml/SettingsPage.qml" line="388"/>
         <source>Used for Epic, GOG, Amazon and Battle.net games; each game can pick its own under Options. Steam games use the version set inside Steam.</source>
         <translation>Folosită pentru jocurile Epic, GOG, Amazon și Battle.net; fiecare joc își poate alege versiunea în Opțiuni. Jocurile Steam folosesc versiunea setată în Steam.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="829"/>
+        <location filename="../qml/SettingsPage.qml" line="415"/>
         <source>Proton-CachyOS</source>
         <translation>Proton-CachyOS</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="836"/>
-        <location filename="../qml/SettingsPage.qml" line="881"/>
+        <location filename="../qml/SettingsPage.qml" line="422"/>
+        <location filename="../qml/SettingsPage.qml" line="467"/>
         <source>Downloading </source>
         <translation>Se descarcă </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="836"/>
+        <location filename="../qml/SettingsPage.qml" line="422"/>
         <source>%  (about 400 MB)</source>
         <translation>%  (cam 400 MB)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="837"/>
-        <location filename="../qml/SettingsPage.qml" line="882"/>
+        <location filename="../qml/SettingsPage.qml" line="423"/>
+        <location filename="../qml/SettingsPage.qml" line="468"/>
         <source>Installed: </source>
         <translation>Instalat: </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="837"/>
+        <location filename="../qml/SettingsPage.qml" line="423"/>
         <source>Performance-tuned Proton from CachyOS; often faster. Not downloaded yet</source>
         <translation>Proton optimizat de CachyOS; adesea mai rapid. Nedescărcat încă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="838"/>
-        <location filename="../qml/SettingsPage.qml" line="883"/>
+        <location filename="../qml/SettingsPage.qml" line="424"/>
+        <location filename="../qml/SettingsPage.qml" line="469"/>
         <source>  ·  up to date</source>
         <translation>  ·  la zi</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="838"/>
-        <location filename="../qml/SettingsPage.qml" line="883"/>
+        <location filename="../qml/SettingsPage.qml" line="424"/>
+        <location filename="../qml/SettingsPage.qml" line="469"/>
         <source>  ·  newest: </source>
         <translation>  ·  cel mai nou: </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="845"/>
-        <location filename="../qml/SettingsPage.qml" line="890"/>
-        <location filename="../qml/SettingsPage.qml" line="1657"/>
+        <location filename="../qml/SettingsPage.qml" line="431"/>
+        <location filename="../qml/SettingsPage.qml" line="476"/>
+        <location filename="../qml/SettingsPage.qml" line="1243"/>
         <source>Check again</source>
         <translation>Verifică din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="845"/>
-        <location filename="../qml/SettingsPage.qml" line="890"/>
+        <location filename="../qml/SettingsPage.qml" line="431"/>
+        <location filename="../qml/SettingsPage.qml" line="476"/>
         <source>Download latest</source>
         <translation>Descarcă ultima versiune</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="874"/>
+        <location filename="../qml/SettingsPage.qml" line="460"/>
         <source>GE-Proton</source>
         <translation>GE-Proton</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="881"/>
+        <location filename="../qml/SettingsPage.qml" line="467"/>
         <source>%  (about 570 MB)</source>
         <translation>%  (cam 570 MB)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="882"/>
+        <location filename="../qml/SettingsPage.qml" line="468"/>
         <source>Not downloaded yet</source>
         <translation>Nedescărcat încă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="909"/>
+        <location filename="../qml/SettingsPage.qml" line="495"/>
         <source>Steam&apos;s own Proton builds (Proton Experimental, Proton 10…) are listed above once Steam has downloaded them.</source>
         <translation>Versiunile Proton ale Steam (Proton Experimental, Proton 10…) apar mai sus după ce Steam le-a descărcat.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="911"/>
+        <location filename="../qml/SettingsPage.qml" line="497"/>
         <source>Get from Steam</source>
         <translation>Ia din Steam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="912"/>
+        <location filename="../qml/SettingsPage.qml" line="498"/>
         <source>Rescan</source>
         <translation>Caută din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="982"/>
+        <location filename="../qml/SettingsPage.qml" line="568"/>
         <source>MangoHud overlay</source>
         <translation>Overlay MangoHud</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="983"/>
+        <location filename="../qml/SettingsPage.qml" line="569"/>
         <source>Feral GameMode</source>
         <translation>Feral GameMode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="984"/>
+        <location filename="../qml/SettingsPage.qml" line="570"/>
         <source>FPS counter in games</source>
         <translation>Contor FPS în jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="985"/>
+        <location filename="../qml/SettingsPage.qml" line="571"/>
         <source>Performance overlay levels in quick access (off / FPS / basic / full, while playing)</source>
         <translation>Niveluri pentru suprapunerea de performanță în acces rapid (oprit / FPS / de bază / complet, în timpul jocului)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="917"/>
+        <location filename="../qml/SettingsPage.qml" line="503"/>
         <source>NTSYNC for Proton games (smoother; the kernel has it)</source>
         <translation>NTSYNC pentru jocurile Proton (mai fluid; nucleul îl are)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1048"/>
+        <location filename="../qml/SettingsPage.qml" line="634"/>
         <source>Games on the fast cores (%1); other programs keep the rest</source>
         <translation>Jocurile pe nucleele rapide (%1); celelalte programe le folosesc pe restul</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="931"/>
+        <location filename="../qml/SettingsPage.qml" line="517"/>
         <source>A free safety copy before a game updates (btrfs), to undo a bad update for a week</source>
         <translation>O copie de siguranță gratuită înainte de actualizarea unui joc (btrfs), ca să anulezi o actualizare proastă timp de o săptămână</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1042"/>
+        <location filename="../qml/SettingsPage.qml" line="628"/>
         <source>Graphics card for games</source>
         <translation>Placa video pentru jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1043"/>
+        <location filename="../qml/SettingsPage.qml" line="629"/>
         <source>This PC has two. Each game can choose its own under Options. Steam games: Steam picks.</source>
         <translation>Acest PC are două. Fiecare joc își poate alege placa în Opțiuni. Jocurile Steam: alege Steam.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="921"/>
+        <location filename="../qml/SettingsPage.qml" line="507"/>
         <source>Keep store apps hidden while their games start: Steam, Battle.net, Prism (they show when they need you)</source>
         <translation>Ține aplicațiile magazinelor ascunse cât le pornesc jocurile: Steam, Battle.net, Prism (apar când au nevoie de tine)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="922"/>
+        <location filename="../qml/SettingsPage.qml" line="508"/>
         <source>Keep store apps hidden while their games start: Steam, Battle.net, Nexus, Prism (they show when they need you)</source>
         <translation>Ține aplicațiile magazinelor ascunse cât le pornesc jocurile: Steam, Battle.net, Nexus, Prism (apar când au nevoie de tine)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="924"/>
+        <location filename="../qml/SettingsPage.qml" line="510"/>
         <source>Keep store sign-ins fresh in the background (Epic, GOG, Amazon, Steam), so a game never stops to ask</source>
         <translation>Păstrează proaspete conectările la magazine, în fundal (Epic, GOG, Amazon, Steam), ca un joc să nu se oprească niciodată să ceară</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="925"/>
+        <location filename="../qml/SettingsPage.qml" line="511"/>
         <source>Battle.net: ready in the background, so its games start in seconds (uses some memory)</source>
         <translation>Battle.net: pregătit în fundal, ca jocurile lui să pornească în câteva secunde (folosește ceva memorie)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="932"/>
+        <location filename="../qml/SettingsPage.qml" line="518"/>
         <source>While you play</source>
         <translation>Cât timp joci</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="933"/>
+        <location filename="../qml/SettingsPage.qml" line="519"/>
         <source>Do not disturb (on Ryoku: its Game Mode)</source>
         <translation>Nu deranja (pe Ryoku: Game Mode)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="934"/>
+        <location filename="../qml/SettingsPage.qml" line="520"/>
         <source>Keep the screen on and the PC awake</source>
         <translation>Ține ecranul pornit și PC-ul treaz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="935"/>
+        <location filename="../qml/SettingsPage.qml" line="521"/>
         <source>Performance power mode, back to yours after</source>
         <translation>Modul de energie Performanță, apoi înapoi la al tău</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="938"/>
+        <location filename="../qml/SettingsPage.qml" line="524"/>
         <source>Gaming CPU scheduler (LAVD), back to yours after — asks for your password once</source>
         <translation>Planificator CPU pentru jocuri (LAVD), apoi revine al tău — cere parola o singură dată</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="941"/>
+        <location filename="../qml/SettingsPage.qml" line="527"/>
         <source>Pause downloads, carry on after</source>
         <translation>Pune descărcările pe pauză, continuă după</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="943"/>
+        <location filename="../qml/SettingsPage.qml" line="529"/>
         <source>Low-latency mode: full-screen games may tear, variable refresh on (Ryoku: its Game Mode)</source>
         <translation>Mod cu latență mică: jocurile pe ecran complet pot avea tearing, frecvență variabilă pornită (Ryoku: Game Mode-ul lui)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="944"/>
+        <location filename="../qml/SettingsPage.qml" line="530"/>
         <source>Games open on an empty workspace; back to yours when they close</source>
         <translation>Jocurile se deschid pe un spațiu de lucru gol; revii la al tău când se închid</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="945"/>
+        <location filename="../qml/SettingsPage.qml" line="531"/>
         <source>Installs, updates and compression at low priority, so the game you play never stutters</source>
         <translation>Instalările, actualizările și compresia rulează cu prioritate mică, ca jocul tău să nu se sacadeze</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="930"/>
+        <location filename="../qml/SettingsPage.qml" line="516"/>
         <source>Checks before a game (low battery, a download running, a full drive)</source>
         <translation>Verificări înainte de joc (baterie slabă, o descărcare în curs, disc plin)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="962"/>
+        <location filename="../qml/SettingsPage.qml" line="548"/>
         <source>Tell me when a wireless controller&apos;s battery is low</source>
         <translation>Spune-mi când bateria unui controler wireless e slabă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="964"/>
+        <location filename="../qml/SettingsPage.qml" line="550"/>
         <source>Controller layout for every game</source>
         <translation>Configurația controlerului pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="965"/>
+        <location filename="../qml/SettingsPage.qml" line="551"/>
         <source>Swaps buttons for games that read the controller through SDL (most Proton and native games). Each game can choose its own under Options. Steam games use Steam Input.</source>
         <translation>Schimbă butoanele între ele pentru jocurile care citesc controlerul prin SDL (majoritatea jocurilor Proton și native). Fiecare joc își poate alege una în Opțiuni. Jocurile Steam folosesc Steam Input.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="968"/>
+        <location filename="../qml/SettingsPage.qml" line="554"/>
         <source>Standard</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="968"/>
+        <location filename="../qml/SettingsPage.qml" line="554"/>
         <source>Swap A and B</source>
         <translation>Schimbă A cu B</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="969"/>
+        <location filename="../qml/SettingsPage.qml" line="555"/>
         <source>Nintendo (A/B and X/Y swapped)</source>
         <translation>Nintendo (A/B și X/Y inversate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="969"/>
+        <location filename="../qml/SettingsPage.qml" line="555"/>
         <source>Southpaw (sticks swapped)</source>
         <translation>Southpaw (stickuri inversate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="970"/>
+        <location filename="../qml/SettingsPage.qml" line="556"/>
         <source>Bumpers and triggers swapped</source>
         <translation>Bumpere și trăgaci inversați</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="981"/>
+        <location filename="../qml/SettingsPage.qml" line="567"/>
         <source>Record how games run (FPS, stutters, temperatures; needs MangoHud). A game&apos;s page shows it, by Proton version too</source>
         <translation>Înregistrează cum merg jocurile (FPS, sacadări, temperaturi; cere MangoHud). Pagina jocului le arată, și pe versiuni Proton</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1025"/>
+        <location filename="../qml/SettingsPage.qml" line="611"/>
         <source>Gamescope for every game</source>
         <translation>Gamescope pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1027"/>
+        <location filename="../qml/SettingsPage.qml" line="613"/>
         <source>Runs Epic, GOG, Amazon and added games inside Valve&apos;s gamescope: a clean full-screen window at your screen&apos;s resolution, or drawn smaller and upscaled with FSR for more frames. Each game can choose its own under Options. Steam games: use Steam&apos;s launch options.</source>
         <translation>Rulează jocurile Epic, GOG, Amazon și cele adăugate în gamescope de la Valve: o fereastră curată pe tot ecranul la rezoluția ta, sau desenată mai mic și mărită cu FSR pentru mai multe cadre. Fiecare joc își poate alege setarea în Opțiuni. Jocuri Steam: folosește opțiunile de lansare din Steam.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1028"/>
+        <location filename="../qml/SettingsPage.qml" line="614"/>
         <source>gamescope is not installed (%1). Until it is, games start without it.</source>
         <translation>gamescope nu e instalat (%1). Până atunci, jocurile pornesc fără el.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1031"/>
+        <location filename="../qml/SettingsPage.qml" line="617"/>
         <source>Full screen at screen resolution</source>
         <translation>Ecran complet la rezoluția ecranului</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1032"/>
+        <location filename="../qml/SettingsPage.qml" line="618"/>
         <source>FSR upscaling (draws at 2/3 size)</source>
         <translation>Scalare FSR (randează la 2/3)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1037"/>
+        <location filename="../qml/SettingsPage.qml" line="623"/>
         <source>HDR in gamescope (HDR screen and compositor needed)</source>
         <translation>HDR în gamescope (necesită ecran și compositor HDR)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="926"/>
+        <location filename="../qml/SettingsPage.qml" line="512"/>
         <source>GOG: install the Linux version when a game has one (no Proton needed)</source>
         <translation>GOG: instalează versiunea Linux când jocul are una (fără Proton)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="988"/>
+        <location filename="../qml/SettingsPage.qml" line="574"/>
         <source>Performance profile for every game</source>
         <translation>Profil de performanță pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="989"/>
+        <location filename="../qml/SettingsPage.qml" line="575"/>
         <source>Battery saver caps at 30 fps and Balanced at 60, both with FSR upscaling. Each game can choose its own under Options. Steam games use Steam&apos;s settings.</source>
         <translation>Economie baterie limitează la 30 fps, Echilibrat la 60, ambele cu scalare FSR. Fiecare joc își poate alege propriul profil în Opțiuni. Jocurile Steam folosesc setările Steam.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="992"/>
+        <location filename="../qml/SettingsPage.qml" line="578"/>
         <source>No change</source>
         <translation>Fără schimbare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="992"/>
+        <location filename="../qml/SettingsPage.qml" line="578"/>
         <source>Battery saver (30 fps)</source>
         <translation>Economie baterie (30 fps)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="993"/>
+        <location filename="../qml/SettingsPage.qml" line="579"/>
         <source>Balanced (60 fps)</source>
         <translation>Echilibrat (60 fps)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="993"/>
+        <location filename="../qml/SettingsPage.qml" line="579"/>
         <source>Max quality (no cap)</source>
         <translation>Calitate maximă (fără limită)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1000"/>
+        <location filename="../qml/SettingsPage.qml" line="586"/>
         <source>Frame cap for every game</source>
         <translation>Limită de cadre pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1001"/>
+        <location filename="../qml/SettingsPage.qml" line="587"/>
         <source>Steadier and cooler, and longer on battery. Each game can choose its own under Options. Works through DXVK, VKD3D-Proton and MangoHud.</source>
         <translation>Mai constant, mai rece și mai mult pe baterie. Fiecare joc își poate alege propria limită în Opțiuni. Merge prin DXVK, VKD3D-Proton și MangoHud.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1004"/>
+        <location filename="../qml/SettingsPage.qml" line="590"/>
         <source>No cap</source>
         <translation>Fără limită</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1012"/>
+        <location filename="../qml/SettingsPage.qml" line="598"/>
         <source>Power limit for every game (TDP)</source>
         <translation>Limită de putere pentru toate jocurile (TDP)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1013"/>
+        <location filename="../qml/SettingsPage.qml" line="599"/>
         <source>AMD handhelds and laptops, through ryzenadj (it needs root once: the first game tells you how). Each game can choose its own under Options; it goes back when the game closes.</source>
         <translation>Console portabile și laptopuri AMD, prin ryzenadj (are nevoie de root o dată: primul joc îți spune cum). Fiecare joc își poate alege propria limită în Opțiuni; revine când se închide jocul.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1016"/>
+        <location filename="../qml/SettingsPage.qml" line="602"/>
         <source>Leave it to the PC</source>
         <translation>Lasă PC-ul să decidă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="946"/>
+        <location filename="../qml/SettingsPage.qml" line="532"/>
         <source>Clips: keep the last 30 seconds of a game, saved from quick access (Guide + A)</source>
         <translation>Clipuri: păstrează ultimele 30 de secunde dintr-un joc, salvate din acces rapid (Guide + A)</translation>
     </message>
@@ -7049,117 +6031,62 @@
         <translation>TV și sunet</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="336"/>
-        <source>Style</source>
-        <translation>Stil</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="339"/>
-        <source>How much the library does</source>
-        <translation>Cât de multe face biblioteca</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="347"/>
-        <source>Calm keeps it quiet. Rich adds titles, big Continue cards and the game&apos;s colour. Showcase adds the moving banner, rows, aurora and frosted glass. Colours stay as they are; every touch below can still be changed one by one.</source>
-        <translation>Calm o ține liniștită. Bogat adaugă titluri, carduri mari Continuă și culoarea jocului. Vitrină adaugă bannerul în mișcare, rândurile, aurora și sticla mată. Culorile rămân cum sunt; fiecare detaliu de mai jos se poate schimba în continuare unul câte unul.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="348"/>
-        <source>Now: your own mix.</source>
-        <translation>Acum: combinația ta.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="400"/>
-        <source>Calm</source>
-        <translation>Calm</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="400"/>
-        <source>Rich</source>
-        <translation>Bogat</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="400"/>
-        <source>Showcase</source>
-        <translation>Vitrină</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="411"/>
-        <source>Undo style</source>
-        <translation>Anulează stilul</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="417"/>
-        <source>Colours and background</source>
-        <translation>Culori și fundal</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="458"/>
-        <source>Layout</source>
-        <translation>Configurație</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="519"/>
+        <location filename="../qml/SettingsPage.qml" line="208"/>
         <source>Show the sidebar&apos;s names, not just its icons</source>
         <translation>Arată numele din bara laterală, nu doar pictogramele</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="536"/>
-        <source>Home</source>
-        <translation>Acasă</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="589"/>
-        <source>Game page</source>
-        <translation>Pagina jocului</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsPage.qml" line="593"/>
+        <location filename="../qml/SettingsPage.qml" line="210"/>
         <source>Text and size</source>
         <translation>Text și mărime</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="671"/>
+        <location filename="../qml/SettingsPage.qml" line="264"/>
         <source>TV mode</source>
         <translation>Mod TV</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="720"/>
+        <location filename="../qml/SettingsPage.qml" line="301"/>
         <source>&quot;Cornerplay (TV)&quot; is at the login screen (it came with Cornerplay): straight into TV mode, like a console.</source>
         <translation>„Cornerplay (TV)” este pe ecranul de autentificare (a venit cu Cornerplay): direct în modul TV, ca o consolă.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="730"/>
+        <location filename="../qml/SettingsPage.qml" line="311"/>
         <source>The TV session was added by an older Cornerplay. The new one starts Cornerplay again after a crash instead of going back to the login screen.</source>
         <translation>Sesiunea TV a fost adăugată de un Cornerplay mai vechi. Cea nouă repornește Cornerplay după o închidere neașteptată, în loc să revină la ecranul de autentificare.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="731"/>
+        <location filename="../qml/SettingsPage.qml" line="312"/>
         <source>Update the session</source>
         <translation>Actualizează sesiunea</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="736"/>
+        <location filename="../qml/SettingsPage.qml" line="317"/>
         <source>Start in Cornerplay (TV) when the PC turns on, without the login screen (asks for your password)</source>
         <translation>Pornește în Cornerplay (TV) când pornește PC-ul, fără ecranul de autentificare (cere parola)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="742"/>
+        <location filename="../qml/SettingsPage.qml" line="323"/>
         <source>Sound</source>
         <translation>Sunet</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="758"/>
+        <location filename="../qml/SettingsPage.qml" line="339"/>
+        <source>A game&apos;s page sounds like the place it happens in: wind over snow, a deep sea, rain on the city</source>
+        <translation>Pagina unui joc sună ca locul în care se petrece: vânt peste zăpadă, o mare adâncă, ploaie peste oraș</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="344"/>
         <source>Room lights</source>
         <translation>Luminile camerei</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="780"/>
+        <location filename="../qml/SettingsPage.qml" line="366"/>
         <source>Phone remote</source>
         <translation>Telecomandă pe telefon</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/SettingsPage.qml" line="791"/>
+        <location filename="../qml/SettingsPage.qml" line="377"/>
         <source>Forget %n paired phone(s)</source>
         <translation>
             <numerusform>Uită %n telefon asociat</numerusform>
@@ -7168,1000 +6095,1025 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="798"/>
+        <location filename="../qml/SettingsPage.qml" line="384"/>
         <source>Proton</source>
         <translation>Proton</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="918"/>
+        <location filename="../qml/SettingsPage.qml" line="504"/>
         <source>Starting games</source>
         <translation>Pornirea jocurilor</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="928"/>
+        <location filename="../qml/SettingsPage.qml" line="514"/>
         <source>GOG: achievements and stats without GOG Galaxy (comet, the open-source stand-in Heroic uses, runs beside each game)</source>
         <translation>GOG: realizări și statistici fără GOG Galaxy (comet, înlocuitorul open-source folosit de Heroic, rulează alături de fiecare joc)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="942"/>
+        <location filename="../qml/SettingsPage.qml" line="528"/>
         <source>Tell me of each achievement I unlock while playing (GOG, Epic and Xbox; Steam shows its own), and list them after the game</source>
         <translation>Anunță-mă de fiecare realizare deblocată în timpul jocului (GOG, Epic și Xbox; Steam le arată pe ale lui) și arată-le după joc</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="948"/>
+        <location filename="../qml/SettingsPage.qml" line="534"/>
         <source>Clips need gpu-screen-recorder (install it from your distribution&apos;s packages).</source>
         <translation>Clipurile au nevoie de gpu-screen-recorder (instalează-l din pachetele distribuției).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="950"/>
+        <location filename="../qml/SettingsPage.qml" line="536"/>
         <source>Controllers</source>
         <translation>Controlere</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="952"/>
+        <location filename="../qml/SettingsPage.qml" line="538"/>
         <source>Stand-in controller: games Cornerplay starts see a controller at once, and yours joins it when it wakes (rumble too)</source>
         <translation>Controler de rezervă: jocurile pornite din Cornerplay văd un controler imediat, iar al tău i se alătură când se trezește (și vibrațiile)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="956"/>
+        <location filename="../qml/SettingsPage.qml" line="542"/>
         <source>Wait for a sleeping controller in Steam&apos;s games: Play holds the game (15 s at most) until you wake the pad</source>
         <translation>Așteaptă un controler adormit în jocurile Steam: Joacă amână jocul (cel mult 15 s) până trezești controlerul</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="957"/>
+        <location filename="../qml/SettingsPage.qml" line="543"/>
         <source>Wait for a sleeping controller: Play holds the game (15 s at most) until you wake the pad, so the game sees it</source>
         <translation>Așteaptă un controler adormit: Joacă amână jocul (cel mult 15 s) până trezești controlerul, ca jocul să-l vadă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="960"/>
+        <location filename="../qml/SettingsPage.qml" line="546"/>
         <source>Keep Steam off the Guide button on the desktop, so it never opens Big Picture (Steam&apos;s games still get the controller)</source>
         <translation>Ține Steam departe de butonul Guide pe desktop, ca să nu mai deschidă Big Picture (jocurile Steam primesc în continuare controlerul)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="978"/>
+        <location filename="../qml/SettingsPage.qml" line="564"/>
         <source>Steam games: Steam Input steers the controller. Turn it on or off for one game under its Options.</source>
         <translation>Jocuri Steam: Steam Input controlează controlerul. Activează-l sau dezactivează-l pentru un joc din Opțiunile lui.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1058"/>
+        <location filename="../qml/SettingsPage.qml" line="644"/>
         <source>Each person gets their own favourites, collections, statuses, stars, notes and play stats. Games, sign-ins and settings are shared. Switch from the name at the top of the sidebar.</source>
         <translation>Fiecare persoană are propriile favorite, colecții, stări, stele, notițe și statistici. Jocurile, conectările și setările sunt comune. Schimbi din numele din partea de sus a barei laterale.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1074"/>
+        <location filename="../qml/SettingsPage.qml" line="660"/>
         <source>  (now)</source>
         <translation>  (acum)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1079"/>
+        <location filename="../qml/SettingsPage.qml" line="665"/>
         <source>Switch</source>
         <translation>Schimbă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1088"/>
+        <location filename="../qml/SettingsPage.qml" line="674"/>
         <source>Add a person (name)</source>
         <translation>Adaugă o persoană (nume)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1090"/>
+        <location filename="../qml/SettingsPage.qml" line="676"/>
         <source>Add</source>
         <translation>Adaugă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1095"/>
+        <location filename="../qml/SettingsPage.qml" line="681"/>
         <source>Family limits</source>
         <translation>Limite pentru familie</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1098"/>
+        <location filename="../qml/SettingsPage.qml" line="684"/>
         <source>For a family PC or the TV: Cornerplay will not start games past a person&apos;s daily time or bedtime, closes them when time is up (with a warning five minutes before), and shows only the games in their allowed collection. With a PIN, leaving that person or changing these takes the PIN. A gentle limit, not a lock.</source>
         <translation>Pentru un PC de familie sau televizor: Cornerplay nu pornește jocuri după timpul zilnic sau ora de culcare a cuiva, le închide când timpul s-a terminat (cu un avertisment cu cinci minute înainte) și arată doar jocurile din colecția permisă. Cu un PIN, ieșirea din acea persoană sau schimbarea acestor limite cere PIN-ul. O limită blândă, nu un lacăt.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1110"/>
+        <location filename="../qml/SettingsPage.qml" line="696"/>
         <source>%1 a day</source>
         <translation>%1 pe zi</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1110"/>
+        <location filename="../qml/SettingsPage.qml" line="696"/>
         <source>No daily limit</source>
         <translation>Fără limită zilnică</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1116"/>
+        <location filename="../qml/SettingsPage.qml" line="702"/>
         <source>Bedtime %1</source>
         <translation>Culcarea la %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1116"/>
+        <location filename="../qml/SettingsPage.qml" line="702"/>
         <source>No bedtime</source>
         <translation>Fără oră de culcare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1122"/>
+        <location filename="../qml/SettingsPage.qml" line="708"/>
         <source>Every game</source>
         <translation>Toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1122"/>
+        <location filename="../qml/SettingsPage.qml" line="708"/>
         <source>Only: %1</source>
         <translation>Doar: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1132"/>
+        <location filename="../qml/SettingsPage.qml" line="718"/>
         <source>New PIN (empty: remove it)</source>
         <translation>PIN nou (gol: îl șterge)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1132"/>
+        <location filename="../qml/SettingsPage.qml" line="718"/>
         <source>Set a PIN (4 or more digits)</source>
         <translation>Setează un PIN (4 sau mai multe cifre)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1133"/>
+        <location filename="../qml/SettingsPage.qml" line="719"/>
         <source>Change PIN</source>
         <translation>Schimbă PIN-ul</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1133"/>
+        <location filename="../qml/SettingsPage.qml" line="719"/>
         <source>Set PIN</source>
         <translation>Setează PIN</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1138"/>
+        <location filename="../qml/SettingsPage.qml" line="724"/>
         <source>Sync with your other PCs</source>
         <translation>Sincronizează cu celelalte PC-uri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1139"/>
+        <location filename="../qml/SettingsPage.qml" line="725"/>
         <source>Pick a folder that Syncthing, Nextcloud, Dropbox or similar already keeps in step between your PCs (and the Steam Deck). Cornerplay keeps everyone&apos;s favourites, collections, statuses, notes and playtime in a Cornerplay folder inside it, merged game by game. Your games themselves are not copied.</source>
         <translation>Alege un folder pe care Syncthing, Nextcloud, Dropbox sau ceva similar îl ține deja sincronizat între PC-urile tale (și Steam Deck). Cornerplay păstrează favoritele, colecțiile, stările, notițele și timpul de joc ale tuturor într-un folder Cornerplay din el, îmbinate joc cu joc. Jocurile în sine nu se copiază.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1143"/>
+        <location filename="../qml/SettingsPage.qml" line="729"/>
         <source>Not syncing</source>
         <translation>Fără sincronizare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1146"/>
+        <location filename="../qml/SettingsPage.qml" line="732"/>
         <source>Choose…</source>
         <translation>Alege…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1151"/>
+        <location filename="../qml/SettingsPage.qml" line="737"/>
         <source>Back up Cornerplay</source>
         <translation>Fă o copie de rezervă Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1152"/>
+        <location filename="../qml/SettingsPage.qml" line="738"/>
         <source>One file with your settings, people, favourites, collections, notes and playtime: for a new PC, or before trying things. Store sign-ins are not in it (sign in again on the new PC).</source>
         <translation>Un singur fișier cu setările, persoanele, favoritele, colecțiile, notițele și timpul de joc: pentru un PC nou sau înainte să încerci ceva. Conectările la magazine nu sunt incluse (conectează-te din nou pe PC-ul nou).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1155"/>
+        <location filename="../qml/SettingsPage.qml" line="741"/>
         <source>Save a backup…</source>
         <translation>Salvează o copie de rezervă…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1156"/>
+        <location filename="../qml/SettingsPage.qml" line="742"/>
         <source>Restore…</source>
         <translation>Restaurează…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1162"/>
+        <location filename="../qml/SettingsPage.qml" line="748"/>
         <source>Undo the last update&apos;s settings</source>
         <translation>Anulează setările ultimei actualizări</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1165"/>
+        <location filename="../qml/SettingsPage.qml" line="751"/>
         <source>Puts back your settings as they were before Cornerplay last updated itself. Cornerplay restarts.</source>
         <translation>Pune la loc setările așa cum erau înainte ca Cornerplay să se actualizeze ultima dată. Cornerplay repornește.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1172"/>
+        <location filename="../qml/SettingsPage.qml" line="758"/>
         <source>Syncing…</source>
         <translation>Se sincronizează…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1172"/>
+        <location filename="../qml/SettingsPage.qml" line="758"/>
         <source>Sync now</source>
         <translation>Sincronizează acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1174"/>
+        <location filename="../qml/SettingsPage.qml" line="760"/>
         <source>Stop syncing</source>
         <translation>Oprește sincronizarea</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1175"/>
+        <location filename="../qml/SettingsPage.qml" line="761"/>
         <source>Last sync failed: </source>
         <translation>Ultima sincronizare a eșuat: </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1176"/>
+        <location filename="../qml/SettingsPage.qml" line="762"/>
         <source>Last synced </source>
         <translation>Sincronizat ultima dată </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1181"/>
+        <location filename="../qml/SettingsPage.qml" line="767"/>
         <source>Let my other PCs copy games from this one (Epic, GOG, Amazon), instead of downloading them again</source>
         <translation>Lasă celelalte PC-uri ale mele să copieze jocuri de pe acesta (Epic, GOG, Amazon), în loc să le descarce din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1185"/>
+        <location filename="../qml/SettingsPage.qml" line="771"/>
         <source>This PC (%1) gives its code to your other PCs: %2. With a firewall, open port 47113 (TCP and UDP) on your home network.</source>
         <translation>Acest PC (%1) le dă celorlalte PC-uri ale tale codul: %2. Dacă ai firewall, deschide portul 47113 (TCP și UDP) în rețeaua de acasă.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1189"/>
+        <location filename="../qml/SettingsPage.qml" line="775"/>
         <source>Copy games from my other PCs</source>
         <translation>Copiază jocuri de pe celelalte PC-uri ale mele</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1190"/>
+        <location filename="../qml/SettingsPage.qml" line="776"/>
         <source>Linked: %1. A game they have shows Copy from in its menu.</source>
         <translation>Legate: %1. Un joc pe care îl au arată „Copiază de pe” în meniul lui.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1191"/>
+        <location filename="../qml/SettingsPage.qml" line="777"/>
         <source>Find the PCs at home that share their games, then type the code each one shows.</source>
         <translation>Găsește PC-urile de acasă care își împart jocurile, apoi scrie codul pe care îl arată fiecare.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1192"/>
+        <location filename="../qml/SettingsPage.qml" line="778"/>
         <source>Find my PCs</source>
         <translation>Găsește PC-urile mele</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1195"/>
+        <location filename="../qml/SettingsPage.qml" line="781"/>
         <source>Streaming a game one of them can share also copies it here, slowly while you play, so next time it runs on this PC</source>
         <translation>Când faci stream la un joc pe care unul dintre ele îl poate partaja, îl și copiază aici, încet, cât joci, ca data viitoare să ruleze pe acest PC</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1204"/>
+        <location filename="../qml/SettingsPage.qml" line="790"/>
         <source>Its code</source>
         <translation>Codul lui</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1205"/>
+        <location filename="../qml/SettingsPage.qml" line="791"/>
         <source>Link</source>
         <translation>Leagă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1216"/>
+        <location filename="../qml/SettingsPage.qml" line="802"/>
         <source>Unlink</source>
         <translation>Dezleagă</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1222"/>
+        <location filename="../qml/SettingsPage.qml" line="808"/>
         <source>Bring over from the regular install</source>
         <translation>Adu din instalarea obișnuită</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1223"/>
+        <location filename="../qml/SettingsPage.qml" line="809"/>
         <source>Copies the library, settings and store sign-ins of Cornerplay installed outside Flatpak on this PC (the .run installer or the AUR package). What the Flatpak has now is kept aside, and the other install is left as it is.</source>
         <translation>Copiază biblioteca, setările și conectările la magazine ale Cornerplay instalat în afara Flatpak pe acest PC (instalatorul .run sau pachetul AUR). Ce are acum Flatpak-ul este păstrat deoparte, iar cealaltă instalare rămâne neschimbată.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1224"/>
+        <location filename="../qml/SettingsPage.qml" line="810"/>
         <source>Bringing over…</source>
         <translation>Se aduce…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1224"/>
+        <location filename="../qml/SettingsPage.qml" line="810"/>
         <source>Bring over</source>
         <translation>Adu</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1232"/>
+        <location filename="../qml/SettingsPage.qml" line="818"/>
         <source>Downloads and installs</source>
         <translation>Descărcări și instalări</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1234"/>
+        <location filename="../qml/SettingsPage.qml" line="820"/>
         <source>Download speed limit</source>
         <translation>Limita de viteză la descărcare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1235"/>
+        <location filename="../qml/SettingsPage.qml" line="821"/>
         <source>For Epic, GOG and Amazon downloads, so a big game leaves room for everything else on your internet. Empty: as fast as it goes. Steam has its own limit in its Downloads settings.</source>
         <translation>Pentru descărcările Epic, GOG și Amazon, ca un joc mare să lase loc pentru restul internetului tău. Gol: cât de repede merge. Steam are propria limită în setările sale de descărcări.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1241"/>
+        <location filename="../qml/SettingsPage.qml" line="827"/>
         <source>none</source>
         <translation>fără</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1246"/>
+        <location filename="../qml/SettingsPage.qml" line="832"/>
         <source>MB/s</source>
         <translation>MB/s</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1249"/>
+        <location filename="../qml/SettingsPage.qml" line="835"/>
         <source>Limit downloads in the daytime only: full speed in the overnight hours (%1:00 to %2:00)</source>
         <translation>Limitează descărcările doar ziua: viteză maximă noaptea (%1:00 - %2:00)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1252"/>
+        <location filename="../qml/SettingsPage.qml" line="838"/>
         <source>Games folder</source>
         <translation>Folderul jocurilor</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1253"/>
+        <location filename="../qml/SettingsPage.qml" line="839"/>
         <source>Where Epic, GOG and Amazon games and all Proton prefixes are stored. Steam keeps using its own libraries.</source>
         <translation>Unde se păstrează jocurile Epic, GOG și Amazon și toate prefixele Proton. Steam își folosește în continuare bibliotecile proprii.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1285"/>
+        <location filename="../qml/SettingsPage.qml" line="871"/>
         <source>Stores</source>
         <translation>Magazine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1319"/>
+        <location filename="../qml/SettingsPage.qml" line="905"/>
         <source>Your games in Steam &amp; Game Mode</source>
         <translation>Jocurile tale în Steam și Game Mode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1326"/>
+        <location filename="../qml/SettingsPage.qml" line="912"/>
         <source>Working… </source>
         <translation>Se lucrează… </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1327"/>
+        <location filename="../qml/SettingsPage.qml" line="913"/>
         <source>Steam isn&apos;t installed or hasn&apos;t been signed in to yet.</source>
         <translation>Steam nu e instalat sau nu te-ai conectat încă.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1328"/>
+        <location filename="../qml/SettingsPage.qml" line="914"/>
         <source>Sign in to Steam once, then come back here.</source>
         <translation>Conectează-te o dată în Steam, apoi revino aici.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1329"/>
+        <location filename="../qml/SettingsPage.qml" line="915"/>
         <source>No installed Epic, GOG, Amazon or Battle.net games yet.</source>
         <translation>Niciun joc Epic, GOG, Amazon sau Battle.net instalat încă.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1330"/>
+        <location filename="../qml/SettingsPage.qml" line="916"/>
         <source>All </source>
         <translation>Toate cele </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1330"/>
+        <location filename="../qml/SettingsPage.qml" line="916"/>
         <source> installed games are in Steam with cover, banner, background and logo.</source>
         <translation> jocuri instalate sunt în Steam cu copertă, banner, fundal și logo.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1331"/>
+        <location filename="../qml/SettingsPage.qml" line="917"/>
         <source> installed games are in Steam. Adding them gives each its cover, banner, background and logo in Game Mode.</source>
         <translation> jocuri instalate sunt în Steam. Adăugându-le, fiecare primește copertă, banner, fundal și logo în Game Mode.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1332"/>
+        <location filename="../qml/SettingsPage.qml" line="918"/>
         <source> Steam restarts to do this (about 20 seconds).</source>
         <translation> Steam repornește pentru asta (cam 20 de secunde).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1333"/>
+        <location filename="../qml/SettingsPage.qml" line="919"/>
         <source> Steam is closed and reopened to do this.</source>
         <translation> Steam se închide și se redeschide pentru asta.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1341"/>
+        <location filename="../qml/SettingsPage.qml" line="927"/>
         <source>Refresh in Steam</source>
         <translation>Reîmprospătează în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1341"/>
+        <location filename="../qml/SettingsPage.qml" line="927"/>
         <source>Add games to Steam</source>
         <translation>Adaugă jocurile în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1345"/>
+        <location filename="../qml/SettingsPage.qml" line="931"/>
         <source>Keep installed games in Steam automatically</source>
         <translation>Ține automat jocurile instalate în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1351"/>
+        <location filename="../qml/SettingsPage.qml" line="937"/>
         <source>Automatic adds newly installed games and removes uninstalled or hidden ones whenever Steam is closed; it never closes Steam by itself (in Game Mode it tells you when new games are waiting). Games bought on Steam are already there.</source>
         <translation>Automat adaugă jocurile instalate nou și le scoate pe cele dezinstalate sau ascunse când Steam e închis; nu închide niciodată Steam singur (în Game Mode îți spune când așteaptă jocuri noi). Jocurile cumpărate pe Steam sunt deja acolo.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1360"/>
+        <location filename="../qml/SettingsPage.qml" line="946"/>
         <source>Also add Cornerplay itself, so the whole library opens in TV mode from Game Mode.</source>
         <translation>Adaugă și Cornerplay, ca toată biblioteca să se deschidă în modul TV din Game Mode.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1366"/>
+        <location filename="../qml/SettingsPage.qml" line="952"/>
         <source>Add Cornerplay</source>
         <translation>Adaugă Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1612"/>
+        <location filename="../qml/SettingsPage.qml" line="1198"/>
         <source>Custom Proton folder</source>
         <translation>Folder Proton propriu</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1613"/>
+        <location filename="../qml/SettingsPage.qml" line="1199"/>
         <source>A Proton you keep somewhere else, used instead of the default version (Games &amp; Proton) by every game that has no version of its own.</source>
         <translation>Un Proton ținut în altă parte, folosit în locul versiunii implicite (Jocuri și Proton) de fiecare joc care nu are o versiune proprie.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1260"/>
+        <location filename="../qml/SettingsPage.qml" line="846"/>
         <source>Before installing from Epic, GOG or Amazon, ask where, which language and which DLCs</source>
         <translation>Înainte de a instala din Epic, GOG sau Amazon, întreabă unde, în ce limbă și ce DLC-uri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1286"/>
+        <location filename="../qml/SettingsPage.qml" line="872"/>
         <source>Show a game owned on several stores only once</source>
         <translation>Arată o singură dată un joc deținut în mai multe magazine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1287"/>
+        <location filename="../qml/SettingsPage.qml" line="873"/>
         <source>Xbox / Game Pass: the PC Game Pass games you have not installed, ready to install</source>
         <translation>Xbox / Game Pass: jocurile din PC Game Pass pe care nu le ai instalate, gata de instalat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1289"/>
+        <location filename="../qml/SettingsPage.qml" line="875"/>
         <source>Which Game Pass do you have?</source>
         <translation>Ce Game Pass ai?</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1290"/>
+        <location filename="../qml/SettingsPage.qml" line="876"/>
         <source>Windows cannot tell Cornerplay, so its games only show once you pick yours.</source>
         <translation>Windows nu-i poate spune lui Cornerplay, așa că jocurile apar doar după ce îl alegi pe al tău.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1291"/>
+        <location filename="../qml/SettingsPage.qml" line="877"/>
         <source>Find out: Cornerplay asks Microsoft for your account and shows only the games in your tier.</source>
         <translation>Află: Cornerplay întreabă Microsoft despre contul tău și arată doar jocurile din abonamentul tău.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1294"/>
+        <location filename="../qml/SettingsPage.qml" line="880"/>
         <source>I&apos;m not sure (hide them)</source>
         <translation>Nu știu sigur (ascunde-le)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1294"/>
+        <location filename="../qml/SettingsPage.qml" line="880"/>
         <source>Find out for me</source>
         <translation>Află tu pentru mine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1295"/>
+        <location filename="../qml/SettingsPage.qml" line="881"/>
         <source>Ultimate or PC Game Pass (every PC game)</source>
         <translation>Ultimate sau PC Game Pass (toate jocurile de PC)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1296"/>
+        <location filename="../qml/SettingsPage.qml" line="882"/>
         <source>Premium</source>
         <translation>Premium</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1297"/>
+        <location filename="../qml/SettingsPage.qml" line="883"/>
         <source>Essential</source>
         <translation>Essential</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1382"/>
+        <location filename="../qml/SettingsPage.qml" line="968"/>
         <source>Store prices in</source>
         <translation>Prețuri în magazin în</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1383"/>
+        <location filename="../qml/SettingsPage.qml" line="969"/>
         <source>Every store&apos;s price on the Store page in one currency; ≈ marks a converted one (European Central Bank rates).</source>
         <translation>Prețul fiecărui magazin, pe pagina Magazin, într-o singură monedă; ≈ arată un preț convertit (cursul Băncii Centrale Europene).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1386"/>
+        <location filename="../qml/SettingsPage.qml" line="972"/>
         <source>Automatic (euros in Europe, else dollars)</source>
         <translation>Automat (euro în Europa, altfel dolari)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1387"/>
+        <location filename="../qml/SettingsPage.qml" line="973"/>
         <source>Euros (€)</source>
         <translation>Euro (€)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1387"/>
+        <location filename="../qml/SettingsPage.qml" line="973"/>
         <source>Dollars ($)</source>
         <translation>Dolari ($)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1374"/>
+        <location filename="../qml/SettingsPage.qml" line="960"/>
         <source>Back up a game&apos;s saves before it starts (keeps the last 5; a game&apos;s More &gt; Save backups to restore)</source>
         <translation>Salvează salvările unui joc înainte să pornească (păstrează ultimele 5; restaurezi din Mai mult &gt; Copii ale salvărilor)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1261"/>
+        <location filename="../qml/SettingsPage.qml" line="847"/>
         <source>Update Epic, GOG and Amazon games overnight (plugged in, not on a metered connection, while Cornerplay is open)</source>
         <translation>Actualizează jocurile Epic, GOG și Amazon peste noapte (la priză, fără conexiune contorizată, cât Cornerplay e deschis)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1265"/>
+        <location filename="../qml/SettingsPage.qml" line="851"/>
         <source>Between</source>
         <translation>Între</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1278"/>
+        <location filename="../qml/SettingsPage.qml" line="864"/>
         <source>When overnight installs finish (a game&apos;s menu &gt; Install tonight)</source>
         <translation>Când se termină instalările de noapte (meniul jocului &gt; Instalează la noapte)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1281"/>
+        <location filename="../qml/SettingsPage.qml" line="867"/>
         <source>Stay on</source>
         <translation>Rămâi pornit</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1281"/>
+        <location filename="../qml/SettingsPage.qml" line="867"/>
         <source>Sleep</source>
         <translation>Somn</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1281"/>
+        <location filename="../qml/SettingsPage.qml" line="867"/>
         <source>Shut down</source>
         <translation>Oprește</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1377"/>
+        <location filename="../qml/SettingsPage.qml" line="963"/>
         <source>Epic and GOG saves are downloaded before you play and uploaded when the game closes. Steam and Battle.net sync saves in their own apps; Amazon has no cloud saves.</source>
         <translation>Salvările Epic și GOG se descarcă înainte să joci și se încarcă la închiderea jocului. Steam și Battle.net sincronizează salvările în aplicațiile lor; Amazon nu are salvări în cloud.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1378"/>
+        <location filename="../qml/SettingsPage.qml" line="964"/>
         <source>Sync cloud saves</source>
         <translation>Sincronizează salvările în cloud</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1451"/>
+        <location filename="../qml/SettingsPage.qml" line="1037"/>
         <source>Steam Web API key (optional)</source>
         <translation>Cheie Steam Web API (opțional)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1452"/>
+        <location filename="../qml/SettingsPage.qml" line="1038"/>
         <source>Not needed when you sign in to Steam in Accounts. Without either, Cornerplay shows the Steam games installed on this PC. With a key it also lists everything you own. Get a key at &lt;a href=&apos;https://steamcommunity.com/dev/apikey&apos;&gt;steamcommunity.com/dev/apikey&lt;/a&gt;.</source>
         <translation>Nu e nevoie dacă te conectezi la Steam în Conturi. Fără niciuna, Cornerplay arată jocurile Steam instalate pe acest PC. Cu o cheie le listează și pe toate cele deținute. Ia o cheie de la &lt;a href=&apos;https://steamcommunity.com/dev/apikey&apos;&gt;steamcommunity.com/dev/apikey&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1461"/>
+        <location filename="../qml/SettingsPage.qml" line="1047"/>
         <source>Artwork</source>
         <translation>Imagini</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1462"/>
+        <location filename="../qml/SettingsPage.qml" line="1048"/>
         <source>Covers follow the stores&apos; current art: Steam&apos;s is checked every 2 days, GOG&apos;s every week, Epic&apos;s game data every week. This fetches everything again now.</source>
         <translation>Copertele urmează imaginile actuale ale magazinelor: Steam se verifică la 2 zile, GOG săptămânal, datele Epic săptămânal. Asta le descarcă din nou pe toate acum.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1466"/>
+        <location filename="../qml/SettingsPage.qml" line="1052"/>
         <source>Refresh artwork now</source>
         <translation>Reîmprospătează imaginile acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1472"/>
+        <location filename="../qml/SettingsPage.qml" line="1058"/>
         <source>SteamGridDB API key (optional)</source>
         <translation>Cheie API SteamGridDB (opțional)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1473"/>
+        <location filename="../qml/SettingsPage.qml" line="1059"/>
         <source>Games without box art are matched by title against Steam&apos;s store. A SteamGridDB key also finds art for games Steam does not sell: &lt;a href=&apos;https://www.steamgriddb.com/profile/preferences/api&apos;&gt;steamgriddb.com/profile/preferences/api&lt;/a&gt;.</source>
         <translation>Jocurile fără copertă sunt căutate după titlu în magazinul Steam. O cheie SteamGridDB găsește imagini și pentru jocuri pe care Steam nu le vinde: &lt;a href=&apos;https://www.steamgriddb.com/profile/preferences/api&apos;&gt;steamgriddb.com/profile/preferences/api&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1482"/>
+        <location filename="../qml/SettingsPage.qml" line="1068"/>
         <source>IGDB time to beat (optional)</source>
         <translation>Durata IGDB (opțional)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1483"/>
+        <location filename="../qml/SettingsPage.qml" line="1069"/>
         <source>Shows how long a game takes (main story, with extras, 100%) on its page. Make a free app at &lt;a href=&apos;https://dev.twitch.tv/console/apps&apos;&gt;dev.twitch.tv/console/apps&lt;/a&gt; (OAuth redirect: http://localhost, category: Application Integration, client type: Confidential) and paste its Client ID and a new secret.</source>
         <translation>Arată cât durează un joc (povestea principală, cu extra, 100%) pe pagina lui. Creează o aplicație gratuită la &lt;a href=&apos;https://dev.twitch.tv/console/apps&apos;&gt;dev.twitch.tv/console/apps&lt;/a&gt; (OAuth redirect: http://localhost, categorie: Application Integration, tip client: Confidential) și lipește-i Client ID-ul și un secret nou.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1489"/>
+        <location filename="../qml/SettingsPage.qml" line="1075"/>
         <source>Client ID</source>
         <translation>ID client</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1495"/>
+        <location filename="../qml/SettingsPage.qml" line="1081"/>
         <source>Client secret</source>
         <translation>Secret client</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1511"/>
+        <location filename="../qml/SettingsPage.qml" line="1097"/>
         <source>Things most people never need to change.</source>
         <translation>Lucruri pe care majoritatea nu trebuie să le schimbe niciodată.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1514"/>
+        <location filename="../qml/SettingsPage.qml" line="1100"/>
         <source>Plugins</source>
         <translation>Pluginuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1517"/>
+        <location filename="../qml/SettingsPage.qml" line="1103"/>
         <source>Small Python files in Cornerplay&apos;s plugins folder can add Home rows, menu actions and things to do when a game starts or stops. They run with your rights, like any program: switch on only plugins you wrote or trust.</source>
         <translation>Fișiere Python mici din dosarul de pluginuri al Cornerplay pot adăuga rânduri pe Acasă, acțiuni în meniu și lucruri de făcut când un joc pornește sau se oprește. Rulează cu drepturile tale, ca orice program: pornește doar pluginuri scrise de tine sau în care ai încredere.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1528"/>
+        <location filename="../qml/SettingsPage.qml" line="1114"/>
         <source>Stopped: %1</source>
         <translation>Oprit: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1531"/>
+        <location filename="../qml/SettingsPage.qml" line="1117"/>
         <source>Open the plugins folder (with an example)</source>
         <translation>Deschide dosarul de pluginuri (cu un exemplu)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1586"/>
+        <location filename="../qml/SettingsPage.qml" line="1172"/>
         <source>Show what I play on Discord (Epic, GOG, Amazon and added games)</source>
         <translation>Arată pe Discord ce joc (Epic, GOG, Amazon și jocuri adăugate)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1589"/>
+        <location filename="../qml/SettingsPage.qml" line="1175"/>
         <source>Discord application ID</source>
         <translation>ID-ul aplicației Discord</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1590"/>
+        <location filename="../qml/SettingsPage.qml" line="1176"/>
         <source>Discord shows Steam games by itself. For the others, make a free application named Cornerplay at &lt;a href=&apos;https://discord.com/developers/applications&apos;&gt;discord.com/developers/applications&lt;/a&gt; and paste its Application ID. The desktop Discord app must be open; nothing is sent anywhere else.</source>
         <translation>Discord arată singur jocurile Steam. Pentru celelalte, creează o aplicație gratuită numită Cornerplay la &lt;a href=&apos;https://discord.com/developers/applications&apos;&gt;discord.com/developers/applications&lt;/a&gt; și lipește-i Application ID-ul. Aplicația Discord pentru desktop trebuie să fie deschisă; nu se trimite nimic în altă parte.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="980"/>
-        <location filename="../qml/SettingsPage.qml" line="1599"/>
+        <location filename="../qml/SettingsPage.qml" line="566"/>
+        <location filename="../qml/SettingsPage.qml" line="1185"/>
         <source>Performance</source>
         <translation>Performanță</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1373"/>
+        <location filename="../qml/SettingsPage.qml" line="123"/>
+        <source>Colour</source>
+        <translation>Culoare</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="125"/>
+        <source>Accent</source>
+        <translation>Accent</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="126"/>
+        <source>The buttons, the marks and the light when a game has no colour of its own. Follow the wallpaper takes it from your desktop and changes with it.</source>
+        <translation>Butoanele, marcajele și lumina când un joc nu are o culoare a lui. „După imaginea de fundal” o ia de pe desktop și se schimbă odată cu ea.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="128"/>
+        <source>Follow the wallpaper</source>
+        <translation>După imaginea de fundal</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="163"/>
+        <source>Window</source>
+        <translation>Fereastră</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsPage.qml" line="959"/>
         <source>Saves</source>
         <translation>Salvări</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1380"/>
+        <location filename="../qml/SettingsPage.qml" line="966"/>
         <source>Shop and deals</source>
         <translation>Magazin și oferte</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1436"/>
+        <location filename="../qml/SettingsPage.qml" line="1022"/>
         <source>Retro games</source>
         <translation>Jocuri retro</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1449"/>
+        <location filename="../qml/SettingsPage.qml" line="1035"/>
         <source>Keys and artwork</source>
         <translation>Chei și imagini</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1538"/>
+        <location filename="../qml/SettingsPage.qml" line="1124"/>
         <source>Plugin store</source>
         <translation>Magazinul de pluginuri</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1539"/>
+        <location filename="../qml/SettingsPage.qml" line="1125"/>
         <source>Look again</source>
         <translation>Caută din nou</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1539"/>
+        <location filename="../qml/SettingsPage.qml" line="1125"/>
         <source>Show plugins</source>
         <translation>Arată pluginurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1546"/>
+        <location filename="../qml/SettingsPage.qml" line="1132"/>
         <source>No plugins in the store yet.</source>
         <translation>Încă nu sunt pluginuri în magazin.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1565"/>
+        <location filename="../qml/SettingsPage.qml" line="1151"/>
         <source>  ·  by %1</source>
         <translation>  ·  de %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1573"/>
+        <location filename="../qml/SettingsPage.qml" line="1159"/>
         <source>Update</source>
         <translation>Actualizează</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1573"/>
+        <location filename="../qml/SettingsPage.qml" line="1159"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1582"/>
+        <location filename="../qml/SettingsPage.qml" line="1168"/>
         <source>A plugin from the store is checked against the store&apos;s list before it is put in place, and starts switched off. Read its page first: it can do anything you can.</source>
         <translation>Un plugin din magazin este verificat cu lista magazinului înainte de a fi pus la locul lui și pornește dezactivat. Citește-i întâi pagina: poate face orice poți face tu.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1600"/>
+        <location filename="../qml/SettingsPage.qml" line="1186"/>
         <source>Light turns off rounded-cover effects, blur and animations so older PCs stay smooth. Automatic picks Light on PCs with 2 or fewer CPU cores, under 6 GB of memory, or no graphics acceleration.</source>
         <translation>Ușor oprește efectele copertelor, estomparea și animațiile ca PC-urile mai vechi să meargă fluid. Automat alege Ușor pe PC-uri cu cel mult 2 nuclee, sub 6 GB de memorie sau fără accelerare grafică.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1604"/>
+        <location filename="../qml/SettingsPage.qml" line="1190"/>
         <source>Automatic (now: </source>
         <translation>Automat (acum: </translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1604"/>
+        <location filename="../qml/SettingsPage.qml" line="1190"/>
         <source>Full</source>
         <translation>Complet</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1605"/>
+        <location filename="../qml/SettingsPage.qml" line="1191"/>
         <source>Full effects</source>
         <translation>Toate efectele</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1605"/>
+        <location filename="../qml/SettingsPage.qml" line="1191"/>
         <source>Light, for older PCs</source>
         <translation>Ușor, pentru PC-uri mai vechi</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1616"/>
+        <location filename="../qml/SettingsPage.qml" line="1202"/>
         <source>/path/to/a/Proton/folder</source>
         <translation>/cale/către/un/folder/Proton</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1621"/>
+        <location filename="../qml/SettingsPage.qml" line="1207"/>
         <source>Keep each game&apos;s shader cache (less stutter after the first run)</source>
         <translation>Păstrează cache-ul de shadere al fiecărui joc (mai puțină sacadare după prima rulare)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1622"/>
+        <location filename="../qml/SettingsPage.qml" line="1208"/>
         <source>After a graphics driver update, get games&apos; shaders ready again in the background (Steam&apos;s Fossilize; not for Steam games, Steam does it)</source>
         <translation>După un update de driver video, pregătește din nou shaderele jocurilor în fundal (Fossilize de la Steam; nu pentru jocurile Steam, Steam o face singur)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1624"/>
+        <location filename="../qml/SettingsPage.qml" line="1210"/>
         <source>On a game&apos;s page, what players with a PC like yours did to run it (ProtonDB&apos;s open data, about 70 MB once a month)</source>
         <translation>Pe pagina jocului, ce au făcut jucătorii cu un PC ca al tău ca să-l pornească (datele deschise ProtonDB, cam 70 MB o dată pe lună)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1627"/>
+        <location filename="../qml/SettingsPage.qml" line="1213"/>
         <source>Environment variables for every game</source>
         <translation>Variabile de mediu pentru toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1628"/>
+        <location filename="../qml/SettingsPage.qml" line="1214"/>
         <source>Space separated, for example: SDL_HINT_JOYSTICK_RAWINPUT=0. Each game can override all of this from its Options button.</source>
         <translation>Separate prin spațiu, de exemplu: SDL_HINT_JOYSTICK_RAWINPUT=0. Fiecare joc le poate suprascrie din butonul Opțiuni.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1628"/>
+        <location filename="../qml/SettingsPage.qml" line="1214"/>
         <source>Space separated, for example: DXVK_HUD=fps PROTON_ENABLE_WAYLAND=1. Each game can override all of this from its Options button.</source>
         <translation>Separate prin spațiu, de exemplu: DXVK_HUD=fps PROTON_ENABLE_WAYLAND=1. Fiecare joc le poate suprascrie din butonul Opțiuni.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1631"/>
+        <location filename="../qml/SettingsPage.qml" line="1217"/>
         <source>KEY=value KEY2=value</source>
         <translation>CHEIE=valoare CHEIE2=valoare</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1641"/>
+        <location filename="../qml/SettingsPage.qml" line="1227"/>
         <source>This PC is the gaming PC (Sunshine)</source>
         <translation>Acest PC e PC-ul de gaming (Sunshine)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1642"/>
+        <location filename="../qml/SettingsPage.qml" line="1228"/>
         <source>Moonlight on the TV, a laptop or a Steam Deck then plays this PC&apos;s games: Cornerplay&apos;s TV mode, your favourites and your recently played games, with their covers.</source>
         <translation>Moonlight pe televizor, pe un laptop sau pe un Steam Deck joacă apoi jocurile acestui PC: modul TV Cornerplay, favoritele și jocurile jucate recent, cu copertele lor.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1646"/>
+        <location filename="../qml/SettingsPage.qml" line="1232"/>
         <source>Sunshine is not installed.</source>
         <translation>Sunshine nu este instalat.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1647"/>
+        <location filename="../qml/SettingsPage.qml" line="1233"/>
         <source>Sunshine is installed but not running.</source>
         <translation>Sunshine e instalat, dar nu rulează.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1649"/>
+        <location filename="../qml/SettingsPage.qml" line="1235"/>
         <source>Sunshine is running. These can stream from this PC:</source>
         <translation>Sunshine rulează. Acestea pot face stream de pe acest PC:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1650"/>
+        <location filename="../qml/SettingsPage.qml" line="1236"/>
         <source>Sunshine is running. No device is paired yet: open Moonlight on it, add this PC, then Pair a device here with the PIN it shows.</source>
         <translation>Sunshine rulează. Niciun dispozitiv asociat încă: deschide Moonlight pe el, adaugă acest PC, apoi Asociază un dispozitiv aici cu PIN-ul pe care îl arată.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1656"/>
-        <location filename="../qml/SettingsPage.qml" line="1723"/>
+        <location filename="../qml/SettingsPage.qml" line="1242"/>
+        <location filename="../qml/SettingsPage.qml" line="1309"/>
         <source>Copy</source>
         <translation>Copiază</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1656"/>
-        <location filename="../qml/SettingsPage.qml" line="1723"/>
+        <location filename="../qml/SettingsPage.qml" line="1242"/>
+        <location filename="../qml/SettingsPage.qml" line="1309"/>
         <source>Copied: paste it in a terminal</source>
         <translation>Copiat: lipește-l într-un terminal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1662"/>
+        <location filename="../qml/SettingsPage.qml" line="1248"/>
         <source>Start Sunshine</source>
         <translation>Pornește Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1663"/>
+        <location filename="../qml/SettingsPage.qml" line="1249"/>
         <source>Add Cornerplay to Sunshine</source>
         <translation>Adaugă Cornerplay în Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1664"/>
+        <location filename="../qml/SettingsPage.qml" line="1250"/>
         <source>Pair a device</source>
         <translation>Asociază un dispozitiv</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1665"/>
+        <location filename="../qml/SettingsPage.qml" line="1251"/>
         <source>Sunshine&apos;s page</source>
         <translation>Pagina Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1675"/>
+        <location filename="../qml/SettingsPage.qml" line="1261"/>
         <source>Remove</source>
         <translation>Elimină</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1682"/>
+        <location filename="../qml/SettingsPage.qml" line="1268"/>
         <source>Sunshine username</source>
         <translation>Utilizator Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1683"/>
+        <location filename="../qml/SettingsPage.qml" line="1269"/>
         <source>Sunshine password</source>
         <translation>Parolă Sunshine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1685"/>
+        <location filename="../qml/SettingsPage.qml" line="1271"/>
         <source>Sign in</source>
         <translation>Conectează-te</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1693"/>
+        <location filename="../qml/SettingsPage.qml" line="1279"/>
         <source>Sunshine&apos;s page signs in as &lt;b&gt;%1&lt;/b&gt;.</source>
         <translation>Pagina Sunshine se conectează ca &lt;b&gt;%1&lt;/b&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1693"/>
+        <location filename="../qml/SettingsPage.qml" line="1279"/>
         <source>Copy the password</source>
         <translation>Copiază parola</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1694"/>
+        <location filename="../qml/SettingsPage.qml" line="1280"/>
         <source>Password copied</source>
         <translation>Parolă copiată</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1699"/>
+        <location filename="../qml/SettingsPage.qml" line="1285"/>
         <source>While streaming, switch this PC&apos;s display to the stream&apos;s size (a laptop gets its 16:10, a TV its 4K); put back after</source>
         <translation>În timpul stream-ului, ecranul acestui PC trece pe mărimea stream-ului (un laptop își primește 16:10, un televizor 4K); revine după</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1700"/>
+        <location filename="../qml/SettingsPage.qml" line="1286"/>
         <source> (works on Hyprland, Sway and KDE)</source>
         <translation> (merge pe Hyprland, Sway și KDE)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1705"/>
+        <location filename="../qml/SettingsPage.qml" line="1291"/>
         <source>Use exactly the receiving screen&apos;s size, even one this display does not list, so the stream fills it with no black bars (if the display refuses it, the closest size it has)</source>
         <translation>Folosește exact dimensiunea ecranului care primește, chiar și una pe care acest ecran nu o are în listă, ca streamul să-l umple fără benzi negre (dacă ecranul o refuză, cea mai apropiată pe care o are)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1710"/>
+        <location filename="../qml/SettingsPage.qml" line="1296"/>
         <source>While streaming, turn this PC&apos;s own screen dark (it lights up again when the stream ends)</source>
         <translation>În timpul stream-ului, ecranul acestui PC se stinge (se aprinde la loc când se termină stream-ul)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1716"/>
+        <location filename="../qml/SettingsPage.qml" line="1302"/>
         <source>This PC is the screen (Moonlight)</source>
         <translation>Acest PC e ecranul (Moonlight)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1717"/>
+        <location filename="../qml/SettingsPage.qml" line="1303"/>
         <source>Plays the gaming PC&apos;s games here. It is woken first when its MAC address is set; TV mode&apos;s menu gets Play on it too.</source>
         <translation>Joacă aici jocurile PC-ului de gaming. E trezit întâi când adresa lui MAC e setată; meniul modului TV primește și Joacă pe el.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1721"/>
+        <location filename="../qml/SettingsPage.qml" line="1307"/>
         <source>Moonlight is not installed:</source>
         <translation>Moonlight nu este instalat:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1728"/>
+        <location filename="../qml/SettingsPage.qml" line="1314"/>
         <source>Gaming PC (name or address)</source>
         <translation>PC-ul de jocuri (nume sau adresă)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1730"/>
+        <location filename="../qml/SettingsPage.qml" line="1316"/>
         <source>MAC address (to wake it)</source>
         <translation>Adresa MAC (ca să-l trezești)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1736"/>
+        <location filename="../qml/SettingsPage.qml" line="1322"/>
         <source>Its games</source>
         <translation>Jocurile lui</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1737"/>
+        <location filename="../qml/SettingsPage.qml" line="1323"/>
         <source>Pair with it</source>
         <translation>Asociază-te cu el</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1738"/>
+        <location filename="../qml/SettingsPage.qml" line="1324"/>
         <source>Wake it</source>
         <translation>Trezește-l</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1752"/>
+        <location filename="../qml/SettingsPage.qml" line="1338"/>
         <source>Type this PIN on %1: Cornerplay &gt; Settings &gt; Advanced &gt; Pair a device, or Sunshine&apos;s page &gt; PIN.</source>
         <translation>Scrie acest PIN pe %1: Cornerplay &gt; Setări &gt; Avansat &gt; Asociază un dispozitiv, sau pagina Sunshine &gt; PIN.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1757"/>
+        <location filename="../qml/SettingsPage.qml" line="1343"/>
         <source>Stream at</source>
         <translation>Stream la</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1760"/>
+        <location filename="../qml/SettingsPage.qml" line="1346"/>
         <source>This screen&apos;s size and refresh rate</source>
         <translation>Mărimea și frecvența acestui ecran</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1762"/>
+        <location filename="../qml/SettingsPage.qml" line="1348"/>
         <source>Moonlight&apos;s own setting</source>
         <translation>Setarea lui Moonlight</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1768"/>
+        <location filename="../qml/SettingsPage.qml" line="1354"/>
         <source>Check for new Cornerplay versions (once a day)</source>
         <translation>Caută versiuni noi de Cornerplay (o dată pe zi)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1776"/>
+        <location filename="../qml/SettingsPage.qml" line="1362"/>
         <source>Cornerplay %1</source>
         <translation>Cornerplay %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1777"/>
+        <location filename="../qml/SettingsPage.qml" line="1363"/>
         <source>runs from a git folder: updates come from GitHub with git pull</source>
         <translation>rulează dintr-un folder git: actualizările vin de pe GitHub cu git pull</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1778"/>
+        <location filename="../qml/SettingsPage.qml" line="1364"/>
         <source>installed by your package manager, which updates it</source>
         <translation>instalat de managerul de pachete, care îl actualizează</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1779"/>
+        <location filename="../qml/SettingsPage.qml" line="1365"/>
         <source>updates come from GitHub&apos;s releases</source>
         <translation>actualizările vin din release-urile de pe GitHub</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1781"/>
+        <location filename="../qml/SettingsPage.qml" line="1367"/>
         <source>Check now</source>
         <translation>Verifică acum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1784"/>
+        <location filename="../qml/SettingsPage.qml" line="1370"/>
         <source>Step aside into the tray while a game runs</source>
         <translation>Retrage-te în bara de sistem cât rulează un joc</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1785"/>
+        <location filename="../qml/SettingsPage.qml" line="1371"/>
         <source>Keep running in the tray when the window is closed</source>
         <translation>Rămâi în bara de sistem când închizi fereastra</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1786"/>
+        <location filename="../qml/SettingsPage.qml" line="1372"/>
         <source>Use less memory in the tray (the window takes a moment longer to open)</source>
         <translation>Folosește mai puțină memorie în bara de sistem (fereastra se deschide puțin mai greu)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="1787"/>
+        <location filename="../qml/SettingsPage.qml" line="1373"/>
         <source>Start with the PC (in the tray)</source>
         <translation>Pornește odată cu PC-ul (în bara de sistem)</translation>
     </message>
@@ -8169,156 +7121,272 @@
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../qml/Sidebar.qml" line="57"/>
+        <location filename="../qml/Sidebar.qml" line="69"/>
         <source>Playing</source>
         <translation>Se joacă</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="57"/>
+        <location filename="../qml/Sidebar.qml" line="69"/>
         <source>Downloading</source>
         <translation>Se descarcă</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="144"/>
+        <location filename="../qml/Sidebar.qml" line="156"/>
         <source>Downloads</source>
         <translation>Descărcări</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="148"/>
+        <location filename="../qml/Sidebar.qml" line="166"/>
         <source>TV mode</source>
         <translation>Mod TV</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="173"/>
-        <location filename="../qml/Sidebar.qml" line="180"/>
+        <location filename="../qml/Sidebar.qml" line="191"/>
+        <location filename="../qml/Sidebar.qml" line="198"/>
         <source>Tools</source>
         <translation>Unelte</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="193"/>
+        <location filename="../qml/Sidebar.qml" line="212"/>
         <source>What should I play?</source>
         <translation>Ce să joc?</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="194"/>
+        <location filename="../qml/Sidebar.qml" line="213"/>
         <source>Stats and journal</source>
         <translation>Statistici și jurnal</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="195"/>
+        <location filename="../qml/Sidebar.qml" line="214"/>
         <source>Screenshots</source>
         <translation>Capturi de ecran</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="196"/>
-        <location filename="../qml/Sidebar.qml" line="447"/>
+        <location filename="../qml/Sidebar.qml" line="30"/>
+        <location filename="../qml/Sidebar.qml" line="215"/>
+        <location filename="../qml/Sidebar.qml" line="468"/>
         <source>Play with friends</source>
         <translation>Joacă cu prietenii</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="197"/>
+        <location filename="../qml/Sidebar.qml" line="25"/>
+        <source>STORES</source>
+        <translation>MAGAZINE</translation>
+    </message>
+    <message>
+        <location filename="../qml/Sidebar.qml" line="216"/>
         <source>Storage</source>
         <translation>Spațiu</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="198"/>
+        <location filename="../qml/Sidebar.qml" line="217"/>
         <source>Play on another screen</source>
         <translation>Joacă pe alt ecran</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="199"/>
+        <location filename="../qml/Sidebar.qml" line="218"/>
         <source>Health check</source>
         <translation>Verificare</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="200"/>
+        <location filename="../qml/Sidebar.qml" line="219"/>
         <source>Hidden games</source>
         <translation>Jocuri ascunse</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="202"/>
+        <location filename="../qml/Sidebar.qml" line="221"/>
         <source>Keyboard shortcuts</source>
         <translation>Scurtături de tastatură</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="219"/>
+        <location filename="../qml/Sidebar.qml" line="223"/>
+        <source>Show names in the side bar</source>
+        <translation>Arată numele în bara laterală</translation>
+    </message>
+    <message>
+        <location filename="../qml/Sidebar.qml" line="240"/>
         <source> to fix</source>
         <translation> de rezolvat</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="231"/>
+        <location filename="../qml/Sidebar.qml" line="252"/>
         <source>Show names</source>
         <translation>Arată numele</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="231"/>
+        <location filename="../qml/Sidebar.qml" line="252"/>
         <source>Icons only</source>
         <translation>Doar pictograme</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="233"/>
+        <location filename="../qml/Sidebar.qml" line="537"/>
+        <source>Stores and lists</source>
+        <translation>Magazine și liste</translation>
+    </message>
+    <message>
+        <location filename="../qml/Sidebar.qml" line="596"/>
+        <location filename="../qml/Sidebar.qml" line="599"/>
+        <source>Unpin from the side bar</source>
+        <translation>Anulează fixarea din bara laterală</translation>
+    </message>
+    <message>
+        <location filename="../qml/Sidebar.qml" line="596"/>
+        <location filename="../qml/Sidebar.qml" line="599"/>
+        <source>Pin to the side bar</source>
+        <translation>Fixează în bara laterală</translation>
+    </message>
+    <message>
+        <location filename="../qml/Sidebar.qml" line="222"/>
+        <location filename="../qml/Sidebar.qml" line="254"/>
         <source>Accounts</source>
         <translation>Conturi</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="234"/>
+        <location filename="../qml/Sidebar.qml" line="255"/>
         <source>Settings (Ctrl+,)</source>
         <translation>Setări (Ctrl+,)</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="369"/>
+        <location filename="../qml/Sidebar.qml" line="390"/>
         <source>1 game</source>
         <translation>1 joc</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="369"/>
+        <location filename="../qml/Sidebar.qml" line="390"/>
         <source>%1 games</source>
         <translation>%1 jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="384"/>
+        <location filename="../qml/Sidebar.qml" line="405"/>
         <source>All games</source>
         <translation>Toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="393"/>
+        <location filename="../qml/Sidebar.qml" line="414"/>
         <source>Installed</source>
         <translation>Instalat</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="402"/>
+        <location filename="../qml/Sidebar.qml" line="423"/>
         <source>Store</source>
         <translation>Magazin</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="430"/>
+        <location filename="../qml/Sidebar.qml" line="28"/>
+        <location filename="../qml/Sidebar.qml" line="30"/>
+        <location filename="../qml/Sidebar.qml" line="451"/>
         <source>SHELVES</source>
         <translation>RAFTURI</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="433"/>
+        <location filename="../qml/Sidebar.qml" line="27"/>
+        <location filename="../qml/Sidebar.qml" line="454"/>
         <source>Recently played</source>
         <translation>Jucate recent</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="434"/>
+        <location filename="../qml/Sidebar.qml" line="27"/>
+        <location filename="../qml/Sidebar.qml" line="455"/>
         <source>Recently added</source>
         <translation>Adăugate recent</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="435"/>
+        <location filename="../qml/Sidebar.qml" line="27"/>
+        <location filename="../qml/Sidebar.qml" line="456"/>
         <source>Play together</source>
         <translation>Jucați împreună</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="458"/>
+        <location filename="../qml/Sidebar.qml" line="31"/>
+        <location filename="../qml/Sidebar.qml" line="479"/>
         <source>YOUR LISTS</source>
         <translation>LISTELE TALE</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="465"/>
+        <location filename="../qml/Sidebar.qml" line="486"/>
         <source>New collection</source>
         <translation>Colecție nouă</translation>
+    </message>
+</context>
+<context>
+    <name>StageFront</name>
+    <message>
+        <location filename="../qml/StageFront.qml" line="26"/>
+        <source>Update ready</source>
+        <translation>Actualizare gata</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageFront.qml" line="26"/>
+        <source>Not played yet</source>
+        <translation>Nejucat încă</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageFront.qml" line="50"/>
+        <location filename="../qml/StageFront.qml" line="55"/>
+        <source>Trailer, pictures and details</source>
+        <translation>Trailer, imagini și detalii</translation>
+    </message>
+</context>
+<context>
+    <name>StageMedia</name>
+    <message>
+        <location filename="../qml/StageMedia.qml" line="57"/>
+        <source>Picture %1 of %2</source>
+        <translation>Imaginea %1 din %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageMedia.qml" line="88"/>
+        <location filename="../qml/StageMedia.qml" line="91"/>
+        <source>Watch the trailer with sound</source>
+        <translation>Vezi trailerul cu sunet</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageMedia.qml" line="127"/>
+        <source>Pictures</source>
+        <translation>Imagini</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageMedia.qml" line="128"/>
+        <source>Your screenshots</source>
+        <translation>Capturile tale</translation>
+    </message>
+</context>
+<context>
+    <name>StageWords</name>
+    <message>
+        <location filename="../qml/StageWords.qml" line="12"/>
+        <source>Play</source>
+        <translation>Joacă</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageWords.qml" line="12"/>
+        <source>Install</source>
+        <translation>Instalează</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageWords.qml" line="69"/>
+        <source>Cancel</source>
+        <translation>Anulează</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageWords.qml" line="80"/>
+        <source>Removing…</source>
+        <translation>Se elimină…</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageWords.qml" line="80"/>
+        <source>Starting…</source>
+        <translation>Pornește…</translation>
+    </message>
+    <message>
+        <location filename="../qml/StageWords.qml" line="81"/>
+        <source>Updating  </source>
+        <translation>Se actualizează  </translation>
+    </message>
+    <message>
+        <location filename="../qml/StageWords.qml" line="81"/>
+        <source>Installing  </source>
+        <translation>Se instalează  </translation>
     </message>
 </context>
 <context>
@@ -8824,19 +7892,19 @@
         <translation>Înapoi la bibliotecă (Esc)</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="223"/>
+        <location filename="../qml/StorePage.qml" line="222"/>
         <source>Free to keep</source>
         <translation>Gratuite pentru totdeauna</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="223"/>
+        <location filename="../qml/StorePage.qml" line="222"/>
         <source>%1 now</source>
         <translation>%1 acum</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="165"/>
-        <location filename="../qml/StorePage.qml" line="233"/>
-        <location filename="../qml/StorePage.qml" line="273"/>
+        <location filename="../qml/StorePage.qml" line="164"/>
+        <location filename="../qml/StorePage.qml" line="232"/>
+        <location filename="../qml/StorePage.qml" line="272"/>
         <source>In your library</source>
         <translation>În biblioteca ta</translation>
     </message>
@@ -8846,144 +7914,144 @@
         <translation>Caută și răsfoiește toate magazinele, cu jocuri gratuite, reduceri din lista de dorințe și pachete, într-un singur loc. Jocurile pe care le ai sunt marcate.</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="127"/>
+        <location filename="../qml/StorePage.qml" line="126"/>
         <source>Search every store</source>
         <translation>Caută în toate magazinele</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="139"/>
+        <location filename="../qml/StorePage.qml" line="138"/>
         <source>Searching Steam, Epic, GOG and Xbox…</source>
         <translation>Se caută pe Steam, Epic, GOG și Xbox…</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="139"/>
+        <location filename="../qml/StorePage.qml" line="138"/>
         <source>Nothing found for “%1”</source>
         <translation>Nimic găsit pentru „%1”</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="185"/>
+        <location filename="../qml/StorePage.qml" line="184"/>
         <source>owned</source>
         <translation>deținut</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="197"/>
+        <location filename="../qml/StorePage.qml" line="196"/>
         <source>Did not answer: %1</source>
         <translation>Nu au răspuns: %1</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="204"/>
+        <location filename="../qml/StorePage.qml" line="203"/>
         <source>Also look on:</source>
         <translation>Caută și pe:</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="233"/>
+        <location filename="../qml/StorePage.qml" line="232"/>
         <source>Free until </source>
         <translation>Gratuit până pe </translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="233"/>
+        <location filename="../qml/StorePage.qml" line="232"/>
         <source>Free now</source>
         <translation>Gratuit acum</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="234"/>
+        <location filename="../qml/StorePage.qml" line="233"/>
         <source>Free from </source>
         <translation>Gratuit din </translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="237"/>
+        <location filename="../qml/StorePage.qml" line="236"/>
         <source>FREE</source>
         <translation>GRATUIT</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="258"/>
+        <location filename="../qml/StorePage.qml" line="257"/>
         <source>Open %1</source>
         <translation>Deschide %1</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="273"/>
+        <location filename="../qml/StorePage.qml" line="272"/>
         <source>See the price</source>
         <translation>Vezi prețul</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="276"/>
+        <location filename="../qml/StorePage.qml" line="275"/>
         <source>OWNED</source>
         <translation>DEȚINUT</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="287"/>
+        <location filename="../qml/StorePage.qml" line="286"/>
         <source>On sale from your wishlist</source>
         <translation>La reducere din lista ta de dorințe</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="301"/>
+        <location filename="../qml/StorePage.qml" line="300"/>
         <source>was %1</source>
         <translation>era %1</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="302"/>
+        <location filename="../qml/StorePage.qml" line="301"/>
         <source>lowest ever</source>
         <translation>cel mai mic preț</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="314"/>
+        <location filename="../qml/StorePage.qml" line="313"/>
         <source>Price watch</source>
         <translation>Urmărire preț</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="314"/>
+        <location filename="../qml/StorePage.qml" line="313"/>
         <source>tell me when a wishlist game gets this cheap</source>
         <translation>spune-mi când un joc din wishlist ajunge la prețul ăsta</translation>
     </message>
     <message>
+        <location filename="../qml/StorePage.qml" line="323"/>
         <location filename="../qml/StorePage.qml" line="324"/>
-        <location filename="../qml/StorePage.qml" line="325"/>
         <source>Off</source>
         <translation>Oprit</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="324"/>
+        <location filename="../qml/StorePage.qml" line="323"/>
         <source>Any sale</source>
         <translation>Orice reducere</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="324"/>
+        <location filename="../qml/StorePage.qml" line="323"/>
         <source>25% off</source>
         <translation>-25%</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="324"/>
+        <location filename="../qml/StorePage.qml" line="323"/>
         <source>50% off</source>
         <translation>-50%</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="325"/>
+        <location filename="../qml/StorePage.qml" line="324"/>
         <source>75% off</source>
         <translation>-75%</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="325"/>
+        <location filename="../qml/StorePage.qml" line="324"/>
         <source>90% off</source>
         <translation>-90%</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="352"/>
+        <location filename="../qml/StorePage.qml" line="351"/>
         <source>Click to choose when to be told</source>
         <translation>Clic ca să alegi când să fii anunțat</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="370"/>
+        <location filename="../qml/StorePage.qml" line="369"/>
         <source>Coming from your wishlist</source>
         <translation>Urmează din lista ta de dorințe</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="375"/>
-        <location filename="../qml/StorePage.qml" line="397"/>
+        <location filename="../qml/StorePage.qml" line="374"/>
+        <location filename="../qml/StorePage.qml" line="396"/>
         <source>Out now</source>
         <translation>A apărut</translation>
     </message>
     <message>
-        <location filename="../qml/StorePage.qml" line="416"/>
+        <location filename="../qml/StorePage.qml" line="415"/>
         <source>Wishlist sales show here once Settings › Library › wishlists on sale is on.</source>
         <translation>Reducerile din lista de dorințe apar aici după ce pornești Setări › Bibliotecă › liste de dorințe la reducere.</translation>
     </message>
@@ -9263,8 +8331,8 @@
         <location filename="../qml/TvControls.qml" line="193"/>
         <location filename="../qml/TvControls.qml" line="269"/>
         <location filename="../qml/TvControls.qml" line="293"/>
-        <location filename="../qml/TvControls.qml" line="347"/>
-        <location filename="../qml/TvControls.qml" line="355"/>
+        <location filename="../qml/TvControls.qml" line="344"/>
+        <location filename="../qml/TvControls.qml" line="352"/>
         <source>Off</source>
         <translation>Oprit</translation>
     </message>
@@ -9572,7 +8640,7 @@
     </message>
     <message>
         <location filename="../qml/TvControls.qml" line="148"/>
-        <location filename="../qml/TvControls.qml" line="375"/>
+        <location filename="../qml/TvControls.qml" line="372"/>
         <source>gamescope</source>
         <translation>gamescope</translation>
     </message>
@@ -9604,8 +8672,8 @@
     </message>
     <message>
         <location filename="../qml/TvControls.qml" line="161"/>
-        <location filename="../qml/TvControls.qml" line="366"/>
-        <location filename="../qml/TvControls.qml" line="377"/>
+        <location filename="../qml/TvControls.qml" line="363"/>
+        <location filename="../qml/TvControls.qml" line="374"/>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
     </message>
@@ -9673,8 +8741,8 @@
     </message>
     <message>
         <location filename="../qml/TvControls.qml" line="192"/>
-        <location filename="../qml/TvControls.qml" line="367"/>
-        <location filename="../qml/TvControls.qml" line="378"/>
+        <location filename="../qml/TvControls.qml" line="364"/>
+        <location filename="../qml/TvControls.qml" line="375"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
@@ -9893,7 +8961,7 @@
     <message>
         <location filename="../qml/TvControls.qml" line="254"/>
         <location filename="../qml/TvControls.qml" line="256"/>
-        <location filename="../qml/TvControls.qml" line="369"/>
+        <location filename="../qml/TvControls.qml" line="366"/>
         <source>Games</source>
         <translation>Jocuri</translation>
     </message>
@@ -10085,300 +9153,279 @@
     </message>
     <message>
         <location filename="../qml/TvControls.qml" line="295"/>
-        <source>Look</source>
-        <translation>Aspect</translation>
-    </message>
-    <message>
-        <location filename="../qml/TvControls.qml" line="296"/>
-        <source>Phosphor</source>
-        <translation>Fosfor</translation>
-    </message>
-    <message>
-        <location filename="../qml/TvControls.qml" line="296"/>
-        <source>Gallery</source>
-        <translation>Galerie</translation>
-    </message>
-    <message>
-        <location filename="../qml/TvControls.qml" line="296"/>
-        <source>Arcade Night</source>
-        <translation>Noapte de arcade</translation>
-    </message>
-    <message>
-        <location filename="../qml/TvControls.qml" line="298"/>
         <source>Phone remote</source>
         <translation>Telecomandă pe telefon</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="298"/>
+        <location filename="../qml/TvControls.qml" line="295"/>
         <source>A phone on your Wi-Fi as a remote (Guide menu shows the code)</source>
         <translation>Un telefon din Wi-Fi-ul tău ca telecomandă (meniul Guide arată codul)</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="299"/>
+        <location filename="../qml/TvControls.qml" line="296"/>
         <source>Screensaver</source>
         <translation>Screensaver</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="300"/>
+        <location filename="../qml/TvControls.qml" line="297"/>
         <source> min</source>
         <translation> min</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="300"/>
+        <location filename="../qml/TvControls.qml" line="297"/>
         <source>Never</source>
         <translation>Niciodată</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="306"/>
+        <location filename="../qml/TvControls.qml" line="303"/>
         <source>Who&apos;s playing</source>
         <translation>Cine joacă</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="311"/>
+        <location filename="../qml/TvControls.qml" line="308"/>
         <source>Battery</source>
         <translation>Baterie</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="312"/>
+        <location filename="../qml/TvControls.qml" line="309"/>
         <source>Charging</source>
         <translation>Se încarcă</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="312"/>
+        <location filename="../qml/TvControls.qml" line="309"/>
         <source>On battery</source>
         <translation>Pe baterie</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="317"/>
+        <location filename="../qml/TvControls.qml" line="314"/>
         <source>Sleep</source>
         <translation>Somn</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="317"/>
+        <location filename="../qml/TvControls.qml" line="314"/>
         <source>Press again to sleep</source>
         <translation>Apasă din nou pentru somn</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="318"/>
+        <location filename="../qml/TvControls.qml" line="315"/>
         <source>Restart</source>
         <translation>Repornește</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="318"/>
+        <location filename="../qml/TvControls.qml" line="315"/>
         <source>Press again to restart</source>
         <translation>Apasă din nou ca să repornești</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="319"/>
+        <location filename="../qml/TvControls.qml" line="316"/>
         <source>Shut down</source>
         <translation>Oprește</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="319"/>
+        <location filename="../qml/TvControls.qml" line="316"/>
         <source>Press again to shut down</source>
         <translation>Apasă din nou ca să oprești</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="322"/>
+        <location filename="../qml/TvControls.qml" line="319"/>
         <source>Switch to desktop</source>
         <translation>Treci la desktop</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="323"/>
+        <location filename="../qml/TvControls.qml" line="320"/>
         <source>Exit TV mode</source>
         <translation>Ieși din modul TV</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="324"/>
+        <location filename="../qml/TvControls.qml" line="321"/>
         <source>Quit Cornerplay</source>
         <translation>Ieși din Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="329"/>
+        <location filename="../qml/TvControls.qml" line="326"/>
         <source>Running in gamescope at </source>
         <translation>Rulează în gamescope la </translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="329"/>
+        <location filename="../qml/TvControls.qml" line="326"/>
         <source>Session mode</source>
         <translation>Mod sesiune</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="329"/>
-        <location filename="../qml/TvControls.qml" line="351"/>
-        <location filename="../qml/TvControls.qml" line="370"/>
-        <location filename="../qml/TvControls.qml" line="381"/>
+        <location filename="../qml/TvControls.qml" line="326"/>
+        <location filename="../qml/TvControls.qml" line="348"/>
+        <location filename="../qml/TvControls.qml" line="367"/>
+        <location filename="../qml/TvControls.qml" line="378"/>
         <source>TV mode</source>
         <translation>Mod TV</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="335"/>
-        <location filename="../qml/TvControls.qml" line="365"/>
-        <location filename="../qml/TvControls.qml" line="376"/>
+        <location filename="../qml/TvControls.qml" line="332"/>
+        <location filename="../qml/TvControls.qml" line="362"/>
+        <location filename="../qml/TvControls.qml" line="373"/>
         <source>Sound</source>
         <translation>Sunet</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="335"/>
-        <location filename="../qml/TvControls.qml" line="375"/>
+        <location filename="../qml/TvControls.qml" line="332"/>
+        <location filename="../qml/TvControls.qml" line="372"/>
         <source>Screen</source>
         <translation>Ecran</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="336"/>
-        <location filename="../qml/TvControls.qml" line="336"/>
+        <location filename="../qml/TvControls.qml" line="333"/>
+        <location filename="../qml/TvControls.qml" line="333"/>
         <source>Connections</source>
         <translation>Conexiuni</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="337"/>
-        <location filename="../qml/TvControls.qml" line="337"/>
-        <location filename="../qml/TvControls.qml" line="341"/>
-        <location filename="../qml/TvControls.qml" line="375"/>
-        <location filename="../qml/TvControls.qml" line="383"/>
-        <location filename="../qml/TvControls.qml" line="383"/>
-        <location filename="../qml/TvControls.qml" line="384"/>
+        <location filename="../qml/TvControls.qml" line="334"/>
+        <location filename="../qml/TvControls.qml" line="334"/>
+        <location filename="../qml/TvControls.qml" line="338"/>
+        <location filename="../qml/TvControls.qml" line="372"/>
+        <location filename="../qml/TvControls.qml" line="380"/>
+        <location filename="../qml/TvControls.qml" line="380"/>
+        <location filename="../qml/TvControls.qml" line="381"/>
         <source>Power</source>
         <translation>Energie</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="338"/>
+        <location filename="../qml/TvControls.qml" line="335"/>
         <source>More</source>
         <translation>Mai mult</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="338"/>
+        <location filename="../qml/TvControls.qml" line="335"/>
         <source>All settings</source>
         <translation>Toate setările</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="341"/>
+        <location filename="../qml/TvControls.qml" line="338"/>
         <source>Display</source>
         <translation>Afișaj</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="341"/>
+        <location filename="../qml/TvControls.qml" line="338"/>
         <source>Games you start here</source>
         <translation>Jocurile pornite de aici</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="341"/>
+        <location filename="../qml/TvControls.qml" line="338"/>
         <source>Overlay</source>
         <translation>Suprapunere</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="346"/>
+        <location filename="../qml/TvControls.qml" line="343"/>
         <source>Performance overlay</source>
         <translation>Suprapunere de performanță</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="347"/>
+        <location filename="../qml/TvControls.qml" line="344"/>
         <source>FPS only</source>
         <translation>Doar FPS</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="348"/>
+        <location filename="../qml/TvControls.qml" line="345"/>
         <source>Basic</source>
         <translation>De bază</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="348"/>
+        <location filename="../qml/TvControls.qml" line="345"/>
         <source>Full</source>
         <translation>Complet</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="351"/>
+        <location filename="../qml/TvControls.qml" line="348"/>
         <source>Sleep timer</source>
         <translation>Temporizator de somn</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="355"/>
+        <location filename="../qml/TvControls.qml" line="352"/>
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="355"/>
+        <location filename="../qml/TvControls.qml" line="352"/>
         <source>15 min</source>
         <translation>15 min</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="355"/>
+        <location filename="../qml/TvControls.qml" line="352"/>
         <source>30 min</source>
         <translation>30 min</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="356"/>
+        <location filename="../qml/TvControls.qml" line="353"/>
         <source>45 min</source>
         <translation>45 min</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="356"/>
+        <location filename="../qml/TvControls.qml" line="353"/>
         <source>1 hour</source>
         <translation>1 oră</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="356"/>
+        <location filename="../qml/TvControls.qml" line="353"/>
         <source>1 h 30 min</source>
         <translation>1 h 30 min</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="356"/>
+        <location filename="../qml/TvControls.qml" line="353"/>
         <source>2 hours</source>
         <translation>2 ore</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="357"/>
+        <location filename="../qml/TvControls.qml" line="354"/>
         <source>%1 min left</source>
         <translation>încă %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="358"/>
+        <location filename="../qml/TvControls.qml" line="355"/>
         <source>Sleep in</source>
         <translation>Somn în</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="364"/>
+        <location filename="../qml/TvControls.qml" line="361"/>
         <source>Display &amp; performance</source>
         <translation>Afișaj și performanță</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="368"/>
+        <location filename="../qml/TvControls.qml" line="365"/>
         <source>Controllers</source>
         <translation>Controlere</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="371"/>
+        <location filename="../qml/TvControls.qml" line="368"/>
         <source>Accessibility</source>
         <translation>Accesibilitate</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="372"/>
+        <location filename="../qml/TvControls.qml" line="369"/>
         <source>System &amp; power</source>
         <translation>Sistem și energie</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="380"/>
+        <location filename="../qml/TvControls.qml" line="377"/>
         <source>Games you start from Cornerplay</source>
         <translation>Jocurile pornite din Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="382"/>
+        <location filename="../qml/TvControls.qml" line="379"/>
         <source>Seeing</source>
         <translation>Vedere</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="383"/>
+        <location filename="../qml/TvControls.qml" line="380"/>
         <source>People</source>
         <translation>Persoane</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="296"/>
-        <location filename="../qml/TvControls.qml" line="384"/>
+        <location filename="../qml/TvControls.qml" line="381"/>
         <source>Cornerplay</source>
         <translation>Cornerplay</translation>
     </message>
     <message>
-        <location filename="../qml/TvControls.qml" line="384"/>
+        <location filename="../qml/TvControls.qml" line="381"/>
         <source>About</source>
         <translation>Despre</translation>
     </message>
@@ -10557,34 +9604,34 @@
         <translation>Doar instalate</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="495"/>
+        <location filename="../qml/TvLibrary.qml" line="493"/>
         <source>not installed</source>
         <translation>neinstalat</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="507"/>
+        <location filename="../qml/TvLibrary.qml" line="505"/>
         <source>No games here</source>
         <translation>Niciun joc aici</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="519"/>
+        <location filename="../qml/TvLibrary.qml" line="517"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="519"/>
+        <location filename="../qml/TvLibrary.qml" line="517"/>
         <source>Play</source>
         <translation>Joacă</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="523"/>
+        <location filename="../qml/TvLibrary.qml" line="521"/>
+        <location filename="../qml/TvLibrary.qml" line="526"/>
         <location filename="../qml/TvLibrary.qml" line="528"/>
-        <location filename="../qml/TvLibrary.qml" line="530"/>
         <source>More</source>
         <translation>Mai mult</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="521"/>
+        <location filename="../qml/TvLibrary.qml" line="519"/>
         <source>Back</source>
         <translation>Înapoi</translation>
     </message>
@@ -10620,7 +9667,7 @@
     </message>
     <message>
         <location filename="../qml/TvLibrary.qml" line="36"/>
-        <location filename="../qml/TvLibrary.qml" line="454"/>
+        <location filename="../qml/TvLibrary.qml" line="452"/>
         <source>Not played yet</source>
         <translation>Nejucat încă</translation>
     </message>
@@ -10712,79 +9759,79 @@
         <translation>Jucate recent</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="446"/>
+        <location filename="../qml/TvLibrary.qml" line="444"/>
         <source>Working… </source>
         <translation>Se lucrează… </translation>
     </message>
     <message>
         <location filename="../qml/TvLibrary.qml" line="200"/>
-        <location filename="../qml/TvLibrary.qml" line="446"/>
+        <location filename="../qml/TvLibrary.qml" line="444"/>
         <source>Installed</source>
         <translation>Instalat</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="446"/>
+        <location filename="../qml/TvLibrary.qml" line="444"/>
         <source>Not installed</source>
         <translation>Neinstalat</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="507"/>
+        <location filename="../qml/TvLibrary.qml" line="505"/>
         <source>Nothing matches</source>
         <translation>Nimic nu se potrivește</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="519"/>
+        <location filename="../qml/TvLibrary.qml" line="517"/>
         <source>Unpick</source>
         <translation>Scoate</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="519"/>
+        <location filename="../qml/TvLibrary.qml" line="517"/>
         <source>Pick</source>
         <translation>Alege</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="520"/>
+        <location filename="../qml/TvLibrary.qml" line="518"/>
         <source>Actions</source>
         <translation>Acțiuni</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="520"/>
+        <location filename="../qml/TvLibrary.qml" line="518"/>
         <source>Sort and filter</source>
         <translation>Sortare și filtre</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="521"/>
+        <location filename="../qml/TvLibrary.qml" line="519"/>
         <source>Stop picking</source>
         <translation>Gata cu alesul</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="521"/>
+        <location filename="../qml/TvLibrary.qml" line="519"/>
         <source>Clear search</source>
         <translation>Șterge căutarea</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="524"/>
-        <location filename="../qml/TvLibrary.qml" line="531"/>
+        <location filename="../qml/TvLibrary.qml" line="522"/>
+        <location filename="../qml/TvLibrary.qml" line="529"/>
         <source>Search</source>
         <translation>Caută</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="525"/>
+        <location filename="../qml/TvLibrary.qml" line="523"/>
         <source>Letter</source>
         <translation>Literă</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="525"/>
+        <location filename="../qml/TvLibrary.qml" line="523"/>
         <source>Page</source>
         <translation>Pagină</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="530"/>
+        <location filename="../qml/TvLibrary.qml" line="528"/>
         <source>Enter</source>
         <translation>Enter</translation>
     </message>
     <message>
-        <location filename="../qml/TvLibrary.qml" line="531"/>
+        <location filename="../qml/TvLibrary.qml" line="529"/>
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
@@ -11408,247 +10455,247 @@
 <context>
     <name>TvView</name>
     <message>
-        <location filename="../qml/TvView.qml" line="117"/>
-        <location filename="../qml/TvView.qml" line="560"/>
-        <location filename="../qml/TvView.qml" line="563"/>
-        <location filename="../qml/TvView.qml" line="1592"/>
+        <location filename="../qml/TvView.qml" line="110"/>
+        <location filename="../qml/TvView.qml" line="565"/>
+        <location filename="../qml/TvView.qml" line="568"/>
+        <location filename="../qml/TvView.qml" line="1569"/>
         <source>Library</source>
         <translation>Bibliotecă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="221"/>
+        <location filename="../qml/TvView.qml" line="214"/>
         <source>Cancel </source>
         <translation>Anulează </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="223"/>
-        <location filename="../qml/TvView.qml" line="1604"/>
+        <location filename="../qml/TvView.qml" line="216"/>
+        <location filename="../qml/TvView.qml" line="1581"/>
         <source>Play on </source>
         <translation>Joacă pe </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="224"/>
+        <location filename="../qml/TvView.qml" line="217"/>
         <source>Update on </source>
         <translation>Actualizează pe </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="228"/>
+        <location filename="../qml/TvView.qml" line="221"/>
         <source>Install from </source>
         <translation>Instalează din </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="230"/>
+        <location filename="../qml/TvView.qml" line="223"/>
         <source>Don&apos;t install tonight</source>
         <translation>Nu instala la noapte</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="230"/>
+        <location filename="../qml/TvView.qml" line="223"/>
         <source>Install tonight from </source>
         <translation>Instalează la noapte din </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="260"/>
+        <location filename="../qml/TvView.qml" line="253"/>
         <source>Uninstall from </source>
         <translation>Dezinstalează din </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="238"/>
+        <location filename="../qml/TvView.qml" line="231"/>
         <source>Force close (if it hangs)</source>
         <translation>Închide forțat (dacă s-a blocat)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="239"/>
-        <location filename="../qml/TvView.qml" line="1668"/>
+        <location filename="../qml/TvView.qml" line="232"/>
+        <location filename="../qml/TvView.qml" line="1645"/>
         <source>Quit game</source>
         <translation>Închide jocul</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="241"/>
-        <location filename="../qml/TvView.qml" line="1733"/>
+        <location filename="../qml/TvView.qml" line="234"/>
+        <location filename="../qml/TvView.qml" line="1710"/>
         <source>Remove from favourites</source>
         <translation>Scoate de la favorite</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="241"/>
-        <location filename="../qml/TvView.qml" line="1732"/>
+        <location filename="../qml/TvView.qml" line="234"/>
+        <location filename="../qml/TvView.qml" line="1709"/>
         <source>Add to favourites</source>
         <translation>Adaugă la favorite</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="243"/>
+        <location filename="../qml/TvView.qml" line="236"/>
         <source>None</source>
         <translation>Niciunul</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="243"/>
-        <location filename="../qml/TvView.qml" line="1736"/>
-        <location filename="../qml/TvView.qml" line="1754"/>
+        <location filename="../qml/TvView.qml" line="236"/>
+        <location filename="../qml/TvView.qml" line="1713"/>
+        <location filename="../qml/TvView.qml" line="1731"/>
         <source>Playing</source>
         <translation>Se joacă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="243"/>
-        <location filename="../qml/TvView.qml" line="1736"/>
-        <location filename="../qml/TvView.qml" line="1754"/>
+        <location filename="../qml/TvView.qml" line="236"/>
+        <location filename="../qml/TvView.qml" line="1713"/>
+        <location filename="../qml/TvView.qml" line="1731"/>
         <source>Want to play</source>
         <translation>Vreau să joc</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="243"/>
-        <location filename="../qml/TvView.qml" line="1736"/>
-        <location filename="../qml/TvView.qml" line="1754"/>
+        <location filename="../qml/TvView.qml" line="236"/>
+        <location filename="../qml/TvView.qml" line="1713"/>
+        <location filename="../qml/TvView.qml" line="1731"/>
         <source>Finished</source>
         <translation>Terminat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="243"/>
-        <location filename="../qml/TvView.qml" line="1736"/>
-        <location filename="../qml/TvView.qml" line="1754"/>
+        <location filename="../qml/TvView.qml" line="236"/>
+        <location filename="../qml/TvView.qml" line="1713"/>
+        <location filename="../qml/TvView.qml" line="1731"/>
         <source>Dropped</source>
         <translation>Abandonat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="244"/>
+        <location filename="../qml/TvView.qml" line="237"/>
         <source>Status: </source>
         <translation>Stare: </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="248"/>
-        <location filename="../qml/TvView.qml" line="1790"/>
-        <location filename="../qml/TvView.qml" line="1792"/>
-        <location filename="../qml/TvView.qml" line="1868"/>
-        <location filename="../qml/TvView.qml" line="1869"/>
-        <location filename="../qml/TvView.qml" line="1910"/>
-        <location filename="../qml/TvView.qml" line="1978"/>
+        <location filename="../qml/TvView.qml" line="241"/>
+        <location filename="../qml/TvView.qml" line="1767"/>
+        <location filename="../qml/TvView.qml" line="1769"/>
+        <location filename="../qml/TvView.qml" line="1845"/>
+        <location filename="../qml/TvView.qml" line="1846"/>
+        <location filename="../qml/TvView.qml" line="1887"/>
+        <location filename="../qml/TvView.qml" line="1955"/>
         <source>Off</source>
         <translation>Oprit</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="248"/>
+        <location filename="../qml/TvView.qml" line="241"/>
         <source>WASD</source>
         <translation>WASD</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="248"/>
+        <location filename="../qml/TvView.qml" line="241"/>
         <source>Strategy</source>
         <translation>Strategie</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="248"/>
+        <location filename="../qml/TvView.qml" line="241"/>
         <source>Point and click</source>
         <translation>Point and click</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="248"/>
-        <location filename="../qml/TvView.qml" line="1979"/>
+        <location filename="../qml/TvView.qml" line="241"/>
+        <location filename="../qml/TvView.qml" line="1956"/>
         <source>My layout</source>
         <translation>Configurația mea</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="249"/>
+        <location filename="../qml/TvView.qml" line="242"/>
         <source>Controller as keyboard: </source>
         <translation>Controlerul ca tastatură: </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="254"/>
-        <location filename="../qml/TvView.qml" line="1868"/>
-        <location filename="../qml/TvView.qml" line="1899"/>
-        <location filename="../qml/TvView.qml" line="1906"/>
-        <location filename="../qml/TvView.qml" line="1910"/>
-        <location filename="../qml/TvView.qml" line="1915"/>
-        <location filename="../qml/TvView.qml" line="1942"/>
-        <location filename="../qml/TvView.qml" line="1945"/>
-        <location filename="../qml/TvView.qml" line="1948"/>
-        <location filename="../qml/TvView.qml" line="1974"/>
+        <location filename="../qml/TvView.qml" line="247"/>
+        <location filename="../qml/TvView.qml" line="1845"/>
+        <location filename="../qml/TvView.qml" line="1876"/>
+        <location filename="../qml/TvView.qml" line="1883"/>
+        <location filename="../qml/TvView.qml" line="1887"/>
+        <location filename="../qml/TvView.qml" line="1892"/>
+        <location filename="../qml/TvView.qml" line="1919"/>
+        <location filename="../qml/TvView.qml" line="1922"/>
+        <location filename="../qml/TvView.qml" line="1925"/>
+        <location filename="../qml/TvView.qml" line="1951"/>
         <source>Default</source>
         <translation>Implicit</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="255"/>
+        <location filename="../qml/TvView.qml" line="248"/>
         <source>Controller: </source>
         <translation>Controler: </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="258"/>
+        <location filename="../qml/TvView.qml" line="251"/>
         <source>Unhide game</source>
         <translation>Reafișează jocul</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="258"/>
+        <location filename="../qml/TvView.qml" line="251"/>
         <source>Hide game</source>
         <translation>Ascunde jocul</translation>
     </message>
     <message>
         <location filename="../qml/TvView.qml" line="954"/>
         <location filename="../qml/TvView.qml" line="960"/>
-        <location filename="../qml/TvView.qml" line="1752"/>
+        <location filename="../qml/TvView.qml" line="1729"/>
         <source>All games</source>
         <translation>Toate jocurile</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="601"/>
+        <location filename="../qml/TvView.qml" line="606"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="211"/>
-        <location filename="../qml/TvView.qml" line="684"/>
+        <location filename="../qml/TvView.qml" line="204"/>
+        <location filename="../qml/TvView.qml" line="691"/>
         <source>Update available</source>
         <translation>Actualizare disponibilă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Installing</source>
         <translation>Se instalează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Updating</source>
         <translation>Se actualizează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Installing DLC</source>
         <translation>Se instalează DLC</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Moving</source>
         <translation>Se mută</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Checking files</source>
         <translation>Verificare fișiere</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Fixing</source>
         <translation>Se repară</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
-        <location filename="../qml/TvView.qml" line="1673"/>
+        <location filename="../qml/TvView.qml" line="704"/>
+        <location filename="../qml/TvView.qml" line="1650"/>
         <source>Queued</source>
         <translation>În așteptare</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Removing</source>
         <translation>Se elimină</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="697"/>
+        <location filename="../qml/TvView.qml" line="704"/>
         <source>Paused</source>
         <translation>În pauză</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="699"/>
+        <location filename="../qml/TvView.qml" line="706"/>
         <source>Resume</source>
         <translation>Continuă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="699"/>
+        <location filename="../qml/TvView.qml" line="706"/>
         <location filename="../qml/TvView.qml" line="951"/>
         <location filename="../qml/TvView.qml" line="966"/>
         <location filename="../qml/TvView.qml" line="967"/>
@@ -11656,41 +10703,41 @@
         <translation>Joacă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="699"/>
+        <location filename="../qml/TvView.qml" line="706"/>
         <location filename="../qml/TvView.qml" line="951"/>
         <location filename="../qml/TvView.qml" line="966"/>
         <location filename="../qml/TvView.qml" line="967"/>
-        <location filename="../qml/TvView.qml" line="1730"/>
+        <location filename="../qml/TvView.qml" line="1707"/>
         <source>Install</source>
         <translation>Instalează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="733"/>
+        <location filename="../qml/TvView.qml" line="749"/>
         <location filename="../qml/TvView.qml" line="954"/>
         <location filename="../qml/TvView.qml" line="959"/>
         <location filename="../qml/TvView.qml" line="960"/>
         <location filename="../qml/TvView.qml" line="966"/>
-        <location filename="../qml/TvView.qml" line="1595"/>
-        <location filename="../qml/TvView.qml" line="1689"/>
+        <location filename="../qml/TvView.qml" line="1572"/>
+        <location filename="../qml/TvView.qml" line="1666"/>
         <source>More</source>
         <translation>Mai mult</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="752"/>
+        <location filename="../qml/TvView.qml" line="768"/>
         <source>Results for “</source>
         <translation>Rezultate pentru „</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="753"/>
+        <location filename="../qml/TvView.qml" line="769"/>
         <location filename="../qml/TvView.qml" line="954"/>
         <location filename="../qml/TvView.qml" line="959"/>
         <location filename="../qml/TvView.qml" line="960"/>
-        <location filename="../qml/TvView.qml" line="1760"/>
+        <location filename="../qml/TvView.qml" line="1737"/>
         <source>Installed only</source>
         <translation>Doar instalate</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="798"/>
+        <location filename="../qml/TvView.qml" line="810"/>
         <source>not installed</source>
         <translation>neinstalat</translation>
     </message>
@@ -11745,20 +10792,20 @@
         <location filename="../qml/TvView.qml" line="957"/>
         <location filename="../qml/TvView.qml" line="959"/>
         <location filename="../qml/TvView.qml" line="963"/>
-        <location filename="../qml/TvView.qml" line="1270"/>
-        <location filename="../qml/TvView.qml" line="1271"/>
-        <location filename="../qml/TvView.qml" line="1578"/>
-        <location filename="../qml/TvView.qml" line="1579"/>
-        <location filename="../qml/TvView.qml" line="2289"/>
-        <location filename="../qml/TvView.qml" line="2291"/>
+        <location filename="../qml/TvView.qml" line="1247"/>
+        <location filename="../qml/TvView.qml" line="1248"/>
+        <location filename="../qml/TvView.qml" line="1555"/>
+        <location filename="../qml/TvView.qml" line="1556"/>
+        <location filename="../qml/TvView.qml" line="2266"/>
+        <location filename="../qml/TvView.qml" line="2268"/>
         <source>Back</source>
         <translation>Înapoi</translation>
     </message>
     <message>
         <location filename="../qml/TvView.qml" line="960"/>
-        <location filename="../qml/TvView.qml" line="1271"/>
-        <location filename="../qml/TvView.qml" line="1579"/>
-        <location filename="../qml/TvView.qml" line="2290"/>
+        <location filename="../qml/TvView.qml" line="1248"/>
+        <location filename="../qml/TvView.qml" line="1556"/>
+        <location filename="../qml/TvView.qml" line="2267"/>
         <source>Enter</source>
         <translation>Enter</translation>
     </message>
@@ -11774,16 +10821,16 @@
     </message>
     <message>
         <location filename="../qml/TvView.qml" line="962"/>
-        <location filename="../qml/TvView.qml" line="1270"/>
-        <location filename="../qml/TvView.qml" line="1271"/>
+        <location filename="../qml/TvView.qml" line="1247"/>
+        <location filename="../qml/TvView.qml" line="1248"/>
         <source>Type</source>
         <translation>Scrie</translation>
     </message>
     <message>
         <location filename="../qml/TvView.qml" line="963"/>
-        <location filename="../qml/TvView.qml" line="1271"/>
-        <location filename="../qml/TvView.qml" line="1579"/>
-        <location filename="../qml/TvView.qml" line="2291"/>
+        <location filename="../qml/TvView.qml" line="1248"/>
+        <location filename="../qml/TvView.qml" line="1556"/>
+        <location filename="../qml/TvView.qml" line="2268"/>
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
@@ -11793,896 +10840,896 @@
         <translation>Opțiuni</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1141"/>
+        <location filename="../qml/TvView.qml" line="1118"/>
         <source>Search your games</source>
         <translation>Caută în jocurile tale</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1147"/>
+        <location filename="../qml/TvView.qml" line="1124"/>
         <source> game</source>
         <translation> joc</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1147"/>
+        <location filename="../qml/TvView.qml" line="1124"/>
         <source> games</source>
         <translation> jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1234"/>
-        <location filename="../qml/TvView.qml" line="1270"/>
+        <location filename="../qml/TvView.qml" line="1211"/>
+        <location filename="../qml/TvView.qml" line="1247"/>
         <source>Delete</source>
         <translation>Șterge</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1234"/>
-        <location filename="../qml/TvView.qml" line="1270"/>
+        <location filename="../qml/TvView.qml" line="1211"/>
+        <location filename="../qml/TvView.qml" line="1247"/>
         <source>Done</source>
         <translation>Gata</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1234"/>
+        <location filename="../qml/TvView.qml" line="1211"/>
         <source>Clear</source>
         <translation>Golește</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1270"/>
+        <location filename="../qml/TvView.qml" line="1247"/>
         <source>Space</source>
         <translation>Spațiu</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1271"/>
+        <location filename="../qml/TvView.qml" line="1248"/>
         <source>or use the keys</source>
         <translation>sau folosește tastele</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1271"/>
-        <location filename="../qml/TvView.qml" line="1578"/>
-        <location filename="../qml/TvView.qml" line="1579"/>
-        <location filename="../qml/TvView.qml" line="2287"/>
-        <location filename="../qml/TvView.qml" line="2290"/>
+        <location filename="../qml/TvView.qml" line="1248"/>
+        <location filename="../qml/TvView.qml" line="1555"/>
+        <location filename="../qml/TvView.qml" line="1556"/>
+        <location filename="../qml/TvView.qml" line="2264"/>
+        <location filename="../qml/TvView.qml" line="2267"/>
         <source>Choose</source>
         <translation>Alege</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1311"/>
+        <location filename="../qml/TvView.qml" line="1288"/>
         <source>Search the library</source>
         <translation>Caută în bibliotecă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1311"/>
+        <location filename="../qml/TvView.qml" line="1288"/>
         <source>Type part of a name, a developer or a genre.</source>
         <translation>Scrie o parte din nume, un dezvoltator sau un gen.</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1324"/>
+        <location filename="../qml/TvView.qml" line="1301"/>
         <source>Family PIN</source>
         <translation>PIN familie</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1324"/>
+        <location filename="../qml/TvView.qml" line="1301"/>
         <source>Type the PIN to switch to %1.</source>
         <translation>Scrie PIN-ul ca să treci la %1.</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1324"/>
+        <location filename="../qml/TvView.qml" line="1301"/>
         <source>Type the PIN.</source>
         <translation>Scrie PIN-ul.</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1607"/>
-        <location filename="../qml/TvView.qml" line="2061"/>
+        <location filename="../qml/TvView.qml" line="1584"/>
+        <location filename="../qml/TvView.qml" line="2038"/>
         <source>Edit Home</source>
         <translation>Editează Acasă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1606"/>
-        <location filename="../qml/TvView.qml" line="1840"/>
+        <location filename="../qml/TvView.qml" line="1583"/>
+        <location filename="../qml/TvView.qml" line="1817"/>
         <source>Challenges</source>
         <translation>Provocări</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1603"/>
+        <location filename="../qml/TvView.qml" line="1580"/>
         <source>Game night</source>
         <translation>Seară de jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1608"/>
+        <location filename="../qml/TvView.qml" line="1585"/>
         <source>Phone remote</source>
         <translation>Telecomandă pe telefon</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1608"/>
-        <location filename="../qml/TvView.qml" line="1868"/>
-        <location filename="../qml/TvView.qml" line="1869"/>
+        <location filename="../qml/TvView.qml" line="1585"/>
+        <location filename="../qml/TvView.qml" line="1845"/>
+        <location filename="../qml/TvView.qml" line="1846"/>
         <source>On</source>
         <translation>Pornit</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1596"/>
+        <location filename="../qml/TvView.qml" line="1573"/>
         <source>Settings</source>
         <translation>Setări</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="208"/>
+        <location filename="../qml/TvView.qml" line="201"/>
         <source>%1 has an update waiting</source>
         <translation>%1 are o actualizare în așteptare</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="209"/>
+        <location filename="../qml/TvView.qml" line="202"/>
         <source>Update first</source>
         <translation>Actualizează întâi</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="210"/>
+        <location filename="../qml/TvView.qml" line="203"/>
         <source>Play now</source>
         <translation>Joacă acum</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="210"/>
+        <location filename="../qml/TvView.qml" line="203"/>
         <source>This version</source>
         <translation>Această versiune</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="236"/>
+        <location filename="../qml/TvView.qml" line="229"/>
         <source>Play now: stream from </source>
         <translation>Joacă acum: stream de la </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="257"/>
+        <location filename="../qml/TvView.qml" line="250"/>
         <source>Game options</source>
         <translation>Opțiunile jocului</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1655"/>
-        <location filename="../qml/TvView.qml" line="1941"/>
-        <location filename="../qml/TvView.qml" line="2010"/>
+        <location filename="../qml/TvView.qml" line="1632"/>
+        <location filename="../qml/TvView.qml" line="1918"/>
+        <location filename="../qml/TvView.qml" line="1987"/>
         <source>Performance</source>
         <translation>Performanță</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1667"/>
+        <location filename="../qml/TvView.qml" line="1644"/>
         <source>Save a clip</source>
         <translation>Salvează un clip</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1667"/>
+        <location filename="../qml/TvView.qml" line="1644"/>
         <source>The last 30 seconds</source>
         <translation>Ultimele 30 de secunde</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1674"/>
+        <location filename="../qml/TvView.qml" line="1651"/>
         <source>Games you start show here, with Quit</source>
         <translation>Jocurile pe care le pornești apar aici, cu Închide</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1727"/>
+        <location filename="../qml/TvView.qml" line="1704"/>
         <source>%1 picked</source>
         <translation>%1 alese</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1731"/>
+        <location filename="../qml/TvView.qml" line="1708"/>
         <source>Update</source>
         <translation>Actualizează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1735"/>
+        <location filename="../qml/TvView.qml" line="1712"/>
         <source>Add to </source>
         <translation>Adaugă la </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1737"/>
+        <location filename="../qml/TvView.qml" line="1714"/>
         <source>Mark as </source>
         <translation>Marchează ca </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1738"/>
+        <location filename="../qml/TvView.qml" line="1715"/>
         <source>Unhide</source>
         <translation>Reafișează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1739"/>
+        <location filename="../qml/TvView.qml" line="1716"/>
         <source>Hide</source>
         <translation>Ascunde</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1741"/>
+        <location filename="../qml/TvView.qml" line="1718"/>
         <source>Pick all %1 shown</source>
         <translation>Alege toate cele %1 afișate</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1743"/>
+        <location filename="../qml/TvView.qml" line="1720"/>
         <source>Stop picking</source>
         <translation>Gata cu alesul</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1747"/>
-        <location filename="../qml/TvView.qml" line="1749"/>
+        <location filename="../qml/TvView.qml" line="1724"/>
+        <location filename="../qml/TvView.qml" line="1726"/>
         <source>Order</source>
         <translation>Ordine</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1747"/>
+        <location filename="../qml/TvView.qml" line="1724"/>
         <source>Sort by</source>
         <translation>Sortează după</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1749"/>
+        <location filename="../qml/TvView.qml" line="1726"/>
         <source>Show as</source>
         <translation>Afișează ca</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1750"/>
+        <location filename="../qml/TvView.qml" line="1727"/>
         <source>Covers</source>
         <translation>Coperți</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1750"/>
+        <location filename="../qml/TvView.qml" line="1727"/>
         <source>List</source>
         <translation>Listă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1752"/>
+        <location filename="../qml/TvView.qml" line="1729"/>
         <source>Favourites</source>
         <translation>Favorite</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1756"/>
+        <location filename="../qml/TvView.qml" line="1733"/>
         <source>Hidden games</source>
         <translation>Jocuri ascunse</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1757"/>
+        <location filename="../qml/TvView.qml" line="1734"/>
         <source>Games</source>
         <translation>Jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1757"/>
+        <location filename="../qml/TvView.qml" line="1734"/>
         <source>Show</source>
         <translation>Arată</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1760"/>
-        <location filename="../qml/TvView.qml" line="1764"/>
-        <location filename="../qml/TvView.qml" line="1768"/>
+        <location filename="../qml/TvView.qml" line="1737"/>
+        <location filename="../qml/TvView.qml" line="1741"/>
+        <location filename="../qml/TvView.qml" line="1745"/>
         <source>Filters</source>
         <translation>Filtre</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1768"/>
+        <location filename="../qml/TvView.qml" line="1745"/>
         <source>Clear all</source>
         <translation>Șterge tot</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1770"/>
+        <location filename="../qml/TvView.qml" line="1747"/>
         <source>Several at once</source>
         <translation>Mai multe deodată</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1770"/>
+        <location filename="../qml/TvView.qml" line="1747"/>
         <source>Pick games</source>
         <translation>Alege jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1770"/>
+        <location filename="../qml/TvView.qml" line="1747"/>
         <source>A picks or unpicks; Y again for what to do with them</source>
         <translation>A alege sau scoate; Y din nou pentru ce faci cu ele</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1778"/>
+        <location filename="../qml/TvView.qml" line="1755"/>
         <source>Picked games</source>
         <translation>Jocuri alese</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1778"/>
+        <location filename="../qml/TvView.qml" line="1755"/>
         <source>Sort and filter</source>
         <translation>Sortare și filtre</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1788"/>
+        <location filename="../qml/TvView.qml" line="1765"/>
         <source>Challenges for %1</source>
         <translation>Provocări pentru %1</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1788"/>
+        <location filename="../qml/TvView.qml" line="1765"/>
         <source>%1 days left</source>
         <translation>%1 zile rămase</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1790"/>
+        <location filename="../qml/TvView.qml" line="1767"/>
         <source>%1 of %2 so far</source>
         <translation>%1 din %2 până acum</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1792"/>
+        <location filename="../qml/TvView.qml" line="1769"/>
         <source>%1 hours</source>
         <translation>%1 ore</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1802"/>
+        <location filename="../qml/TvView.qml" line="1779"/>
         <source>What to do</source>
         <translation>Ce poți face</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1804"/>
+        <location filename="../qml/TvView.qml" line="1781"/>
         <source>What happened</source>
         <translation>Ce s-a întâmplat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1804"/>
+        <location filename="../qml/TvView.qml" line="1781"/>
         <source>It closed right away</source>
         <translation>S-a închis imediat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1806"/>
+        <location filename="../qml/TvView.qml" line="1783"/>
         <source>Fix it for me</source>
         <translation>Repară-l pentru mine</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1807"/>
+        <location filename="../qml/TvView.qml" line="1784"/>
         <source>Tries the fixes that suit this one by one, starting the game after each</source>
         <translation>Încearcă pe rând reparațiile potrivite, pornind jocul după fiecare</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1810"/>
-        <location filename="../qml/TvView.qml" line="1924"/>
+        <location filename="../qml/TvView.qml" line="1787"/>
+        <location filename="../qml/TvView.qml" line="1901"/>
         <source>Repair files</source>
         <translation>Repară fișierele</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1810"/>
+        <location filename="../qml/TvView.qml" line="1787"/>
         <source>Install Visual C++</source>
         <translation>Instalează Visual C++</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1811"/>
+        <location filename="../qml/TvView.qml" line="1788"/>
         <source>Install .NET</source>
         <translation>Instalează .NET</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1811"/>
+        <location filename="../qml/TvView.qml" line="1788"/>
         <source>Allow it</source>
         <translation>Permite</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1811"/>
+        <location filename="../qml/TvView.qml" line="1788"/>
         <source>Start Steam</source>
         <translation>Pornește Steam</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1814"/>
+        <location filename="../qml/TvView.qml" line="1791"/>
         <source>Install it</source>
         <translation>Instalează-l</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1815"/>
+        <location filename="../qml/TvView.qml" line="1792"/>
         <source>Play again</source>
         <translation>Joacă din nou</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1816"/>
+        <location filename="../qml/TvView.qml" line="1793"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1824"/>
+        <location filename="../qml/TvView.qml" line="1801"/>
         <source>The game</source>
         <translation>Jocul</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1824"/>
+        <location filename="../qml/TvView.qml" line="1801"/>
         <source> closed right away</source>
         <translation> s-a închis imediat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1832"/>
+        <location filename="../qml/TvView.qml" line="1809"/>
         <source>The game closed right away</source>
         <translation>Jocul s-a închis imediat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1853"/>
+        <location filename="../qml/TvView.qml" line="1830"/>
         <source>Options · </source>
         <translation>Opțiuni · </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1882"/>
+        <location filename="../qml/TvView.qml" line="1859"/>
         <source>Not set</source>
         <translation>Nesetat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1887"/>
+        <location filename="../qml/TvView.qml" line="1864"/>
         <source>How it runs</source>
         <translation>Cum rulează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1891"/>
+        <location filename="../qml/TvView.qml" line="1868"/>
         <source>Proton version (Steam&apos;s setting)</source>
         <translation>Versiunea Proton (setarea Steam)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1892"/>
-        <location filename="../qml/TvView.qml" line="1971"/>
+        <location filename="../qml/TvView.qml" line="1869"/>
+        <location filename="../qml/TvView.qml" line="1948"/>
         <source>Cornerplay closes and opens Steam again to change it</source>
         <translation>Cornerplay închide și redeschide Steam ca să schimbe asta</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1893"/>
+        <location filename="../qml/TvView.qml" line="1870"/>
         <source>Steam is not set up yet</source>
         <translation>Steam nu e configurat încă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1893"/>
+        <location filename="../qml/TvView.qml" line="1870"/>
         <source>Start Steam and sign in once</source>
         <translation>Pornește Steam și conectează-te o dată</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1895"/>
+        <location filename="../qml/TvView.qml" line="1872"/>
         <source>Cornerplay&apos;s options in Steam</source>
         <translation>Opțiunile Cornerplay în Steam</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1896"/>
+        <location filename="../qml/TvView.qml" line="1873"/>
         <source>Frame cap, MangoHud, gamescope, HDR and the coach work for it too</source>
         <translation>Limita de cadre, MangoHud, gamescope, HDR și sfaturile merg și pentru el</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1900"/>
+        <location filename="../qml/TvView.qml" line="1877"/>
         <source>Proton version</source>
         <translation>Versiunea Proton</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1902"/>
+        <location filename="../qml/TvView.qml" line="1879"/>
         <source>Uses Denuvo: each change can count as a new PC, and only a few are allowed a day</source>
         <translation>Folosește Denuvo: fiecare schimbare poate conta ca un PC nou, iar pe zi sunt permise doar câteva</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1905"/>
+        <location filename="../qml/TvView.qml" line="1882"/>
         <source>Version</source>
         <translation>Versiune</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1906"/>
+        <location filename="../qml/TvView.qml" line="1883"/>
         <source>Linux (native)</source>
         <translation>Linux (nativ)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1906"/>
+        <location filename="../qml/TvView.qml" line="1883"/>
         <source>Windows (Proton)</source>
         <translation>Windows (Proton)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1907"/>
+        <location filename="../qml/TvView.qml" line="1884"/>
         <source>To switch, uninstall and install again</source>
         <translation>Ca să schimbi, dezinstalează și instalează din nou</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1909"/>
+        <location filename="../qml/TvView.qml" line="1886"/>
         <source>Gamescope</source>
         <translation>Gamescope</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1910"/>
+        <location filename="../qml/TvView.qml" line="1887"/>
         <source>Full screen</source>
         <translation>Ecran complet</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1910"/>
+        <location filename="../qml/TvView.qml" line="1887"/>
         <source>FSR upscaling</source>
         <translation>Scalare FSR</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1911"/>
+        <location filename="../qml/TvView.qml" line="1888"/>
         <source>gamescope is not installed</source>
         <translation>gamescope nu este instalat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1912"/>
+        <location filename="../qml/TvView.qml" line="1889"/>
         <source>HDR</source>
         <translation>HDR</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1915"/>
+        <location filename="../qml/TvView.qml" line="1892"/>
         <source>Graphics card</source>
         <translation>Placa video</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1917"/>
+        <location filename="../qml/TvView.qml" line="1894"/>
         <source>Fast cores</source>
         <translation>Nuclee rapide</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1917"/>
+        <location filename="../qml/TvView.qml" line="1894"/>
         <source>Only on the CPU&apos;s fastest cores</source>
         <translation>Doar pe cele mai rapide nuclee ale procesorului</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1918"/>
+        <location filename="../qml/TvView.qml" line="1895"/>
         <source>NTSYNC</source>
         <translation>NTSYNC</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1919"/>
+        <location filename="../qml/TvView.qml" line="1896"/>
         <source>Wayland (no XWayland)</source>
         <translation>Wayland (fără XWayland)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1922"/>
+        <location filename="../qml/TvView.qml" line="1899"/>
         <source>If it misbehaves</source>
         <translation>Dacă are probleme</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1924"/>
+        <location filename="../qml/TvView.qml" line="1901"/>
         <source>Checks every file and downloads the broken ones</source>
         <translation>Verifică fiecare fișier și le descarcă din nou pe cele stricate</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1927"/>
-        <location filename="../qml/TvView.qml" line="1929"/>
+        <location filename="../qml/TvView.qml" line="1904"/>
+        <location filename="../qml/TvView.qml" line="1906"/>
         <source>Install a Windows part</source>
         <translation>Instalează o componentă Windows</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1928"/>
+        <location filename="../qml/TvView.qml" line="1905"/>
         <source>Into this game&apos;s own prefix; takes a few minutes</source>
         <translation>În prefixul acestui joc; durează câteva minute</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1932"/>
+        <location filename="../qml/TvView.qml" line="1909"/>
         <source>Press again to reset</source>
         <translation>Apasă din nou ca să resetezi</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1932"/>
+        <location filename="../qml/TvView.qml" line="1909"/>
         <source>Reset Proton prefix</source>
         <translation>Resetează prefixul Proton</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1933"/>
+        <location filename="../qml/TvView.qml" line="1910"/>
         <source>A fresh Windows setup; the old one is kept beside it</source>
         <translation>O configurare Windows nouă; cea veche e păstrată alături</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1939"/>
+        <location filename="../qml/TvView.qml" line="1916"/>
         <source>While it plays</source>
         <translation>Cât rulează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1942"/>
+        <location filename="../qml/TvView.qml" line="1919"/>
         <source>No change</source>
         <translation>Fără schimbare</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1942"/>
+        <location filename="../qml/TvView.qml" line="1919"/>
         <source>Battery saver (30 fps)</source>
         <translation>Economie baterie (30 fps)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1943"/>
+        <location filename="../qml/TvView.qml" line="1920"/>
         <source>Balanced (60 fps)</source>
         <translation>Echilibrat (60 fps)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1943"/>
+        <location filename="../qml/TvView.qml" line="1920"/>
         <source>Max quality (no cap)</source>
         <translation>Calitate maximă (fără limită)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1944"/>
+        <location filename="../qml/TvView.qml" line="1921"/>
         <source>Frame cap</source>
         <translation>Limită de cadre</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1945"/>
+        <location filename="../qml/TvView.qml" line="1922"/>
         <source>No cap</source>
         <translation>Fără limită</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1947"/>
+        <location filename="../qml/TvView.qml" line="1924"/>
         <source>Power limit (TDP)</source>
         <translation>Limită de putere (TDP)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1948"/>
+        <location filename="../qml/TvView.qml" line="1925"/>
         <source>Leave it to the PC</source>
         <translation>Lasă PC-ul să decidă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1951"/>
+        <location filename="../qml/TvView.qml" line="1928"/>
         <source>MangoHud</source>
         <translation>MangoHud</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1952"/>
+        <location filename="../qml/TvView.qml" line="1929"/>
         <source>FPS counter</source>
         <translation>Contor FPS</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1953"/>
+        <location filename="../qml/TvView.qml" line="1930"/>
         <source>GameMode</source>
         <translation>GameMode</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1955"/>
+        <location filename="../qml/TvView.qml" line="1932"/>
         <source>Screen</source>
         <translation>Ecran</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1958"/>
+        <location filename="../qml/TvView.qml" line="1935"/>
         <source>Screen while playing</source>
         <translation>Ecranul în timpul jocului</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1959"/>
+        <location filename="../qml/TvView.qml" line="1936"/>
         <source>Variable refresh</source>
         <translation>Reîmprospătare variabilă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1961"/>
+        <location filename="../qml/TvView.qml" line="1938"/>
         <source>HDR while playing</source>
         <translation>HDR în timpul jocului</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1962"/>
+        <location filename="../qml/TvView.qml" line="1939"/>
         <source>Pause when you switch away</source>
         <translation>Pune pauză când treci în altă parte</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1962"/>
+        <location filename="../qml/TvView.qml" line="1939"/>
         <source>Single-player games only</source>
         <translation>Doar jocuri single-player</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1963"/>
+        <location filename="../qml/TvView.qml" line="1940"/>
         <source>Steam sets these</source>
         <translation>Le setează Steam</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1963"/>
+        <location filename="../qml/TvView.qml" line="1940"/>
         <source>In the game&apos;s Properties in Steam</source>
         <translation>În Proprietățile jocului din Steam</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1966"/>
+        <location filename="../qml/TvView.qml" line="1943"/>
         <source>Controller</source>
         <translation>Controler</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1970"/>
+        <location filename="../qml/TvView.qml" line="1947"/>
         <source>Steam Input (Steam&apos;s setting)</source>
         <translation>Steam Input (setarea Steam)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1973"/>
+        <location filename="../qml/TvView.qml" line="1950"/>
         <source>Controller layout</source>
         <translation>Configurația controlerului</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1974"/>
+        <location filename="../qml/TvView.qml" line="1951"/>
         <source>Standard</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1974"/>
+        <location filename="../qml/TvView.qml" line="1951"/>
         <source>Swap A and B</source>
         <translation>Schimbă A cu B</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1975"/>
+        <location filename="../qml/TvView.qml" line="1952"/>
         <source>Nintendo</source>
         <translation>Nintendo</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1975"/>
+        <location filename="../qml/TvView.qml" line="1952"/>
         <source>Southpaw</source>
         <translation>Southpaw</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1975"/>
+        <location filename="../qml/TvView.qml" line="1952"/>
         <source>Bumpers and triggers swapped</source>
         <translation>Bumpere și trăgaci inversați</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1977"/>
+        <location filename="../qml/TvView.qml" line="1954"/>
         <source>Controller as keyboard and mouse</source>
         <translation>Controlerul ca tastatură și mouse</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1980"/>
+        <location filename="../qml/TvView.qml" line="1957"/>
         <source>For games that only take a keyboard and mouse</source>
         <translation>Pentru jocurile care acceptă doar tastatură și mouse</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1981"/>
+        <location filename="../qml/TvView.qml" line="1958"/>
         <source>Sound</source>
         <translation>Sunet</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1984"/>
+        <location filename="../qml/TvView.qml" line="1961"/>
         <source>Sound output</source>
         <translation>Ieșire audio</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1984"/>
+        <location filename="../qml/TvView.qml" line="1961"/>
         <source>The usual output</source>
         <translation>Ieșirea obișnuită</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1985"/>
+        <location filename="../qml/TvView.qml" line="1962"/>
         <source>Low audio latency</source>
         <translation>Latență audio mică</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1988"/>
+        <location filename="../qml/TvView.qml" line="1965"/>
         <source>Starting it</source>
         <translation>Pornirea</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1989"/>
+        <location filename="../qml/TvView.qml" line="1966"/>
         <source>Launch options</source>
         <translation>Opțiuni de lansare</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1989"/>
+        <location filename="../qml/TvView.qml" line="1966"/>
         <source>For example -windowed -skipintro. Empty: none.</source>
         <translation>De exemplu -windowed -skipintro. Gol: niciuna.</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1991"/>
+        <location filename="../qml/TvView.qml" line="1968"/>
         <source>Environment variables</source>
         <translation>Variabile de mediu</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1991"/>
+        <location filename="../qml/TvView.qml" line="1968"/>
         <source>KEY=value KEY2=value. Empty: none.</source>
         <translation>CHEIE=valoare CHEIE2=valoare. Gol: niciuna.</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1992"/>
+        <location filename="../qml/TvView.qml" line="1969"/>
         <source>DLL overrides</source>
         <translation>Înlocuiri DLL</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1992"/>
+        <location filename="../qml/TvView.qml" line="1969"/>
         <source>For example dinput8=n,b. Empty: none.</source>
         <translation>De exemplu dinput8=n,b. Gol: niciuna.</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1994"/>
+        <location filename="../qml/TvView.qml" line="1971"/>
         <source>Start without Battle.net</source>
         <translation>Pornește fără Battle.net</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1996"/>
+        <location filename="../qml/TvView.qml" line="1973"/>
         <source>Saves</source>
         <translation>Salvări</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1997"/>
+        <location filename="../qml/TvView.qml" line="1974"/>
         <source>Cloud saves</source>
         <translation>Salvări în cloud</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1998"/>
+        <location filename="../qml/TvView.qml" line="1975"/>
         <source>Sync saves now</source>
         <translation>Sincronizează salvările acum</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2000"/>
+        <location filename="../qml/TvView.qml" line="1977"/>
         <source>Nothing to set here for this game</source>
         <translation>Nimic de setat aici pentru acest joc</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2001"/>
+        <location filename="../qml/TvView.qml" line="1978"/>
         <source>On the desktop</source>
         <translation>Pe desktop</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2001"/>
+        <location filename="../qml/TvView.qml" line="1978"/>
         <source>Steps before and after, the cover, Wine&apos;s tools</source>
         <translation>Pași înainte și după, coperta, uneltele Wine</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2002"/>
+        <location filename="../qml/TvView.qml" line="1979"/>
         <source>Cornerplay&apos;s desktop window: the game&apos;s Options</source>
         <translation>Fereastra Cornerplay de pe desktop: Opțiunile jocului</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2011"/>
+        <location filename="../qml/TvView.qml" line="1988"/>
         <source>Controls</source>
         <translation>Controale</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2011"/>
+        <location filename="../qml/TvView.qml" line="1988"/>
         <source>Advanced</source>
         <translation>Avansat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2019"/>
+        <location filename="../qml/TvView.qml" line="1996"/>
         <source>In use</source>
         <translation>În uz</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2047"/>
-        <location filename="../qml/TvView.qml" line="2053"/>
+        <location filename="../qml/TvView.qml" line="2024"/>
+        <location filename="../qml/TvView.qml" line="2030"/>
         <source>Rows on Home (X moves one up)</source>
         <translation>Rânduri pe Acasă (X mută unul mai sus)</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2048"/>
+        <location filename="../qml/TvView.qml" line="2025"/>
         <source>1 game</source>
         <translation>1 joc</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1792"/>
-        <location filename="../qml/TvView.qml" line="2048"/>
+        <location filename="../qml/TvView.qml" line="1769"/>
+        <location filename="../qml/TvView.qml" line="2025"/>
         <source>%1 games</source>
         <translation>%1 jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2048"/>
+        <location filename="../qml/TvView.qml" line="2025"/>
         <source>Empty right now: hidden until it has games</source>
         <translation>Gol acum: ascuns până are jocuri</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2049"/>
+        <location filename="../qml/TvView.qml" line="2026"/>
         <source>Move up</source>
         <translation>Mută mai sus</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2053"/>
+        <location filename="../qml/TvView.qml" line="2030"/>
         <source>Back to the usual order</source>
         <translation>Înapoi la ordinea obișnuită</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2070"/>
+        <location filename="../qml/TvView.qml" line="2047"/>
         <source>Join </source>
         <translation>Conectare la </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2070"/>
+        <location filename="../qml/TvView.qml" line="2047"/>
         <source>Type the Wi-Fi password.</source>
         <translation>Scrie parola Wi-Fi.</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2287"/>
+        <location filename="../qml/TvView.qml" line="2264"/>
         <source>Mute</source>
         <translation>Fără sonor</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="2288"/>
-        <location filename="../qml/TvView.qml" line="2290"/>
+        <location filename="../qml/TvView.qml" line="2265"/>
+        <location filename="../qml/TvView.qml" line="2267"/>
         <source>Change</source>
         <translation>Schimbă</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1461"/>
-        <location filename="../qml/TvView.qml" line="1593"/>
-        <location filename="../qml/TvView.qml" line="1752"/>
+        <location filename="../qml/TvView.qml" line="1438"/>
+        <location filename="../qml/TvView.qml" line="1570"/>
+        <location filename="../qml/TvView.qml" line="1729"/>
         <source>Installed</source>
         <translation>Instalat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="683"/>
-        <location filename="../qml/TvView.qml" line="1461"/>
+        <location filename="../qml/TvView.qml" line="690"/>
+        <location filename="../qml/TvView.qml" line="1438"/>
         <source>Not installed</source>
         <translation>Neinstalat</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1521"/>
+        <location filename="../qml/TvView.qml" line="1498"/>
         <source>You own this on </source>
         <translation>Îl deții pe </translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1521"/>
+        <location filename="../qml/TvView.qml" line="1498"/>
         <source> stores. Choose the launcher:</source>
         <translation> magazine. Alege lansatorul:</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1556"/>
+        <location filename="../qml/TvView.qml" line="1533"/>
         <source>Press again to uninstall</source>
         <translation>Apasă din nou pentru dezinstalare</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1591"/>
+        <location filename="../qml/TvView.qml" line="1568"/>
         <source>Home</source>
         <translation>Acasă</translation>
     </message>
@@ -12693,74 +11740,74 @@
         <translation>Caută</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1602"/>
+        <location filename="../qml/TvView.qml" line="1579"/>
         <source>Can&apos;t decide?</source>
         <translation>Nu te poți hotărî?</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1594"/>
-        <location filename="../qml/TvView.qml" line="1672"/>
+        <location filename="../qml/TvView.qml" line="1571"/>
+        <location filename="../qml/TvView.qml" line="1649"/>
         <source>Downloads</source>
         <translation>Descărcări</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1605"/>
+        <location filename="../qml/TvView.qml" line="1582"/>
         <source>Your stats</source>
         <translation>Statisticile tale</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1597"/>
-        <location filename="../qml/TvView.qml" line="1697"/>
+        <location filename="../qml/TvView.qml" line="1574"/>
+        <location filename="../qml/TvView.qml" line="1674"/>
         <source>Power</source>
         <translation>Alimentare</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1656"/>
-        <location filename="../qml/TvView.qml" line="1665"/>
-        <location filename="../qml/TvView.qml" line="1667"/>
-        <location filename="../qml/TvView.qml" line="1668"/>
-        <location filename="../qml/TvView.qml" line="1674"/>
+        <location filename="../qml/TvView.qml" line="1633"/>
+        <location filename="../qml/TvView.qml" line="1642"/>
+        <location filename="../qml/TvView.qml" line="1644"/>
+        <location filename="../qml/TvView.qml" line="1645"/>
+        <location filename="../qml/TvView.qml" line="1651"/>
         <source>Now playing</source>
         <translation>Se joacă acum</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1657"/>
+        <location filename="../qml/TvView.qml" line="1634"/>
         <source>TV mode</source>
         <translation>Mod TV</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1665"/>
-        <location filename="../qml/TvView.qml" line="2010"/>
+        <location filename="../qml/TvView.qml" line="1642"/>
+        <location filename="../qml/TvView.qml" line="1987"/>
         <source>Running</source>
         <translation>Rulează</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1668"/>
+        <location filename="../qml/TvView.qml" line="1645"/>
         <source>Press again to force close</source>
         <translation>Apasă din nou ca să forțezi închiderea</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1669"/>
+        <location filename="../qml/TvView.qml" line="1646"/>
         <source>Force close</source>
         <translation>Forțează închiderea</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1673"/>
+        <location filename="../qml/TvView.qml" line="1650"/>
         <source>Starting</source>
         <translation>Pornește</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1674"/>
+        <location filename="../qml/TvView.qml" line="1651"/>
         <source>Nothing running</source>
         <translation>Nu rulează nimic</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1654"/>
+        <location filename="../qml/TvView.qml" line="1631"/>
         <source>Quick settings</source>
         <translation>Setări rapide</translation>
     </message>
     <message>
-        <location filename="../qml/TvView.qml" line="1681"/>
+        <location filename="../qml/TvView.qml" line="1658"/>
         <source>Cornerplay</source>
         <translation>Cornerplay</translation>
     </message>
@@ -13479,32 +12526,32 @@
         <translation>pe sesiune</translation>
     </message>
     <message>
-        <location filename="../app.py" line="360"/>
+        <location filename="../app.py" line="356"/>
         <source>%1 h played</source>
         <translation>%1 h jucate</translation>
     </message>
     <message>
-        <location filename="../app.py" line="362"/>
+        <location filename="../app.py" line="358"/>
         <source>%1 min played</source>
         <translation>%1 min jucate</translation>
     </message>
     <message>
-        <location filename="../app.py" line="365"/>
+        <location filename="../app.py" line="361"/>
         <source>today</source>
         <translation>azi</translation>
     </message>
     <message>
-        <location filename="../app.py" line="365"/>
+        <location filename="../app.py" line="361"/>
         <source>yesterday</source>
         <translation>ieri</translation>
     </message>
     <message>
-        <location filename="../app.py" line="366"/>
+        <location filename="../app.py" line="362"/>
         <source>%1 days ago</source>
         <translation>acum %1 zile</translation>
     </message>
     <message>
-        <location filename="../app.py" line="368"/>
+        <location filename="../app.py" line="364"/>
         <source>last played %1</source>
         <translation>jucat ultima dată %1</translation>
     </message>

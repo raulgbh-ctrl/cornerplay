@@ -194,7 +194,7 @@ KDialog {
                 readonly property var ownedOn: modelData.ownedOn || []
                 width: dlcList.width - 10
                 height: Math.max(76, dlcInfo.implicitHeight + 20)
-                radius: 12
+                radius: 8
                 color: theme.surfaceContainerHigh
                 RowLayout {
                     anchors.fill: parent
@@ -223,7 +223,7 @@ KDialog {
                         Rectangle {
                             visible: !!dlcRow.modelData.artFromGame && dlcArt.status === Image.Ready
                             anchors { right: parent.right; bottom: parent.bottom; margins: 5 }
-                            width: 22; height: 22; radius: 11
+                            width: 22; height: 22; radius: 6
                             color: Qt.alpha("black", 0.6)
                             Icon { anchors.centerIn: parent; name: "puzzle"; size: 12; color: "white" }
                         }
@@ -244,7 +244,7 @@ KDialog {
                             spacing: 8
                             Rectangle {
                                 readonly property bool have: dlcRow.modelData.status === "installed" || dlcRow.modelData.status === "owned"
-                                height: 22; radius: 11
+                                height: 22; radius: 6
                                 width: stRow.implicitWidth + 18
                                 color: have ? theme.primaryContainer : "transparent"
                                 border.width: have ? 0 : 1
@@ -275,7 +275,7 @@ KDialog {
                             Rectangle {
                                 visible: dlcRow.ownedOn.length > 0
                                 anchors.verticalCenter: parent.verticalCenter
-                                height: 22; radius: 11
+                                height: 22; radius: 6
                                 width: ownTxt.implicitWidth + 18
                                 color: Qt.alpha(theme.error, 0.16)
                                 Text { id: ownTxt; anchors.centerIn: parent; font.pixelSize: 11; font.weight: Font.DemiBold
@@ -299,7 +299,7 @@ KDialog {
                                 delegate: Rectangle {
                                     required property var modelData
                                     readonly property bool have: modelData.status === "installed" || modelData.status === "owned"
-                                    height: 22; radius: 11
+                                    height: 22; radius: 6
                                     width: offTxt.implicitWidth + 16
                                     color: modelData.cheapest ? theme.primaryContainer : "transparent"
                                     border.width: modelData.cheapest ? 0 : 1

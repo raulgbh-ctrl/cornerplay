@@ -200,7 +200,7 @@ Window {
                         required property var modelData
                         required property int index
                         readonly property bool on: index === qa.tab
-                        height: 44; radius: 22
+                        height: 44; radius: 8
                         width: on ? tabName.implicitWidth + 70 : 50
                         Behavior on width { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                         color: on ? Qt.alpha(qa.theme.primary, 0.22) : Qt.alpha(qa.theme.onSurface, 0.05)

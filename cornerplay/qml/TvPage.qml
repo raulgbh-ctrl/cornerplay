@@ -271,7 +271,7 @@ Rectangle {
                     readonly property var act: page.tipAction(modelData)
                     width: Math.min(page.u * 46, (page.width - page.u * 10) / Math.max(1, page.tips.length) - 14)
                     height: tipCol.implicitHeight + page.u * 2.4
-                    radius: 14
+                    radius: 8
                     color: Qt.alpha(page.tint.primary, focused ? 0.22 : 0.12)
                     border.width: focused ? 3 : 1
                     border.color: focused ? page.theme.onSurface : Qt.alpha(page.tint.primary, 0.35)
@@ -283,7 +283,7 @@ Rectangle {
                         spacing: page.u * 0.5
                         Row {
                             spacing: 10
-                            Icon { anchors.verticalCenter: parent.verticalCenter; size: page.u * 2.2; color: page.tint.primary
+                            Icon { anchors.verticalCenter: parent.verticalCenter; size: page.u * 2.2; color: page.theme.onSurfaceVariant
                                    name: ({ slower: "history", hot: "zap", uneven: "gauge", proton: "sparkles", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info" }
                             Text { anchors.verticalCenter: parent.verticalCenter; width: tipCol.width - page.u * 2.2 - 10
                                    text: tipCard.modelData.title; color: page.theme.onSurface; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
@@ -336,16 +336,16 @@ Rectangle {
                 Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120 } }
                 RoundedArt {
                     anchors.fill: parent
-                    radius: 12
+                    radius: 8
                     Rectangle { anchors.fill: parent; color: page.theme.surfaceContainerHigh }
                     Image { anchors.fill: parent; source: modelData.thumb; fillMode: Image.PreserveAspectCrop; asynchronous: true
                             sourceSize.width: 960 }
                 }
-                Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: focused ? 4 : 0; border.color: page.theme.onSurface }
+                Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: focused ? 4 : 0; border.color: page.theme.onSurface }
                 Rectangle {  // yours, marked
                     visible: !!modelData.path
                     anchors { left: parent.left; top: parent.top; margins: 8 }
-                    width: mine.implicitWidth + 14; height: 24; radius: 12
+                    width: mine.implicitWidth + 14; height: 24; radius: 6
                     color: Qt.alpha("black", 0.6)
                     Text { id: mine; anchors.centerIn: parent; text: qsTr("Yours"); color: "white"; font.pixelSize: 12 }
                 }

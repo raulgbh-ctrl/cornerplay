@@ -36,7 +36,7 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: 22
+        radius: 8
         color: Qt.alpha(ql.theme.surfaceContainer, 0.97)
         border.width: 1; border.color: Qt.alpha(ql.theme.onSurface, 0.12)
         ColumnLayout {
@@ -73,7 +73,7 @@ Window {
                     readonly property bool on: index === ql.at
                     Layout.fillWidth: true
                     Layout.preferredHeight: 52
-                    radius: 14
+                    radius: 8
                     color: on ? Qt.alpha(ql.theme.primary, 0.2) : rowHover.hovered ? Qt.alpha(ql.theme.onSurface, 0.06) : "transparent"
                     RowLayout {
                         anchors { fill: parent; leftMargin: 8; rightMargin: 14 }

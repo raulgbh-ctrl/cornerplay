@@ -34,9 +34,8 @@ Item {
     property string style: "cover"
     readonly property real spine: style === "box" ? Math.round(width * 0.075) : 0
     property bool showProtonDb: true
-    property int cornerRadius: 14
+    property int cornerRadius: 6
     property bool showBadge: true
-    property bool showTitle: false
     property int gap: 8   // around the cover (Settings > Appearance > Density)
     property bool dim: true
     property var sheet: null  // animated cover art (SteamGridDB) as small frames on one picture: {src, cols, n, w, h, fps}
@@ -53,75 +52,57 @@ Item {
     readonly property bool hovered: hover.hovered
     readonly property point hoverAt: hover.point.scenePosition  // where the pointer is (TV: did it really move?)
     readonly property bool lit: hover.hovered || current
-    // The Slate skin (Settings > Appearance): an accent outline instead of the glow, and store tiles.
-    readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate"
-    readonly property color storeTile: app.storeTiles[card.store] || "#5f646b"
     property real focusScale: 1.03
     readonly property real frameScale: frame.scale  // the cover's own size step, for things laid over it (TV mode)
     // One colour per status, the same everywhere a card shows: NEW the theme's own, an update
     // green, new DLC amber (outlined, so it never reads as NEW), downloads the theme's.
     readonly property color updateColour: "#3fb27f"
     readonly property color dlcColour: "#f0a630"
-    // Tilt: the cover tips toward the pointer, like a game case held in the hand (-1..1 each way).
-    // The desktop library only (TV mode sets tilt: false); Settings > Appearance turns it off.
-    property bool tilt: true
-    // Looks (Settings > Appearance > Look): the title and a line under the cover; games not
-    // installed in grey until pointed at; a soft shadow in the cover's own colour.
-    property bool shimmer: false   // Look > Loading shimmer: a soft light sweeps the cover until its art is in
-    property bool playRing: false  // Look > Play ring: the Play button turns into a ring, then a tick
-    property string ringState: ""  // "", "spin", "done"
-    Timer { id: ringTimer; interval: 1400; onTriggered: { if (card.ringState === "spin") { card.ringState = "done"; ringTimer.restart() } else card.ringState = "" } }
+    readonly property bool shimmer: !app.still   // a soft light sweeps the cover until its art is in
+    readonly property bool bare: caption   // the library: a clean cover, what matters is said under it
+    property color ink: theme.primary               // the light's colour
+    property bool welcome: false   // back from this game: it glows for a moment
+    onWelcomeChanged: if (welcome && !app.still) { welcomeGlow.colour = app.gameColour(key) || theme.primary; welcomeAnim.restart() }
+    property string jobWas: ""
+    property real progressWas: -1
+    onProgressChanged: if (job !== "") progressWas = progress
+    onJobChanged: {
+        if (!app.still && job === "" && ["install", "update", "dlc"].indexOf(jobWas) !== -1 && progressWas >= 95) shineAnim.restart()
+        if (job !== jobWas) progressWas = -1
+        jobWas = job
+    }
     property bool caption: false
     property string captionSub: ""
-    property bool greyWhenOff: false
-    property bool glow: false
-    // Look > Cover glow: only the cover under the pointer or the controller glows, in its own
-    // colours (its colour is worked out then, not for the whole library).
-    property bool glowOnFocus: false
-    readonly property bool glowing: glow || (glowOnFocus && lit)
-    property string glowColour: glowing ? app.gameColour(key) : ""
-    Connections { target: app; enabled: card.glowing && card.glowColour === ""
-                  function onGameColourReady(k, c) { if (k === card.key) card.glowColour = c } }
-    property real enterY: 0   // Look > Motion: where it comes in from
-    transform: Translate { y: card.enterY }
-    readonly property bool tilting: tilt && hover.hovered && app.settingsMap.card_tilt !== false && !app.still
-                                    && !app.light && GraphicsInfo.api !== GraphicsInfo.Software
-    readonly property real tiltX: tilting ? Math.max(-1, Math.min(1, hover.point.position.x / Math.max(1, width) * 2 - 1)) : 0
-    readonly property real tiltY: tilting ? Math.max(-1, Math.min(1, hover.point.position.y / Math.max(1, height) * 2 - 1)) : 0
+    transform: Translate {
+        property real lift: card.bare && card.hovered && !app.still ? -5 : 0
+        Behavior on lift { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        y: lift
+    }
 
-    // The cover's own colour, glowing softly under it (brighter when pointed at).
     RectangularShadow {
+        id: welcomeGlow
+        property string colour: ""
         anchors.fill: frame
-        visible: card.glowing && card.glowColour !== "" && !app.light && !card.slate
-        radius: frame.radius
-        scale: frame.scale
-        blur: card.lit ? 36 : 24
-        spread: -4
-        offset.y: card.lit ? 14 : 10
-        color: Qt.alpha(card.glowColour, card.lit ? 0.7 : 0.38)
-        Behavior on color { ColorAnimation { duration: 160 } }
+        opacity: 0; visible: opacity > 0
+        radius: frame.radius; blur: 44; spread: 6
+        color: colour || "white"
+        SequentialAnimation {
+            id: welcomeAnim
+            PauseAnimation { duration: 500 }
+            NumberAnimation { target: welcomeGlow; property: "opacity"; to: .9; duration: 450; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 1200 }
+            NumberAnimation { target: welcomeGlow; property: "opacity"; to: 0; duration: 1800; easing.type: Easing.InOutSine }
+        }
     }
-    // The cover's shadow (Settings > Appearance: none, soft or deep).
-    RectangularShadow {
-        anchors.fill: frame
-        visible: !app.light && !card.lit && (app.settingsMap.card_shadow || "none") !== "none"
-        readonly property bool deep: app.settingsMap.card_shadow === "deep"
-        radius: frame.radius
-        scale: frame.scale
-        blur: deep ? 26 : 12
-        spread: 0
-        offset.y: deep ? 12 : 5
-        color: Qt.alpha("black", deep ? 0.6 : 0.4)
-    }
-    // Box view: a wooden shelf under each row; the cells sit edge to edge, so the planks join up.
+    // Box view: a dark shelf under each row; the cells sit edge to edge, so the planks join up.
     Rectangle {
         visible: card.style === "box"
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: card.gap - 2 }
         height: 16
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#a87a4f" }
-            GradientStop { position: 0.18; color: "#8a6038" }
-            GradientStop { position: 1.0; color: "#5a3c22" }
+            GradientStop { position: 0.0; color: Qt.lighter(card.theme.surfaceContainerHighest, 1.25) }
+            GradientStop { position: 0.18; color: card.theme.surfaceContainerHighest }
+            GradientStop { position: 1.0; color: card.theme.surfaceContainer }
         }
         Rectangle {  // its shadow on the wall
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.bottom
@@ -136,26 +117,12 @@ Item {
         id: frame
         anchors.fill: parent
         anchors.margins: card.gap
-        anchors.bottomMargin: card.style === "box" ? card.gap + 18 : card.caption ? card.gap + 46 : card.gap
+        anchors.bottomMargin: card.style === "box" ? card.gap + 18 : card.caption ? card.gap + (card.bare ? 40 : 46) : card.gap
         radius: card.cornerRadius
         color: theme.surfaceContainerHigh
         // TV mode's focus reads from across the room: a bigger step than the desktop's hover.
-        scale: !card.lit || app.still ? 1.0 : card.focusScale
+        scale: !card.lit || app.still || card.bare ? 1.0 : card.focusScale
         Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-        transform: [
-            Rotation {
-                origin.x: frame.width / 2; origin.y: frame.height / 2
-                axis { x: 0; y: 1; z: 0 }
-                angle: card.tiltX * 7
-                Behavior on angle { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-            },
-            Rotation {
-                origin.x: frame.width / 2; origin.y: frame.height / 2
-                axis { x: 1; y: 0; z: 0 }
-                angle: -card.tiltY * 6
-                Behavior on angle { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-            }
-        ]
 
         // Box view: the case's spine, with the title running up it.
         Rectangle {
@@ -259,13 +226,9 @@ Item {
                 sourceSize.width: Math.min(app.light ? 280 : 600, Math.max(160, Math.ceil(width * app.dpr / 40) * 40))
                 opacity: status === Image.Ready ? (card.installed || !card.dim ? 1 : 0.78) : 0
                 Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 200 } }
-                // Not installed: grey, coming into colour while pointed at.
-                readonly property bool grey: card.greyWhenOff && !card.installed && card.job === "" && GraphicsInfo.api !== GraphicsInfo.Software
-                layer.enabled: grey
-                layer.effect: MultiEffect { saturation: card.lit ? 0 : -1; Behavior on saturation { NumberAnimation { duration: 250 } } }
             }
 
-            // Look > Loading shimmer: until the art is in, a soft band of light sweeps the empty cover.
+            // Until the art is in, a soft band of light sweeps the empty cover.
             Rectangle {
                 id: shimBox
                 visible: card.shimmer && img.status !== Image.Ready
@@ -371,25 +334,13 @@ Item {
                 onLoaded: item.source = Qt.binding(() => card.trailer)
             }
 
-            // A soft light that follows the pointer across the cover while it tilts.
-            RectangularShadow {
-                visible: card.tilting && img.status === Image.Ready
-                width: parent.width * 0.9; height: width
-                x: (card.tiltX + 1) / 2 * parent.width - width / 2
-                y: (card.tiltY + 1) / 2 * parent.height - height / 2
-                radius: width / 2
-                blur: width * 0.45
-                color: Qt.alpha("white", 0.13)
-                Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                Behavior on y { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-            }
 
             // Title strip, on hover or when there is no art to read.
             Rectangle {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: Math.min(110, parent.height * 0.45)
                 // Not under the install / update strip: the two texts were drawn over each other.
-                opacity: (card.lit || card.showTitle) && img.status === Image.Ready && card.job === "" ? 1 : 0
+                opacity: !card.bare && (card.lit) && img.status === Image.Ready && card.job === "" ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
                 gradient: Gradient {
                     GradientStop { position: 0; color: "transparent" }
@@ -413,15 +364,22 @@ Item {
             Item {
                 visible: card.job !== ""
                 anchors.fill: parent
-                Rectangle { anchors.fill: parent; color: Qt.alpha("black", 0.22) }
-                Rectangle {  // Look > Rich covers: the cover fills up from the bottom as it installs
-                    visible: card.caption && card.progress >= 0
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    height: parent.height * Math.max(0, Math.min(1, card.progress / 100))
-                    color: Qt.alpha(card.theme.primary, 0.28)
+                Rectangle { anchors.fill: parent; color: Qt.alpha("black", 0.22); visible: !water.visible }
+                Rectangle {  // still dark above the line, in colour below it
+                    id: water
+                    visible: card.progress >= 0
+                    anchors { left: parent.left; right: parent.right; top: parent.top }
+                    height: parent.height * (1 - Math.max(0, Math.min(1, card.progress / 100)))
+                    color: Qt.alpha("black", 0.66)
                     Behavior on height { enabled: !app.still; NumberAnimation { duration: 400 } }
+                    Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 2; color: Qt.lighter(card.ink, 1.3) }
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; top: parent.bottom } height: 26
+                        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(card.ink, 0.45) } GradientStop { position: 1; color: "transparent" } }
+                    }
                 }
                 Rectangle {
+                    visible: !card.bare
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                     height: 64
                     gradient: Gradient {
@@ -431,6 +389,7 @@ Item {
                     }
                 }
                 Row {
+                    visible: !card.bare
                     anchors { left: parent.left; bottom: parent.bottom; leftMargin: 12; bottomMargin: 14 }
                     spacing: 7
                     Icon {
@@ -471,50 +430,39 @@ Item {
         }
 
         Rectangle { id: mask; anchors.fill: parent; radius: frame.radius; layer.enabled: true; visible: false }
-
-        // Slate: the cover under the pointer gets a crisp accent outline (no glow).
-        Rectangle {
-            visible: card.slate && card.lit
-            anchors.fill: parent
-            radius: frame.radius
-            color: "transparent"
-            border.width: 2; border.color: app.theme.primary
-            z: 20
+        Item {  // a download just finished
+            anchors.fill: parent; clip: true
+            visible: shineAnim.running
+            Rectangle {
+                id: shine
+                width: parent.width * .55; height: parent.height * 1.6; y: -parent.height * .3; rotation: 20
+                gradient: Gradient { orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "transparent" } GradientStop { position: .5; color: Qt.alpha("white", .55) } GradientStop { position: 1; color: "transparent" } }
+                NumberAnimation on x { id: shineAnim; running: false; from: -shine.width * 1.3; to: frame.width * 1.3; duration: 900; easing.type: Easing.InOutSine }
+            }
         }
+
 
         // Play (or Install) right on the cover while the pointer is on it, as in Heroic and Lutris:
         // one click instead of opening the game or double-clicking.
         Rectangle {
             id: quick
-            readonly property bool shown: card.quickAction && (card.hovered || card.ringState !== "") && card.job === "" && !card.picking
+            readonly property bool shown: card.quickAction && card.hovered && card.job === "" && !card.picking
             visible: opacity > 0
             opacity: shown ? 1 : 0
             scale: shown ? (quickHover.hovered ? 1.08 : 1) : 0.8
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             Behavior on scale { enabled: !app.still; NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
             anchors { right: parent.right; bottom: parent.bottom; margins: 10; bottomMargin: card.achieved > 0 ? 20 : 10 }
-            width: Math.max(34, Math.min(44, Math.round(frame.width * 0.2))); height: width; radius: width / 2
+            width: Math.max(34, Math.min(44, Math.round(frame.width * 0.2))); height: width; radius: 8
             color: quickHover.hovered ? Qt.lighter(card.theme.primary, 1.08) : card.theme.primary
             border.width: 1; border.color: Qt.alpha("white", 0.25)
             Icon {
                 anchors.centerIn: parent
-                anchors.horizontalCenterOffset: card.installed && card.ringState === "" ? 1 : 0   // a play triangle looks centred a touch right
-                name: card.ringState === "done" ? "check" : card.installed ? "play" : "download"
-                visible: card.ringState !== "spin"
+                anchors.horizontalCenterOffset: card.installed ? 1 : 0   // a play triangle looks centred a touch right
+                name: card.installed ? "play" : "download"
                 size: Math.round(parent.width * 0.42)
                 color: card.theme.onPrimary
-            }
-            // Starting: a ring turning around the button.
-            Canvas {
-                anchors.fill: parent
-                visible: card.ringState === "spin"
-                property color c: card.theme.onPrimary
-                onVisibleChanged: requestPaint()
-                onPaint: {
-                    const x = getContext("2d"); x.reset(); x.lineWidth = Math.max(2.5, width * 0.08); x.lineCap = "round"
-                    x.strokeStyle = c; x.beginPath(); x.arc(width / 2, height / 2, width * 0.28, 0, Math.PI * 1.4); x.stroke()
-                }
-                RotationAnimator on rotation { running: card.ringState === "spin"; from: 0; to: 360; duration: 800; loops: Animation.Infinite }
             }
             HoverHandler { id: quickHover; enabled: card.interactive; cursorShape: Qt.PointingHandCursor }
             TapHandler {
@@ -522,7 +470,6 @@ Item {
                 gesturePolicy: TapHandler.WithinBounds
                 grabPermissions: PointerHandler.CanTakeOverFromAnything
                 onTapped: if (card.interactive) {
-                    if (card.installed && card.playRing) { card.ringState = "spin"; ringTimer.restart() }
                     card.installed ? card.activated() : card.installRequested()
                 }
             }
@@ -533,7 +480,7 @@ Item {
 
         // Achievements earned: a thin bar along the bottom edge, in gold once all are done.
         Item {
-            visible: card.achieved > 0 && card.job === "" && opacity > 0
+            visible: card.achieved > 0 && (!card.bare || card.lit) && card.job === "" && opacity > 0
             opacity: card.lit || card.achieved >= 1 ? 1 : 0.85
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 10 }
             height: 4
@@ -551,22 +498,21 @@ Item {
             opacity: card.lit ? 1 : 0
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             x: 10; y: 10
-            height: 22; radius: 11
+            height: 22; radius: 6
             width: chip.implicitWidth + 31
             color: Qt.alpha("black", 0.58)
             border.width: 1; border.color: Qt.alpha("white", 0.14)
-            StoreIcon { visible: !card.slate; x: 7; anchors.verticalCenter: parent.verticalCenter; size: 12; store: card.store; color: card.storeColor }
-            StoreTile { visible: card.slate; x: 4; anchors.verticalCenter: parent.verticalCenter; size: 16; store: card.store }
+            StoreIcon { x: 7; anchors.verticalCenter: parent.verticalCenter; size: 12; store: card.store; color: card.storeColor }
             Text { id: chip; x: 23; anchors.verticalCenter: parent.verticalCenter; text: card.storeName + (card.copies > 1 ? "  +" + (card.copies - 1) : ""); color: "white"; font.pixelSize: 11 }
         }
 
         // New: bought or claimed this week, not played yet. Gives way to the store chip when pointed at.
         Rectangle {
-            visible: card.isNew && opacity > 0
+            visible: card.isNew && !card.bare && opacity > 0
             opacity: card.lit ? 0 : 1
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             x: 10; y: 10
-            height: 20; radius: 10
+            height: 20; radius: 6
             width: newText.implicitWidth + 18
             color: card.theme.primary
             Text { id: newText; anchors.centerIn: parent; text: qsTr("NEW"); color: card.theme.onPrimary
@@ -575,11 +521,11 @@ Item {
 
         // New DLC out since you last opened the game's DLC list (gives way like NEW does).
         Rectangle {
-            visible: card.dlcNew > 0 && !card.isNew && opacity > 0
+            visible: card.dlcNew > 0 && !card.bare && !card.isNew && opacity > 0
             opacity: card.lit ? 0 : 1
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             x: 10; y: 10
-            height: 20; radius: 10
+            height: 20; radius: 6
             width: newDlcRow.implicitWidth + 16
             color: Qt.alpha("black", 0.62)
             border.width: 1.5; border.color: card.dlcColour
@@ -599,7 +545,7 @@ Item {
             opacity: card.lit ? 1 : 0
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             x: 10; y: 10 + (card.showBadge ? 28 : 0) + (card.showProtonDb && card.protondb !== "" ? 28 : 0)
-            height: 22; radius: 11
+            height: 22; radius: 6
             width: dlcChipText.implicitWidth + 31
             color: Qt.alpha("black", 0.58)
             border.width: 1; border.color: Qt.alpha("white", 0.14)
@@ -614,7 +560,7 @@ Item {
             opacity: card.lit ? 1 : 0   // the dimmed cover says it already; the marker on hover only
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             anchors { right: parent.right; top: parent.top; margins: 10 }
-            width: 22; height: 22; radius: 11
+            width: 22; height: 22; radius: 6
             color: Qt.alpha("black", 0.58)
             border.width: 1; border.color: Qt.alpha("white", 0.14)
             Text { anchors.centerIn: parent; text: "↓"; color: "white"; font.pixelSize: 13; font.bold: true }
@@ -626,7 +572,7 @@ Item {
             opacity: card.lit ? 1 : 0
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             x: 10; y: card.showBadge ? 38 : 10
-            height: 22; radius: 11
+            height: 22; radius: 6
             width: pdbText.implicitWidth + 31
             color: Qt.alpha("black", 0.58)
             border.width: 1; border.color: Qt.alpha("white", 0.14)
@@ -640,7 +586,7 @@ Item {
             opacity: card.lit ? 1 : 0
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
             anchors { right: parent.right; top: parent.top; margins: 10; rightMargin: card.installed && card.update && card.job === "" ? 38 : 10 }
-            width: 22; height: 22; radius: 11
+            width: 22; height: 22; radius: 6
             color: Qt.alpha("black", 0.58)
             border.width: 1; border.color: Qt.alpha("white", 0.14)
             Icon { anchors.centerIn: parent; name: "star-filled"; size: 12; color: "#ffd166" }
@@ -648,9 +594,9 @@ Item {
 
         // Update-available marker.
         Rectangle {
-            visible: card.installed && card.update && card.job === ""
+            visible: card.installed && card.update && card.job === "" && !card.bare
             anchors { right: parent.right; top: parent.top; margins: 10 }
-            width: 22; height: 22; radius: 11
+            width: 22; height: 22; radius: 6
             color: card.updateColour
             Text { anchors.centerIn: parent; text: "↑"; color: "white"; font.pixelSize: 13; font.bold: true }
         }
@@ -659,9 +605,9 @@ Item {
             anchors.fill: parent
             radius: frame.radius
             color: "transparent"
-            border.width: card.lit ? 2 : 1
-            border.color: card.lit ? theme.primary
-                          : theme.dark === false ? Qt.alpha("black", 0.10) : Qt.alpha("white", 0.09)
+            border.width: card.lit && !card.bare ? 2 : 1
+            border.color: card.lit && !card.bare ? theme.primary
+                          : Qt.alpha("white", 0.09)
         }
     }
 
@@ -669,16 +615,23 @@ Item {
     // pop-up never reaches the card underneath.
     property bool interactive: true
     property bool quickAction: true   // the Play / Install button on the cover while pointed at
-    // Look > Rich covers: the title and how long you played, under the cover.
+    // The title and how long you played, under the cover.
     Column {
         visible: card.caption
         anchors { left: frame.left; right: frame.right; top: frame.bottom; topMargin: 8 }
         spacing: 2
         Text { width: parent.width; text: card.title; elide: Text.ElideRight; color: card.theme.onSurface
-               font.pixelSize: 13; font.weight: Font.DemiBold; font.family: app.titleFamily }
-        Text { width: parent.width; text: card.job !== "" ? (card.progress >= 0 ? Math.floor(card.progress) + "%" : qsTr("Starting…"))
-                                                           : card.installed ? (card.captionSub || qsTr("Not played yet")) : qsTr("Not installed")
-               elide: Text.ElideRight; color: card.job !== "" ? card.theme.primary : card.theme.onSurfaceVariant; font.pixelSize: 11 }
+               font.pixelSize: card.bare ? 16 : 13; font.weight: Font.DemiBold; font.family: app.titleFamily }
+        Text { width: parent.width; text: card.bare && card.job !== "" ? card.jobLine : card.bare && card.installed && card.update ? qsTr("Update ready") : card.job !== "" ? (card.progress >= 0 ? Math.floor(card.progress) + "%" : qsTr("Starting…"))
+                                                           : card.installed ? card.captionSub : card.dim ? "" : qsTr("Not installed")   // only what tells you something: a dimmed cover says it is not installed
+               elide: Text.ElideRight; color: card.job !== "" ? card.ink : card.bare ? card.theme.outline : card.theme.onSurfaceVariant; font.pixelSize: card.bare ? 12 : 11 }
+    }
+    readonly property string jobLine: job === "uninstall" ? qsTr("Removing…") : progress < 0 ? qsTr("Starting…")
+                                      : (job === "update" ? qsTr("Updating %1%") : qsTr("Downloading %1%")).arg(Math.floor(progress))
+    Rectangle {  // the keys' ring stands a little off the cover
+        visible: card.bare && card.current
+        anchors.fill: frame; anchors.margins: -4
+        radius: frame.radius + 4; color: "transparent"; border.width: 2; border.color: card.ink
     }
     HoverHandler { id: hover; enabled: card.interactive; cursorShape: Qt.PointingHandCursor }
     TapHandler {
@@ -699,7 +652,7 @@ Item {
         border.width: 3; border.color: card.theme.primary
         z: 50
         Rectangle {
-            x: 10; y: 10; width: 26; height: 26; radius: 13
+            x: 10; y: 10; width: 26; height: 26; radius: 6
             color: card.theme.primary
             Icon { anchors.centerIn: parent; name: "check"; size: 16; color: card.theme.onPrimary }
         }

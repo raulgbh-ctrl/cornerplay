@@ -32,8 +32,8 @@ Column {
         spacing: 10
         RowLayout {
             x: 8; width: sb.width - 16; spacing: 8
-            Icon { name: row.icon; size: 15; color: sb.theme.primary }
-            Text { text: row.title + "  ·  " + row.model.length; color: sb.theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+            Icon { name: row.icon; size: 15; color: sb.theme.onSurfaceVariant }
+            Heading { text: row.title + "  ·  " + row.model.length }
             Text { text: row.note; color: sb.theme.outline; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
         }
         ListView {
@@ -46,7 +46,7 @@ Column {
             delegate: Rectangle {
                 id: tile
                 required property var modelData
-                width: 268; height: 214; radius: 12
+                width: 268; height: 214; radius: 8
                 color: sb.theme.surfaceContainerHigh
                 RoundedArt {
                     id: pic

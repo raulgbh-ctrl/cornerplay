@@ -40,3 +40,40 @@ def test_a_live_copy_keeps_its_socket(tmp_path, monkeypatch):
     _pump(lambda: got)
     assert got == ["show"], "the first copy still gets the messages"
     first.server.close()
+
+
+def test_a_start_while_the_old_copy_is_still_quitting_opens_its_own_window(tmp_path):
+    """After its window is gone, Cornerplay waits for lookups still on the network (up to 20 s).
+    A start in that time was handed to the closing copy, which answered nobody: nothing opened."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = str(Path(__file__).resolve().parent.parent)
+    env = dict(os.environ, XDG_RUNTIME_DIR=str(tmp_path), QT_QPA_PLATFORM="offscreen", PYTHONPATH=root)
+    old = subprocess.Popen([sys.executable, "-c", (
+        "import sys, time\n"
+        "from concurrent.futures import ThreadPoolExecutor\n"
+        "from PySide6.QtCore import QTimer\n"
+        "from PySide6.QtGui import QGuiApplication\n"
+        "from cornerplay import tray\n"
+        "def main():\n"
+        "    app = QGuiApplication([])\n"
+        "    instance = tray.Instance(None, app)\n"
+        "    pool = ThreadPoolExecutor(1)\n"
+        "    pool.submit(time.sleep, 4)\n"
+        "    pool.shutdown(wait=False)\n"
+        "    QTimer.singleShot(0, app.quit)\n"
+        "    code = app.exec()\n"
+        "    print('loop over', flush=True)\n"
+        "    return code\n"
+        "sys.exit(main())\n")], env=env, stdout=subprocess.PIPE, text=True)
+    try:
+        assert old.stdout.readline().strip() == "loop over"
+        asked = subprocess.run([sys.executable, "-c", "from cornerplay import tray; print(tray.hand_over('show'))"],
+                               env=env, capture_output=True, text=True, timeout=20)
+        assert old.poll() is None  # still there, waiting for its lookup
+        assert asked.stdout.strip() == "False"
+    finally:
+        old.kill()
+        old.wait()

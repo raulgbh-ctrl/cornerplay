@@ -18,9 +18,7 @@ Item {
     readonly property bool on: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
     // Where the game page shows its cover (it is the first thing on the page).
     function pageRect() {
-        // (the page's x reads 0 until it has opened: it always sits right of the sidebar)
-        const d = win.needPage()
-        return Qt.rect(sidebar.width + d.leftPadding, d.topPadding + d.pageTop - d.flick.contentY, 220, 320)
+        const r = win.needPage().frontRect(flyer.key); return Qt.rect(r.x, r.y - win.needPage().flick.contentY, r.width, r.height)
     }
     // inset: a grid card's cover sits 8 px inside it; any other cover (Continue playing) is the item.
     // owner: the delegate the cover belongs to (a grid card, a Continue playing tile); a view
@@ -49,12 +47,17 @@ Item {
             card = grid.itemAtIndex(grid.currentIndex); inset = 8
             if (!card || card.key !== key) return
         }
+        if (win.needPage().flick.contentY > 60) return  // the cover on the stage is out of sight
         const r = card.mapToItem(null, inset, inset, card.width - 2 * inset, card.height - 2 * inset)
         if (r.y + r.height < 0 || r.y > win.height || r.width <= 0) return  // scrolled out of sight
         fly(pageRect(), r, false)
     }
+    property real t: 0            // the cover rises and glows on its way
+    transform: Translate { y: -Math.sin(flyer.t * Math.PI) * 40}
     function fly(a, b, opening) {
         flight.stop()
+        flight.ms = opening ? win.needPage().growMs : 520
+        flight.ease = Easing.InOutCubic
         x = a.x; y = a.y; width = a.width; height = a.height
         ax.to = b.x; ay.to = b.y; aw.to = b.width; ah.to = b.height
         flight.opening = opening
@@ -65,20 +68,28 @@ Item {
     ParallelAnimation {
         id: flight
         property bool opening: true
-        NumberAnimation { id: ax; target: flyer; property: "x"; duration: 380; easing.type: Easing.OutCubic }
-        NumberAnimation { id: ay; target: flyer; property: "y"; duration: 380; easing.type: Easing.OutCubic }
-        NumberAnimation { id: aw; target: flyer; property: "width"; duration: 380; easing.type: Easing.OutCubic }
-        NumberAnimation { id: ah; target: flyer; property: "height"; duration: 380; easing.type: Easing.OutCubic }
+        property int ms: 380
+        property int ease: Easing.OutCubic
+        NumberAnimation { target: flyer; property: "t"; from: 0; to: 1; duration: flight.ms; easing.type: flight.ease }
+        NumberAnimation { id: ax; target: flyer; property: "x"; duration: flight.ms; easing.type: flight.ease }
+        NumberAnimation { id: ay; target: flyer; property: "y"; duration: flight.ms; easing.type: flight.ease }
+        NumberAnimation { id: aw; target: flyer; property: "width"; duration: flight.ms; easing.type: flight.ease }
+        NumberAnimation { id: ah; target: flyer; property: "height"; duration: flight.ms; easing.type: flight.ease }
         onFinished: { flyer.visible = false; if (win.detail) win.detail.coverBox.opacity = 1; if (!flight.opening) flyer.key = "" }
     }
     RectangularShadow {
         anchors.fill: parent
-        radius: 14; blur: 34; offset.y: 14
+        radius: 8; blur: 34; offset.y: 14
         color: Qt.alpha("black", 0.5)
+    }
+    RectangularShadow {
+        anchors.fill: parent
+        radius: 6; blur: 44; spread: 4
+        color: win.lamp.glow; opacity: Math.sin(flyer.t * Math.PI) * .8
     }
     RoundedArt {
         anchors.fill: parent
-        radius: 14
+        radius: 6
         Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
         ArtImage { anchors.fill: parent; sources: flyer.covers; sourceSize.width: 400 }
     }

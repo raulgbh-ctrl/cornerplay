@@ -49,7 +49,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -20
             x: modelData < 0 ? 8 : parent.width - width - 8
-            width: 40; height: 40; radius: 20
+            width: 40; height: 40; radius: 8
             color: btnHover.hovered ? arrows.theme.surfaceContainerHighest : Qt.alpha(arrows.theme.surfaceContainerHigh, 0.92)
             border.width: 1; border.color: Qt.alpha("white", 0.12)
             Icon { anchors.centerIn: parent; name: "chevron-right"; size: 20; color: arrows.theme.onSurface

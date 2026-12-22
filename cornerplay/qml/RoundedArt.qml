@@ -5,7 +5,7 @@ import QtQuick.Effects
 // a rounded box pokes out at the corners.) Cheap enough to stay on in Light mode too.
 Item {
     id: r
-    property real radius: 12
+    property real radius: 8
     default property alias content: inner.data
 
     Item {

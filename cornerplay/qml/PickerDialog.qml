@@ -39,7 +39,7 @@ KDialog {
         Accessible.checked: on
         Accessible.focusable: true
         Accessible.onPressAction: picked()
-        height: 32; radius: 16
+        height: 32; radius: 6
         width: chText.implicitWidth + 28
         color: on ? theme.primary : chHover.hovered ? theme.surfaceContainerHigh : "transparent"
         border.width: on ? 0 : 1; border.color: theme.outlineVariant
@@ -70,6 +70,13 @@ KDialog {
                 id: pickInst
                 checked: picker.installedOnly
                 onToggled: { picker.installedOnly = checked; picker.again() }
+                indicator: Rectangle {
+                    implicitWidth: 38; implicitHeight: 20; radius: 6
+                    y: parent.height / 2 - height / 2
+                    color: pickInst.checked ? theme.primary : theme.surfaceContainerHighest
+                    Rectangle { x: pickInst.checked ? parent.width - width - 3 : 3; y: 3; width: 14; height: 14; radius: 4
+                                color: pickInst.checked ? theme.onPrimary : theme.outline }
+                }
             }
         }
         RowLayout {
@@ -77,7 +84,7 @@ KDialog {
             spacing: 18
             RoundedArt {
                 Layout.preferredWidth: 150; Layout.preferredHeight: 219
-                radius: 14
+                radius: 8
                 ArtImage { anchors.fill: parent; sources: picker.g.covers || []; sourceSize.width: 300 }
             }
             ColumnLayout {
@@ -113,7 +120,7 @@ KDialog {
                     required property int index
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
-                    height: 74; radius: 12
+                    height: 74; radius: 8
                     color: altHover.hovered ? theme.surfaceContainerHighest : theme.surfaceContainerHigh
                     RoundedArt {
                         x: 10; anchors.verticalCenter: parent.verticalCenter

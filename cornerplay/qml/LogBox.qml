@@ -35,7 +35,7 @@ KDialog {
             // The verdict, with its fix
             Rectangle {
                 visible: !!logBox.r.cause
-                Layout.fillWidth: true; radius: 12; color: Qt.alpha(theme.error, 0.12)
+                Layout.fillWidth: true; radius: 8; color: Qt.alpha(theme.error, 0.12)
                 implicitHeight: verdictCol.implicitHeight + 24
                 ColumnLayout {
                     id: verdictCol

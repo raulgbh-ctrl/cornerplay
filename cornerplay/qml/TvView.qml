@@ -18,16 +18,9 @@ FocusScope {
 
     property var cur: ({})
 
-    // Skins (Settings > TV mode > Look), all Cornerplay's own: "" the usual; "phosphor" an old
-    // CRT's scanlines and glow with pixel titles; "gallery" calm and flat, bigger covers, no
-    // moving art; "arcade" a dark room with a neon glow around the game in focus.
-    readonly property string skin: app.settingsMap.tv_skin || ""
-    readonly property string skinFamily: ({ phosphor: "Silkscreen", gallery: "Lora", arcade: "Barlow Condensed", slate: "Barlow Condensed" })[skin] || app.titleFamily
-
     // The focused game's own colour (from its cover) tints the glow and the active tab.
     property string gameAccent: ""
-    // Slate: one accent (the theme's, which follows the wallpaper) instead of each game's.
-    property color accent: skin === "slate" && !app.settingsMap.slate_game_accent ? theme.primary : gameAccent || theme.primary
+    property color accent: liveTv.style !== "" ? liveTv.key : gameAccent || theme.primary
     onGameAccentChanged: if (gameAccent && tv.visible) app.lightsFor(gameAccent)  // room lights (lights.py)
     Behavior on accent { enabled: !app.still; ColorAnimation { duration: 450 } }
     readonly property var tint: {
@@ -334,7 +327,7 @@ FocusScope {
         // Slow pan and zoom while the art is showing (off in Light mode).
         transformOrigin: Item.Right
         transform: Translate { id: drift }
-        readonly property bool drifting: opacity > 0 && status === Image.Ready && !app.still && tv.visible && !tv.frosted
+        readonly property bool drifting: !tv.living && opacity > 0 && status === Image.Ready && !app.still && tv.visible && !tv.frosted
                                          && !tv.calm && Qt.application.state === Qt.ApplicationActive
         SequentialAnimation on scale {
             running: drifting
@@ -360,13 +353,27 @@ FocusScope {
 
     Rectangle { anchors.fill: parent; color: theme.background }
 
+    readonly property bool living: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
+    property real stickX: 0
+    property real stickY: 0
+    readonly property real focusX: grid.currentItem ? Math.max(-.8, Math.min(.8, (grid.currentItem.mapToItem(tv, 0, 0).x + 80) / Math.max(1, width) * 2 - 1)) : 0
+    Connections {
+        target: pad
+        enabled: tv.living && tv.visible
+        function onRawAxis(axis, value) {
+            if (axis !== 2 && axis !== 3) return
+            const v = Math.abs(value) < 6000 ? 0 : value / 32768
+            if (axis === 2) tv.stickX = v; else tv.stickY = v
+        }
+    }
+
     // ---------------------------------------------------------------- full-screen artwork
     // The focused game's wide art fills the screen and cross-fades to the next game's.
     // Two images take turns: the incoming one loads hidden, then fades in over the other.
     Item {
         id: stage
         anchors.fill: parent
-        visible: tv.visible && tv.skin !== "gallery"
+        visible: tv.visible
         property bool showA: true
         property bool none: true      // no wide art for this game: show its blurred cover instead
         property string incoming: ""  // "a" or "b" while that image loads the next game's art
@@ -392,6 +399,22 @@ FocusScope {
 
         ArtLayer { id: artA; tag: "a"; opacity: !stage.none && stage.showA ? 1 : 0 }
         ArtLayer { id: artB; tag: "b"; opacity: !stage.none && !stage.showA ? 1 : 0 }
+        // the same picture, staged. The words keep TV mode's place on the left; the light
+        // follows the right stick, else the cover that has the focus.
+        LiveStage {
+            id: liveTv
+            anchors.fill: parent
+            visible: tv.living
+            sources: tv.living && tv.visible && !stage.none ? [String((stage.showA ? artA : artB).source)] : []
+            title: tv.cur.title || ""
+            side: "left"
+            alive: !app.still && !tv.calm
+            property real lx: tv.stickX || tv.focusX
+            property real ly: tv.stickY
+            Behavior on lx { enabled: !app.still; NumberAnimation { duration: tv.stickX ? 90 : 700; easing.type: Easing.OutCubic } }
+            Behavior on ly { enabled: !app.still; NumberAnimation { duration: tv.stickY ? 90 : 700; easing.type: Easing.OutCubic } }
+            look: alive ? Qt.point(lx, ly) : Qt.point(0, 0)
+        }
         AnimatedImage {
             id: animHero
             objectName: "tvAnimHero"
@@ -472,6 +495,7 @@ FocusScope {
 
         // Shade: dark on the left for the title, and at the bottom for the covers.
         Rectangle {
+            opacity: liveTv.staged ? 0.35 : 1
             anchors.fill: parent
             gradient: Gradient {
                 orientation: Gradient.Horizontal
@@ -493,25 +517,6 @@ FocusScope {
         }
     }
 
-    // Gallery: a calm, flat wall in the game's colour instead of the moving art.
-    Rectangle {
-        anchors.fill: parent
-        visible: tv.skin === "gallery"
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.tint(theme.background, Qt.alpha(tv.accent, 0.10)) }
-            GradientStop { position: 1.0; color: theme.background }
-        }
-    }
-    // Arcade Night: the art sinks into a dark room, with a coloured horizon at the bottom.
-    Rectangle {
-        anchors.fill: parent
-        visible: tv.skin === "arcade"
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha("#05030a", 0.72) }
-            GradientStop { position: 0.7; color: Qt.alpha("#05030a", 0.55) }
-            GradientStop { position: 1.0; color: Qt.alpha(tv.accent, 0.30) }
-        }
-    }
 
     ColumnLayout {
         id: tvContent
@@ -547,7 +552,7 @@ FocusScope {
                 objectName: "tvLibraryButton"
                 implicitWidth: libRow.implicitWidth + 36
                 implicitHeight: 46
-                radius: 23
+                radius: 8
                 Layout.rightMargin: 8
                 color: activeFocus ? tv.tint.primary : libHover.hovered ? Qt.alpha(theme.onSurface, 0.1) : "transparent"
                 scale: activeFocus && !app.still ? 1.06 : 1
@@ -597,7 +602,7 @@ FocusScope {
                     visible: app.sleepTimerLeft > 0
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 6
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "moon"; size: 20; color: tv.tint.primary }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "moon"; size: 20; color: theme.onSurfaceVariant }
                     Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("%1 min").arg(app.sleepTimerLeft); color: theme.onSurfaceVariant; font.pixelSize: 18 }
                 }
                 Row {
@@ -615,11 +620,11 @@ FocusScope {
                 Rectangle {
                     visible: app.nowPlaying.length > 0
                     anchors.verticalCenter: parent.verticalCenter
-                    height: 36; radius: 18
+                    height: 36; radius: 8
                     width: playingText.implicitWidth + 44
                     color: Qt.alpha(tv.tint.primary, 0.2)
                     border.width: 1; border.color: tv.tint.primary
-                    Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 14; color: tv.tint.primary }
+                    Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 14; color: theme.onSurfaceVariant }
                     Text { id: playingText; x: 34; anchors.verticalCenter: parent.verticalCenter
                            text: app.nowPlaying.length ? app.nowPlaying[0].title : ""; color: theme.onSurface; font.pixelSize: 16 }
                 }
@@ -628,7 +633,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 10
                     Rectangle {
-                        width: 38; height: 38; radius: 19
+                        width: 38; height: 38; radius: 8
                         color: tv.tint.primary
                         Text { anchors.centerIn: parent; text: (app.profile || "?").charAt(0).toUpperCase(); color: tv.tint.onPrimary
                                font.pixelSize: 18; font.weight: Font.Bold }
@@ -660,11 +665,13 @@ FocusScope {
                 scale: implicitHeight > 0 ? Math.min(1, (infoArea.height - 6) / implicitHeight) : 1
                 LogoTitle {
                     id: titleBlock
+                    study: tv.visible
+                    visible: !liveTv.mono
                     Layout.fillWidth: true
-                    logos: tv.skin === "phosphor" ? [] : (tv.cur.logos || [])
+                    logos: (tv.cur.logos || [])
                     title: tv.cur.title || ""
-                    family: tv.skinFamily
-                    color: tv.skin === "phosphor" ? tv.tint.primary : theme.onSurface
+                    family: app.titleFamily
+                    color: theme.onSurface
                     pixelSize: Math.round(Math.min(72, Math.max(40, tv.height * 0.06)))
                     logoHeight: Math.round(Math.min(170, Math.max(80, Math.min(tv.height * 0.15, infoArea.height * 0.3))))
                     maxWidth: Math.min(width, 640)
@@ -697,9 +704,16 @@ FocusScope {
                         readonly property string label: tv.cur.job ? ({ install: qsTr("Installing"), update: qsTr("Updating"), dlc: qsTr("Installing DLC"), move: qsTr("Moving"), verify: qsTr("Checking files"), fix: qsTr("Fixing"), queued: qsTr("Queued"), paused: qsTr("Paused") }[tv.cur.job] || qsTr("Removing"))
                                                                        + (tv.cur.job !== "uninstall" ? " " + Math.max(0, Math.floor(tv.cur.progress || 0)) + "%" : "")
                                                         : tv.cur.installed ? (tv.cur.playtime ? qsTr("Resume") : qsTr("Play")) : qsTr("Install")
-                        height: 56; radius: 28
-                        width: playRow.implicitWidth + 44
-                        color: tv.tint.primary
+                        height: 56; radius: 8
+                        width: playRow.implicitWidth + (dressed ? 64 : 44)
+                        // shaped and set like the game's own logo (StagePlay, lettering.py)
+                        readonly property bool dressed: !!titleBlock.lettering.family && !tv.cur.job
+                        color: dressed ? "transparent" : tv.tint.primary
+                        StagePlay {
+                            id: dress
+                            anchors.fill: parent; visible: playBtn.dressed; enabled: false
+                            own: titleBlock.lettering; key: own.colour || tv.accent; unit: 56 / 46; text: ""; iconName: ""
+                        }
                         Rectangle {  // install progress fills the button
                             visible: !!tv.cur.job
                             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
@@ -712,14 +726,16 @@ FocusScope {
                             anchors.centerIn: parent
                             spacing: 10
                             PadButton { visible: pad.connected || pad.deck; anchors.verticalCenter: parent.verticalCenter; button: "a"; style: pad.style; size: 28 }
-                            Icon { visible: !pad.connected && !pad.deck; anchors.verticalCenter: parent.verticalCenter; name: tv.cur.installed ? "play" : "download"; size: 22; color: tv.tint.onPrimary }
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: playBtn.label; color: tv.tint.onPrimary; font.pixelSize: 21; font.weight: Font.DemiBold }
+                            Icon { visible: !pad.connected && !pad.deck; anchors.verticalCenter: parent.verticalCenter; name: tv.cur.installed ? "play" : "download"; size: 22; color: playBtn.dressed ? dress.ink : tv.tint.onPrimary }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: playBtn.dressed && dress.caps ? playBtn.label.toUpperCase() : playBtn.label
+                                   color: playBtn.dressed ? dress.ink : tv.tint.onPrimary
+                                   font: playBtn.dressed ? dress.lettered : Qt.font({ family: Qt.application.font.family, pixelSize: 21, weight: Font.DemiBold }) }
                         }
                         TapHandler { enabled: tv.homeLive; onTapped: if (tv.pointerOk()) tv.accept() }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
                     Rectangle {
-                        height: 56; radius: 28
+                        height: 56; radius: 8
                         width: moreRow.implicitWidth + 40
                         color: Qt.alpha(theme.background, 0.55)
                         border.width: 1
@@ -751,13 +767,9 @@ FocusScope {
             Layout.bottomMargin: -6
             text: (tvLibrary.search !== "" ? qsTr("Results for \u201c") + tvLibrary.search + "\u201d" : tv.shelf.name)
                   + (tvLibrary.installedOnly ? "  \u00B7  " + qsTr("Installed only") : "")
-            color: theme.onSurfaceVariant
-            font.pixelSize: tv.skin === "slate" ? 19 : 20
-            font.weight: Font.DemiBold
-            // Slate: the desktop's condensed, tracked capitals
-            font.family: tv.skin === "slate" ? tv.skinFamily : Qt.application.font.family
-            font.capitalization: tv.skin === "slate" ? Font.AllUppercase : Font.MixedCase
-            font.letterSpacing: tv.skin === "slate" ? 2.2 : 0
+            color: "#cfc6c6"
+            font.pixelSize: 21; font.weight: Font.DemiBold; font.family: app.titleFamily
+            font.capitalization: Font.AllUppercase; font.letterSpacing: 2
         }
 
         // One row of covers along the bottom; left / right to browse.
@@ -766,7 +778,7 @@ FocusScope {
             transform: Translate { id: shelfSlide }
             objectName: "tvGrid"
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(Math.max(200, tv.height * (tv.skin === "gallery" ? 0.42 : peek.visible ? 0.29 : 0.34)))
+            Layout.preferredHeight: Math.round(Math.max(200, tv.height * (peek.visible ? 0.29 : 0.34)))
             focus: true
             clip: false
             model: tvLibrary
@@ -802,15 +814,13 @@ FocusScope {
             delegate: GameCard {
                 id: tvCard
                 quickAction: false   // TV mode: the controller's A button plays
-                tilt: false          // and no tilt (the desktop library's)
                 required property int index
                 width: grid.cellWidth
                 height: grid.cellHeight
                 theme: tv.tint
-                cornerRadius: app.settingsMap.card_radius
+                cornerRadius: 6
                 showBadge: false      // the focused game's store and ProtonDB rating are shown above the row
                 showProtonDb: false
-                showTitle: false
                 focusScale: 1.07
                 dim: app.settingsMap.dim_uninstalled
                 current: GridView.isCurrentItem && !libBtn.activeFocus
@@ -846,29 +856,19 @@ FocusScope {
                 // A glow in the game's own colour around the cover in focus (Arcade Night: a neon one).
                 RectangularShadow {
                     z: -1
-                    visible: tvCard.current && GraphicsInfo.api !== GraphicsInfo.Software && tv.skin !== "gallery" && tv.skin !== "slate"
+                    visible: tvCard.current && GraphicsInfo.api !== GraphicsInfo.Software
                     anchors.fill: parent; anchors.margins: 8
                     scale: tvCard.focusScale
-                    radius: app.settingsMap.card_radius
-                    blur: tv.skin === "arcade" ? 40 : 28; spread: tv.skin === "arcade" ? 6 : 2
-                    color: Qt.alpha(tv.accent, tv.skin === "arcade" ? 0.85 : 0.5)
-                }
-                // Slate: a crisp outline in the accent around the game in focus, thick enough for a TV.
-                Rectangle {
-                    z: 5
-                    visible: tvCard.current && tv.skin === "slate"
-                    anchors.fill: parent; anchors.margins: 4
-                    scale: tvCard.focusScale
-                    radius: app.settingsMap.card_radius + 4
-                    color: "transparent"
-                    border.width: 4; border.color: tv.accent
+                    radius: 6
+                    blur: 28; spread: 2
+                    color: Qt.alpha(tv.accent, 0.5)
                 }
                 // The focused game's animated cover, over its still one.
                 RoundedArt {
                     anchors.fill: parent
                     anchors.margins: tvCard.gap
                     scale: tvCard.frameScale  // grows with the cover under it, or the still one shows round its edge
-                    radius: app.settingsMap.card_radius
+                    radius: 6
                     visible: tvCard.current && tv.animOk && !!tv.anim.grid && animCover.status === Image.Ready
                     AnimatedImage {
                         id: animCover
@@ -882,7 +882,7 @@ FocusScope {
                     Rectangle {
                         visible: tvCard.installed && tvCard.update && tvCard.job === ""
                         anchors { right: parent.right; top: parent.top; margins: 10 }
-                        width: 22; height: 22; radius: 11
+                        width: 22; height: 22; radius: 6
                         color: tvCard.updateColour
                         Text { anchors.centerIn: parent; text: "↑"; color: "white"; font.pixelSize: 13; font.bold: true }
                     }
@@ -972,29 +972,6 @@ FocusScope {
         }
     }
 
-    // Phosphor: scanlines and a dark vignette over everything on the home screen (menus and
-    // pages on top stay clean). Drawn once per size, not per frame.
-    Canvas {
-        id: scan
-        anchors.fill: parent
-        z: 30
-        visible: tv.skin === "phosphor"
-        enabled: false
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onVisibleChanged: if (visible) requestPaint()
-        onPaint: {
-            const c = getContext("2d")
-            c.reset()
-            c.fillStyle = "rgba(0,0,0,0.16)"
-            for (let y = 0; y < height; y += 3) c.fillRect(0, y, width, 1)
-            const g = c.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.35, width / 2, height / 2, Math.max(width, height) * 0.75)
-            g.addColorStop(0, "rgba(0,0,0,0)")
-            g.addColorStop(1, "rgba(0,0,0,0.55)")
-            c.fillStyle = g
-            c.fillRect(0, 0, width, height)
-        }
-    }
 
     // One button hint: the pad's glyphs or a keycap, and what it does.
     component Hint: Row {
@@ -1103,7 +1080,7 @@ FocusScope {
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 120 }
         width: Math.min(parent.width - 96, 880)
         height: searchCol.implicitHeight + 44
-        radius: 30
+        radius: 8
         color: Qt.alpha(theme.surfaceContainer, 0.9)
         border.width: 1; border.color: Qt.alpha("white", 0.1)
         TvShield {}
@@ -1121,7 +1098,7 @@ FocusScope {
             spacing: 14
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: 56; radius: 28
+                implicitHeight: 56; radius: 8
                 color: theme.surfaceContainerHighest
                 Icon { x: 20; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 22; color: theme.onSurfaceVariant }
                 Rectangle {  // the cursor, blinking after what has been typed
@@ -1212,7 +1189,7 @@ FocusScope {
                                 x: keys.startOf(keyRow.r, index) * keys.unit + 4
                                 width: modelData[1] * keys.unit - 8
                                 height: keys.rowH - 10
-                                radius: 16
+                                radius: 8
                                 z: lit ? 1 : 0
                                 scale: lit && !app.still ? 1.08 : 1
                                 Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
@@ -1468,7 +1445,7 @@ FocusScope {
                 spacing: 8
                 Repeater {
                     model: tv.info.genres || []
-                    Rectangle { required property string modelData; height: 30; radius: 15; width: pgT.implicitWidth + 26
+                    Rectangle { required property string modelData; height: 30; radius: 6; width: pgT.implicitWidth + 26
                                 color: "transparent"; border.width: 1; border.color: tv.tint.primary
                                 Text { id: pgT; anchors.centerIn: parent; text: parent.modelData; color: theme.onSurface; font.pixelSize: 14 } }
                 }
@@ -1495,7 +1472,7 @@ FocusScope {
                 delegate: RoundedArt {
                     required property var modelData
                     // three across, sized to the column (none cut off at the edge)
-                    width: Math.floor((ListView.view.width - 24) / 3); height: Math.round(width * 9 / 16); radius: 16
+                    width: Math.floor((ListView.view.width - 24) / 3); height: Math.round(width * 9 / 16); radius: 8
                     Image { anchors.fill: parent; source: modelData.thumb || ""; sourceSize.width: Math.ceil(width * app.dpr); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 }
             }
@@ -1536,7 +1513,7 @@ FocusScope {
                     required property int index
                     width: list.width
                     height: 62
-                    radius: 18
+                    radius: 8
                     readonly property bool lit: ListView.isCurrentItem
                     color: lit ? tv.tint.primary : Qt.alpha(theme.surfaceContainerHigh, 0.72)
                     border.width: lit ? 0 : 1
@@ -2241,7 +2218,7 @@ FocusScope {
                             required property var modelData
                             required property int index
                             readonly property bool on: index === sheet.tab
-                            height: 44; radius: 22
+                            height: 44; radius: 8
                             // The open tab takes what the others leave, so the last one is never cut off
                             // on a narrow sheet: a long name is shortened instead.
                             width: on ? Math.min(tabName.implicitWidth + 70, tabRow.width - (sheet.tabs.length - 1) * 58 - (pad.connected ? 64 : 0)) : 50

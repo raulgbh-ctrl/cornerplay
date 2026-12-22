@@ -3,8 +3,6 @@ import QtQuick.Controls.Basic
 
 // A chip that can be on (active): optional store logo or icon, and a label.
 Rectangle {
-    // Slate's sharper shapes (Settings > Appearance), read from the window it sits in.
-    readonly property bool slate: !!ApplicationWindow.window && !!ApplicationWindow.window.slate
     id: chip
     readonly property var theme: app.theme
     property string label
@@ -15,10 +13,8 @@ Rectangle {
     signal picked()
     implicitWidth: chipText.implicitWidth + (dot || icon ? 42 : 26)
     implicitHeight: 32
-    radius: slate ? 8 : 16
+    radius: 8
     color: active ? theme.primaryContainer : chipHover.hovered ? theme.surfaceContainerHighest : theme.surfaceContainerHigh
-    border.width: 1
-    border.color: active ? theme.primary : theme.outlineVariant
     StoreIcon { visible: chip.dot !== ""; x: 11; anchors.verticalCenter: parent.verticalCenter; size: 14; store: chip.store; color: chip.dot || "transparent" }
     Icon {
         visible: chip.dot === "" && chip.icon !== ""

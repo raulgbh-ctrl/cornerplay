@@ -66,7 +66,7 @@ Window {
         anchors.centerIn: parent
         width: 460
         implicitHeight: col.implicitHeight + 36
-        radius: 22
+        radius: 8
         color: ov.theme.surfaceContainer
         clip: true
         focus: true
@@ -143,7 +143,7 @@ Window {
                             ov.info.shots ? (ov.info.shots === 1 ? qsTr("1 screenshot so far") : qsTr("%1 screenshots so far").arg(ov.info.shots)) : ""].filter(t => t)
                     delegate: Rectangle {
                         required property string modelData
-                        height: 28; radius: 14; width: chipText.implicitWidth + 22
+                        height: 28; radius: 6; width: chipText.implicitWidth + 22
                         color: Qt.alpha(ov.theme.onSurface, 0.08)
                         Text { id: chipText; anchors.centerIn: parent; text: parent.modelData; color: ov.theme.onSurfaceVariant; font.pixelSize: 12; font.weight: Font.DemiBold }
                     }
@@ -154,7 +154,7 @@ Window {
                 Layout.fillWidth: true
                 visible: !!ov.info.key
                 implicitHeight: Math.max(64, noteField.implicitHeight + 16)
-                radius: 12
+                radius: 8
                 color: ov.theme.surfaceContainerHigh
                 border.width: noteField.activeFocus ? 1 : 0
                 border.color: ov.theme.primary
@@ -179,7 +179,7 @@ Window {
                     readonly property bool on: ov.choice === index && !noteField.activeFocus
                     Layout.fillWidth: true
                     implicitHeight: 48
-                    radius: 14
+                    radius: 8
                     color: on ? (modelData.danger ? Qt.alpha("#ff6b6b", 0.22) : Qt.alpha(ov.theme.primary, 0.22))
                               : actHover.hovered ? ov.theme.surfaceContainerHigh : "transparent"
                     border.width: on ? 1 : 0

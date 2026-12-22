@@ -264,13 +264,11 @@ class PeopleMixin:
                 continue
             test = tests.get(sid) or (lambda g, c=sid[2:]: shelves.in_group(g, c))
             rows.append((sid, shelf["name"], "", test))
-        # Look > Home as rows: two more, near the top (installed games to start right away, and
-        # the ones never started).
-        if settings.get("look_shelves"):
-            at = 1 if rows and rows[0][0] == "playing" else 0
-            rows[at:at] = [("ready", _t("Ready to play"), "", lambda g: any(x.installed for x in g)),
-                           ("unplayed", _t("Not played yet"), "",
-                            lambda g: m.group_value(g, "lastPlayed") <= 0 and m.group_value(g, "playtime") <= 0)]
+        # Two more near the top: installed games to start right away, and the ones never started.
+        at = 1 if rows and rows[0][0] == "playing" else 0
+        rows[at:at] = [("ready", _t("Ready to play"), "", lambda g: any(x.installed for x in g)),
+                       ("unplayed", _t("Not played yet"), "",
+                        lambda g: m.group_value(g, "lastPlayed") <= 0 and m.group_value(g, "playtime") <= 0)]
         for name, n in sorted(genres.items(), key=lambda kv: -kv[1])[:4]:
             if n >= 4:
                 rows.append(("", name, "genre:" + name,

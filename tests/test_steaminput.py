@@ -40,13 +40,3 @@ def test_sleeping_receivers(tmp_path):
     _usb(tmp_path, "6-6.5", "2dc8", "8BitDo Retro Keyboard Receiver")        # not a pad
     _usb(tmp_path, "6-6.6", "1d57", "2.4G Wireless Device")                  # not a pad maker
     assert health.sleeping_receivers(str(tmp_path)) == ["8BitDo IDLE"]
-
-
-def test_styles_set_every_look_touch():
-    from cornerplay import config, theme
-    assert set(theme.STYLES) == {"Calm", "Rich", "Showcase"}
-    for name, st in theme.STYLES.items():
-        assert set(st) == set(theme.LOOK_KEYS), name  # all of them, so a style reads as picked only when they match
-        assert all(k in config.DEFAULTS for k in st)
-    on = {n: {k for k, v in st.items() if v} for n, st in theme.STYLES.items()}
-    assert on["Calm"] < on["Rich"] < on["Showcase"]  # each one adds to the quieter one

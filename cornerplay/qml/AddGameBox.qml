@@ -22,7 +22,7 @@ KDialog {
     contentItem: ColumnLayout {
         spacing: 16
         // 1. any program
-        Text { text: qsTr("A game or app on this PC"); color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold }
+        Heading { text: qsTr("A game or app on this PC") }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 12
                text: qsTr("A Windows program (.exe) runs through Proton in its own prefix; a Linux program runs as it is. It gets covers, playtime, Options and TV mode like any other game.") }
         RowLayout {
@@ -42,7 +42,7 @@ KDialog {
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: theme.outlineVariant }
         // 2. already installed
-        Text { text: qsTr("Games you already installed"); color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold }
+        Heading { text: qsTr("Games you already installed") }
         RowLayout {
             Layout.fillWidth: true
             spacing: 8

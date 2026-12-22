@@ -62,7 +62,7 @@ Popup {
         }
         Rectangle {
             anchors { right: parent.right; top: parent.top; margins: 10 }
-            width: 36; height: 36; radius: 18
+            width: 36; height: 36; radius: 8
             color: closeHover.hovered ? "#33ffffff" : "#1affffff"
             Text { anchors.centerIn: parent; text: "✕"; color: "#ffffff"; font.pixelSize: 16 }
             HoverHandler { id: closeHover; cursorShape: Qt.PointingHandCursor }

@@ -76,7 +76,7 @@ KDialog {
             spacing: 16
             RoundedArt {
                 Layout.preferredWidth: 78; Layout.preferredHeight: 114
-                radius: 10
+                radius: 8
                 Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
                 ArtImage { anchors.fill: parent; sources: box.g.covers || []; sourceSize.width: 160 }
             }
@@ -211,7 +211,7 @@ KDialog {
             Layout.fillWidth: true
             visible: (box.info.dlcs || []).length > 0
             implicitHeight: dlcCol.implicitHeight + 20
-            radius: 12
+            radius: 8
             color: theme.surfaceContainerHigh
             ColumnLayout {
                 id: dlcCol

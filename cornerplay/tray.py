@@ -17,7 +17,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QCoreApplication, QObject, QTimer
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from . import host
@@ -75,6 +75,11 @@ class Instance(QObject):
             QLocalServer.removeServer(path)  # left over from a copy that crashed
             self.server.listen(path)
         self.server.newConnection.connect(self._accept)
+        # Quitting: stop listening at once. The process can live on for a while (a lookup still on
+        # the network), and a start handed to it then would open nothing.
+        app = QCoreApplication.instance()
+        if app is not None:
+            app.aboutToQuit.connect(self.server.close)
 
     def ready(self, on_message):
         """The window is up: deliver what came in meanwhile, then pass messages straight on."""

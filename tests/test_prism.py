@@ -32,6 +32,7 @@ def test_instances_become_games(tmp_path, monkeypatch):
     assert fo.extra["loader"] == "Fabric" and fo.extra["mc_version"] == "1.21.1" and fo.extra["mods"] == 2
     assert fo.extra["steam_playtime"] == 7200 and fo.extra["steam_last_played"] == 1700000000
     assert fo.extra["art_title"] == "Minecraft"
+    assert fo.extra["store_logos"] == [prism.LOGO] and fo.extra["store_heroes"] == [prism.HERO]
     assert games["Vanilla"].title == "Vanilla 1.8"
     assert store.launch(fo).argv == ["prismlauncher", "--launch", "FO"]
 

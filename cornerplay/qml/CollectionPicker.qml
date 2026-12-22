@@ -31,7 +31,7 @@ KDialog {
                 required property string modelData
                 readonly property bool on: collPick.inList.indexOf(modelData) !== -1
                 Layout.fillWidth: true
-                height: 44; radius: 10
+                height: 44; radius: 8
                 color: collRowHover.hovered ? theme.surfaceContainerHigh : "transparent"
                 Rectangle {
                     x: 12; anchors.verticalCenter: parent.verticalCenter

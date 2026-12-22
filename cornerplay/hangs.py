@@ -111,6 +111,40 @@ def start(app):
     _beat()
 
 
+def pause():
+    """No window, nothing to freeze: stop the heartbeat (four wake-ups a second) and end the
+    helper process (about 15 MB) while the interface is let go (ui.py). resume() starts them again."""
+    global _native, _helper, _last
+    if _timer is None or not _timer.isActive():
+        return
+    _timer.stop()
+    faulthandler.cancel_dump_traceback_later()
+    _last = None
+    if _native is not None:
+        try:
+            os.close(_native)  # end of file: the helper ends by itself
+        except OSError:
+            pass
+        _native = None
+    if _helper is not None:
+        try:
+            _helper.wait(1)
+        except subprocess.TimeoutExpired:
+            _helper.kill()
+            _helper.wait()
+        _helper = None
+
+
+def resume():
+    """Watch again (a no-op while already watching, or when start() was never called)."""
+    global _helper
+    if _timer is None or _timer.isActive():
+        return
+    _timer.start()
+    _helper = _start_native()
+    _beat()
+
+
 def _stop():
     """At exit: no stack dump may fire on a closed file, the helper ends (end of file on its
     pipe; waited for, so nothing is left running) and the log file is closed."""

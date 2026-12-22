@@ -24,12 +24,12 @@ Item {
     RectangularShadow {
         anchors.fill: parent
         visible: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
-        radius: 16; blur: 30; offset.y: 10
+        radius: 8; blur: 30; offset.y: 10
         color: Qt.alpha("black", 0.5)
     }
     RoundedArt {
         anchors.fill: parent
-        radius: 16
+        radius: 8
         Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
         // The game's wide art along the top, fading into the card.
         ArtImage {
@@ -50,8 +50,8 @@ Item {
         }
     }
     Rectangle {
-        anchors.fill: parent; radius: 16; color: "transparent"
-        border.width: 1; border.color: theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.09)
+        anchors.fill: parent; radius: 8; color: "transparent"
+        border.width: 1; border.color: Qt.alpha("white", 0.09)
     }
     Column {
         id: pcol

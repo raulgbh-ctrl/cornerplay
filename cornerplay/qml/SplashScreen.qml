@@ -12,7 +12,6 @@ Rectangle {
     anchors.fill: parent
     z: 1000
     color: theme.background
-    Seasonal { anchors.fill: parent; theme: win.theme; count: 22 }
     // Started in TV mode with its intro on: the intro is the welcome, not this.
     visible: !(win.tv && app.settingsMap.tv_intro && !app.light)
     property bool started: false
@@ -60,17 +59,7 @@ Rectangle {
         ScaleAnimator { target: splashIcon; from: 0.85; to: 1.0; duration: 520; easing.type: Easing.OutBack }
         OpacityAnimator { target: splashIcon; from: 0; to: 1; duration: 360 }
         OpacityAnimator { target: splashName; from: 0; to: 1; duration: 600 }
-        // Slate: the accent line draws itself out under the name
-        NumberAnimation { target: slateLine; property: "width"; from: 0; to: 150; duration: 700; easing.type: Easing.OutCubic }
-    }
-    // Slate: a faint glow of the accent behind the mark
-    RectangularShadow {
-        visible: win.slate && GraphicsInfo.api !== GraphicsInfo.Software
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: -24
-        width: 150; height: 150; radius: 75
-        blur: 150; spread: 0
-        color: Qt.alpha(theme.primary, 0.16)
+        NumberAnimation { target: nameLine; property: "width"; from: 0; to: 150; duration: 700; easing.type: Easing.OutCubic }
     }
     Column {
         anchors.centerIn: parent
@@ -82,20 +71,14 @@ Rectangle {
             size: 108
             opacity: app.light ? 1 : 0  // faded in by splashIn
         }
-        Item {  // the name: the word mark, or under Slate its condensed, tracked capitals
+        Item {  // the name, in condensed, tracked capitals
             id: splashName
             anchors.horizontalCenter: parent.horizontalCenter
-            width: win.slate ? slateName.width : wordMark.width
-            height: win.slate ? slateName.height : wordMark.height
+            width: nameCol.width
+            height: nameCol.height
             opacity: app.light ? 1 : 0
-            WordMark {
-                id: wordMark
-                visible: !win.slate
-                showIcon: false; size: 30
-            }
             Column {
-                id: slateName
-                visible: win.slate
+                id: nameCol
                 spacing: 10
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -105,7 +88,7 @@ Rectangle {
                     font.letterSpacing: 9
                 }
                 Rectangle {
-                    id: slateLine
+                    id: nameLine
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: app.light ? 150 : 0; height: 2; radius: 1
                     color: theme.primary

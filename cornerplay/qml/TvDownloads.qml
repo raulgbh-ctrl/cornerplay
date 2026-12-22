@@ -76,7 +76,7 @@ Rectangle {
             readonly property bool focused: index === dl.at
             width: list.width
             height: dl.capH * 0.13
-            radius: 18
+            radius: 8
             color: focused ? Qt.alpha(dl.theme.surfaceContainerHigh, 1) : Qt.alpha(dl.theme.surfaceContainerHigh, 0.5)
             border.width: focused ? 4 : 0; border.color: dl.theme.onSurface
             Row {

@@ -28,12 +28,22 @@ def _cache():
     return _mem
 
 
+def forget():
+    """Let the cache go from memory (ui.py, when the window is let go): it is on disk, and read
+    again when next asked for."""
+    global _mem
+    with _lock:  # not between a fetch storing its result and writing the file
+        _mem = None
+
+
 def cached(key):
     """The details dict, or None if not fetched (or too old)."""
     with _lock:
         d = _cache().get(key)
     if not d or d.get("v") != VERSION or time.time() - d.get("t", 0) >= TTL:
         return None
+    if key.startswith("prism:") and not d.get("developer") and time.time() - d.get("t", 0) > 3600:
+        return None  # from before Minecraft had its pictures here, or it was offline
     if "ttb" not in d and timetobeat.configured() and time.time() - d.get("ttb_tried", 0) > 86400:
         return None  # an IGDB key was added since (or IGDB could not be asked a day ago): fetch again
     if d.get("description") and not d.get("calm"):  # fetched before shouting was softened
@@ -190,13 +200,27 @@ def _gog(gid):
             "year": released[:4], "screenshots": shots, "trailer": ""}
 
 
+def _minecraft():
+    """Minecraft's pictures, from its page in Microsoft's store (the public catalogue)."""
+    d = requests.get("https://displaycatalog.mp.microsoft.com/v7.0/products", timeout=15,
+                     params={"bigIds": "9NXP44L49SHJ", "market": "US", "languages": "en-us"}).json()
+    images = d["Products"][0]["LocalizedProperties"][0]["Images"]
+    urls = ["https:" + i["Uri"] for i in images if i.get("ImagePurpose") == "Screenshot" and str(i.get("Uri", "")).startswith("//")]
+    return {"description": "Build whatever you can imagine, explore worlds that never end and survive the night, alone or with friends.",
+            "genres": ["Sandbox", "Survival", "Adventure"], "developer": "Mojang Studios", "year": "2011",
+            "screenshots": [{"thumb": u + "?w=748", "full": u + "?w=1920"} for u in urls[:12]], "trailer": ""}
+
+
 def fetch(game, appid):
     """Blocking (worker thread): find the details, cache them, return the dict ({} if none found)."""
     found, steam = None, None
     try:
         if game.store == "gog":
             found = _gog(game.id)
-    except (requests.RequestException, ValueError, KeyError, AttributeError):
+        elif game.store == "prism":   # and what this instance is: its version, loader and mods
+            found = _minecraft()
+            found["description"] += "\n\n" + game.extra.get("description", "")
+    except (requests.RequestException, ValueError, KeyError, AttributeError, IndexError, TypeError):
         pass
     try:
         if appid:

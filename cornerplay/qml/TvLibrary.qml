@@ -176,7 +176,7 @@ FocusScope {
         RowLayout {
             Layout.fillWidth: true
             spacing: 14
-            Icon { name: lib.picking ? "check" : tvAllLibrary.showHidden ? "eye-off" : "library"; size: 30; color: lib.tint.primary }
+            Icon { name: lib.picking ? "check" : tvAllLibrary.showHidden ? "eye-off" : "library"; size: 30; color: lib.theme.onSurfaceVariant }
             Text {
                 text: lib.picking ? qsTr("Pick games") : lib.shelfName(tvAllLibrary.shelf) || qsTr("Library")
                 color: lib.theme.onSurface; font.pixelSize: 34; font.weight: Font.Bold
@@ -200,7 +200,7 @@ FocusScope {
                         readonly property var info: modelData === lib.installedTab ? ({ name: qsTr("Installed") })
                                                     : app.storesInfo.find(s => s.id === modelData) || ({ name: qsTr("All games") })
                         anchors.verticalCenter: parent.verticalCenter
-                        width: storeRow.implicitWidth + 30; height: 42; radius: 21
+                        width: storeRow.implicitWidth + 30; height: 42; radius: 8
                         color: active ? lib.tint.primary : storeHover.hovered ? Qt.alpha(lib.theme.onSurface, 0.1) : Qt.alpha(lib.theme.onSurface, 0.05)
                         Row {
                             id: storeRow
@@ -246,7 +246,7 @@ FocusScope {
                 }
                 Rectangle {
                     required property var modelData
-                    height: 34; radius: 17
+                    height: 34; radius: 6
                     width: chipRow.implicitWidth + 26
                     color: Qt.alpha(lib.tint.primary, 0.18)
                     border.width: 1; border.color: Qt.alpha(lib.tint.primary, 0.6)
@@ -254,7 +254,7 @@ FocusScope {
                         id: chipRow
                         anchors.centerIn: parent
                         spacing: 7
-                        Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; size: 15; color: lib.tint.primary }
+                        Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; size: 15; color: lib.theme.onSurfaceVariant }
                         Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: lib.theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
                         Icon { anchors.verticalCenter: parent.verticalCenter; name: "x"; size: 13; color: lib.theme.onSurfaceVariant }
                     }
@@ -297,10 +297,10 @@ FocusScope {
                     readonly property bool lit: ListView.isCurrentItem && strip.activeFocus
                     height: ListView.view.height
                     width: Math.round(height * 3.6)
-                    radius: 14
+                    radius: 8
                     color: lit ? lib.tint.primary : Qt.alpha(lib.theme.surfaceContainerHigh, 0.8)
                     RoundedArt {
-                        x: 6; y: 6; height: parent.height - 12; width: Math.round(height / 1.46); radius: 9
+                        x: 6; y: 6; height: parent.height - 12; width: Math.round(height / 1.46); radius: 8
                         ArtImage { anchors.fill: parent; sources: chip.modelData.covers || []; sourceSize.width: 120 }
                     }
                     Text {
@@ -365,11 +365,9 @@ FocusScope {
                     height: grid.cellHeight
                     theme: lib.tint
                     quickAction: false
-                    tilt: false
-                    cornerRadius: app.settingsMap.card_radius
+                    cornerRadius: 6
                     showBadge: true
                     showProtonDb: false
-                    showTitle: true
                     dim: app.settingsMap.dim_uninstalled
                     current: GridView.isCurrentItem && grid.activeFocus
                     picking: lib.picking
@@ -420,7 +418,7 @@ FocusScope {
                     readonly property var g: app.game(key)
                     width: list.width
                     height: list.rowH - 6
-                    radius: 16
+                    radius: 8
                     color: lit ? lib.tint.primary : rowHover.hovered ? Qt.alpha(lib.theme.onSurface, 0.08) : Qt.alpha(lib.theme.surfaceContainerHigh, 0.55)
                     RoundedArt {
                         id: rowArt

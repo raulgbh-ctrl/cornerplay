@@ -39,11 +39,11 @@ KDialog {
                 required property var modelData
                 width: ListView.view.width
                 height: Math.max(56, hcol.implicitHeight + 18)
-                radius: 12
+                radius: 8
                 color: modelData.ok === false ? Qt.alpha(theme.error, 0.12) : theme.surfaceContainerHigh
                 Rectangle {
                     x: 14; anchors.verticalCenter: parent.verticalCenter
-                    width: 22; height: 22; radius: 11
+                    width: 22; height: 22; radius: 6
                     color: modelData.ok === true ? "#6fd08c" : modelData.ok === false ? theme.error : theme.surfaceContainerHighest
                     Icon { anchors.centerIn: parent; visible: modelData.ok !== null; name: modelData.ok ? "check" : "x"; size: 13; color: "#111" }
                 }

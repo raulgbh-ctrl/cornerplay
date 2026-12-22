@@ -61,7 +61,7 @@ KDialog {
                 visible: app.pairPin !== ""
                 Layout.fillWidth: true
                 implicitHeight: boxPin.implicitHeight + 24
-                radius: 10; color: Qt.alpha(theme.primary, 0.12)
+                radius: 8; color: Qt.alpha(theme.primary, 0.12)
                 ColumnLayout {
                     id: boxPin
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
@@ -83,7 +83,7 @@ KDialog {
             delegate: Rectangle {
                 id: hostRow
                 required property var modelData
-                width: hostList.width - 12; height: 52; radius: 10
+                width: hostList.width - 12; height: 52; radius: 8
                 color: hostHover.hovered ? theme.surfaceContainerHigh : theme.surfaceContainer
                 readonly property bool tvMode: modelData.name === "Cornerplay (TV mode)"
                 Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: hostRow.tvMode ? "tv" : "gamepad-2"; size: 18; color: theme.onSurfaceVariant }

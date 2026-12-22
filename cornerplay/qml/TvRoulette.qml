@@ -98,7 +98,7 @@ Rectangle {
         spacing: 24
         RowLayout {
             spacing: 14
-            Icon { name: "sparkles"; size: 30; color: rl.tint.primary }
+            Icon { name: "sparkles"; size: 30; color: rl.theme.onSurfaceVariant }
             Text { text: qsTr("Can't decide?"); color: rl.theme.onSurface; font.pixelSize: 34; font.weight: Font.Bold }
         }
 
@@ -116,7 +116,7 @@ Rectangle {
                     readonly property bool lit: rl.row === index
                     Layout.fillWidth: true
                     Layout.maximumWidth: 760
-                    height: 62; radius: 18
+                    height: 62; radius: 8
                     color: lit ? rl.tint.primary : Qt.alpha(rl.theme.surfaceContainerHigh, 0.75)
                     Behavior on color { enabled: !app.still; ColorAnimation { duration: 100 } }
                     Icon { anchors { left: parent.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
@@ -140,7 +140,7 @@ Rectangle {
             Rectangle {
                 Layout.topMargin: 10
                 readonly property bool lit: rl.row === 4
-                width: spinRow.implicitWidth + 60; height: 64; radius: 32
+                width: spinRow.implicitWidth + 60; height: 64; radius: 8
                 color: lit ? rl.tint.primary : Qt.alpha(rl.tint.primary, 0.25)
                 border.width: lit ? 0 : 1; border.color: rl.tint.primary
                 scale: lit && !app.still ? 1.04 : 1
@@ -188,10 +188,10 @@ Rectangle {
                     Behavior on scale { NumberAnimation { duration: 400; easing.type: Easing.OutBack } }
                     Behavior on opacity { NumberAnimation { duration: 400 } }
                     RoundedArt {
-                        anchors.fill: parent; radius: 18
+                        anchors.fill: parent; radius: 8
                         ArtImage { anchors.fill: parent; sources: modelData.covers || []; sourceSize.width: 400 }
                     }
-                    Rectangle { anchors.fill: parent; radius: 18; color: "transparent"; border.width: parent.win ? 4 : 0; border.color: rl.tint.primary }
+                    Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: parent.win ? 4 : 0; border.color: rl.tint.primary }
                 }
             }
             // The pointer in the middle.

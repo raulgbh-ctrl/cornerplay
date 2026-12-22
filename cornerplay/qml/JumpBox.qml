@@ -21,7 +21,7 @@ KDialog {
         { t: qsTr("Add a game"), i: "plus", k: "Ctrl+N", run: () => win.need(addBoxLoader).show() },
         { t: qsTr("Storage"), i: "folder-open", k: "", run: () => win.need(storageLoader).show() },
         { t: qsTr("Screenshots"), i: "images", k: "Ctrl+Shift+S", run: () => win.need(shotsPageLoader).show() },
-        { t: qsTr("Play with friends"), i: "user-round", k: "", run: () => win.need(friendsPageLoader).show() },
+        { t: qsTr("Play with friends"), i: "users", k: "", run: () => win.need(friendsPageLoader).show() },
         { t: qsTr("Health check"), i: "check", k: "", run: () => healthBox.show() },
         { t: qsTr("Accounts"), i: "user-round", k: "", run: () => accounts.open() },
         { t: qsTr("TV mode"), i: "tv", k: "F11", run: () => { win.tv = true } },
@@ -111,7 +111,7 @@ KDialog {
                 required property int index
                 readonly property bool cur: ListView.isCurrentItem
                 width: jumpList.width; height: modelData.kind === "game" ? 52 : 40
-                radius: 10
+                radius: 8
                 color: cur ? Qt.alpha(theme.primary, 0.16) : jrHover.hovered ? theme.surfaceContainerHigh : "transparent"
                 border.width: cur ? 1 : 0; border.color: Qt.alpha(theme.primary, 0.3)
                 RoundedArt {

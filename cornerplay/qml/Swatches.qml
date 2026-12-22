@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// A row of colour dots plus a hex field.
+// A row of colours plus a hex field.
 RowLayout {
     id: sw
     required property var theme
@@ -13,7 +13,7 @@ RowLayout {
         model: sw.choices
         Rectangle {
             required property string modelData
-            width: 26; height: 26; radius: 13
+            width: 26; height: 26; radius: 6
             color: modelData
             border.width: sw.value.toLowerCase() === modelData ? 3 : 1
             border.color: sw.value.toLowerCase() === modelData ? sw.theme.onSurface : sw.theme.outlineVariant

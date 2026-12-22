@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Effects
 
 // The launch moment, like a console: when a game starts, its cover lifts into the middle of
@@ -6,20 +7,25 @@ import QtQuick.Effects
 // once the game's window takes over (Cornerplay loses focus), or after a moment.
 Item {
     id: lc
+    objectName: "launchCard"
     property var theme: app.theme
     property string key: ""
     property var game: ({})
     property string state_: ""   // "start", "ok", "fail"
     property color glow: theme.primary
+    property bool onPage: false      // its page is open at the picture: that is where the launch starts from
+    property bool stay: false
     property Item blurSource: null   // what to frost behind the card (the library)
+    parent: Overlay.overlay
     anchors.fill: parent
-    z: 200
     visible: opacity > 0.01
     opacity: key !== "" ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: app.still ? 0 : 260; easing.type: Easing.OutCubic } }
 
     function show(k) {
-        key = k; game = app.game(k); state_ = "start"
+        const over = parent           // (it has no Overlay of its own while it is nowhere)
+        parent = null; parent = over  // over what is open (the game's page is a popup), under what opens from now on
+        stay = onPage; key = k; game = app.game(k); state_ = "start"
         const c = app.gameColour(k); glow = c || theme.primary
         lift.restart(); giveUp.restart()
     }
@@ -60,9 +66,26 @@ Item {
         autoPaddingEnabled: false
         blurEnabled: true; blur: 1.0; blurMax: 56
     }
+    // the camera goes into the game's own picture instead. Once the game is starting the picture closes
+    // the way its page opened, and leaves the game's darkest colour for the game to come up on.
+    Rectangle { anchors.fill: parent; color: into.deep; visible: into.living && into.staged && lc.state_ === "ok" }
+    LiveStage {
+        id: into
+        anchors.fill: parent
+        readonly property bool living: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
+        sources: living && lc.visible ? (lc.game.heroes || []) : []
+        alive: !app.still
+        entrance: !lc.stay
+        scrim: 0
+        readonly property bool closing: living && staged && reveal >= 1 && lc.state_ === "ok"
+        onClosingChanged: if (closing) leave()
+        NumberAnimation on dive { id: going; running: false; from: 0; to: .8; duration: app.still ? 0 : 5000; easing.type: Easing.OutCubic }
+    }
+    onKeyChanged: if (key !== "" && into.living) going.restart()
     Rectangle {  // ...and dims
         anchors.fill: parent
-        color: Qt.alpha("black", 0.72)
+        color: Qt.alpha("black", !into.staged ? 0.72 : lc.state_ === "ok" ? 0.15 : 0.45)
+        Behavior on color { enabled: !app.still; ColorAnimation { duration: 500 } }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: lc.done(); onWheel: w => w.accepted = true }
     }
     Column {
@@ -76,7 +99,7 @@ Item {
             RectangularShadow {
                 anchors.fill: parent
                 visible: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
-                radius: 18; blur: 70; spread: 6
+                radius: 8; blur: 70; spread: 6
                 color: Qt.alpha(lc.glow, 0.55)
                 SequentialAnimation on opacity {
                     running: lc.visible && lc.state_ === "start" && !app.still
@@ -87,11 +110,11 @@ Item {
             }
             RoundedArt {
                 anchors.fill: parent
-                radius: 18
+                radius: 8
                 Rectangle { anchors.fill: parent; color: lc.theme.surfaceContainerHigh }
                 ArtImage { anchors.fill: parent; sources: lc.game.covers || []; sourceSize.width: 520 }
             }
-            Rectangle { anchors.fill: parent; radius: 18; color: "transparent"; border.width: 1; border.color: Qt.alpha("white", 0.16) }
+            Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: 1; border.color: Qt.alpha("white", 0.16) }
             ParallelAnimation {
                 id: lift
                 NumberAnimation { target: coverBox; property: "scale"; from: 0.82; to: 1; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.3 }

@@ -1,10 +1,8 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-// A small rounded label: optional store logo (store), a coloured dot (dot), text; accent for the one that matters.
+// A small label on a flat tile: optional store logo (store), a coloured dot (dot), text; accent for the one that matters.
 Rectangle {
-    // Slate's sharper shapes (Settings > Appearance), read from the window it sits in.
-    readonly property bool slate: !!ApplicationWindow.window && !!ApplicationWindow.window.slate
     id: pill
     readonly property var theme: app.theme
     property string label: ""
@@ -12,9 +10,9 @@ Rectangle {
     property string dot: ""
     property bool accent: false
     height: 28
-    radius: slate ? 6 : 14
+    radius: 6
     width: pillRow.implicitWidth + 24
-    color: accent ? Qt.alpha(theme.primary, 0.18) : Qt.alpha(theme.surfaceContainerHighest, 0.9)
+    color: accent ? Qt.alpha(theme.primary, 0.18) : theme.surfaceContainerHigh
     border.width: accent ? 1 : 0
     border.color: Qt.alpha(theme.primary, 0.6)
     Row {

@@ -1,11 +1,14 @@
 """Every test runs against a throwaway home: cornerplay.config creates its folders on import,
 so HOME and the XDG folders are pointed at a temp dir before anything imports it."""
+import atexit
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 _HOME = Path(tempfile.mkdtemp(prefix="cornerplay-test-home-"))
+atexit.register(shutil.rmtree, _HOME, ignore_errors=True)   # /tmp is memory on many PCs
 os.environ["HOME"] = str(_HOME)
 for var, sub in (("XDG_CONFIG_HOME", ".config"), ("XDG_DATA_HOME", ".local/share"), ("XDG_CACHE_HOME", ".cache")):
     os.environ[var] = str(_HOME / sub)

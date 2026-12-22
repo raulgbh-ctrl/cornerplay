@@ -5,7 +5,7 @@ import QtQuick
 Rectangle {
     id: sk
     required property var theme
-    radius: 10
+    radius: 8
     color: Qt.alpha(sk.theme.onSurface, 0.07)
     clip: true
     Rectangle {

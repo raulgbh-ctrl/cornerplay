@@ -21,7 +21,7 @@ KDialog {
                 required property var modelData
                 Layout.fillWidth: true
                 height: Math.max(78, accountRow.implicitHeight + 34)
-                radius: 14
+                radius: 8
                 color: theme.surfaceContainerHigh
                 border.width: 1
                 border.color: modelData.loggedIn ? Qt.alpha(modelData.color, 0.45) : theme.outlineVariant
@@ -33,7 +33,7 @@ KDialog {
                     // The store's logo on a soft tile of its colour.
                     Rectangle {
                         Layout.preferredWidth: 48; Layout.preferredHeight: 48
-                        radius: 12
+                        radius: 8
                         color: Qt.alpha(modelData.color, 0.16)
                         StoreIcon { anchors.centerIn: parent; size: 28; store: modelData.id; color: modelData.color }
                     }

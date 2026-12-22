@@ -62,7 +62,8 @@ ApplicationWindow {
     visibility: hiddenAtStart ? Window.Hidden : tv && tvPlaced ? Window.FullScreen : Window.Windowed
     // Leaving or entering TV mode counts as a pop-up closing: the click on Exit TV mode (or its
     // double) must not land on a cover of the library that fades in underneath.
-    onTvChanged: { if (!tv && app.sessionMode) { Qt.quit(); return }  // a login session: leaving TV mode logs out
+    onTvChanged: { if (tv && detail && detail.opened) detail.close()   // it would stand in front of TV mode
+                   if (!tv && app.sessionMode) { Qt.quit(); return }  // a login session: leaving TV mode logs out
                    app.setTvActive(tv); if (tv) { tvUsed = true; placeForTv() } else { leaveTvScreen(); grid.forceActiveFocus() }
                    quietUntil = Date.now() + 500; justClosed = true; closeGuard.restart() }
     // TV mode on the TV (Settings > TV mode > Screen, tvscreen.py): the window moves to that screen
@@ -99,6 +100,8 @@ ApplicationWindow {
     Timer { id: refull; interval: 600; onTriggered: win.keepFullscreen() }
     onVisibilityChanged: if (tv && tvPlaced && win.visibility === Window.Windowed) refull.restart()
     Connections { target: app; function onNowPlayingChanged() { if (win.tv && (app.nowPlaying || []).length === 0) refull.restart() } }
+    // tooltips, in the room's colours
+    palette { toolTipBase: win.theme.surfaceContainerHighest; toolTipText: win.theme.onSurface; dark: win.theme.surfaceContainerHighest }
     property string selectedKey: ""
     // Dialogs built on first use (see their Loaders): null until then. win.need(loader) builds
     // one (synchronously) and returns it; reads elsewhere check for null first.
@@ -139,7 +142,7 @@ ApplicationWindow {
     readonly property var parts: ({ tvPlayBoxLoader: tvPlayBoxLoader, dlcLoader: dlcLoader, achBoxLoader: achBoxLoader, modsPageLoader: modsPageLoader,
                                     collPickLoader: collPickLoader, gameOptsLoader: gameOptsLoader, storageLoader: storageLoader,
                                     savesBoxLoader: savesBoxLoader, changesBoxLoader: changesBoxLoader, viewer: viewer,
-                                    lookSave: lookSave, lookLoad: lookLoad, bgFile: bgFile, lookTour: lookTour, romDest: romDest,
+                                    romDest: romDest,
                                     syncDest: syncDest, backupDest: backupDest, restoreFile: restoreFile,
                                     pairBoxLoader: pairBoxLoader, streamBoxLoader: streamBoxLoader })
     function say(message) { toasts.append({ message: message }) }
@@ -170,21 +173,6 @@ ApplicationWindow {
                                               primaryContainer: Qt.tint(win.theme.surfaceContainerHigh, Qt.alpha(accent, 0.3)) })
     }
 
-    // Slate: the sidebar's own icons sit on coloured tiles like the stores' logos, each a colour that
-    // suits it and stays clear of the stores' own (all dark enough for a white glyph).
-    readonly property var navTileColours: ({ "library": "#4b55c8", "hard-drive": "#4d6070", "history": "#b0741c",
-                                             "sparkles": "#b8407e", "gamepad-2": "#c2502e", "user-round": "#2b8a6b", "sliders-horizontal": "#5b6878",
-                                             "tv": "#556a8a", "eye-off": "#5f646b", "filter": "#4d6070",
-                                             "plus": "#2f8f84", "refresh-cw": "#556a8a", "layout-grid": "#8455c4", "list": "#8455c4",
-                                             "bookmark": "#8455c4" })
-    readonly property var navTiles: ["#4f6bd8", "#2f8f84", "#b9503a", "#8455c4", "#b07a22", "#3483b8", "#b4456f", "#55803a"]
-    function navColour(name) {
-        if (navTileColours[name]) return navTileColours[name]
-        let h = 0
-        for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0
-        return navTiles[Math.abs(h) % navTiles.length]
-    }
-
     // Settings > Appearance > Sidebar: the stores in your order, and the entries you hid.
     readonly property var sideHidden: app.settingsMap.sidebar_hidden || []
     function sideOn(id) { return sideHidden.indexOf(id) === -1 }
@@ -203,22 +191,25 @@ ApplicationWindow {
         shown.splice(i, 1); shown.splice(j, 0, id)
         app.setSetting("sidebar_order", shown.concat(win.orderedStores.map(x => x.id).filter(x => shown.indexOf(x) === -1)))
     }
+    // The icon rail: a store, a shelf or a list has its own button there once it is pinned.
+    readonly property var sidePinned: app.settingsMap.sidebar_pinned || []
+    function inSide(id) { return !win.rail || sidePinned.indexOf(id) !== -1 }
+    function togglePin(id) {
+        const p = win.sidePinned.slice(), i = p.indexOf(id)
+        if (i < 0) p.push(id); else p.splice(i, 1)
+        app.setSetting("sidebar_pinned", p)
+    }
     function toggleSide(id) {
         const h = win.sideHidden.slice(), i = h.indexOf(id)
         if (i < 0) h.push(id); else h.splice(i, 1)
         app.setSetting("sidebar_hidden", h)
     }
 
-    // Theme presets are stored by their English name; this is what the interface shows.
-    function themeName(n) {
-        return ({ Midnight: qsTr("Midnight"), Graphite: qsTr("Graphite"), Forest: qsTr("Forest"), Ember: qsTr("Ember"),
-                  Ocean: qsTr("Ocean"), Sakura: qsTr("Sakura"), Paper: qsTr("Paper"), Daylight: qsTr("Daylight"),
-                  Linen: qsTr("Linen"), Mint: qsTr("Mint") })[n] || n
-    }
     function select(key) {
         selectedKey = key
         selected = app.game(key)
-        if (selected.key) win.needPage().open()
+        if (selected.key) { const p = win.needPage(); if (p.opened) p.load(); else p.open() }
+        if (selected.key && !tv) stageKey = key
     }
     // Play straight away when it is clear which copy to start; otherwise open the game's panel.
     // Install from a button: the Install window first when it applies (Epic, GOG, Amazon), else straight away.
@@ -259,8 +250,7 @@ ApplicationWindow {
         onTriggered: {
             const card = grid.itemAtIndex(grid.hoverIndex)
             if (!card || popupOpen || !win.cardsLive) return
-            if (win.lkExpand) { expandCard.showOver(card, win.hoverKey); return }  // Look > Covers open up
-            if (!app.settingsMap.hover_preview) return
+            if (!app.settingsMap.hover_preview || (win.stageKey === win.hoverKey && grid.contentY - grid.originY < 300)) return  // the banner shows it already
             preview.g = app.game(win.hoverKey)
             const right = card.mapToItem(win.contentItem, card.width - 4, 18)
             const left = card.mapToItem(win.contentItem, 4, 18)
@@ -416,41 +406,69 @@ ApplicationWindow {
     }
 
     // A narrow window folds the sidebar into a rail of icons (names show as tooltips).
-    // The Slate skin always uses the narrow icon rail (labels are tooltips).
-    readonly property bool slate: (app.settingsMap.desk_skin || "") === "slate" && !tv
     property int azMin: 60  // the A to Z strip shows from this many games (tests lower it)
-    // Slate can show the names too (Settings > Appearance, or the button by Settings in the sidebar).
-    readonly property bool rail: width < 1080 || (slate && app.settingsMap.side_names !== true)
+    // It is one otherwise too, unless the names are asked for (the button by Settings in the sidebar).
+    readonly property bool rail: width < 1080 || app.settingsMap.side_names !== true
 
     // TV mode is built the first time it is opened (it costs ~45 ms at start otherwise), then kept.
     property bool tvUsed: startTv
 
-    // The banner shows one of the last few games played, turning to the next every 9 s.
-    property int heroAt: 0
-    // The banner shows the last game you played (still: the others are in Continue playing below).
-    // Look > Showcase: the banner turns between the last three games.
-    readonly property bool showcase: !!app.settingsMap.look_showcase
-    readonly property bool bigTitles: !!app.settingsMap.look_titles
-    readonly property bool richCovers: !!app.settingsMap.look_rich
-    readonly property bool motion: !!app.settingsMap.look_motion && !app.still
-    readonly property bool lkShelves: !!app.settingsMap.look_shelves
-    readonly property bool lkWide: !!app.settingsMap.look_wide
-    readonly property bool lkSearch: !!app.settingsMap.look_search
-    readonly property bool lkSidebar: !!app.settingsMap.look_sidebar
     readonly property bool topLabels: win.width >= 1280   // room for words next to the top bar's icons
-    readonly property bool lkExpand: !!app.settingsMap.look_expand && !app.light
-    readonly property bool lkSkeleton: !!app.settingsMap.look_skeleton && !app.still
-    readonly property bool lkPlayring: !!app.settingsMap.look_playring && !app.still
-    readonly property bool lkAurora: !!app.settingsMap.look_aurora && !app.light && !win.tv && GraphicsInfo.api !== GraphicsInfo.Software
-    readonly property bool lkTabs: !!app.settingsMap.look_pagetabs
-    readonly property int heroCount: Math.min(showcase ? 3 : 1, app.recentGames.length)
-    readonly property var heroInfo: heroCount ? app.recentGames[heroAt % heroCount] : ({})
-    property bool heroPaused: false
+
+    // ---- the stage: art staged from its own picture, under one light. Without a graphics card (or in
+    // light mode) the same room, the pictures as they are and no light.
+    readonly property bool lit: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
+    // The banner's game: the one opened last, else the one played last. Always asked for the same way,
+    // so it is the same picture here and on the game's page.
+    readonly property string heroKey: stageKey || (app.recentGames.length ? app.recentGames[0].key : "")
+    readonly property var heroInfo: { app.recentGames; const g = heroKey ? app.game(heroKey) : ({}); return g.key && !g.hidden ? g : (app.recentGames[0] || ({})) }
+    // A game's art with the picture the banner is showing first: its page starts from that one.
+    property string heroShown: ""
+    function artOf(g) {
+        const all = (g && g.heroes) || []
+        return g && g.key === win.heroInfo.key && all.indexOf(heroShown) > 0 ? [heroShown].concat(all.filter(u => u !== heroShown)) : all
+    }
+    readonly property alias lamp: lamp
+    readonly property color tile: "#1a1314"       // its flat icon tiles
+    readonly property color panel: "#130d0e"      // its buttons and the search field
+    readonly property color tileOn: Qt.darker(lamp.glow, 2.6)
+    // A game's page grows out of the banner: what stands around it steps back meanwhile.
+    readonly property real chrome: detail && detail.visible ? 1 - detail.grown : 1
+    LivingLight { id: lamp; on: win.lit; still: app.still; colour: win.heroAccent || win.theme.primary
+                  Behavior on night { NumberAnimation { duration: 4000 } } }
+    HoverHandler { enabled: !win.tv; onPointChanged: if (hovered) lamp.move(point.scenePosition) }
     Timer {
-        interval: 9000
-        repeat: true
-        running: win.heroCount > 1 && !win.heroPaused && win.active && !win.tv && !win.popupOpen
-        onTriggered: win.heroAt = (win.heroAt + 1) % win.heroCount
+        interval: 600000; repeat: true; triggeredOnStart: true; running: true
+        onTriggered: { const h = new Date().getHours(); lamp.night = app.settingsMap.evening_warmth !== false && (h >= 22 || h < 6) ? 1 : 0 }
+    }
+    property string stageKey: ""      // the game opened last has the banner; "" the last played
+    // where the banner stands in the window, for the page that grows out of it
+    function bannerRect() {
+        const b = grid.headerItem ? grid.headerItem.banner : null
+        if (b && b.visible && grid.visible && b.width > 0) { const p = b.mapToItem(null, 0, 0); if (p.y + b.height > 0) return Qt.rect(p.x, p.y, b.width, b.height) }
+        return Qt.rect(width * .06, height * .06, width * .88, height * .88)
+    }
+    // Pointing at a cover only gets its art ready for its page: the banner keeps its game.
+    Timer {
+        id: stageDwell
+        interval: 450
+        onTriggered: if (grid.hoverIndex >= 0 && win.hoverKey && !win.popupOpen && !win.tv) app.stagePrepare(win.hoverKey)
+    }
+    function stageHover(i) { if (i >= 0) stageDwell.restart(); else stageDwell.stop() }
+    property string welcomeKey: ""    // back from this game: its cover glows for a moment
+    property var justPlayed: ({})     // {key, text}: what the banner says about it
+    Timer { id: welcomeEnd; interval: 6000; onTriggered: win.welcomeKey = "" }
+    Timer { id: justEnd; interval: 1200000; onTriggered: win.justPlayed = ({}) }
+    Connections {
+        target: app
+        function onSessionRecap(key, d) {
+            const m = d.minutes || 0
+            win.stageKey = ""
+            win.justPlayed = { key: key, text: qsTr("Just now: %1").arg(m >= 60 ? qsTr("%1 h %2 min").arg(Math.floor(m / 60)).arg(m % 60) : qsTr("%1 min").arg(m)) }
+            win.welcomeKey = key; welcomeEnd.restart(); justEnd.restart()
+        }
+        function onAchievementsUnlocked(key, list) { if (list.length) lamp.flash() }
+        function onProfilesChanged() { win.stageKey = ""; win.justPlayed = ({}) }   // another person: their own last game
     }
 
     // Any pop-up open over the library? Cards and tiles then ignore the pointer, and keep
@@ -495,119 +513,26 @@ ApplicationWindow {
             onExit: win.tv = false
         }
     }
-    LaunchCard { theme: win.theme; blurSource: win.tv ? tvLoader.item : mainArea }  // the launch moment, over the library and TV mode alike
+    LaunchCard { theme: win.theme; onPage: !!win.detail && win.detail.atPicture; blurSource: win.tv ? tvLoader.item : mainArea }  // the launch moment, over the library and TV mode alike
 
-    // Follow wallpaper: the wallpaper itself, blurred and dimmed, behind the window, so Cornerplay
-    // sits in the desktop like a pane of frosted glass. app.wallpaperPath is already a small,
-    // blurred copy (made once, in the background), so this is a plain picture: no GPU effect.
     // The library's view (View menu). Shelves is a home page: while you search, filter or pick a
     // store or a list, the matching games show as covers, and the shelves come back after.
     readonly property string libView: {
         let v = app.settingsMap.view || "grid"
         if (["grid", "list", "logos", "boxes", "shelves"].indexOf(v) === -1) v = "grid"  // an old or hand-edited value: covers, never a blank page
-        // Home layout (Bento, Console, Magazine, Cover Flow): Home only, while nothing is searched,
-        // filtered or picked; anything else shows the covers.
-        if (app.settingsMap.home_layout && library.search === "" && !((library && library.tags) || []).length && library.storeFilter === ""
-            && library.shelf === "" && !library.installedOnly && !library.showHidden) return "home"
-        if (v === "grid" && win.lkShelves) v = "shelves"  // Look > Home as rows
         if (v === "shelves" && (library.search !== "" || ((library && library.tags) || []).length || library.storeFilter !== ""
                                 || library.shelf !== "" || library.installedOnly || library.showHidden)) return "grid"
         return v
     }
-    readonly property bool wallOn: app.settingsMap.theme_mode === "ryoku" && app.settingsMap.wallpaper_backdrop !== false
-                                   && app.wallpaperPath !== ""
-    // Your own background (Settings > Appearance, or a collection's own picture): a picture or
-    // the last played game's art, loaded tiny and stretched (a blur for free), or a slow gradient.
-    readonly property string bgMode: app.settingsMap.bg_mode || ""
+    // A collection's own picture (its × in the sidebar), soft and dark behind the library.
     readonly property string shelfPicture: (app.settingsMap.shelf_backgrounds || {})[library.shelf] || ""
-    readonly property string bgPicture: shelfPicture || (bgMode === "picture" ? (app.settingsMap.bg_picture || "")
-                                                         : bgMode === "game" ? ((win.heroInfo.heroes || [])[0] || "") : "")
-    // Look > Frosted glass: the last game's art behind everything, the sidebar and toolbar frosted over it.
-    readonly property bool glass: !!app.settingsMap.look_glass && !app.light
-    readonly property string glassPicture: glass && bgPicture === "" ? ((win.heroInfo.heroes || [])[0] || "") : ""  // over the wallpaper too
-    // Look > The window as art: the art of the game under the pointer (or the banner's) fills the
-    // whole window, sharp; the sidebar and panels are frosted over it.
-    readonly property bool fullart: !!app.settingsMap.look_fullart && !app.light
-    readonly property string fullartPicture: fullart ? (((win.hoverKey ? app.game(win.hoverKey).heroes : win.heroInfo.heroes) || [])[0] || "") : ""
-    property string fullartShown: ""
-    onFullartPictureChanged: if (fullartPicture) fullartShown = fullartPicture
-    readonly property bool bgOn: bgPicture !== "" || bgMode === "gradient" || glassPicture !== "" || (fullart && fullartShown !== "")
-    readonly property bool backdropOn: wallOn || bgOn
     function fileUrl(path) { return path.startsWith("http") || path.startsWith("file:") ? path : "file://" + path.split("/").map(encodeURIComponent).join("/") }
-    WindowBackdrop { id: backdrop }
+    WindowBackdrop { }
 
-    // Look > The game's colour: two soft pools of light in the colour of the game under the pointer
-    // (or the banner's), drifting over to the next one as you move around the library.
-    readonly property bool ambientOn: !!app.settingsMap.look_ambient && !app.light && !win.tv && GraphicsInfo.api !== GraphicsInfo.Software
-    readonly property string ambientColour: win.hoverAccent || win.heroAccent || theme.primary
     property string heroAccent: win.heroInfo.key ? app.gameColour(win.heroInfo.key) : ""
     Connections { target: app; function onGameColourReady(key, colour) { if (key === win.heroInfo.key) win.heroAccent = colour } }
-    // Look > Aurora: three colours from the cover of the game under the pointer (or the banner's)
-    // drift slowly behind the library, blending into each other.
-    readonly property string auroraKey: win.hoverKey || win.heroInfo.key || ""
-    property var auroraColours: []
-    function loadAurora() { const p = auroraKey ? app.gamePalette(auroraKey) : []; if (p.length) auroraColours = p }
-    onAuroraKeyChanged: if (lkAurora) loadAurora()
-    onLkAuroraChanged: if (lkAurora) loadAurora()
-    Connections { target: app; enabled: win.lkAurora
-                  function onGamePaletteReady(key, cols) { if (key === win.auroraKey && cols.length) win.auroraColours = cols } }
-    Item {
-        id: aurora
-        anchors.fill: parent
-        visible: win.lkAurora
-        readonly property var cols: win.auroraColours.length ? win.auroraColours : [theme.primary]
-        property color c1: cols[0]
-        property color c2: cols[1] || Qt.darker(cols[0], 1.4)
-        property color c3: cols[2] || cols[0]
-        Behavior on c1 { ColorAnimation { duration: 1200 } }
-        Behavior on c2 { ColorAnimation { duration: 1200 } }
-        Behavior on c3 { ColorAnimation { duration: 1200 } }
-        component Blob: RectangularShadow {
-            id: blob
-            property real fx: 0.5
-            property real fy: 0.5
-            property real drift: 0.12
-            property int period: 26000
-            property real t: 0
-            NumberAnimation on t { running: aurora.visible && !app.still && win.active; from: 0; to: Math.PI * 2; duration: blob.period; loops: Animation.Infinite }
-            width: aurora.width * 0.55; height: aurora.height * 0.55
-            x: aurora.width * (fx + Math.cos(t) * drift) - width / 2
-            y: aurora.height * (fy + Math.sin(t * 1.3) * drift * 0.8) - height / 2
-            radius: Math.min(width, height) / 2
-            blur: Math.min(300, width * 0.35)
-        }
-        Blob { fx: 0.78; fy: 0.12; period: 31000; color: Qt.alpha(aurora.c1, 0.5) }
-        Blob { fx: 0.22; fy: 0.72; period: 37000; drift: 0.15; color: Qt.alpha(aurora.c2, 0.42) }
-        Blob { fx: 0.6; fy: 0.85; period: 43000; drift: 0.1; color: Qt.alpha(aurora.c3, 0.34) }
-    }
-    Item {
-        id: ambientGlow
-        anchors.fill: parent
-        visible: win.ambientOn
-        property color c: win.ambientColour
-        Behavior on c { ColorAnimation { duration: 900; easing.type: Easing.InOutQuad } }
-        RectangularShadow {
-            width: parent.width * 0.55; height: width * 0.6
-            x: parent.width * 0.55; y: -height * 0.25
-            radius: height / 2; blur: Math.min(260, width * 0.3)
-            color: Qt.alpha(ambientGlow.c, 0.55)
-        }
-        RectangularShadow {
-            width: parent.width * 0.5; height: width * 0.55
-            x: -width * 0.15; y: parent.height - height * 0.7
-            radius: height / 2; blur: Math.min(260, width * 0.3)
-            color: Qt.alpha(ambientGlow.c, 0.4)
-        }
-    }
-
-    // Cozy touches behind the library: they hold still while the window is in the background or
-    // a game is on, and are not made at all when switched off.
+    // The background sound holds still while the window is in the background or a game is on.
     readonly property bool cozyAwake: win.active && app.nowPlaying.length === 0
-    Loader {  // Seasonal touches (Settings > Appearance): the season's snow, leaves or petals, faintly
-        anchors.fill: parent
-        active: !!app.settingsMap.seasonal && !app.light && !win.tv
-        sourceComponent: Seasonal { theme: win.theme; count: 12; opacity: 0.45; awake: win.cozyAwake }
-    }
     // Settings > Sound > Background sound: rain, a fire or the calm music while you browse;
     // fades out when a game starts or the window goes to the background.
     Loader {
@@ -616,6 +541,19 @@ ApplicationWindow {
         source: "TvMusic.qml"
         onLoaded: {
             item.track = Qt.binding(() => app.settingsMap.desk_ambience === "music" ? "ambient" : app.settingsMap.desk_ambience)
+            item.playing = Qt.binding(() => win.cozyAwake && !win.placeSound)
+        }
+    }
+    // Settings > Sound > the place a game happens in, on its page. The background sound makes room for it.
+    readonly property string placeSound: app.settingsMap.place_sounds && !win.tv && detail ? detail.sound : ""
+    property bool placeHeard: false      // the player is built the first time there is something to hear
+    onPlaceSoundChanged: if (placeSound) placeHeard = true
+    Loader {
+        id: placeLoader
+        active: typeof canPlayVideo !== "undefined" && canPlayVideo && !!app.settingsMap.place_sounds && win.placeHeard
+        source: "TvMusic.qml"
+        onLoaded: {
+            item.track = Qt.binding(() => win.placeSound)
             item.playing = Qt.binding(() => win.cozyAwake)
         }
     }
@@ -632,10 +570,10 @@ ApplicationWindow {
         enabled: !win.tv
 
         // ---------------------------------------------------------------- sidebar
-        Sidebar { id: sidebar }
+        Sidebar { id: sidebar; opacity: win.chrome }
 
         // ---------------------------------------------------------------- library
-        LibraryArea { id: libraryArea }
+        LibraryArea { id: libraryArea; opacity: win.chrome }
     }
 
     // -------------------------------------------------------------------- game detail
@@ -806,9 +744,9 @@ ApplicationWindow {
     Component { id: gamePageComponent; GamePage { } }
     function needPage() {
         if (!win.detail) {
-            const page = gamePageComponent.createObject(win, { win: win, theme: Qt.binding(() => win.theme),
-                                                               x: Qt.binding(() => sidebar.width),
-                                                               width: Qt.binding(() => win.width - sidebar.width) })
+            const page = gamePageComponent.createObject(win, { win: win,   // its colours are the game's (GamePage.tint)
+                                                               x: Qt.binding(() => 0),
+                                                               width: Qt.binding(() => win.width) })
             page.aboutToHide.connect(flyer.back)
             win.detail = page
         }
@@ -888,20 +826,6 @@ ApplicationWindow {
         nameFilters: [qsTr("Windows programs (*.exe *.msi *.bat)"), qsTr("All files (*)")]
         onAccepted: app.runInPrefix(key, selectedFile.toString())
     }
-    FileDialog {  // Settings > Appearance > Theme pack > Save look
-        id: lookSave
-        title: qsTr("Save your look as")
-        fileMode: FileDialog.SaveFile
-        defaultSuffix: "json"
-        nameFilters: [qsTr("Cornerplay looks (*.json)")]
-        onAccepted: app.exportLook(selectedFile.toString())
-    }
-    FileDialog {
-        id: lookLoad
-        title: qsTr("Load which look?")
-        nameFilters: [qsTr("Cornerplay looks (*.json)"), qsTr("All files (*)")]
-        onAccepted: app.importLook(selectedFile.toString())
-    }
     FileDialog {
         id: restoreFile
         title: qsTr("Restore which Cornerplay backup?")
@@ -970,7 +894,7 @@ ApplicationWindow {
         padding: 6
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        background: Rectangle { radius: 12; color: theme.surfaceContainerHigh; border.width: 1; border.color: theme.outlineVariant }
+        background: Rectangle { radius: 8; color: theme.surfaceContainerHigh; border.width: 1; border.color: theme.outlineVariant }
         contentItem: Column {
             spacing: 2
             Repeater {
@@ -1314,12 +1238,6 @@ ApplicationWindow {
         nameFilters: [qsTr("Pictures (*.png *.jpg *.jpeg *.webp)")]
         onAccepted: app.setShelfBackground(removeColl.shelfId, selectedFile.toString())
     }
-    FileDialog {
-        id: bgFile
-        title: qsTr("A background picture")
-        nameFilters: [qsTr("Pictures (*.png *.jpg *.jpeg *.webp)")]
-        onAccepted: app.setBackgroundPicture(selectedFile.toString())
-    }
 
     // -------------------------------------------------------------------- DLC
     // Built the first time it is needed (win.need), then kept: most people never open it,
@@ -1410,7 +1328,7 @@ ApplicationWindow {
         Accessible.name: icon.replace(/-/g, " ")
         Accessible.focusable: true
         Accessible.onPressAction: tapped()
-        width: 48; height: 48; radius: 24
+        width: 48; height: 48; radius: 8
         color: rbHover.hovered ? Qt.alpha("white", 0.22) : Qt.alpha("white", 0.12)
         Icon { anchors.centerIn: parent; name: rb.icon; size: 22; color: "white" }
         HoverHandler { id: rbHover; cursorShape: Qt.PointingHandCursor }
@@ -1533,46 +1451,6 @@ ApplicationWindow {
     }
     Connections { target: app; function onLauncherRequested() { quickLauncher.toggle() } }
 
-    // -------------------------------------------------------------------- desktop skins
-    // Settings > Appearance > Desktop skin: TV mode's skins on the desktop. Phosphor draws an old
-    // CRT's scanlines and a soft glow over everything; Arcade Night gives covers a neon glow;
-    // Gallery is calm and flat (its colours and serif type come from its theme).
-    readonly property string deskSkin: app.settingsMap.desk_skin || ""
-    Canvas {
-        id: scanlines
-        anchors.fill: parent
-        z: 800
-        enabled: false   // never takes a click
-        visible: win.deskSkin === "phosphor" && !win.tv
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onVisibleChanged: requestPaint()
-        onPaint: {
-            const x = getContext("2d"); x.reset()
-            x.fillStyle = "rgba(0,0,0,0.22)"
-            for (let y = 0; y < height; y += 3) x.fillRect(0, y, width, 1)
-            const g = x.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.35, width / 2, height / 2, Math.max(width, height) * 0.75)
-            g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.45)")
-            x.fillStyle = g; x.fillRect(0, 0, width, height)
-        }
-    }
-    Rectangle {  // the phosphor's faint green glow
-        anchors.fill: parent; z: 799; enabled: false
-        visible: scanlines.visible
-        color: Qt.alpha("#4dff88", 0.035)
-    }
-
-    // -------------------------------------------------------------------- dynamic island
-    // Look > Island: a pill at the top of the library that turns into what is happening: the
-    // download running (with its progress), the game being played (with the session's time), or
-    // the time and date. It grows to fit and opens the downloads or the game on a click.
-    LibraryIsland { id: island }
-
-    // -------------------------------------------------------------------- a cover opening up
-    // Look > Covers open up: resting on a cover grows it into a wide card over its neighbours,
-    // with the game's wide art (and its trailer, muted), its logo, the time played and Play.
-    ExpandCard { id: expandCard }
-
     // -------------------------------------------------------------------- hover preview
     HoverPreview { id: preview }
 
@@ -1682,7 +1560,7 @@ ApplicationWindow {
                 radius: Math.min(24, height / 2)
                 color: Qt.alpha(theme.surfaceContainerHighest, 0.96)
                 border.width: 1
-                border.color: theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.1)
+                border.color: Qt.alpha("white", 0.1)
                 RectangularShadow {
                     z: -1
                     anchors.fill: parent
@@ -1721,9 +1599,9 @@ ApplicationWindow {
                     : "gamepad-2"
                 Rectangle {
                     x: 12; anchors.verticalCenter: parent.verticalCenter
-                    width: 28; height: 28; radius: 14
+                    width: 28; height: 28; radius: 6
                     color: Qt.alpha(toast.bad ? theme.error : theme.primary, 0.18)
-                    Icon { anchors.centerIn: parent; name: toast.icon; size: 15; color: toast.bad ? theme.error : theme.primary }
+                    Icon { anchors.centerIn: parent; name: toast.icon; size: 15; color: toast.bad ? theme.error : theme.onSurfaceVariant }
                 }
                 Text {
                     id: toastText
@@ -1743,18 +1621,5 @@ ApplicationWindow {
                 }
             }
         }
-    }
-
-    LookTour {
-        id: lookTour
-        objectName: "lookTour"
-        x: Math.round((win.width - width) / 2)
-        y: win.height - height - 28
-        onShowGame: {
-            const recent = app.recentGames
-            const key = recent.length ? recent[0].key : (library.rowCount() > 0 ? library.keyAt(0) : "")
-            if (key && (!win.detailOpen || win.selectedKey !== key)) win.select(key)
-        }
-        onHideGame: if (win.detailOpen) win.detail.close()
     }
 }

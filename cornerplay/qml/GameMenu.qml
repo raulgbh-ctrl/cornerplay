@@ -39,7 +39,7 @@ Popup {
     modal: false
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    background: Rectangle { radius: 12; color: theme.surfaceContainerHigh; border.width: 1; border.color: theme.outlineVariant }
+    background: Rectangle { radius: 8; color: theme.surfaceContainerHigh; border.width: 1; border.color: theme.outlineVariant }
     contentItem: Column {
         spacing: 2
         Text {

@@ -112,8 +112,10 @@ class RunningMixin:
         if not g or (g.store == "steam" and game_options.get(g.key).get("steam_wrap") is not True):
             return []
         runs = (perf.read_json(perf.STORE, {}) or {}).get(key) or []
+        if not runs:
+            return []   # nothing recorded: nothing to go by
         from .. import framecaps
-        tips = coach.advise(runs, self._options_for(g), runner.proton_versions(), settings.get("proton") or "",
+        tips = coach.advise(runs, self._options_for(g), self._protons(), settings.get("proton") or "",
                             framecaps.caps())
         slow = self._slowdown_tip(g, runs)
         if slow:  # it runs worse than it did: that comes first

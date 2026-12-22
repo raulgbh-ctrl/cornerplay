@@ -24,6 +24,12 @@ FLATPAK_ID = "org.prismlauncher.PrismLauncher"
 LOADERS = {"net.fabricmc.fabric-loader": "Fabric", "net.minecraftforge": "Forge", "net.neoforged": "NeoForge",
            "org.quiltmc.quilt-loader": "Quilt", "com.mumfrey.liteloader": "LiteLoader"}
 
+# Minecraft is on no store Cornerplay reads: its title as it is in the game, and the wide picture of its
+# page in Microsoft's store (details.py has the pictures and the words). Loaded from there, like all art.
+LOGO = "https://minecraft.wiki/images/Java_Edition_logo_13.png"
+HERO = ("https://store-images.s-microsoft.com/image/apps.58378.14492077886571533."
+        "338a563a-86e7-47b1-b9dc-41cf411f5dcd.dc840f22-6e8f-4a59-b7bc-57958a0740fd")
+
 
 def data_dirs():
     """Prism's data folders on this PC: [(folder, "native" | "flatpak")]."""
@@ -147,7 +153,7 @@ class Prism(Store):
                      install_path=str(instances_dir(data) / inst["id"]),
                      cover_fallback=icon.as_uri() if inst["icon"] and icon.is_file() else "")
             what = " ".join(x for x in ("Minecraft " + inst["version"] if inst["version"] else "Minecraft", inst["loader"]) if x)
-            g.extra.update(art_title="Minecraft", kind=kind, mc_version=inst["version"], loader=inst["loader"],
+            g.extra.update(art_title="Minecraft", store_logos=[LOGO], store_heroes=[HERO], kind=kind, mc_version=inst["version"], loader=inst["loader"],
                            mods=inst["mods"], platform="linux", description=what + (f", {inst['mods']} mods" if inst["mods"] else ""),
                            steam_playtime=inst["seconds"], steam_last_played=inst["last"])
             games.append(g)

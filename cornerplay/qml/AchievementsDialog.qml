@@ -132,7 +132,7 @@ KDialog {
                 readonly property bool secret: modelData.hidden && !modelData.done
                 width: achList.width - 10
                 height: Math.max(64, achInfo.implicitHeight + 18)
-                radius: 12
+                radius: 8
                 color: theme.surfaceContainerHigh
                 opacity: modelData.done ? 1 : 0.78
                 Accessible.role: Accessible.ListItem
@@ -144,7 +144,7 @@ KDialog {
                     spacing: 14
                     Rectangle {
                         Layout.preferredWidth: 48; Layout.preferredHeight: 48
-                        radius: 10
+                        radius: 8
                         color: theme.surfaceContainerHighest
                         clip: true
                         Icon { anchors.centerIn: parent; size: 20; visible: achIcon.status !== Image.Ready

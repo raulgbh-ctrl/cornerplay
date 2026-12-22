@@ -106,7 +106,9 @@ def rule(spec, on: bool) -> bool:
         match = {"class": f"(?i)^({alts})$"}
     else:
         match = {"class": "^(cornerplay-matches-nothing)$"}
-    return hypr.window_rule(spec.rule_name, match, workspace=spec.place + " silent")
+    # focus_on_activate off: Steam raises its main window as a game starts, and with Hyprland's
+    # misc:focus_on_activate on that opened the hidden workspace over whatever was on screen.
+    return hypr.window_rule(spec.rule_name, match, workspace=spec.place + " silent", focus_on_activate=False)
 
 
 def wants_you(spec, w) -> bool:

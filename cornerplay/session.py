@@ -64,6 +64,8 @@ def run(game, argv, env_extra, cwd, log_path, sync, hide_launcher=True):
                 code, started, ended = _battlenet(game, proc, out, started)
             elif game.store == "xbox" and game.install_path:
                 code, started, ended = _follow_folder(game, proc, out, started)
+            elif game.store == "prism" and game.install_path and os.name != "nt":
+                code, started, ended = _follow_folder(game, proc, out, started, by_args=True)
             else:
                 code = proc.wait()
         except OSError as e:
@@ -185,18 +187,40 @@ def _norm(path):
     return p[2:] if p.startswith("z:/") else p
 
 
-def _follow_folder(game, proc, out, started, wait_start=600, poll=2.0, grace=8.0):
+def _command_lines() -> list:
+    """Linux: [(pid, whole command line)] for every process this user can see."""
+    me, out = os.getpid(), []
+    for d in os.listdir("/proc"):
+        if not d.isdigit() or int(d) == me:
+            continue
+        try:
+            with open(f"/proc/{d}/cmdline", "rb") as f:
+                line = f.read().replace(b"\0", b" ").decode("utf-8", "replace")
+        except OSError:
+            continue
+        if line:
+            out.append((int(d), line))
+    return out
+
+
+def _follow_folder(game, proc, out, started, wait_start=600, poll=2.0, grace=8.0, by_args=False):
     """Xbox games are started by someone else (explorer.exe on Windows, Nexus Launcher on Linux,
     which may hand the game to its window that is already open and return at once): follow the
     processes whose program is in the game's folder. Returns (exit code, started, ended);
-    started is 0 when the game never showed up."""
+    started is 0 when the game never showed up.
+    by_args (Minecraft through Prism Launcher): follow the processes whose command line names the
+    folder (Java, with the instance's natives on it), as Prism hands the game to its window that
+    is already open, and stays open itself after the game closes."""
     from .osinfo import process_programs
     root = _norm(game.install_path) + "/"
     t0, seen, gone_since, code = time.time(), None, None, None
     while True:
         if code is None:
             code = proc.poll()
-        pids = [pid for pid, prog in process_programs() if _norm(prog).startswith(root)]
+        if by_args:
+            pids = [pid for pid, line in _command_lines() if root in line.replace("\\", "/").lower()]
+        else:
+            pids = [pid for pid, prog in process_programs() if _norm(prog).startswith(root)]
         if pids:
             if seen is None:
                 seen = time.time()

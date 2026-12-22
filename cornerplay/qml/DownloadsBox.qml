@@ -44,7 +44,7 @@ KDialog {
                 required property var modelData
                 required property int index
                 width: ListView.view.width
-                height: 76; radius: 12
+                height: 76; radius: 8
                 color: theme.surfaceContainerHigh
                 border.width: modelData.state === "running" ? 1 : 0; border.color: theme.primary
                 RowLayout {

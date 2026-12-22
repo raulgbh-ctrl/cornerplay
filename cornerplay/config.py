@@ -88,41 +88,13 @@ DEFAULTS = {
     "save_backups": True,    # zip a game's saves before each start (savebackup.py)
     "sync_saves": True,      # with a sync folder: share each game's latest saves between your PCs (savebackup.share)
     "backup_keep": 5,        # backups kept per game
-    "card_shadow": "none",   # cover shadows: "none", "soft", "deep"
     "evening_warmth": True,  # surfaces turn a little warmer in the evening and at night
-    "wallpaper_backdrop": True,  # Follow wallpaper: the wallpaper, blurred, behind the main window
-    "bg_mode": "",           # behind the library: "" (plain), "picture" (bg_picture), "gradient" (slowly moving), "game" (the last played game's art)
-    "bg_picture": "",
     "shelf_backgrounds": {}, # a collection's own picture: {"c:<name>": path}
     "tv_reflection": False,  # TV mode: covers reflected on the shelf below
     "hover_preview": True,   # a details card after the pointer rests on a cover (Settings > Appearance)
-    "card_tilt": True,       # desktop covers tip toward the pointer, with a soft light (Settings > Appearance)
-    # Looks for the desktop library (Settings > Appearance > Look), each on its own:
-    "look_ambient": False,   # the game's colour: a soft glow behind the library, coloured shadows under covers
-    "look_glass": False,     # frosted sidebar and toolbar over the last game's art
-    "look_showcase": False,  # a taller banner that drifts, turns between the last three games, with facts
-    "look_rich": False,      # covers: title and playtime under them, colour on hover for games not installed
-    "look_titles": False,    # bigger section titles and a greeting
-    "look_motion": False,    # covers come in one after another; the library glides when it changes
-    "look_page": True,       # a game's panel opens on its full art with the logo and facts
-    "look_shelves": False,   # Home as rows (Continue, Ready to play, Recently added, Not played yet); every game in All games
-    "look_wide": False,      # Continue playing as big cards: art, hours, achievements, your last screenshot
-    "look_search": False,    # a floating search pill, with quick filters under it
-    "look_sidebar": False,   # the sidebar's selection in the game's colour, and what is running or downloading at its foot
-    "look_expand": False,    # resting on a cover opens it into a wide card with art, trailer and Play
-    "look_skeleton": True,   # covers shimmer while their art loads (on by default: screens keep their shape)
-    "look_playring": False,  # Play turns into a ring while the game starts, then a tick
-    "slate_game_accent": False,  # Slate: each game's own colour on Home's banner and in TV mode
-    "look_coverglow": True,  # the cover under the pointer (or the controller) glows in its own colours
-    "look_welcome": True,    # Home: "Good evening, welcome back" with the game you were last in, when and how far
     "desk_sounds": False,    # the desktop makes soft clicks when opening games and pressing Play
+    "place_sounds": False,   # a game's page sounds quietly like the place the game happens in (themes.SOUNDS)
     "desk_ambience": "",     # quiet background sound while browsing: "", "rain", "fire", "music" (stops for games)
-    "look_aurora": False,    # three colours from the game's cover drift behind the library like an aurora
-    "look_pagetabs": True,   # a game's page: section tabs, a slim header that stays when you scroll, a playtime chart
-    "home_layout": "",       # Home's shape: "" (covers), "bento", "console", "magazine", "coverflow" (DeskHome.qml)
-    "look_fullart": False,   # the whole window is the art of the game under the pointer, the rest frosted over it
-    "look_island": False,    # a pill at the top that turns into the download, the game running, or the time
-    "desk_skin": "",         # the TV skins on the desktop too: "phosphor", "gallery", "arcade"
     "quick_launcher": True,  # `cornerplay --launcher` (bind it to a key): a small search-and-play window
     "tv_intro": False,       # TV mode: a short start-up animation and chime
     "tv_animated": True,   # animated covers and banners in TV mode (SteamGridDB key; only when plugged in)
@@ -160,7 +132,6 @@ DEFAULTS = {
     "hue_bridge": "",
     "hue_user": "",
     "hue_group": "0",           # all lights, or a room's group id
-    "tv_skin": "",              # TV mode's look: "", "phosphor", "gallery", "arcade"
     "phone_remote": False,      # the phone remote and web library on the home network (remote.py), off by default
     "prelaunch_checks": True,   # before a game: battery, downloads, a missing controller, a full drive (toasts)
     "pad_battery_alerts": True, # a wireless controller at 20 % or less: say so (also over a game)
@@ -178,26 +149,16 @@ DEFAULTS = {
     "igdb_client_id": "",      # a Twitch developer app, for IGDB's time-to-beat (timetobeat.py)
     "igdb_client_secret": "",
     "env": "",                 # extra environment for every game: KEY=VALUE KEY2=VALUE2
-    "theme_auto": "",           # "" (as chosen), "system" (follow the desktop's light/dark), "sunset" (dark from 7 pm)
-    "theme_light": "Paper",     # the light and dark presets for theme_auto
-    "theme_dark": "Cornerplay",
     "theme_mode": "Cornerplay",  # "Cornerplay" (amber, the signature look), "ryoku" (wallpaper), a preset, or "custom"
     "theme_bg": "#141218",
     "theme_accent": "#d2bcfd",
     "card_size": 196,
-    "seasonal": False,         # a seasonal touch: empty screens, the splash, behind the library, a hint in the accent (Seasonal.qml)
-    "style_undo": {},          # the look_* touches as they were before the last Style pick (Undo style)
-    "theme_pack": "",          # the last theme pack picked (theme.PACKS): colours, font, corners and spacing together
-    "pack_undo": {},           # what the first pack pick replaced (setting -> old value), so Undo pack can put it back
     "sidebar_order": [],       # the stores' order in the sidebar (store ids; the rest follow in the usual order)
-    "side_names": False,       # the Slate look shows the sidebar's names, not just its icons
+    "side_names": False,       # the sidebar shows its names, not just its icons
+    "sidebar_pinned": [],      # what stands in the icon rail itself, not only under its Stores and lists button: store, shelf and list ids
     "sidebar_hidden": [],      # sidebar entries you hid (Settings > Appearance > Sidebar): store ids, installed, store, shelves, friends
-    "density": "comfortable",  # space between covers: "compact", "comfortable", "roomy"
-    "title_font": "",          # game titles: "" (rounded, Nunito), "condensed", "serif", "pixel"
-    "card_radius": 14,
     "own_titlebar": False,     # Cornerplay draws its own title bar in its colours (TitleBar.qml) instead of the desktop's
     "show_badges": True,
-    "show_titles": False,
     "dim_uninstalled": True,
     "merge_duplicates": True,
     "cloud_saves": True,
@@ -283,6 +244,9 @@ class Settings:
             self.data.update(json.loads(self.path.read_text()))
         except (OSError, ValueError):
             pass
+        # Light and dark that followed the desktop are gone: the accent that showed in the dark stays.
+        if self.data.pop("theme_auto", "") and self.data.get("theme_dark"):
+            self.data["theme_mode"] = self.data["theme_dark"]
 
     def get(self, key, default=None):
         """Like dict.get: the setting, else its default from DEFAULTS, else `default`."""

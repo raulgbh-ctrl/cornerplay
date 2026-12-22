@@ -80,7 +80,7 @@ KDialog {
                             required property int index
                             width: shotGame.tileW; height: Math.round(width * 9 / 16)
                             RoundedArt {
-                                anchors.fill: parent; radius: 10
+                                anchors.fill: parent; radius: 8
                                 scale: tileHover.hovered && !app.still ? 1.03 : 1
                                 Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                                 Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }

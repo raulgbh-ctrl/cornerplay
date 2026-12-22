@@ -34,7 +34,7 @@ KDialog {
             Rectangle {
                 required property var modelData
                 Layout.fillWidth: true
-                height: 52; radius: 12
+                height: 52; radius: 8
                 color: Qt.alpha(theme.primary, 0.12)
                 Column {
                     x: 14; anchors.verticalCenter: parent.verticalCenter
@@ -67,7 +67,7 @@ KDialog {
             Rectangle {
                 required property var modelData
                 Layout.fillWidth: true
-                height: 52; radius: 12
+                height: 52; radius: 8
                 color: theme.surfaceContainerHigh
                 Column {
                     x: 14; anchors.verticalCenter: parent.verticalCenter

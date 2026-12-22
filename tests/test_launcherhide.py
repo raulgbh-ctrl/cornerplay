@@ -31,6 +31,17 @@ def test_steam_windows_hidden_but_never_its_games(monkeypatch):
     assert closed == ["main"]
 
 
+def test_a_hidden_window_that_raises_itself_stays_hidden(monkeypatch):
+    """Steam raises its main window as a game starts. With misc:focus_on_activate on, Hyprland then
+    opened the hidden workspace over everything, Steam in it, until the game's window was seen."""
+    rules = []
+    monkeypatch.setattr(hypr, "lua", lambda: True)
+    monkeypatch.setattr(hypr, "window_rule", lambda name, match, **props: rules.append((match, props)) or True)
+    spec = lh.get("steam")
+    assert lh.rule(spec, True)
+    assert rules[0][0] == {"class": "(?i)^(steam)$"} and rules[0][1]["focus_on_activate"] is False
+
+
 def test_windows_open_before_stay_where_they_are(monkeypatch):
     spec = lh.get("steam")
     wins = [{"address": "main", "class": "steam", "title": "Steam", "workspace": {"name": "1"}}]

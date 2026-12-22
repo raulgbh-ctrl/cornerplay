@@ -43,8 +43,8 @@ Column {
         x: 8
         width: shop.width - 16
         spacing: 8
-        Icon { name: head.icon; size: 15; color: shop.theme.primary }
-        Text { text: head.title; color: shop.theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+        Icon { name: head.icon; size: 15; color: shop.theme.onSurfaceVariant }
+        Heading { text: head.title }
         Text { visible: head.note !== ""; text: "·  " + head.note; color: shop.theme.outline; font.pixelSize: 13 }
         Item { Layout.fillWidth: true }
         Text {
@@ -69,7 +69,7 @@ Column {
         property bool opensPage: true   // false: picked() instead (a bundle opens its breakdown)
         signal picked()
         width: 268; height: 236
-        radius: 12
+        radius: 8
         color: shop.theme.surfaceContainerHigh
         RoundedArt {
             id: pic
@@ -237,7 +237,7 @@ Column {
                     readonly property var t: modelData
                     width: tierList.width - 12
                     implicitHeight: tierCol.implicitHeight + 24
-                    radius: 12
+                    radius: 8
                     color: shop.theme.surfaceContainer
                     border.width: index === 0 ? 1 : 0
                     border.color: shop.theme.primary

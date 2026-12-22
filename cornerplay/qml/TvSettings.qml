@@ -78,7 +78,7 @@ Rectangle {
             spacing: 22
             RowLayout {
                 spacing: 14
-                Icon { name: "settings-2"; size: 30; color: ts.tint.primary }
+                Icon { name: "settings-2"; size: 30; color: ts.theme.onSurfaceVariant }
                 Text { text: qsTr("Settings"); color: ts.theme.onSurface; font.pixelSize: 34; font.weight: Font.Bold }
             }
             ListView {
@@ -99,7 +99,7 @@ Rectangle {
                     readonly property bool lit: cur && nav.activeFocus
                     width: nav.width
                     height: 58
-                    radius: 18
+                    radius: 8
                     color: lit ? ts.tint.primary : cur ? Qt.alpha(ts.tint.primary, 0.16) : navHover.hovered ? Qt.alpha(ts.theme.onSurface, 0.06) : "transparent"
                     Behavior on color { enabled: !app.still; ColorAnimation { duration: 110 } }
                     Rectangle {  // the open section's mark, while you are in its rows
@@ -136,7 +136,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 28
+            radius: 8
             color: Qt.alpha(ts.theme.surfaceContainerLow, 0.8)
             border.width: 1; border.color: Qt.alpha("white", 0.06)
             ColumnLayout {
@@ -145,7 +145,7 @@ Rectangle {
                 spacing: 16
                 RowLayout {
                     spacing: 14
-                    Icon { name: ts.sec.icon || ""; size: 26; color: ts.tint.primary }
+                    Icon { name: ts.sec.icon || ""; size: 26; color: ts.theme.onSurfaceVariant }
                     Text { text: ts.sec.label || ""; color: ts.theme.onSurface; font.pixelSize: 26; font.weight: Font.DemiBold }
                 }
                 TvRowList {

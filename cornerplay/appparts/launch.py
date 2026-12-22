@@ -327,11 +327,13 @@ class LaunchMixin:
                     self._ws_return = here
                     QTimer.singleShot(60000, self._ws_fallback)  # a game that never really started
         log = str(LOG_DIR / (re.sub(r"[^A-Za-z0-9_.-]", "_", g.key) + ".log"))
-        if (g.store in saves.SUPPORTED or g.store in playtime.TIMED) and g.id != "battlenet-app":
+        # Through session.py: saves synced, playtime timed, or (Prism, which times Minecraft
+        # itself) the game followed, so Cornerplay knows it is playing and steps aside.
+        if (g.store in saves.SUPPORTED or g.store in playtime.TIMED or g.store == "prism") and g.id != "battlenet-app":
             job = CACHE_DIR / f"sessions/job-{os.getpid()}-{int(time.time() * 1000)}.json"
             write_json(job, {"game": g.to_dict(), "argv": cmd.argv, "env": cmd.env, "cwd": cmd.cwd,
                              "log": log, "sync": sync})
-            pkg_root = str(Path(__file__).resolve().parent.parent)
+            pkg_root = str(Path(__file__).resolve().parent.parent.parent)
             env = dict(cmd.env)
             env["PYTHONPATH"] = pkg_root + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else "")
             ok = self._detach(python_argv("cornerplay.session", str(job)), env, "", g.key + ".session")

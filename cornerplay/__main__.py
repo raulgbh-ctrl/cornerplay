@@ -600,6 +600,7 @@ def main():
                     and QSystemTrayIcon.isSystemTrayAvailable() and settings_light())
     if in_tray_only and not args.demo:
         QTimer.singleShot(30_000, warm_compiled)  # the first open after an update is quick too
+        QTimer.singleShot(5_000, lambda: ui.window is None and hangs.pause())  # no window to watch yet
     if not in_tray_only and not ui.load(hidden=bool(args.background)):
         print("Cornerplay could not open its window (see the QML errors above).", file=sys.stderr)
         return 1

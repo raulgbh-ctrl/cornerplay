@@ -121,7 +121,7 @@ KDialog {
             readonly property var groups: (storage.clean.groups || []).filter(g => g.count > 0)
             visible: groups.length > 0
             implicitHeight: cleanCol.implicitHeight + 20
-            radius: 12
+            radius: 8
             color: theme.surfaceContainerHigh
             ColumnLayout {
                 id: cleanCol
@@ -166,7 +166,7 @@ KDialog {
             Layout.fillWidth: true
             visible: storage.prefixes.length > 0
             implicitHeight: pfx.implicitHeight + 20
-            radius: 12
+            radius: 8
             color: theme.surfaceContainerHigh
             ColumnLayout {
                 id: pfx
@@ -197,7 +197,7 @@ KDialog {
             Layout.fillWidth: true
             visible: storage.leftovers.length > 0
             implicitHeight: lgf.implicitHeight + 20
-            radius: 12
+            radius: 8
             color: theme.surfaceContainerHigh
             ColumnLayout {
                 id: lgf
@@ -251,7 +251,7 @@ KDialog {
                 required property var modelData
                 readonly property var live: app.game(modelData.key)
                 width: ListView.view.width
-                height: 62; radius: 12
+                height: 62; radius: 8
                 color: theme.surfaceContainerHigh
                 RoundedArt {
                     x: 8; anchors.verticalCenter: parent.verticalCenter

@@ -5,6 +5,36 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**New: one look, built around the games**
+- **The whole app is redrawn**: a dark, quiet room where the games' own art does the talking. The banner, a game's page, the launch and TV mode are staged from each game's picture, dressed as the kind of game it is, with depth and one light that follows the pointer. Store, Settings, downloads, stats and every dialog follow.
+- **A game's page fills the window**: it grows out of the banner. Scroll for what the game is, everything known about it in one list, its trailer, its pictures and the rest. A bar with the sections and Play stays at the top.
+- **The same design without a graphics card**: the pictures as they are, no moving light.
+- **Every game is staged as the place it happens in**: snow falls and ice creeps over a frozen world, light ripples and bubbles rise under the sea, sand blows, blossom drifts past a red sun, wheels turn in a city of steam, a lantern lights a cave, the moon falls through the window of an old house, searchlights cross the smoke of a war, ash and embers follow the end of the world, leaves fall in a forest, rain runs down a window in the city. Each opens in its own way. A game without a clear place is dressed as the kind of game it is. Horror takes the light away in any of them, and brings the picture a step closer each time. Pixel art has weather in pixels. Everything rests when you do.
+- **A game's page wears the game's look to the end**: its colours, the lettering of its logo, its picture faintly behind the details.
+- **Play closes the page the way it opened**: ice melts away, the door shuts, the water drains, and the game comes up on what is left. The launch screen now also shows when you press Play on a game's page; it was hidden behind it.
+- **Hear the place** (Settings > TV & sound, off by default): every game's page has a quiet sound: wind over snow, a deep sea, a forest, a clock in an empty house, a race track in the evening. It fades out when the game starts, and your background sound makes room for it.
+- Choosing another background sound plays it at once.
+- **A new icon**: light spreading from the corner, and play standing in it. In the app it takes your accent colour, and it spreads when Cornerplay starts.
+- **Black logos** are readable on the dark stage.
+- **Play looks like the game's own title**: Cornerplay reads each game's logo (its letters, how heavy they are, whether they lean, its colour) and sets the Play button and the line beside it to match, in one of 15 typefaces and nine shapes: a carved plate for Elden Ring, a yellow slab that leans for Cyberpunk, blackletter for Castlevania, stepped blocks for Undertale. In TV mode too.
+- **Minecraft gets its title, banner, pictures and description** (Prism Launcher instances); a modpack's own name stands beside Play.
+
+**Changed**
+- This look replaces the older ones: theme packs, skins, light themes, the other Home layouts, backgrounds, the greeting and the Continue playing row are gone. Your accent colour stays, or follows your wallpaper; so do cover size, the views, a collection's own picture, the sidebar's order and every accessibility option.
+- **Tidier**: the toolbar, the filters, the banner and the covers end on one line; the side bar's buttons are evenly spaced, and a small window no longer cuts one in half; Settings' rows line up with their headings; the filters are plain words.
+- **A shorter side bar**: every store, shelf and list is behind one button, which shows the one you are looking at. Pin the ones you use most and they get a button of their own. Accounts moved into Tools. With the names shown, the side bar is as it was.
+- **Quieter covers**: a line stands under a cover only when it says something (hours played, an update, a download).
+
+**Fixed**
+- **A game's page opens without a hitch**: the installed Proton versions are remembered instead of looked for on the disk every time.
+- **Escape closes the small menus** (Tools, View, More, right-click): it did nothing.
+- **The banner keeps its game and its picture**: it changed when the pointer rested on a cover, and again when better art was found in the background. It now shows the game you last opened or played, and a game's page starts from the same picture.
+- **Another game picked while a page is open** ("More like this", Ctrl+K) showed the page of the new game with the description and facts of the old one, and a note being typed ended up with the wrong game.
+- **Epic games showed their title twice**: Epic's wide art has it printed on. Banners without a title go first now.
+- **A slow picture** left the game before in its place, with the new game's cover on top. It fades after a moment, and Play no longer waits for the picture.
+- **A hidden game leaves the banner**, and so does another person's game when you switch person.
+- **TV mode opened from a game's page** came up behind that page.
+
 ## 0.35.6 (2026-12-19)
 
 **Fixed**

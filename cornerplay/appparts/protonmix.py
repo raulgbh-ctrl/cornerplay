@@ -3,6 +3,7 @@ and audio output, Steam's Proton and Steam Input per game, and games added to St
 
 A part of app.AioLaunch (see appparts/__init__.py)."""
 import os
+import time
 
 from PySide6.QtCore import (QUrl,
                             Property, Signal, Slot)
@@ -134,8 +135,23 @@ class ProtonMixin:
                     else f"{g.title}'s launch options in Steam are back as they were")
         self._steam_job(fn, f"Setting HDR for {g.title} in Steam…")
 
+    _proton_found = (-1e9, [])   # when the disk was last searched, and what it had
+
+    def _protons(self):
+        """runner.proton_versions(), looked up at most once a minute: it reads a few dozen folders, and a
+        game's page asks each time it opens. Installing one, or opening the options, looks again."""
+        when, found = self._proton_found
+        if time.monotonic() - when > 60:
+            found = runner.proton_versions()
+            self._proton_found = (time.monotonic(), found)
+        return list(found)
+
+    def _protons_moved(self):
+        self._proton_found = (-1e9, [])
+        self.protonsChanged.emit()
+
     def _proton_versions(self):
-        versions = runner.proton_versions()
+        versions = self._protons()
         current = settings.get("proton")
         if current not in [v["value"] for v in versions]:
             versions.append({"label": f"Custom: {current}", "value": current})
@@ -193,7 +209,7 @@ class ProtonMixin:
 
             def done():
                 self._set_cachy(busy=False, installed=name, upToDate=True, progress=100.0)
-                self.protonsChanged.emit()
+                self._protons_moved()
                 self.toast.emit(f"{name} installed: pick it under Proton version" if fresh else f"{name} is already the newest")
             return done
         self._bg(work)
@@ -228,7 +244,7 @@ class ProtonMixin:
 
             def done():
                 self._set_ge(busy=False, installed=name, upToDate=True, progress=100.0)
-                self.protonsChanged.emit()
+                self._protons_moved()
                 self.toast.emit(f"{name} installed" if fresh else f"{name} is already the newest")
             return done
         self._bg(work)
@@ -453,4 +469,4 @@ class ProtonMixin:
 
     @Slot()
     def rescanProtons(self):
-        self.protonsChanged.emit()
+        self._protons_moved()

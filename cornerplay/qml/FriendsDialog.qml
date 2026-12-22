@@ -65,13 +65,13 @@ KDialog {
                     id: fr
                     required property var modelData
                     readonly property bool on: !!friendsPage.picked[modelData.id]
-                    width: ListView.view.width - 8; height: 52; radius: 12
+                    width: ListView.view.width - 8; height: 52; radius: 8
                     color: on ? Qt.alpha(theme.primary, 0.16) : frHover.hovered ? theme.surfaceContainerHigh : "transparent"
                     border.width: on ? 1 : 0; border.color: Qt.alpha(theme.primary, 0.35)
                     Rectangle {
                         id: av
                         x: 8; anchors.verticalCenter: parent.verticalCenter
-                        width: 36; height: 36; radius: 18; clip: true
+                        width: 36; height: 36; radius: 8; clip: true
                         color: theme.surfaceContainerHighest
                         Text { anchors.centerIn: parent; text: (fr.modelData.name || "?").charAt(0).toUpperCase(); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.Bold }
                         Image { anchors.fill: parent; source: fr.modelData.avatar || ""; visible: status === Image.Ready; fillMode: Image.PreserveAspectCrop; sourceSize.width: 72 }
@@ -117,7 +117,7 @@ KDialog {
                 delegate: Rectangle {
                     id: sg
                     required property var modelData
-                    width: ListView.view.width - 10; height: 84; radius: 14
+                    width: ListView.view.width - 10; height: 84; radius: 8
                     color: theme.surfaceContainerHigh
                     RoundedArt {
                         x: 10; anchors.verticalCenter: parent.verticalCenter

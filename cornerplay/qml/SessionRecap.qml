@@ -39,10 +39,10 @@ Item {
     HoverHandler { id: recapHover }
     Rectangle {
         anchors.fill: parent
-        radius: 20
+        radius: 8
         color: theme.surfaceContainerHigh
         border.width: 1
-        border.color: theme.dark === false ? Qt.alpha("black", 0.08) : Qt.alpha("white", 0.1)
+        border.color: Qt.alpha("white", 0.1)
         RectangularShadow { z: -1; anchors.fill: parent; visible: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
                             radius: parent.radius; blur: 32; offset.y: 10; color: Qt.alpha("black", 0.45) }
     }
@@ -52,7 +52,7 @@ Item {
         spacing: 14
         RoundedArt {
             Layout.alignment: Qt.AlignTop
-            width: 64; height: 90; radius: 10
+            width: 64; height: 90; radius: 8
             Rectangle { anchors.fill: parent; color: theme.surfaceContainerHighest }
             ArtImage { anchors.fill: parent; sources: recap.d.covers || []; sourceSize.width: 128 }
         }

@@ -11,11 +11,13 @@ Settings > General > "Free memory while in the tray" (light_background, on by de
 """
 import ctypes
 import gc
+import linecache
 import os
 import sys
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from . import hangs
 from .config import settings
 
 IDLE_MS = int(os.environ.get("CORNERPLAY_UI_IDLE_MS") or 60_000)  # hidden this long before the interface is let go
@@ -103,16 +105,33 @@ def warm_compiled(stamp=None):
 def limit_malloc_arenas():
     """glibc gives each thread that allocates its own memory pool (up to 8 per core), and memory
     freed in one stays there; Cornerplay's many short background jobs left a few hundred MB that
-    way. Two pools are plenty for an app like this. Call before the worker threads start."""
+    way. Two pools are plenty for an app like this.
+
+    Decoded covers are the other half: glibc raises the size from which a block is its own
+    mapping (given back the moment it is freed) up to 32 MB as big blocks come and go, and from
+    then on pictures land in the pools and leave holes there. Fixed at 64 KB, every picture goes
+    straight back to the system: about 60 MB less with the library open. Call before the worker
+    threads start."""
     if sys.platform.startswith("linux"):
         try:
-            ctypes.CDLL("libc.so.6").mallopt(-8, 2)  # M_ARENA_MAX
+            libc = ctypes.CDLL("libc.so.6")
+            libc.mallopt(-8, 2)            # M_ARENA_MAX
+            libc.mallopt(-3, 64 * 1024)    # M_MMAP_THRESHOLD (setting it also stops it growing)
+            libc.mallopt(-1, 128 * 1024)   # M_TRIM_THRESHOLD
         except (OSError, AttributeError):
             pass
 
 
+def drop_caches():
+    """What only the window needs and is read again from disk when asked for: the games' details."""
+    details = sys.modules.get("cornerplay.details")
+    if details is not None:
+        details.forget()
+
+
 def give_back_memory():
     """Hand freed memory back to the system (glibc keeps it otherwise; Windows trims the working set)."""
+    linecache.clearcache()  # Python keeps the source of every file it ever showed a line of (~11 MB)
     gc.collect()
     try:
         if sys.platform.startswith("linux"):
@@ -144,6 +163,7 @@ class Ui(QObject):
     def load(self, hidden=False) -> bool:
         if self.window is not None:
             return True
+        hangs.resume()  # a window that can freeze: watched again
         engine = self._build(hidden)
         if not engine.rootObjects():
             return False
@@ -202,6 +222,15 @@ class Ui(QObject):
             obj.deleteLater()
         engine.deleteLater()
         del window, engine
-        QTimer.singleShot(1500, give_back_memory)  # after Qt has really deleted it
+        QTimer.singleShot(1500, self._settle)  # after Qt has really deleted it
+        QTimer.singleShot(40_000, self._settle)  # Qt's idle worker threads are gone by then too
         if self.warm:
             QTimer.singleShot(5000, warm_compiled)  # quick to build again, even if the files changed meanwhile
+
+    def _settle(self):
+        """The window is gone: stop what only serves a window, and give the memory back."""
+        if self.window is not None:
+            return  # opened again meanwhile
+        hangs.pause()
+        drop_caches()
+        give_back_memory()

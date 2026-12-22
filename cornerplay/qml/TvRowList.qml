@@ -124,7 +124,7 @@ ListView {
             id: body
             width: parent.width
             height: cell.row.kind === "slider" ? 78 : cell.row.sub ? 66 : 56
-            radius: 16
+            radius: 8
             color: cell.lit ? rl.tint.primary : cell.row.kind === "slider" ? Qt.alpha(rl.theme.onSurface, 0.05) : "transparent"
             Behavior on color { enabled: !app.still; ColorAnimation { duration: 100 } }
             opacity: rl.pickable(cell.row) ? 1 : 0.72
@@ -205,11 +205,11 @@ ListView {
                 Rectangle {  // a switch
                     visible: !cell.row.busy && cell.row.on !== undefined
                     anchors.fill: parent
-                    radius: 13
+                    radius: 8
                     color: cell.row.on ? (cell.lit ? rl.tint.onPrimary : rl.tint.primary) : Qt.alpha(rl.theme.onSurface, 0.18)
                     Behavior on color { enabled: !app.still; ColorAnimation { duration: 140 } }
                     Rectangle {
-                        width: 20; height: 20; radius: 10
+                        width: 20; height: 20; radius: 6
                         anchors.verticalCenter: parent.verticalCenter
                         x: cell.row.on ? parent.width - width - 3 : 3
                         Behavior on x { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
@@ -256,13 +256,13 @@ ListView {
                     Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
                     Rectangle {
                         anchors.centerIn: parent; anchors.verticalCenterOffset: 1.5
-                        width: 24; height: 24; radius: 12
-                        color: Qt.alpha("black", rl.theme.dark ? 0.35 : 0.14)
+                        width: 24; height: 24; radius: 6
+                        color: Qt.alpha("black", 0.35)
                     }
                     Rectangle {
                         anchors.centerIn: parent
-                        width: 22; height: 22; radius: 11
-                        color: cell.lit ? rl.tint.onPrimary : (rl.theme.dark ? rl.theme.onSurface : "white")
+                        width: 22; height: 22; radius: 6
+                        color: cell.lit ? rl.tint.onPrimary : (rl.theme.onSurface)
                         border.width: 4
                         border.color: cell.lit ? Qt.alpha(rl.tint.primary, 0.9) : rl.tint.primary
                     }

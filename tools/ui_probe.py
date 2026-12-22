@@ -21,8 +21,9 @@ atexit.register(shutil.rmtree, _SANDBOX, True)
 os.environ["XDG_CONFIG_HOME"] = os.path.join(_SANDBOX, "config")
 os.environ["XDG_DATA_HOME"] = os.path.join(_SANDBOX, "data")
 
-from PySide6.QtCore import Q_ARG, QMetaObject, QObject, QTimer, qInstallMessageHandler  # noqa: E402
+from PySide6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QTimer, qInstallMessageHandler  # noqa: E402
 from PySide6.QtQml import QQmlEngine  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import cornerplay.__main__ as cp_main  # noqa: E402
@@ -67,7 +68,6 @@ def step1():
     win = window()
     app = app_object(win)
     app.setSetting("sort", "name")
-    app.setSetting("desk_skin", "")
     win.setProperty("azMin", 5)
     later(1200, step2)
 
@@ -92,14 +92,11 @@ def step2():
 def step3():
     win = window()
     out["hidden_small"] = not win.findChild(QObject, "azStrip").property("available")
-    app = app_object(win)
-    app.setSetting("desk_skin", "slate")
     later(800, step4)
 
 
 def step4():
     win = window()
-    out["slate"] = win.property("slate")
     out["rail"] = win.property("rail")
     # Settings > Appearance > Sidebar: the eye and the arrows send JS arrays, which must be saved
     from cornerplay.config import settings
@@ -107,8 +104,20 @@ def step4():
     out["hidden"] = settings.get("sidebar_hidden")
     QMetaObject.invokeMethod(win, "moveStore", Q_ARG("QVariant", "gog"), Q_ARG("QVariant", -1))
     out["order"] = (settings.get("sidebar_order") or [])[:3]
-    app_object(win).setSetting("desk_skin", "")
-    later(400, step5)
+    QMetaObject.invokeMethod(win, "togglePin", Q_ARG("QVariant", "steam"))
+    out["pinned"] = [settings.get("sidebar_pinned"), win.findChild(QObject, "placesMenu").property("visible")]
+    win.requestActivate()
+    QMetaObject.invokeMethod(win.findChild(QObject, "placesMenu"), "open")
+    later(400, step4b)
+
+
+def step4b():
+    """Escape closes a small menu."""
+    win = window()
+    menu = win.findChild(QObject, "placesMenu")
+    opened = menu.property("visible")
+    QTest.keyClick(win, Qt.Key_Escape)
+    later(400, lambda: (out.update(escape=[opened, menu.property("visible")]), step5()))
 
 
 def step5():
@@ -128,7 +137,34 @@ def step6():
     out["detail_open"] = bool(win.property("detailOpen"))
     page = win.property("detail")
     out["detail_title"] = page.property("heading") if page is not None else None
-    page.close() if page is not None else None
+    # another game picked while the page is up: a half-typed note stays with its own game
+    ctx = QQmlEngine.contextForObject(win)
+    app = ctx.contextProperty("app")
+    first, other = "steam:1245620", "epic:504230"
+    QMetaObject.invokeMethod(win, "select", Q_ARG("QVariant", first))
+    note = next(o for o in page.findChildren(QObject) + win.findChildren(QObject) if o.property("forKey") is not None)
+    out["note_for"] = note.property("forKey")
+    note.setProperty("text", "at the bridge")
+    note.setProperty("typed", True)
+    QMetaObject.invokeMethod(win, "select", Q_ARG("QVariant", other))
+    out["notes"] = [app.game(first).get("note"), app.game(other).get("note") or "", note.property("text")]
+    # Play on the page: the launch shows over it
+    app.launching.emit(other, "start")
+    card = win.findChild(QObject, "launchCard")
+    layer = card.parentItem().childItems() if card.parentItem() else []
+    pages = [i for i, o in enumerate(layer) if "PopupItem" in o.metaObject().className()]
+    out["launch_over_page"] = [card.property("key") == other, bool(pages) and card in layer and layer.index(card) > max(pages)]
+    app.launching.emit(other, "cancel")
+    page.close()
+    # a game that is hidden leaves the banner and its place in the grid
+    grid = win.findChild(QObject, "libraryGrid")
+    app.setHidden(other, True)
+    QApplication.processEvents()
+    QApplication.processEvents()
+    lib = ctx.contextProperty("library")
+    out["cards"] = [grid.property("count"), other in [lib.keyAt(i) for i in range(grid.property("count"))]]
+    hero = win.property("heroInfo")
+    out["hero_hidden"] = (hero.toVariant() if hasattr(hero, "toVariant") else hero).get("key") == other
     QMetaObject.invokeMethod(win, "openStore")
     later(700, step7)
 

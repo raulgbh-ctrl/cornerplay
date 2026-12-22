@@ -5,7 +5,8 @@ TextField {
     id: f
     required property var theme
     property string iconName: ""   // optional icon inside the field, on the left
-    property bool pill: false       // round ends, frosted, with a soft shadow (Look > Floating search)
+    property color fill: theme.surfaceContainerHigh
+    property real corner: 8
     implicitHeight: 38
     leftPadding: iconName ? 38 : 12; rightPadding: 12
     font.pixelSize: 13
@@ -16,10 +17,10 @@ TextField {
     selectByMouse: true
     Accessible.name: f.placeholderText   // a field is named by what it asks for
     background: Rectangle {
-        radius: f.pill ? height / 2 : (app.settingsMap.desk_skin || "") === "slate" ? 6 : 10  // Slate: sharper
-        color: f.pill ? Qt.alpha(f.theme.surfaceContainerHigh, 0.75) : f.theme.surfaceContainerHigh
-        border.width: f.activeFocus ? 2 : 1
-        border.color: f.activeFocus ? f.theme.primary : f.theme.outlineVariant
+        radius: f.corner
+        color: f.fill
+        border.width: f.activeFocus ? 1 : 0
+        border.color: f.theme.primary
         Icon {
             visible: f.iconName !== ""
             x: 13; anchors.verticalCenter: parent.verticalCenter

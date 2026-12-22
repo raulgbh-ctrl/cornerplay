@@ -30,7 +30,7 @@ KDialog {
         property string big: ""
         property string small: ""
         Layout.fillWidth: true
-        height: 78; radius: 14
+        height: 78; radius: 8
         color: theme.surfaceContainerHigh
         Column {
             anchors.centerIn: parent
@@ -127,7 +127,7 @@ KDialog {
                                 Rectangle {
                                     id: jg
                                     required property var modelData
-                                    width: Math.min(260, jgCol.implicitWidth + 58); height: 56; radius: 12
+                                    width: Math.min(260, jgCol.implicitWidth + 58); height: 56; radius: 8
                                     color: jgHover.hovered ? theme.surfaceContainerHighest : theme.surfaceContainerHigh
                                     RoundedArt {
                                         x: 8; anchors.verticalCenter: parent.verticalCenter
@@ -178,13 +178,13 @@ KDialog {
                 // Last 14 days (Cornerplay's own record of Epic, GOG and Amazon sessions).
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; text: qsTr("Last two weeks  ·  ") + (statsBox.d.weekHours || 0) + qsTr(" h this week, ") + (statsBox.d.monthHours || 0) + qsTr(" h this month")
-                           color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                    Heading { Layout.fillWidth: true; text: qsTr("Last two weeks  ·  ") + (statsBox.d.weekHours || 0) + qsTr(" h this week, ") + (statsBox.d.monthHours || 0) + qsTr(" h this month")
+                           font.pixelSize: 15; elide: Text.ElideRight }
                     // Days in a row with at least ten minutes played.
                     Rectangle {
                         readonly property var st: statsBox.d.streak || ({})
                         visible: (st.longest || 0) > 1
-                        height: 26; radius: 13
+                        height: 26; radius: 6
                         width: streakRow.implicitWidth + 20
                         color: (st.current || 0) > 1 ? Qt.alpha(theme.primary, 0.16) : theme.surfaceContainerHigh
                         Row {
@@ -253,7 +253,7 @@ KDialog {
                     color: theme.outline; font.pixelSize: 12
                 }
                 // The last 12 weeks (sessions Cornerplay saw: its own games, and Steam's while it runs).
-                Text { text: qsTr("Last 12 weeks"); color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold
+                Heading { text: qsTr("Last 12 weeks"); font.pixelSize: 15; Layout.topMargin: 10
                        visible: (statsBox.d.sessions || 0) > 0 }
                 Item {
                     Layout.fillWidth: true
@@ -287,7 +287,7 @@ KDialog {
                     }
                 }
                 // Backlog: of the games you meant to play (Playing, Want to play, Finished), how many are done.
-                Text { text: qsTr("Backlog"); color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold }
+                Heading { text: qsTr("Backlog"); font.pixelSize: 15; Layout.topMargin: 10 }
                 Text {
                     Layout.fillWidth: true
                     visible: !(statsBox.d.backlog || {}).total
@@ -310,7 +310,7 @@ KDialog {
                                     width: parent.width * ((statsBox.d.backlog || {}).percent || 0) / 100 }
                     }
                 }
-                Text { text: qsTr("Most played"); color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold }
+                Heading { text: qsTr("Most played"); font.pixelSize: 15; Layout.topMargin: 10 }
                 Repeater {
                     model: statsBox.d.top || []
                     RowLayout {
@@ -344,7 +344,7 @@ KDialog {
                         }
                     }
                 }
-                Text { text: qsTr("By store"); color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold; visible: (statsBox.d.perStore || []).length > 0 }
+                Heading { text: qsTr("By store"); font.pixelSize: 15; Layout.topMargin: 10; visible: (statsBox.d.perStore || []).length > 0 }
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
@@ -432,7 +432,7 @@ KDialog {
                         }
                     }
                 }
-                Text { text: qsTr("Most played"); color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold
+                Heading { text: qsTr("Most played"); font.pixelSize: 15; Layout.topMargin: 10
                        visible: (parent.yr.top || []).length > 0 }
                 Repeater {
                     model: statsBox.yr.top || []
@@ -446,14 +446,14 @@ KDialog {
                         Text { text: modelData.hours + " h"; color: theme.onSurfaceVariant; font.pixelSize: 13 }
                     }
                 }
-                Text { text: qsTr("Finished"); color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold
+                Heading { text: qsTr("Finished"); font.pixelSize: 15; Layout.topMargin: 10
                        visible: (parent.yr.finished || []).length > 0 }
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
                     Repeater { model: statsBox.yr.finished || []; Pill { required property string modelData; label: modelData; accent: true } }
                 }
-                Text { text: qsTr("Started for the first time"); color: theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold
+                Heading { text: qsTr("Started for the first time"); font.pixelSize: 15; Layout.topMargin: 10
                        visible: (parent.yr.newGames || []).length > 0 }
                 Flow {
                     Layout.fillWidth: true

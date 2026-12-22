@@ -10,7 +10,7 @@ from PySide6.QtCore import Signal, Slot
 
 from .. import patchnotes, covers, details, gamecolour
 from ..config import settings
-from ..appcore import _short_date, _covers, _appid
+from ..appcore import _short_date, _covers, _heroes, _appid
 
 
 class GameInfoMixin:
@@ -144,33 +144,100 @@ class GameInfoMixin:
             self._bg(work)
         return ""
 
-    gamePaletteReady = Signal(str, "QVariantList")
+    stageReady = Signal(str, "QVariantMap")  # picture, stage.py's facts ({} when it could not be looked at)
 
-    @Slot(str, result="QVariantList")
-    def gamePalette(self, key):
-        """Three colours from a game's cover (Look > Aurora); [] until known (gamePaletteReady)."""
-        g = self.model.find(key)
-        if not g:
-            return []
-        dark = self._theme.get("dark", True)
-        value = gamecolour.cached_palette(key)
-        if value is not None:
-            return [gamecolour.accent(v, dark) for v in value]
-        pend = self.__dict__.setdefault("_palette_pending", set())
-        if key not in pend:
-            pend.add(key)
-            urls = _covers(g)[:3]
+    @Slot(str, result="QVariantMap")
+    def stageFacts(self, url):
+        """How to stage this wide picture for the stage; {} until known (stageReady follows)."""
+        from .. import stage, themes
+        if not url:
+            return {}
+        known = self.__dict__.setdefault("_stage_known", {})
+        if url not in known:
+            got = stage.cached(url)
+            if got:
+                known[url] = got
+        if url in known:
+            return themes.dress(known[url], *self._kind_of(url))
+        pend = self.__dict__.setdefault("_stage_pending", set())
+        if url not in pend:
+            pend.add(url)
 
             def work():
-                value = gamecolour.palette(key, urls)
+                try:
+                    got = stage.compute(url)
+                except Exception:  # noqa: BLE001 - an odd picture is shown as it is
+                    got = None
 
                 def done():
-                    pend.discard(key)
-                    if value is not None:
-                        self.gamePaletteReady.emit(key, [gamecolour.accent(v, dark) for v in value])
+                    pend.discard(url)
+                    if got:
+                        known[url] = got
+                    self.stageReady.emit(url, themes.dress(got, *self._kind_of(url)) if got else {})
                 return done
             self._bg(work)
-        return []
+        return {}
+
+    def _kind_of(self, url):
+        """How the game this wide picture belongs to is dressed (themes.of_game)."""
+        from .. import themes
+        at = self.__dict__.setdefault("_kinds", {})
+        if url not in at:
+            for grp in self.model.groups:
+                g = self.model.rep(grp)
+                if url not in _heroes(g):
+                    continue
+                tags = g.extra.get("tags") or []
+                d = details.cached(g.key) or {}
+                kind = themes.of_game(tags, g.extra.get("art_title") or g.title, d.get("genres") or [], d.get("description") or "")
+                if not d:
+                    return kind   # its description is still on its way: looked at again next time
+                at[url] = kind
+                break
+        return at.get(url, ("", False, False))
+
+    letteringReady = Signal(str, str, "QVariantMap")  # logo, title, lettering.py's facts
+
+    @Slot(str, str, result="QVariantMap")
+    def lettering(self, url, title):
+        """How this game's logo is lettered (its Play button follows it); {} until known (letteringReady follows)."""
+        from .. import lettering
+        if not url:
+            return {}
+        known = self.__dict__.setdefault("_letter_known", {})
+        at = (url, title)
+        if at not in known:
+            got = lettering.cached(url, title)
+            if got:
+                known[at] = lettering.load(got)
+        if at in known:
+            return known[at]
+        pend = self.__dict__.setdefault("_letter_pending", set())
+        if at not in pend:
+            pend.add(at)
+
+            def work():
+                try:
+                    got = lettering.compute(url, title)
+                except Exception:  # noqa: BLE001 - an odd logo: the button keeps the picture's style
+                    got = None
+
+                def done():
+                    pend.discard(at)
+                    if got:
+                        known[at] = lettering.load(got)
+                        self.letteringReady.emit(url, title, got)
+                return done
+            self._bg(work)
+        return {}
+
+    @Slot(str)
+    def stagePrepare(self, key):
+        """The pointer rests on a game: have its picture looked at before its page opens."""
+        g = self.model.find(key)
+        urls = _heroes(g) if g else []
+        if urls:
+            self.stageFacts(urls[0])
 
     # --- animated art (TV mode, and the library's covers when pointed at) ----------
     animatedArtReady = Signal(str, "QVariantMap")

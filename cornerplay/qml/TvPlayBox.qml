@@ -75,7 +75,7 @@ KDialog {
                     visible: !!tvPlayBox.t.qr
                     spacing: 4
                     Rectangle {
-                        Layout.preferredWidth: 132; Layout.preferredHeight: 132; radius: 10; color: "white"
+                        Layout.preferredWidth: 132; Layout.preferredHeight: 132; radius: 8; color: "white"
                         Image { anchors.fill: parent; anchors.margins: 6; source: tvPlayBox.t.qr || ""; fillMode: Image.PreserveAspectFit; smooth: false }
                     }
                     Text { Layout.preferredWidth: 132; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter

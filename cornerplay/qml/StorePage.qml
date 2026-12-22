@@ -45,8 +45,8 @@ Popup {
         property string note: ""
         width: parent ? parent.width : 0
         spacing: 8
-        Icon { name: head.icon; size: 16; color: store.theme.primary }
-        Text { text: head.title; color: store.theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold }
+        Icon { name: head.icon; size: 16; color: store.theme.onSurfaceVariant }
+        Heading { text: head.title }
         Text { visible: head.note !== ""; text: "·  " + head.note; color: store.theme.outline; font.pixelSize: 13
                Layout.fillWidth: true; elide: Text.ElideRight }
         Item { Layout.fillWidth: true; visible: head.note === "" }
@@ -62,7 +62,7 @@ Popup {
         property string line2: ""
         property string badge: ""
         property string url
-        width: 300; height: 132; radius: 12
+        width: 300; height: 132; radius: 8
         color: store.theme.surfaceContainerHigh
         RoundedArt {
             anchors.fill: parent; radius: card.radius
@@ -123,7 +123,6 @@ Popup {
                 theme: store.theme
                 width: Math.min(parent.width, 640)
                 iconName: "search"
-                pill: true
                 placeholderText: qsTr("Search every store")
                 onTextChanged: store.query = text.trim()
                 Keys.onEscapePressed: event => { if (text) { text = ""; event.accepted = true } else store.close() }
@@ -146,7 +145,7 @@ Popup {
                         required property var modelData
                         width: parent.width
                         height: 96
-                        radius: 12
+                        radius: 8
                         color: hitHover.hovered ? store.theme.surfaceContainerHigh : store.theme.surfaceContainer
                         HoverHandler { id: hitHover }
                         RoundedArt {
@@ -172,7 +171,7 @@ Popup {
                                     Rectangle {
                                         id: offer
                                         required property var modelData
-                                        height: 30; radius: 15
+                                        height: 30; radius: 6
                                         width: offerRow.implicitWidth + 20
                                         color: offerHover.hovered ? store.theme.primaryContainer : store.theme.surfaceContainerHighest
                                         Row {
@@ -253,7 +252,7 @@ Popup {
                             width: parent.width
                             spacing: 10
                             StoreTile { store: shelf.modelData.store; size: 22 }
-                            Text { text: shelf.modelData.title; color: store.theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold }
+                            Heading { text: shelf.modelData.title }
                             Item { Layout.fillWidth: true }
                             KButton { theme: store.theme; text: qsTr("Open %1").arg(shelf.modelData.shop); onClicked: app.openUrl(shelf.modelData.home) }
                         }
@@ -323,7 +322,7 @@ Popup {
                                 readonly property var steps: [0, 1, 25, 50, 75, 90]
                                 readonly property string want: ({ 0: qsTr("Off"), 1: qsTr("Any sale"), 25: qsTr("25% off"), 50: qsTr("50% off"),
                                                                  75: qsTr("75% off"), 90: qsTr("90% off") })[modelData.watch] || qsTr("Off")
-                                width: 300; height: 58; radius: 10
+                                width: 300; height: 58; radius: 8
                                 color: store.theme.surfaceContainerHigh
                                 border.width: modelData.watch ? 1 : 0; border.color: store.theme.primary
                                 RoundedArt {
@@ -342,7 +341,7 @@ Popup {
                                 Rectangle {
                                     id: chip
                                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                                    height: 28; radius: 14; width: chipT.implicitWidth + 20
+                                    height: 28; radius: 6; width: chipT.implicitWidth + 20
                                     color: pw.modelData.watch ? store.theme.primary : chipHover.hovered ? store.theme.surfaceContainerHighest : "transparent"
                                     border.width: pw.modelData.watch ? 0 : 1; border.color: store.theme.outlineVariant
                                     Text { id: chipT; anchors.centerIn: parent; text: pw.want; font.pixelSize: 12; font.weight: Font.DemiBold

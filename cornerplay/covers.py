@@ -235,8 +235,8 @@ def steam_assets(appids) -> dict:
     with _lock:
         cache = read_json(ASSETS_FILE) or {}
     now = time.time()
-    def is_stale(e):  # entries from before hero2x/header2x were kept are asked again once
-        return now - e.get("t", 0) > ASSET_TTL or ("cover" in e and "hero2x" not in e)
+    def is_stale(e):  # entries from before hero2x/header2x or tags were kept are asked again once
+        return now - e.get("t", 0) > ASSET_TTL or ("cover" in e and ("hero2x" not in e or "tags" not in e))
     stale = [a for a in appids if is_stale(cache.get(a) or {})]
     fresh = {}
     for i in range(0, len(stale), 50):
@@ -245,7 +245,7 @@ def steam_assets(appids) -> dict:
         chunk = stale[i:i + 50]
         query = {"ids": [{"appid": int(a)} for a in chunk],
                  "context": {"country_code": "US", "language": "english"},
-                 "data_request": {"include_assets": True}}
+                 "data_request": {"include_assets": True, "include_tag_count": 20}}
         try:
             r = requests.get("https://api.steampowered.com/IStoreBrowseService/GetItems/v1",
                              params={"input_json": json.dumps(query)}, timeout=20)
@@ -263,7 +263,8 @@ def steam_assets(appids) -> dict:
             got[str(it.get("appid") or it.get("id"))] = {
                 "cover": url("library_capsule"), "cover2x": url("library_capsule_2x"),
                 "hero": url("library_hero"), "hero2x": url("library_hero_2x"),
-                "header": url("header"), "header2x": url("header_2x"), "t": now}
+                "header": url("header"), "header2x": url("header_2x"), "t": now,
+                "tags": [[t["tagid"], t.get("weight", 0)] for t in it.get("tags") or [] if t.get("tagid")]}
         for a in chunk:
             fresh[a] = got.get(a, {"t": now})
     if fresh:
@@ -366,7 +367,12 @@ def add_backup_art(games):
 
     for g in games:
         a = assets.get(appid(g)) or {}
-        covers, heroes = [], list(g.extra.get("store_heroes") or [])
+        covers, heroes = [], []
+        # Epic's wide art is its advertising: the title is printed on it, and would stand there twice
+        # beside the logo. Banners made without one go first.
+        own_heroes = g.extra.get("store_heroes") or []
+        if g.store != "epic":
+            _add(heroes, *own_heroes)
         # Steam's current capsule (its URL changes whenever the art does) goes first; the
         # store's own art, which can be an old copy, becomes a backup.
         # Steam's own "portrait.png" is a stand-in it generates when a publisher uploaded no cover
@@ -388,6 +394,7 @@ def add_backup_art(games):
         if sharp:
             _add(heroes, a.get("hero2x"))
         _add(heroes, a.get("hero"), sgdb.get(g.title))
+        _add(heroes, *own_heroes)
         if sharp and appid(g):  # not every game has it: the next one is tried when it fails
             _add(heroes, f"{STEAM_CDN}/{appid(g)}/library_hero_2x.jpg")
         if appid(g):
@@ -408,6 +415,7 @@ def add_backup_art(games):
         primary = g.extra["current_cover"] or g.cover
         g.extra["covers"] = [u for u in _unique_list(covers) if u and u != primary]
         g.extra["heroes"] = heroes
+        g.extra["tags"] = a.get("tags") or []
         g.extra["logos"] = logos
 
 
