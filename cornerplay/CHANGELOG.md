@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.36.0 (2026-12-22)
+
 **New: one look, built around the games**
 - **The whole app is redrawn**: a dark, quiet room where the games' own art does the talking. The banner, a game's page, the launch and TV mode are staged from each game's picture, dressed as the kind of game it is, with depth and one light that follows the pointer. Store, Settings, downloads, stats and every dialog follow.
 - **A game's page fills the window**: it grows out of the banner. Scroll for what the game is, everything known about it in one list, its trailer, its pictures and the rest. A bar with the sections and Play stays at the top.
