@@ -430,6 +430,9 @@ def main():
         return 0
 
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
+    # Plain edges on all text: small labels made after the first moment (on a cover, after a search)
+    # got coloured ones, next to plain text everywhere else.
+    os.environ.setdefault("QSG_DISTANCEFIELD_ANTIALIASING", "gray")
     from PySide6.QtCore import QUrl
     from PySide6.QtGui import QIcon
     from PySide6.QtNetwork import QNetworkAccessManager, QNetworkDiskCache

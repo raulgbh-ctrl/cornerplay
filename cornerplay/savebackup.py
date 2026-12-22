@@ -95,13 +95,35 @@ def build_index_apart():
 
 def index():
     global _index
+    now = _index  # held here: forget() may come from the window's thread at any moment
+    if now is None:
+        now = _index = read_json(INDEX) or {}
+    return now
+
+
+def forget():
+    """Let the index go (some 25 MB as Python objects); it is read again when a game needs it."""
+    global _index
+    _index = None
+
+
+def _stamp():
+    """The index's date and version. build_index() writes them first, so the start of the file
+    says it: the whole of it (5 MB) was read on the window's own thread for these two numbers."""
     if _index is None:
-        _index = read_json(INDEX) or {}
-    return _index
+        try:
+            with open(INDEX, encoding="utf-8") as f:
+                head = re.match(r'\s*\{\s*"t":\s*([\d.]+),\s*"v":\s*(\d+)\s*,', f.read(200))
+        except (OSError, ValueError):
+            return 0, None  # none yet
+        if head:
+            return float(head[1]), int(head[2])
+    return index().get("t") or 0, index().get("v")
 
 
 def index_is_old():
-    return index().get("v") != INDEX_VERSION or time.time() - (index().get("t") or 0) > INDEX_TTL
+    t, v = _stamp()
+    return v != INDEX_VERSION or time.time() - t > INDEX_TTL
 
 
 def entry_for(game, appid=None):

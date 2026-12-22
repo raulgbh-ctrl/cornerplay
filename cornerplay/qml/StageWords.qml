@@ -106,22 +106,37 @@ Item {
                 text: qsTr("Cancel"); iconName: "x"
                 onClicked: sw.cancel()
             }
-            Text {
+            Item {
                 id: line
                 anchors.verticalCenter: parent.verticalCenter
                 // never past the edge, nor under the cover: a second line in a small window
                 readonly property real edge: sw.width - sw.keep - 20
                 readonly property real room: (sw.hush ? 2 * (edge - sw.width / 2) : edge - col.x) - (playBtn.visible ? playBtn.width : cancelBtn.width) - parent.spacing
-                width: Math.min(implicitWidth, Math.max(90, room))
-                wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-                text: sw.game.job ? (sw.game.job === "uninstall" ? qsTr("Removing…") : sw.game.progress < 0 ? qsTr("Starting…")
-                                     : (sw.game.job === "update" ? qsTr("Updating  ") : qsTr("Installing  ")) + Math.floor(sw.game.progress || 0) + "%")
-                                  // a Minecraft instance shows Minecraft's logo: its own name goes here
-                                  : (sw.game.store === "prism" && (sw.game.title || "").toLowerCase().indexOf("minecraft") < 0 ? sw.game.title + "  ·  " : "") + (full.width > room && sw.status.indexOf("  ·  ") > 0 ? sw.status.slice(0, sw.status.lastIndexOf("  ·  ")) : sw.status)
-                TextMetrics { id: full; font: line.font; text: sw.status }   // no room for all of it: the last part goes, before a second line
-                color: "white"; font.family: sw.face; font.weight: Font.DemiBold; font.pixelSize: Math.round(22 * sw.u)
-                font.variableAxes: ["Lora", "Outfit", "Oxanium", "Baloo 2", "Pixelify Sans"].indexOf(sw.face) >= 0 ? ({ "wght": 650 }) : ({})
-                style: Text.Raised; styleColor: Qt.alpha("black", .5)
+                // no room for all of it: the last part goes, before a second line. It fades, as the page's room changes while it grows and folds.
+                readonly property int cut: sw.game.job ? -1 : sw.status.lastIndexOf("  ·  ")
+                readonly property bool fits: head.implicitWidth + tail.implicitWidth <= room
+                property real more: fits ? 1 : 0
+                Behavior on more { enabled: !app.still && sw.grown > 0 && sw.grown < 1; NumberAnimation { duration: 140 } }
+                width: Math.min(head.implicitWidth + tail.implicitWidth * more, Math.max(90, room)); height: head.height
+                Text {
+                    id: head
+                    width: Math.min(implicitWidth, Math.max(90, line.room))
+                    wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                    text: sw.game.job ? (sw.game.job === "uninstall" ? qsTr("Removing…") : sw.game.progress < 0 ? qsTr("Starting…")
+                                         : (sw.game.job === "update" ? qsTr("Updating  ") : qsTr("Installing  ")) + Math.floor(sw.game.progress || 0) + "%")
+                                      // a Minecraft instance shows Minecraft's logo: its own name goes here
+                                      : (sw.game.store === "prism" && (sw.game.title || "").toLowerCase().indexOf("minecraft") < 0 ? sw.game.title + "  ·  " : "") + (line.cut > 0 ? sw.status.slice(0, line.cut) : sw.status)
+                    color: "white"; font.family: sw.face; font.weight: Font.DemiBold; font.pixelSize: Math.round(22 * sw.u)
+                    font.variableAxes: ["Lora", "Outfit", "Oxanium", "Baloo 2", "Pixelify Sans"].indexOf(sw.face) >= 0 ? ({ "wght": 650 }) : ({})
+                    style: Text.Raised; styleColor: Qt.alpha("black", .5)
+                }
+                Text {
+                    id: tail
+                    x: head.implicitWidth
+                    opacity: line.more; visible: opacity > 0
+                    text: line.cut > 0 ? sw.status.slice(line.cut) : ""
+                    color: head.color; font: head.font; style: head.style; styleColor: head.styleColor
+                }
             }
         }
     }

@@ -104,7 +104,7 @@ FocusScope {
     }
     function startPicking() { picking = true; picked = currentKey ? [currentKey] : []; view.forceActiveFocus() }
     // LT / RT: to the next (or previous) first letter when sorted by name, else a page.
-    function initial(i) { const t = (app.game(tvAllLibrary.keyAt(i)).title || "").trim().toUpperCase(); return /^[A-Z]/.test(t) ? t[0] : "#" }
+    function initial(i) { return tvAllLibrary.initialAt(i) }
     function jumpLetter(dir) {
         const n = count, at = view.currentIndex
         if (n < 2) return
@@ -154,8 +154,8 @@ FocusScope {
         else if (event.text && /^[a-z0-9]$/i.test(event.text) && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier))) {
             // A letter jumps to the first game that starts with it.
             const ch = event.text.toLowerCase()
-            for (let i = 0; i < count; i++)
-                if ((app.game(tvAllLibrary.keyAt(i)).title || "").toLowerCase().startsWith(ch)) { v.currentIndex = i; break }
+            const at = tvAllLibrary.firstWith(ch)
+            if (at >= 0) v.currentIndex = at
             event.accepted = true
         }
     }

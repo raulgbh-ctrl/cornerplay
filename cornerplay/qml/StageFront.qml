@@ -44,7 +44,7 @@ Item {
     // more below
     Rectangle {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 22 }
-        opacity: Math.max(0, sf.page.grown * 3 - 2)
+        opacity: Math.max(0, sf.page.grown * 10 - 9)   // not over the library, before the picture is under it
         width: cue.implicitWidth + 32; height: 40; radius: 8
         color: Qt.alpha("#130d0e", cueHover.hovered ? .95 : .7)
         PanelLight { lamp: sf.win.lamp; radius: 8 }

@@ -76,7 +76,7 @@ def gpu_score(name):
     t = " " + _norm(name) + " "
     best = ""
     for k in GPUS:
-        if re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", t) and len(k) > len(best):
+        if len(k) > len(best) and k in t and re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", t):
             best = k
     score = GPUS.get(best, 0)
     if score and best.split()[0] in ("gtx", "rtx", "rx") and re.search(r"laptop|max-q|mobile", t):

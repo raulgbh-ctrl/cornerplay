@@ -30,7 +30,7 @@ KDialog {
     property bool flying: false   // its cover is on the way (CoverFlight.qml)
     readonly property int growMs: ({ slash: 520, hush: 900, monolith: 760 })[app.stageFacts(win.artOf(win.selected)[0] || "").base] || 620
     onAboutToShow: {
-        opacity = 1; scale = 1
+        opacity = 1; scale = 1; early = false; landing = true
         growAnim.stop()
         grownFrom = win.bannerRect()
         fromBanner = !app.still && win.heroInfo.key === win.selectedKey && win.bannerUp()
@@ -45,9 +45,13 @@ KDialog {
     function grow() { hold.stop(); if (app.still) { grown = 1; return } growAnim.duration = growMs; growAnim.restart() }
     // Closed while it still grows, or after the window changed size: back to where the banner is now.
     // How far it hides the library: that only steps back at first, and goes as the picture comes in over it.
-    readonly property real covers: Math.max(grown * .55, Math.min(grown, stage.reveal))
+    readonly property real covers: Math.max(grown * (.55 + .45 * grown), Math.min(grown, stage.reveal))
     property bool fading: false   // closed from further down, or with motion reduced: it fades over the library
-    onAboutToHide: { fading = !leaves; hold.stop(); growAnim.stop(); if (leaves) grownFrom = win.bannerRect() }
+    // Closed again before its picture was half in: there is nothing to fold away yet. It fades, and the banner takes
+    // the game after that, in the game's own way (win.needPage).
+    property bool early: false
+    property bool landing: true   // the banner is there to fold into; scrolled out of sight, the page fades instead
+    onAboutToHide: { landing = win.bannerUp(); early = !app.still && stage.reveal < .5; stage.settle(early ? 0 : foldMs * .7); fading = !leaves; hold.stop(); growAnim.stop(); if (leaves) grownFrom = win.bannerRect() }
     Glide { id: growAnim; target: detail; property: "grown"; to: 1 }
     theme: detail.tint
     heading: ""
@@ -131,11 +135,11 @@ KDialog {
     property var known: ({})   // PCGamingWiki's known fixes (pcgw.py)
     Connections { target: app; function onDetailsGrew() { if (detail.opened) detail.similar = app.similarGames(win.selectedKey) } }
     enter: Transition { }
-    readonly property bool leaves: stage.staged && detailFlick.contentY < 60 && !app.still
+    readonly property bool leaves: stage.staged && detailFlick.contentY < 60 && !app.still && !early && landing
     exit: Transition {
         enabled: !app.light
         // From its first screen the page leaves the way it came.
-        NumberAnimation { property: "opacity"; from: 1; to: detail.leaves ? 1 : 0; duration: 140 }
+        NumberAnimation { property: "opacity"; from: 1; to: detail.leaves ? 1 : 0; duration: detail.early || !detail.landing ? 220 : 140 }
         Glide { target: detail; property: "grown"; to: detail.leaves ? 0 : detail.grown; duration: detail.leaves ? detail.foldMs : 140 }
     }
     onClosed: { win.selectedKey = ""; about.calm() }
@@ -151,7 +155,7 @@ KDialog {
             width: o.width * (1 - t) + parent.width * t; height: o.height * (1 - t) + parent.height * t
             readonly property real gone: Math.max(0, Math.min(1, detailFlick.contentY / Math.max(1, height)))
             sources: detail.visible ? win.artOf(win.selected) : []
-            title: win.selected.title || ""
+            title: detail.visible ? win.selected.title || "" : ""   // closed, it holds nothing: a title without art is a plain ground, which then stood over the banner as the next page opened
             entrance: !detail.fromBanner
             dive: app.still ? 0 : gone * .7
             warmth: win.lamp.night

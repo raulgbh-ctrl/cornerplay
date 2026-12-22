@@ -140,8 +140,15 @@ Item {
     // The same way back: ice grows over the picture, the door closes.
     function leave() {
         if (app.still) { reveal = 0; return }
-        coming.stop(); going.restart()
+        coming.stop(); hurry.stop(); going.restart()
     }
+    // What holds it closes while it is still coming in: it is there within this time, or (0) stays as it is.
+    function settle(ms) {
+        if (!coming.running) return
+        coming.stop()
+        if (ms > 0) { hurry.duration = ms; hurry.restart() }
+    }
+    NumberAnimation { id: hurry; target: la; property: "reveal"; to: 1; easing.type: Easing.OutCubic; onFinished: la.arrived() }
     NumberAnimation {
         id: going
         target: la; property: "reveal"; to: 0; duration: 900

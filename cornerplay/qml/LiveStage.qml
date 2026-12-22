@@ -68,6 +68,7 @@ Item {
     }
     onTitleChanged: Qt.callLater(change)
     function leave() { if (front) front.leave() }   // it closes the way it opened
+    function settle(ms) { if (front) front.settle(ms) }   // no time left to come in as it was going to
     component Slot: Loader {
         id: slot
         property var list: []

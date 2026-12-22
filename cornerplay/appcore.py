@@ -573,6 +573,8 @@ class LibraryProxy(QSortFilterProxyModel):
         self._tags = []   # filter chips: "unplayed", "linux", "controller", "protondb", "genre:<name>"
         self._sort = settings.get(sort_setting) if settings.get(sort_setting) in SORTS + ("added",) else "name"
         self._keys, self._keys_gen = {}, None
+        self._ranks, self._ranks_gen = [], None
+        self._source = model
         self.setSourceModel(model)
         self.setSortCaseSensitivity(Qt.CaseInsensitive)
         self.setDynamicSortFilter(True)
@@ -687,7 +689,14 @@ class LibraryProxy(QSortFilterProxyModel):
         return key
 
     def lessThan(self, left, right):
-        return self._key(left.row()) < self._key(right.row())
+        # Asked thousands of times for one keystroke in the search box: every row's place is
+        # worked out once, and here two numbers are compared.
+        stamp = (self._source.generation, self._sort, self._shelf)
+        if self._ranks_gen != stamp:
+            keys = [self._key(row) for row in range(len(self._source.groups))]
+            place = {k: i for i, k in enumerate(sorted(set(keys)))}  # equal keys share one: the sort stays stable
+            self._ranks, self._ranks_gen = [place[k] for k in keys], stamp
+        return self._ranks[left.row()] < self._ranks[right.row()]
 
     def _set_sort(self, mode):
         if mode in SORTS + ("added",) and mode != self._sort:
@@ -724,6 +733,33 @@ class LibraryProxy(QSortFilterProxyModel):
     def uses_couch(self):
         """Whether couch.py's multiplayer data decides what this list shows (Play together)."""
         return self._shelf == "together" or "couch" in self._tags
+
+    @staticmethod
+    def _initial(title):
+        c = title.strip().upper()[:1]
+        return c if "A" <= c <= "Z" else "#"
+
+    @Slot(int, result=str)
+    def initialAt(self, row):
+        """The letter a row stands under in the A to Z strip ("#" for anything else)."""
+        idx = self.mapToSource(self.index(row, 0))
+        model = self.sourceModel()
+        return self._initial(model.rep(model.groups[idx.row()]).title) if idx.isValid() else "#"
+
+    @Slot(str, result=int)
+    def firstWith(self, start):
+        """The first row whose title starts with this (in small letters); -1 when none does."""
+        model = self.sourceModel()
+        for row in range(self.rowCount()):
+            idx = self.mapToSource(self.index(row, 0))
+            if model.rep(model.groups[idx.row()]).title.lower().startswith(start):
+                return row
+        return -1
+
+    @Slot(result="QVariantList")
+    def initials(self):
+        """initialAt() of every row, in order."""
+        return [self.initialAt(row) for row in range(self.rowCount())]
 
     @Slot(int, result=str)
     def keyAt(self, row):

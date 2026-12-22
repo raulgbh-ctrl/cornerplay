@@ -123,10 +123,12 @@ def limit_malloc_arenas():
 
 
 def drop_caches():
-    """What only the window needs and is read again from disk when asked for: the games' details."""
-    details = sys.modules.get("cornerplay.details")
-    if details is not None:
-        details.forget()
+    """What only the window needs and is read again from disk when asked for: the games' details,
+    and where every game keeps its saves."""
+    for name in ("cornerplay.details", "cornerplay.savebackup"):
+        mod = sys.modules.get(name)
+        if mod is not None:
+            mod.forget()
 
 
 def give_back_memory():

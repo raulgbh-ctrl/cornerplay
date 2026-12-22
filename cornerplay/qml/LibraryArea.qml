@@ -328,10 +328,10 @@ ColumnLayout {
             property var letters: []
             property string at: ""
             readonly property real step: Math.min(22, Math.max(12, (parent.height - 40) / Math.max(1, letters.length)))
-            function initial(i) { const t = (app.game(library.keyAt(i)).title || "").trim().toUpperCase(); return /^[A-Z]/.test(t) ? t[0] : "#" }
+            function initial(i) { return library.initialAt(i) }
             function scan() {
                 const seen = []
-                for (let i = 0; i < grid.count; i++) { const l = initial(i); if (seen[seen.length - 1] !== l) seen.push(l) }
+                for (const l of library.initials()) if (seen[seen.length - 1] !== l) seen.push(l)
                 letters = seen
                 follow()
             }
@@ -342,8 +342,9 @@ ColumnLayout {
                 if (i >= 0) at = initial(i)
             }
             function jump(letter) {
-                for (let i = 0; i < grid.count; i++) if (initial(i) === letter) {
-                    grid.positionViewAtIndex(i, GridView.Beginning); grid.currentIndex = i; at = letter; return }
+                const i = library.initials().indexOf(letter)
+                if (i < 0) return
+                grid.positionViewAtIndex(i, GridView.Beginning); grid.currentIndex = i; at = letter
             }
             Timer { id: azScan; interval: 300; onTriggered: azStrip.scan() }
             Connections { target: library; function onFilterChanged() { azScan.restart() } }
@@ -521,7 +522,7 @@ ColumnLayout {
                             anchors.fill: parent
                             stage: liveHero; grown: 0
                             // The page's words take over from these as it grows, and hand back as it closes.
-                            show: !win.detailOpen ? 1 : win.heroInfo.key === win.selectedKey ? (win.detail.leaves && win.detail.grown > 0 ? 0 : 1) : Math.max(0, 1 - win.detail.grown * 3)
+                            show: !win.detailOpen ? 1 : win.heroInfo.key === win.selectedKey ? (win.detail.leaves && win.detail.grown > 0 ? 0 : 1) : Math.max(0, 1 - win.detail.grown * 3, win.detail.early ? 1 - win.detail.opacity : 0)
                             game: hero.game
                             status: win.justPlayed.key && win.justPlayed.key === hero.info.key ? win.justPlayed.text
                                     : [hero.game.update ? qsTr("Update ready") : "", app.playedText(hero.game.playtime || 0, hero.game.lastPlayed || 0) || qsTr("Not played yet")].filter(t => t).join("  ·  ")
@@ -578,7 +579,8 @@ ColumnLayout {
                 gap: grid.gap
                 style: grid.cardStyle
                 caption: grid.cardStyle === "cover"
-                captionSub: caption ? app.playedText(app.game(key).playtime || 0, 0) : ""
+                required property real playtime
+                captionSub: caption && playtime > 0 ? app.playedText(playtime, 0) : ""
                 welcome: win.welcomeKey === key
                 away: flyer.awayKey === key
                 Component.onCompleted: if (wantsAnim) win.askAnim(key)

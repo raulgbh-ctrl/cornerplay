@@ -23,9 +23,10 @@ _mem = None
 
 def _cache():
     global _mem
-    if _mem is None:
-        _mem = read_json(FILE) or {}
-    return _mem
+    now = _mem  # held here: forget() may come from the window's thread at any moment
+    if now is None:
+        now = _mem = read_json(FILE) or {}
+    return now
 
 
 def forget():

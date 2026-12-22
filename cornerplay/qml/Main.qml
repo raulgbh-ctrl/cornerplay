@@ -439,7 +439,7 @@ ApplicationWindow {
     readonly property color panel: "#130d0e"      // its buttons and the search field
     readonly property color tileOn: Qt.darker(lamp.glow, 2.6)
     // A game's page grows out of the banner: what stands around it steps back meanwhile.
-    readonly property real chrome: detail && detail.visible && !detail.fading ? 1 - detail.covers : 1
+    readonly property real chrome: detail && detail.visible ? (!detail.fading ? 1 - detail.covers : detail.early ? 1 - detail.covers * detail.opacity : 1) : 1
     LivingLight { id: lamp; on: win.lit; still: app.still; colour: win.heroAccent || win.theme.primary
                   Behavior on night { NumberAnimation { duration: 4000 } } }
     HoverHandler { enabled: !win.tv; onPointChanged: if (hovered) lamp.move(point.scenePosition) }
@@ -757,7 +757,8 @@ ApplicationWindow {
             const page = gamePageComponent.createObject(win, { win: win,   // its colours are the game's (GamePage.tint)
                                                                x: Qt.binding(() => 0),
                                                                width: Qt.binding(() => win.width) })
-            page.aboutToHide.connect(win.bannerNow)   // first: the page goes back into the banner of its game
+            page.aboutToHide.connect(() => { if (!page.early) win.bannerNow() })   // first: the page goes back into the banner of its game
+            page.closed.connect(win.bannerNow)
             page.aboutToHide.connect(flyer.back)
             page.settledChanged.connect(() => { if (page.settled) bannerSoon.restart() })
             win.detail = page

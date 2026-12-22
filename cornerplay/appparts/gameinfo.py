@@ -266,7 +266,8 @@ class GameInfoMixin:
 
     @Slot(str, str, result="QVariantMap")
     def lettering(self, url, title):
-        """How this game's logo is lettered (its Play button follows it); {} until known (letteringReady follows)."""
+        """How this game's logo is lettered (its Play button follows it); {} until known (letteringReady
+        follows), {"none": True} for a logo that could not be read (it is tried again)."""
         from .. import lettering
         if not url:
             return {}
@@ -279,6 +280,7 @@ class GameInfoMixin:
         if at in known:
             return known[at]
         pend = self.__dict__.setdefault("_letter_pending", set())
+        failed = self.__dict__.setdefault("_letter_failed", set())
         if at not in pend:
             pend.add(at)
 
@@ -291,11 +293,14 @@ class GameInfoMixin:
                 def done():
                     pend.discard(at)
                     if got:
+                        failed.discard(at)
                         known[at] = lettering.load(got)
-                        self.letteringReady.emit(url, title, got)
+                    else:
+                        failed.add(at)
+                    self.letteringReady.emit(url, title, got or {"none": True})
                 return done
             self._bg(work)
-        return {}
+        return {"none": True} if at in failed else {}
 
     @Slot(str, result="QVariantMap")
     def titleFace(self, kind):

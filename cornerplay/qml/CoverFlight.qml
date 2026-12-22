@@ -20,19 +20,18 @@ Item {
     function pageRect() {
         const r = win.needPage().frontRect(flyer.key); return Qt.rect(r.x, r.y - win.needPage().flick.contentY, r.width, r.height)
     }
-    // inset: a grid card's cover sits 8 px inside it; any other cover (Continue playing) is the item.
+    // Of a grid card only its cover flies, not the lines under it; any other item is the cover.
     // owner: the delegate the cover belongs to (a grid card, a Continue playing tile); a view
     // may hand that delegate to another game meanwhile, so its game is checked on the way back.
     property var fromItem: null
     property var fromOwner: null
-    property int fromInset: 8
+    function coverRect(card) { const c = card.coverItem || card; return c.mapToItem(null, 0, 0, c.width, c.height) }
     function ownerKey(o) {
         try { return o ? (o.key !== undefined ? o.key : (o.modelData ? o.modelData.key : "")) : "" } catch (e) { return "" }
     }
-    function from(key, card, inset, owner) {
+    function from(key, card, owner) {
         if (!on || !card) return
-        fromInset = inset === undefined ? 8 : inset
-        const r = card.mapToItem(null, fromInset, fromInset, card.width - 2 * fromInset, card.height - 2 * fromInset)
+        const r = coverRect(card)
         gridRect = r; flyer.key = key; fromItem = card; fromOwner = owner || card
         covers = app.game(key).covers || []
         fromRadius = card.cornerRadius || 14
@@ -41,14 +40,14 @@ Item {
     function back() {
         if (!on || !key || key !== win.selectedKey) return
         // Back where it came from: the same cover if it still shows this game, else the grid's card.
-        let card = fromItem, inset = fromInset
+        let card = fromItem
         try { if (!card || !card.visible || !card.parent || ownerKey(fromOwner) !== key) card = null } catch (e) { card = null }
         if (!card) {
-            card = grid.itemAtIndex(grid.currentIndex); inset = 8
+            card = grid.itemAtIndex(grid.currentIndex)
             if (!card || card.key !== key) return
         }
         if (win.needPage().flick.contentY > 60) return  // the cover on the stage is out of sight
-        const r = card.mapToItem(null, inset, inset, card.width - 2 * inset, card.height - 2 * inset)
+        const r = coverRect(card)
         if (r.y + r.height < 0 || r.y > win.height || r.width <= 0) return  // scrolled out of sight
         fly(pageRect(), r, false)
     }

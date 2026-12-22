@@ -37,7 +37,7 @@ Item {
     function look() { if (shown) learn(shown, app.lettering(shown, title)); else if (boxOf !== String(logo.source)) lettering = ({}) }   // only loading again: as it was
     function learn(url, facts) {
         lettering = facts
-        if (facts.box) { boxOf = url; box = facts.box; read = url }
+        if (facts.box) { boxOf = url; box = facts.box; read = url } else if (facts.none) read = url   // it cannot be read: it shows as it is
     }
     // The part of the picture the logo is drawn in (left, top, right, bottom): only that takes up room.
     // Kept with its address, as a trimmed logo is loaded again, bigger.
@@ -47,8 +47,8 @@ Item {
     // It comes up once its place in the picture is known, not small first; a logo that cannot be read does not wait long.
     property bool waited: false
     readonly property bool measured: !study || read === String(logo.source) || waited
-    onHasLogoChanged: if (hasLogo && !measured) unread.restart()
-    Timer { id: unread; interval: 1500; onTriggered: lt.waited = true }
+    // (Bound, not started when the logo comes in: one the game's page has shown already is there at once, and never "comes in".)
+    Timer { interval: 1500; running: lt.hasLogo && !lt.measured; onTriggered: lt.waited = true }
     readonly property real cutW: trim[2] - trim[0]
     readonly property real cutH: trim[3] - trim[1]
     readonly property real shape: hasLogo && logo.implicitHeight > 0 ? logo.implicitWidth * cutW / (logo.implicitHeight * cutH) : 1

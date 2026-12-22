@@ -131,7 +131,69 @@ def test_the_banner_changes_only_under_the_page():
     """It changed as the page began to open, and left a black hole behind the animation."""
     body = re.search(r"function select\(key\) \{.*?\n    \}", _qml("Main.qml"), re.S).group()
     assert "nextStage" in body and "stageKey = key" not in body
-    assert "page.aboutToHide.connect(win.bannerNow)" in _qml("Main.qml")
+    main = _qml("Main.qml")
+    assert "if (!page.early) win.bannerNow()" in main and "page.closed.connect(win.bannerNow)" in main
+
+
+def test_a_closed_page_leaves_nothing_on_its_stage():
+    """Its title stayed without its art: a plain dark ground, which covered the banner at once as the next page opened."""
+    assert "title: detail.visible ? win.selected.title" in _qml("GamePage.qml")
+
+
+def test_with_the_banner_scrolled_away_the_page_fades():
+    """It shrank towards a banner that was not there, and was gone at once."""
+    page = _qml("GamePage.qml")
+    assert "landing = win.bannerUp()" in page and "&& !early && landing" in page
+
+
+def test_only_the_cover_flies_not_the_lines_under_it():
+    """It flew as big as the card with its title, and landed doubled over the cover."""
+    assert "alias coverItem: frame" in _qml("GameCard.qml")
+    assert "card.coverItem || card" in _qml("CoverFlight.qml")
+
+
+LOGO = """
+import sys, tempfile
+from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
+from PySide6.QtGui import QColor, QGuiApplication, QImage
+from PySide6.QtQml import QQmlComponent
+from PySide6.QtQuick import QQuickView
+qml, d = sys.argv[1], tempfile.mkdtemp()
+gui = QGuiApplication([])
+urls = []
+for n in "ab":
+    im = QImage(200, 100, QImage.Format_ARGB32); im.fill(QColor("white")); im.save(f"{d}/{n}.png")
+    urls.append(QUrl.fromLocalFile(f"{d}/{n}.png").toString())
+class App(QObject):
+    letteringReady = Signal(str, str, "QVariantMap")
+    still = Property(bool, lambda s: True, constant=True)
+    titleFamily = Property(str, lambda s: "Nunito", constant=True)
+    @Slot(str, str, result="QVariantMap")
+    def lettering(self, url, title): return {"box": [0, 0, 1, 1]} if url == urls[0] else {}   # b cannot be read
+    @Slot(str, result="QVariantMap")
+    def titleFace(self, kind): return {}
+    @Slot(str)
+    def artFailed(self, url): pass
+fake = App(); view = QQuickView(); view.rootContext().setContextProperty("app", fake)
+view.setInitialProperties({"study": True, "logos": [urls[0]], "title": "A"})
+view.setSource(QUrl.fromLocalFile(qml + "/LogoTitle.qml")); view.show()
+banner = view.rootObject()
+c = QQmlComponent(view.engine(), QUrl.fromLocalFile(qml + "/LogoTitle.qml"))
+page = c.createWithInitialProperties({"study": True, "logos": [urls[1]], "title": "B"}, view.rootContext()); page.setParentItem(view.contentItem())   # b is loaded already
+def change(): banner.setProperty("title", "B"); banner.setProperty("logos", [urls[1]])
+QTimer.singleShot(1900, change)   # the first one has long settled
+def say(): print("shown", banner.property("measured"), flush=True); gui.quit()
+QTimer.singleShot(3900, say)
+gui.exec()
+"""
+
+
+def test_a_logo_that_cannot_be_read_still_shows_in_the_banner():
+    """Its game's page had it loaded already: it was there at once, the wait for its facts never began, and it stayed hidden."""
+    qml = Path(stage.__file__).parent / "qml"
+    out = subprocess.run([sys.executable, "-c", LOGO, str(qml)], capture_output=True, text=True, timeout=60,
+                         env=dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software"))
+    assert "shown True" in out.stdout, out.stdout + out.stderr[-2000:]
 
 
 def test_tv_mode_loads_each_picture_once():

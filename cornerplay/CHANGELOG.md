@@ -5,6 +5,21 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Changed**
+- **Lighter library**: about 45 MB less memory with the library open, and 80 to 95 MB less after scrolling through a big one. The parts of a cover you rarely see are only made when they are needed.
+- **Smoother search**: clearing the search in a big library held the window for a quarter of a second; now about 0.06 s.
+- **Less work while scrolling**: about a third less processor time.
+
+**Fixed**
+- With no network, or a cover whose link is dead, the library kept redrawing for as long as it was open (a third of a processor core on a 320 Hz screen).
+- Small labels on covers got coloured edges after a search.
+- Opening a second game's page turned the banner black at once, before the page had grown over it.
+- The cover that flies to a game's page and back was taller than the one on its card: it landed doubled.
+- A game's logo could be missing from the banner after its page closed.
+- Closing a page while it was still opening changed the banner under it and ended with a jump. It now fades, and the banner follows.
+- With the library scrolled down, a closing page shrank a little and was then gone at once. It fades now.
+- "Last played" popped in and out while a page grew or closed; the library shone through under its lower edge.
+
 ## 0.37.0 (2026-12-22)
 
 **New: every game in its own world**
