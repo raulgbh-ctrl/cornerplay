@@ -1,46 +1,40 @@
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Layouts
-import QtQuick.Effects
-import QtQuick.Shapes
-import QtQuick.Dialogs
-import "protondb.js" as ProtonDB
 
-// A quiet top-bar button: icon + label, a count badge, an "on" state.
+// A top-bar button: a quiet icon beside the art, a tile only while pointed at or on. Its name shows on hover.
 Rectangle {
     id: tb
     property string icon
-    property string label
-    property string tip: ""      // icon-only buttons: the name shows on hover
+    property string tip: ""
+    property string more: ""     // a second line for the tooltip
     property int badge: 0
     property bool on: false
+    property bool busy: false    // at work: the icon turns, and it cannot be pressed again
+    readonly property bool hovered: tbHover.hovered
     signal picked()
     Accessible.role: Accessible.Button
     Accessible.focusable: true
-    Accessible.onPressAction: picked()
-    readonly property bool bare: tb.label !== ""   // words on a flat tile, no icon
-    implicitWidth: bare ? Math.max(92, tbRow.implicitWidth + 32) : tb.label ? tbRow.implicitWidth + 24 : 40; implicitHeight: 40; radius: 8
+    Accessible.name: tb.tip
+    Accessible.onPressAction: if (!busy) picked()
+    implicitWidth: 40; implicitHeight: 40; radius: 8
     ToolTip.visible: tb.tip !== "" && tbHover.hovered
-    ToolTip.text: tb.tip
-    ToolTip.delay: 500
-    Accessible.name: tb.label || tb.tip
-    color: on ? win.tileOn : tbHover.hovered ? app.theme.surfaceContainerHigh : win.panel
-    PanelLight { lamp: win.lamp; radius: tb.radius }
-    Row {
-        id: tbRow
-        anchors.centerIn: parent
-        spacing: 7
-        Item {
-            visible: !tb.bare
-            anchors.verticalCenter: parent.verticalCenter
-            width: 16; height: width
-            Icon { anchors.centerIn: parent; name: tb.icon; size: 16
-                   color: tb.on ? app.theme.onPrimaryContainer : app.theme.onSurfaceVariant}
-        }
-        Text { visible: tb.label !== ""; anchors.verticalCenter: parent.verticalCenter; text: tb.label; font.pixelSize: 14; color: tb.on ? "white" : "#d8d0d0" }
-        Rectangle { visible: tb.badge > 0; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 6; color: app.theme.primary
-                    Text { anchors.centerIn: parent; text: tb.badge; color: app.theme.onPrimary; font.pixelSize: 10; font.weight: Font.Bold } }
+    ToolTip.text: tb.tip + (tb.more ? "\n" + tb.more : "")
+    ToolTip.delay: 300
+    color: on ? win.tileOn : tbHover.hovered ? Qt.alpha(app.theme.onSurface, .10) : Qt.alpha(app.theme.onSurface, 0)
+    Behavior on color { enabled: !app.still; ColorAnimation { duration: 140 } }
+    Icon {
+        id: tbIcon
+        anchors.centerIn: parent; name: tb.icon; size: 19
+        color: tb.on || tbHover.hovered ? "white" : app.theme.onSurfaceVariant
+        RotationAnimation on rotation { running: tb.busy && !app.still; from: 0; to: 360; duration: 1100; loops: Animation.Infinite
+                                        onRunningChanged: if (!running) tbIcon.rotation = 0 }
+    }
+    Rectangle {
+        visible: tb.badge > 0
+        anchors { right: parent.right; top: parent.top; margins: 2 }
+        width: 16; height: 16; radius: 8; color: app.theme.primary
+        Text { anchors.centerIn: parent; text: tb.badge; color: app.theme.onPrimary; font.pixelSize: 10; font.weight: Font.Bold }
     }
     HoverHandler { id: tbHover; cursorShape: Qt.PointingHandCursor }
-    TapHandler { onTapped: tb.picked() }
+    TapHandler { enabled: !tb.busy; onTapped: tb.picked() }
 }

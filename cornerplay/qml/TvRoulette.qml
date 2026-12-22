@@ -144,7 +144,7 @@ Rectangle {
                 color: lit ? rl.tint.primary : Qt.alpha(rl.tint.primary, 0.25)
                 border.width: lit ? 0 : 1; border.color: rl.tint.primary
                 scale: lit && !app.still ? 1.04 : 1
-                Behavior on scale { NumberAnimation { duration: 120 } }
+                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120 } }
                 Row {
                     id: spinRow
                     anchors.centerIn: parent
@@ -185,7 +185,7 @@ Rectangle {
                     readonly property bool win: rl.phase === "done" && index === rl.winner
                     scale: win ? 1.0 : 0.86
                     opacity: rl.phase === "done" && !win ? 0.35 : 1
-                    Behavior on scale { NumberAnimation { duration: 400; easing.type: Easing.OutBack } }
+                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 400; easing.type: Easing.OutBack } }
                     Behavior on opacity { NumberAnimation { duration: 400 } }
                     RoundedArt {
                         anchors.fill: parent; radius: 8

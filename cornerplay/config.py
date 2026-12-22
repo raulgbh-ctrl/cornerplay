@@ -352,7 +352,7 @@ class GameOptions:
             "before", "after", "pad_layout", "put_away", "pad_keys", "gog_lang", "fps_cap", "tdp",
             # set from a game's Options too; tests/test_game_option_keys.py keeps this list complete
             "audio_lowlat", "audio_out", "bnet_direct", "dll_overrides", "fast_cores", "freeze_away", "gpu",
-            "hdr_desktop", "ntsync", "screen_mode", "screen_vrr", "wayland", "steam_wrap")
+            "hdr_desktop", "look", "ntsync", "screen_mode", "screen_vrr", "wayland", "steam_wrap")
 
     def __init__(self):
         self.path = CONFIG_DIR / "games.json"

@@ -376,9 +376,12 @@ FocusScope {
         visible: tv.visible
         property bool showA: true
         property bool none: true      // no wide art for this game: show its blurred cover instead
+        property var live: []         // the staged picture and its title: they change together
+        property string liveTitle: ""
         property string incoming: ""  // "a" or "b" while that image loads the next game's art
         function load(list) {
-            if (!list || !list.length) { none = true; incoming = ""; return }
+            if (!list || !list.length) { none = true; incoming = ""; live = []; return }
+            if (tv.living) { live = list; liveTitle = tv.cur.title || ""; none = false; return }   // the stage loads it itself, once
             const next = showA ? artB : artA
             incoming = next.tag
             next.sources = list
@@ -397,16 +400,17 @@ FocusScope {
         }
         property string lastSig: ""
 
-        ArtLayer { id: artA; tag: "a"; opacity: !stage.none && stage.showA ? 1 : 0 }
-        ArtLayer { id: artB; tag: "b"; opacity: !stage.none && !stage.showA ? 1 : 0 }
+        ArtLayer { id: artA; tag: "a"; opacity: !tv.living && !stage.none && stage.showA ? 1 : 0 }
+        ArtLayer { id: artB; tag: "b"; opacity: !tv.living && !stage.none && !stage.showA ? 1 : 0 }
         // the same picture, staged. The words keep TV mode's place on the left; the light
         // follows the right stick, else the cover that has the focus.
         LiveStage {
             id: liveTv
             anchors.fill: parent
             visible: tv.living
-            sources: tv.living && tv.visible && !stage.none ? [String((stage.showA ? artA : artB).source)] : []
-            title: tv.cur.title || ""
+            sources: tv.living && tv.visible && !stage.none ? stage.live : []
+            title: stage.liveTitle
+            onFailedChanged: if (failed && tv.living && stage.live.length) stage.none = true
             side: "left"
             alive: !app.still && !tv.calm
             property real lx: tv.stickX || tv.focusX
@@ -556,7 +560,7 @@ FocusScope {
                 Layout.rightMargin: 8
                 color: activeFocus ? tv.tint.primary : libHover.hovered ? Qt.alpha(theme.onSurface, 0.1) : "transparent"
                 scale: activeFocus && !app.still ? 1.06 : 1
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                 Row {
                     id: libRow
                     anchors.centerIn: parent
@@ -663,9 +667,21 @@ FocusScope {
                 // A very short window (TV mode not full screen): shrink rather than run into the tabs.
                 transformOrigin: Item.BottomLeft
                 scale: implicitHeight > 0 ? Math.min(1, (infoArea.height - 6) / implicitHeight) : 1
+                // Another game: its name, line and button come in together, once the logo is there and read.
+                id: words
+                property string of: tv.cur.key || ""
+                property real inn: 1
+                opacity: inn
+                transform: Translate { x: (words.inn - 1) * 28 }
+                onOfChanged: if (!app.still) { wordsIn.stop(); inn = 0; wordsWait.restart(); Qt.callLater(tell) }
+                function tell() { if (wordsWait.running && titleBlock.settled) { wordsWait.stop(); wordsIn.restart() } }
+                Timer { id: wordsWait; interval: 240; onTriggered: wordsIn.restart() }
+                Glide { id: wordsIn; target: words; property: "inn"; to: 1; duration: 320 }
+                Connections { target: titleBlock; function onSettledChanged() { Qt.callLater(words.tell) } }
                 LogoTitle {
                     id: titleBlock
                     study: tv.visible
+                    kind: liveTv.style
                     visible: !liveTv.mono
                     Layout.fillWidth: true
                     logos: (tv.cur.logos || [])
@@ -705,14 +721,14 @@ FocusScope {
                                                                        + (tv.cur.job !== "uninstall" ? " " + Math.max(0, Math.floor(tv.cur.progress || 0)) + "%" : "")
                                                         : tv.cur.installed ? (tv.cur.playtime ? qsTr("Resume") : qsTr("Play")) : qsTr("Install")
                         height: 56; radius: 8
-                        width: playRow.implicitWidth + (dressed ? 64 : 44)
+                        width: playRow.implicitWidth + (dressed ? dress.leftPadding + dress.rightPadding : 44)
                         // shaped and set like the game's own logo (StagePlay, lettering.py)
-                        readonly property bool dressed: !!titleBlock.lettering.family && !tv.cur.job
+                        readonly property bool dressed: !!titleBlock.own.family && !tv.cur.job
                         color: dressed ? "transparent" : tv.tint.primary
                         StagePlay {
                             id: dress
                             anchors.fill: parent; visible: playBtn.dressed; enabled: false
-                            own: titleBlock.lettering; key: own.colour || tv.accent; unit: 56 / 46; text: ""; iconName: ""
+                            own: titleBlock.own; kind: liveTv.style; live: liveTv.awake; moves: liveTv.moves; seed: liveTv.seed; emblem: liveTv.emblem; colour: own.colour || tv.accent; unit: 56 / 46; text: ""; iconName: ""
                         }
                         Rectangle {  // install progress fills the button
                             visible: !!tv.cur.job
@@ -723,10 +739,11 @@ FocusScope {
                         }
                         Row {
                             id: playRow
-                            anchors.centerIn: parent
+                            anchors.centerIn: parent; anchors.horizontalCenterOffset: playBtn.dressed ? (dress.leftPadding - dress.rightPadding) / 2 : 0; anchors.verticalCenterOffset: playBtn.dressed ? dress.sits : 0
                             spacing: 10
                             PadButton { visible: pad.connected || pad.deck; anchors.verticalCenter: parent.verticalCenter; button: "a"; style: pad.style; size: 28 }
-                            Icon { visible: !pad.connected && !pad.deck; anchors.verticalCenter: parent.verticalCenter; name: tv.cur.installed ? "play" : "download"; size: 22; color: playBtn.dressed ? dress.ink : tv.tint.onPrimary }
+                            Image { visible: playBtn.dressed && dress.mark !== ""; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; source: dress.mark; sourceSize: Qt.size(96, 96); mipmap: true }
+                            Icon { visible: !pad.connected && !pad.deck && !(playBtn.dressed && dress.mark !== ""); anchors.verticalCenter: parent.verticalCenter; name: tv.cur.installed ? "play" : "download"; size: 22; color: playBtn.dressed ? dress.ink : tv.tint.onPrimary }
                             Text { anchors.verticalCenter: parent.verticalCenter; text: playBtn.dressed && dress.caps ? playBtn.label.toUpperCase() : playBtn.label
                                    color: playBtn.dressed ? dress.ink : tv.tint.onPrimary
                                    font: playBtn.dressed ? dress.lettered : Qt.font({ family: Qt.application.font.family, pixelSize: 21, weight: Font.DemiBold }) }
@@ -1192,7 +1209,7 @@ FocusScope {
                                 radius: 8
                                 z: lit ? 1 : 0
                                 scale: lit && !app.still ? 1.08 : 1
-                                Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                                 color: lit ? tv.tint.primary
                                      : special ? Qt.alpha(theme.surfaceContainerHighest, 0.95)
                                      : Qt.alpha(theme.surfaceContainerHighest, 0.7)
@@ -1425,6 +1442,7 @@ FocusScope {
             Layout.fillHeight: true
             spacing: 14
             LogoTitle {
+                study: tv.visible   // a dark logo is lit here too
                 Layout.fillWidth: true
                 logos: tv.cur.logos || []
                 title: tv.cur.title || ""

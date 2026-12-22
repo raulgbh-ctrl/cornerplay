@@ -171,7 +171,7 @@ Item {
                                 radius: 8
                                 z: lit ? 1 : 0
                                 scale: lit && !app.still ? 1.08 : 1
-                                Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                                 color: lit ? tp.tint.primary : on ? Qt.alpha(tp.tint.primary, 0.35)
                                      : k === "done" ? Qt.alpha(tp.tint.primary, 0.22)
                                      : special ? Qt.alpha(tp.theme.surfaceContainerHighest, 0.95) : Qt.alpha(tp.theme.surfaceContainerHighest, 0.7)

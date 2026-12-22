@@ -18,9 +18,16 @@ Item {
     readonly property var front: aFront ? slotA.item : slotB.item
     // what the words around it need to know
     readonly property bool staged: !!front && front.staged
+    readonly property bool awake: !!front && front.awake
     readonly property string style: staged ? front.style : ""
     readonly property string base: staged ? front.base : ""
+    readonly property string emblem: staged ? front.facts.emblem || "" : ""   // its own, a picture in white (identity.py)
+    readonly property var props: staged ? front.facts.propList || [] : []
+    readonly property int seed: staged ? front.facts.seed || 0 : 0
+    readonly property int moves: staged ? front.facts.moves ?? -1 : -1
     readonly property string words: front ? front.words : "left"
+    readonly property real rise: front && front.facts.rise || .56   // how far down the calm place for them is
+    readonly property bool aside: !!front && !!front.facts.aside     // the middle is taken: a face, the thing itself
     readonly property bool mono: staged && front.mono
     readonly property color key: staged ? front.key : app.theme.primary
     readonly property string sound: staged ? front.facts.sound || "" : ""   // what is heard there (themes.SOUNDS)
@@ -55,6 +62,9 @@ Item {
         const over = old.item && old.item.reveal > .3 ? next : old
         over.list = []; over.name = title; over.list = (sources || []).length ? sources : [""]
         aFront = over === slotA
+        // A picture that was loaded already stands there at once: it said so before it was the front one, and the
+        // game before stayed under it, unseen, drawn and kept in memory.
+        if (front && front.reveal >= 1) (aFront ? slotB : slotA).list = []
     }
     onTitleChanged: Qt.callLater(change)
     function leave() { if (front) front.leave() }   // it closes the way it opened

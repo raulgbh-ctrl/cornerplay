@@ -40,4 +40,4 @@ def test_proton_versions_are_looked_up_once_until_one_is_installed(monkeypatch):
 def test_a_growing_title_does_not_load_its_logo_again_at_every_size():
     """Qt keeps a copy for each size asked for: the logo on a game's page was one per frame while it opened."""
     qml = (Path(launch.__file__).parent.parent / "qml" / "LogoTitle.qml").read_text()
-    assert "sourceSize.height: Math.ceil(lt.logoHeight / 90) * 180" in qml
+    assert "sourceSize.height: Math.min(720, Math.ceil(Math.max(lt.largest, lt.logoHeight) / 90 / lt.cutH) * 180)" in qml

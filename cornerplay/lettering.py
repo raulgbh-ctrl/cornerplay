@@ -20,7 +20,7 @@ from .stage import _both, _box, _picture, _shapes, _slopes
 
 DIR = CACHE_DIR / "lettering"
 FONTS = Path(__file__).parent / "fonts" / "logo"
-VERSION = 2   # raise it when the choice changes: logos are then looked at again
+VERSION = 5   # raise it when the choice changes: logos are then looked at again
 KEEP = 2000
 RUNS, ROWS = 14, 6
 SURE = 1.5    # further from every typeface than this: only the colour and the lean are used
@@ -39,6 +39,32 @@ FACES = {
     "Caveat Brush": ("CaveatBrush.ttf", "comic", "Caveat Brush", .08),
     "Pixelify Sans": ("PixelifySans.ttf", "pixel", "Pixelify Sans", 0), "Bungee": ("Bungee.ttf", "pixel", "Outfit", .05),
     "Baloo 2": ("Baloo2.ttf", "candy", "Baloo 2", .12), "Outfit": (None, "pill", "Outfit", .05),
+}
+
+# A game without a logo: how its name is set, from how its stage is dressed (themes.STYLES). weight, capitals, lean.
+KINDS = {
+    "frame": ("Cinzel", 700, True, 0), "map": ("Cinzel", 700, True, 0), "myth": ("Cinzel", 800, True, 0), "snow": ("Cinzel", 700, True, 0),
+    "sand": ("Cinzel", 800, True, 0), "dread": ("Grenze Gotisch", 600, False, 0), "manor": ("Grenze Gotisch", 600, False, 0),
+    "hud": ("Michroma", 400, True, 0), "sea": ("Oxanium", 700, True, 0), "glitch": ("Oxanium", 800, True, 0),
+    "pixels": ("Pixelify Sans", 700, False, 0), "dots": ("Bangers", 400, True, 0), "rays": ("Bangers", 400, True, 0),
+    "torn": ("Sancreek", 400, False, 0), "steam": ("Alfa Slab One", 400, False, 0), "cave": ("Alfa Slab One", 400, False, 0),
+    "war": ("Black Ops One", 400, True, 0), "ash": ("Anton", 400, True, 0), "shards": ("Anton", 400, True, 0), "slash": ("Anton", 400, True, 10),
+    "speed": ("Anton", 400, True, 12), "noir": ("Anton", 400, True, 0), "monolith": ("Anton", 400, True, 0),
+    "cinema": ("Barlow Condensed", 700, True, 0), "rain": ("Barlow Condensed", 700, True, 0),
+    "blossom": ("Caveat Brush", 400, False, 0), "wash": ("Caveat Brush", 400, False, 0), "forest": ("Baloo 2", 800, False, 0),
+    "slats": ("Baloo 2", 800, False, 0), "hush": ("Lora", 700, False, 0),
+    "nuclear": ("Anton", 400, True, 0), "fiesta": ("Bungee", 400, True, 0), "pirate": ("Sancreek", 400, False, 0), "north": ("Cinzel", 900, True, 0),
+    "hell": ("Grenze Gotisch", 800, False, 0), "jungle": ("Bangers", 400, True, 0), "clues": ("Barlow Condensed", 700, True, 0), "cards": ("Alfa Slab One", 400, False, 0),
+    "farm": ("Baloo 2", 800, False, 0), "kitchen": ("Caveat Brush", 400, False, 0), "toys": ("Bungee", 400, True, 0), "school": ("Caveat Brush", 400, False, 0),
+    "music": ("Oxanium", 800, True, 0), "abyss": ("Grenze Gotisch", 600, False, 0),
+    "magic": ("Cinzel", 700, True, 0), "siege": ("Cinzel", 800, True, 0), "fallen": ("Grenze Gotisch", 700, False, 0), "lantern": ("Caveat Brush", 400, False, 0),
+    "stars": ("Michroma", 400, True, 0), "planet": ("Michroma", 400, True, 0), "saber": ("Oxanium", 800, True, 0), "airlock": ("Oxanium", 700, True, 0),
+    "heist": ("Anton", 400, True, 0), "hero": ("Bangers", 400, True, 0), "blueprint": ("Barlow Condensed", 700, True, 0), "horde": ("Anton", 400, True, 0),
+    "mech": ("Black Ops One", 400, True, 0), "arena": ("Anton", 400, True, 8), "tape": ("Barlow Condensed", 700, True, 0), "ink": ("Lora", 700, False, 0),
+    "loot": ("Bangers", 400, True, 0), "storm": ("Black Ops One", 400, True, 0), "blocks": ("Pixelify Sans", 700, False, 0), "garden": ("Baloo 2", 800, False, 0),
+    "tomb": ("Cinzel", 800, True, 0), "dream": ("Baloo 2", 700, False, 0), "vampire": ("Grenze Gotisch", 700, False, 0), "skies": ("Barlow Condensed", 700, True, 8),
+    "pals": ("Baloo 2", 800, False, 0),
+    "poster": ("Outfit", 800, False, 0),
 }
 
 # Logos whose letters are drawn as blocks of stone: no typeface comes near by measuring.
@@ -183,6 +209,43 @@ def lean(ink, w):
     return round(deg) if 7 <= deg <= 28 and wide[top] > .3 * total and wide[top] > 2 * sum(bins[28:33]) else 0
 
 
+def edges(alpha, w):
+    """Where the drawing sits in its picture, as shares of it: left, top, right, bottom. GOG's logos are a small
+    drawing in a wide empty picture; shown whole they were too small to read."""
+    h = len(alpha) // w
+    rows = [y for y in range(h) if max(alpha[y * w:(y + 1) * w]) > 24]
+    cols = [x for x in range(w) if max(alpha[x::w]) > 24]
+    if not rows or not cols:
+        return [0, 0, 1, 1]
+    # one pixel to spare: this looks at a small copy
+    return [round(v, 4) for v in (max(0, cols[0] - 1) / w, max(0, rows[0] - 1) / h, min(w, cols[-1] + 2) / w, min(h, rows[-1] + 2) / h)]
+
+
+def alone(lum, alpha, w):
+    """The share of the ink that is dark strokes on nothing, with no light beside them: Counter-Strike 2's words,
+    not the black edge of a bright logo, nor the plate behind one."""
+    near = lambda on, r: _both([1.0 if v else 0.0 for v in on], w, lambda a, n: _box(a, n, r))
+    lit = near([v > 110 and a > 128 for v, a in zip(lum, alpha)], 3)
+    out = near([a < 40 for a in alpha], 10)
+    dark = sum(v < 60 and a > 235 and b < 1e-6 and o > 1e-6 for v, a, b, o in zip(lum, alpha, lit, out))
+    return dark / max(1, sum(a > 128 for a in alpha))
+
+
+def shown(lum, lone=0.0):
+    """(lift, gain) for a logo on the dark stage, from its ink's luminances: whether its letters are dark and
+    have to turn light, else how much brighter a dim one gets (qml/shaders/logo.frag). lone: alone()'s share."""
+    v = sorted(lum)
+    if not v:
+        return False, 1.0
+    n = len(v)
+    top = v[int(n * .6):]
+    top = sum(top) / len(top)
+    clear = sum(x > 190 for x in v) / n   # light letters on a dark glow read as they are
+    if lone > .4 or sum(x < 60 for x in v) / n > .6 and sum(x > 120 for x in v) / n < .12 and clear < .03:
+        return True, 1.0
+    return False, 1.0 if clear >= .03 and top < 100 else round(min(2.2, max(1.0, 150 / max(1.0, top))), 2)
+
+
 def colour(raw, ink):
     """The logo's own colour, bright enough for a button; "" for a dark, grey one."""
     bins, light, n = {}, [0, 0, 0, 0], 0
@@ -237,8 +300,8 @@ def study(img, title):
                     best.append((math.dist(mine, theirs) + few + FACES[family][3] + (0 if text.isupper() else .06), family, int(weight), text.isupper()))
     leaning = lean(bright or ink, w)
     inked = [v for v, on in zip(lum, ink) if on]
-    dark = sum(v < 60 for v in inked) / max(1, len(inked))   # a black logo needs help on the dark stage
-    out = {"dark": "all" if dark > .96 else "most" if dark > .7 else "", "lean": leaning, "colour": colour(raw, ink), "family": "", "distance": 9}
+    lift, gain = shown(inked, alone(lum, raw[3::4], w))
+    out = {"box": edges(raw[3::4], w), "lift": lift, "gain": gain, "lean": leaning, "colour": colour(raw, ink), "family": "", "distance": 9}
     if best:
         out["distance"], out["family"], out["weight"], out["caps"] = min(best)
     if out["distance"] > SURE:
@@ -254,6 +317,12 @@ def study(img, title):
 # --- kept on disk -----------------------------------------------------------------------------------
 def _file(url, title):
     return DIR / (hashlib.sha1((url + "\n" + title).encode()).hexdigest()[:20] + ".json")
+
+
+def of_kind(kind):
+    """The facts of a name that is set, not drawn: the same as a logo's, so its Play button follows it too."""
+    family, weight, caps, leaning = KINDS.get(kind) or KINDS["poster"]
+    return {"family": family, "weight": weight, "caps": caps, "lean": leaning, "shape": FACES[family][1], "small": FACES[family][2]}
 
 
 def cached(url, title):

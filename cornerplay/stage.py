@@ -16,7 +16,9 @@ from .config import CACHE_DIR, read_json, write_json
 from .net import requests
 
 DIR = CACHE_DIR / "stage"
-VERSION = 1   # raise it when the analysis changes: pictures are then looked at again
+VERSION = 4   # raise it when the analysis changes: pictures are then looked at again
+TAKEN = .34   # more of the subject than this behind the words in the middle: they go to the side
+BLURRY = .22  # the crispest edges against the picture's contrast; real art has .32 and more
 KEEP = 2000   # pictures remembered; the oldest go first
 W = 240
 _one = threading.Lock()  # one picture at a time
@@ -120,6 +122,108 @@ def _shapes(near, w):
     return out
 
 
+# --- where the words go --------------------------------------------------------------------------
+# Where they can stand on a stage (qml/StageWords.qml), as shares of it: left, top, right, bottom.
+# The banner is wide and low, a game's page is a window; the words keep their place in both.
+_VIEWS = ((3.7, .047, .30, .44, (.37, .50, .63, .94)), (1.67, .064, .39, .28, (.33, .60, .67, .88)))
+_HEIGHTS = (.56, .30, .80)   # of the room above and below them; the first is the usual one
+
+
+def place(depth, busy, w, ratio, cx, cy, sure):
+    """(side, rise, aside, cost) - the calmest place for a game's title: left or right, how far down, and whether
+    words that would stand in the middle (the quiet, dark stages) are better off at that side."""
+    h = len(depth) // w
+
+    def summed(m):               # the mean of any box in four steps
+        table = [[0.0] * (w + 1)]
+        for y in range(h):
+            table.append([p + q for p, q in zip(table[-1], accumulate(m[y * w:y * w + w], initial=0.0))])
+        return table
+    clutter = summed([.75 * d + .5 * b for d, b in zip(depth, busy)])
+    # the subject itself, without the bottom of the picture that only counts as near
+    subject = summed([1.0 if v - max(0.0, (i // w / h - .55) / .45) * .35 > .5 else 0.0 for i, v in enumerate(depth)])
+
+    def mean(table, x0, y0, x1, y1):
+        a, b = min(w - 1, max(0, int(x0 * w))), min(h - 1, max(0, int(y0 * h)))
+        c, d = max(a + 1, min(w, round(x1 * w))), max(b + 1, min(h, round(y1 * h)))
+        return (table[d][c] - table[b][c] - table[d][a] + table[b][a]) / ((c - a) * (d - b))
+
+    def fit(v, span):
+        pad = span / 2 + .012
+        return .5 if pad >= .5 else max(pad, min(1 - pad, v))
+
+    zoom = 1 + .1 * (.3 + .7 * sure)
+
+    def cost(side, box, table=clutter):   # box: for each view, where on it; the picture is framed as LiveArt.qml does
+        total = 0.0
+        for (wide, *_rest), (x0, y0, x1, y1) in zip(_VIEWS, box):
+            sx, sy = (1 / zoom, ratio / wide / zoom) if wide > ratio else (wide / ratio / zoom, 1 / zoom)
+            ax, ay = fit(cx + (.5 - (.66 if side == "left" else .34)) * sx, sx), fit(cy + .02, sy)
+            total += mean(table, ax + (x0 - .5) * sx, ay + (y0 - .5) * sy, ax + (x1 - .5) * sx, ay + (y1 - .5) * sy) / len(_VIEWS)
+        return total
+
+    def at(side, rise):
+        out = []
+        for _wide, near, far, tall, _middle in _VIEWS:
+            top = (1 - tall) * rise
+            start = near if side == "left" else 1 - .33 - near   # their column is a third of the width
+            out.append((start, top, start + far - near, top + tall))
+        return out
+    usual = {s: cost(s, at(s, _HEIGHTS[0])) for s in ("left", "right")}
+    side = "left" if usual["left"] <= usual["right"] * 1.08 else "right"
+    # higher or lower only when it is clearly calmer there
+    rise = min(_HEIGHTS, key=lambda r: cost(side, at(side, r)) * (1 if r == _HEIGHTS[0] else 1.3) + (0 if r == _HEIGHTS[0] else .03))
+    best = cost(side, at(side, rise))
+    return side, rise, cost(side, [v[4] for v in _VIEWS], subject) > TAKEN and best < .4, best
+
+
+def covered(depth, w):
+    """How much of a title standing behind the subject it hides: the share of the picture's width, at the title's
+    height, where its letters are half gone. Counted as stage.frag fades them (smoothstep(.42, .6)): a subject
+    that is only just in front hides them too."""
+    h = len(depth) // w
+    rows = range(int(h * .18), max(int(h * .18) + 1, int(h * .55)))
+
+    def gone(v):
+        t = min(1.0, max(0.0, (v - .42) / .18))
+        return t * t * (3 - 2 * t)
+    return sum(sum(gone(depth[y * w + x]) for y in rows) > .3 * len(rows) for x in range(w)) / w
+
+
+def washed(lum):
+    """(low, gain) for a picture under a pale haze - nothing in it is dark and all of it alike (GOG's art of some
+    old games) - to give it its contrast back; (0, 1) for any other."""
+    v = sorted(lum)
+    low, high = v[int(.02 * (len(v) - 1))], v[int(.98 * (len(v) - 1))]
+    return (round(low, 3), round(min(4.0, .82 / max(high - low, .05)), 3)) if low > .35 and high - low < .45 else (0, 1)
+
+
+def blurry(img):
+    """Whether a picture has no crisp edge anywhere: a small one, blown up."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QImage
+    big = img.scaledToWidth(1600, Qt.SmoothTransformation).convertToFormat(QImage.Format_Grayscale8)
+    w, h = big.width(), big.height()
+    soft = big.scaled(w // 4, h // 4, Qt.IgnoreAspectRatio, Qt.SmoothTransformation).scaled(w, h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    soft = soft.convertToFormat(QImage.Format_Grayscale8)
+    a, b, la, lb = bytes(big.constBits()), bytes(soft.constBits()), big.bytesPerLine(), soft.bytesPerLine()
+    gaps, total, squares, n = [0] * 256, 0, 0, 0
+    for y in range(8, h - 16, 2):    # not the very edges: some have a line there
+        p, q = a[y * la + 8:y * la + w - 8], b[y * lb + 8:y * lb + w - 8]
+        for v in map(abs, map(int.__sub__, p, q)):
+            gaps[v] += 1
+        total, squares, n = total + sum(p), squares + sum(map(int.__mul__, p, p)), n + len(p)
+        if y % 32 == 8:
+            time.sleep(0.001)  # let the window draw
+    if not n:
+        return False
+    spread, left, edge = math.sqrt(max(0.0, squares / n - (total / n) ** 2)), .005 * n, 255
+    while edge and left > gaps[edge]:
+        left -= gaps[edge]
+        edge -= 1
+    return spread > 4 and edge / spread < BLURRY
+
+
 # --- the analysis --------------------------------------------------------------------------------
 def study(img):
     """(depth, motion, w, facts) of a QImage: two flat lists 0-1 and what the stage needs to know."""
@@ -131,6 +235,9 @@ def study(img):
     raw, line = bytes(small.constBits()), small.bytesPerLine()
     raw = b"".join(raw[y * line:y * line + w * 3] for y in range(h))
     R, G, B = ([v / 255 for v in raw[c::3]] for c in range(3))
+    low, gain = washed([.299 * r + .587 * g + .114 * b for r, g, b in zip(R, G, B)])
+    if gain > 1:
+        R, G, B = ([min(1.0, max(0.0, (v - low) * gain + .04)) for v in ch] for ch in (R, G, B))
     n, u = w * h, w / 384  # u: the sizes below were chosen on a copy 384 wide
     lum = [.299 * r + .587 * g + .114 * b for r, g, b in zip(R, G, B)]
     gx, gy = _slopes(lum, w)
@@ -189,13 +296,12 @@ def study(img):
     band = sum(v > .5 for v in zone) / max(1, len(zone))    # how much of a big title the subject would hide
     busy = _blur([a * .7 + b * .5 for a, b in zip(s, depth)], w, 6 * u)
 
-    def noise(a, b):
-        return sum(sum(busy[y * w + int(w * a):y * w + int(w * b)]) for y in range(int(h * .25), int(h * .9)))
-    side = "right" if cx < .42 else "left" if cx > .58 else "left" if noise(.04, .36) <= noise(.64, .96) else "right"
+    side, rise, aside, _cost = place(depth, busy, w, ratio, cx, cy, sure)
     limit = sorted(mag)[int(.85 * n)]
     strong = [math.degrees(math.atan2(b, a)) % 90 for a, b, v in zip(gx, gy, mag) if v > limit]
     diagonal = sum(22 < a < 68 for a in strong) / max(1, len(strong))
-    facts = {"ratio": ratio, "steep": steep, "sure": sure, "band": band, "cx": cx, "cy": cy, "side": side,
+    facts = {"ratio": ratio, "steep": steep, "sure": sure, "band": band, "cx": cx, "cy": cy, "side": side, "rise": rise, "aside": aside,
+             "covered": covered(depth, w), "low": low, "gain": gain, "blurry": blurry(img),
              "diagonal": diagonal, "energy": sum(mag) / n * u ** .5, "light": sum(lum) / n}
     facts.update(_colours(R, G, B))
     facts["style"] = style(facts)
@@ -236,7 +342,7 @@ def style(f):
     dg, en, li, sa = (_rank(k, f[k]) for k in ("diagonal", "energy", "light", "sat"))
     score = {"slash": dg + en * .8 + sa * .4, "hush": (1 - en) * 1.1 + li * .8 + (1 - dg) * .3,
              "monolith": (1 - li) * 1.2 + (1 - sa) * .9, "poster": sa * 1.1 + li * .7 + (1 - dg) * .4}
-    if f["band"] > .36 or (f["band"] > .2 and f["sat"] < .1):   # a grey title in a grey picture reads worst
+    if f.get("covered", 0) > .125 or f["band"] > .36 or (f["band"] > .2 and f["sat"] < .1):   # a grey title in a grey picture reads worst
         score["monolith"] = -1  # the subject would hide the title: not this one
     return max(score, key=score.get)
 

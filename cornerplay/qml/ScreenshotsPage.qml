@@ -82,7 +82,7 @@ KDialog {
                             RoundedArt {
                                 anchors.fill: parent; radius: 8
                                 scale: tileHover.hovered && !app.still ? 1.03 : 1
-                                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                                 Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
                                 Image { anchors.fill: parent; source: shotTile.modelData.thumb; fillMode: Image.PreserveAspectCrop
                                         asynchronous: true; sourceSize.width: 480 }

@@ -347,8 +347,8 @@ Rectangle {
                 store: nav.store
                 opacity: nav.dim ? 0.35 : 1
                 scale: navHover.hovered && !app.still ? 1.12 : 1
-                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
-                Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 140 } }
+                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
+                Behavior on anchors.verticalCenterOffset { enabled: !app.still; NumberAnimation { duration: 140 } }
             }
             Icon {
                 visible: nav.dot === "" && nav.tileGlyph === "" && nav.icon !== ""

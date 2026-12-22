@@ -12,6 +12,8 @@ for sub in ("qml", "fonts", "art", "sounds", "i18n", "icons"):
     if os.path.isdir(os.path.join(PKG, sub)):
         datas.append((os.path.join(PKG, sub), os.path.join("cornerplay", sub)))
 datas.append((os.path.join(PKG, "cornerplay.svg"), "cornerplay"))
+for name in ("identities.txt", "emblems.zip", "emblems-license.txt"):  # what each game looks like (identity.py)
+    datas.append((os.path.join(PKG, name), "cornerplay"))
 datas.append((os.path.join(PKG, "CHANGELOG.md"), "cornerplay"))  # What's new, after an update (whatsnew.py)
 
 binaries = []

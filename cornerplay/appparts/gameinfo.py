@@ -9,7 +9,7 @@ from PySide6.QtCore import Signal, Slot
 
 
 from .. import patchnotes, covers, details, gamecolour
-from ..config import settings
+from ..config import game_options, settings
 from ..appcore import _short_date, _covers, _heroes, _appid
 
 
@@ -149,7 +149,7 @@ class GameInfoMixin:
     @Slot(str, result="QVariantMap")
     def stageFacts(self, url):
         """How to stage this wide picture for the stage; {} until known (stageReady follows)."""
-        from .. import stage, themes
+        from .. import stage
         if not url:
             return {}
         known = self.__dict__.setdefault("_stage_known", {})
@@ -158,7 +158,7 @@ class GameInfoMixin:
             if got:
                 known[url] = got
         if url in known:
-            return themes.dress(known[url], *self._kind_of(url))
+            return self._dressed(url, known[url])
         pend = self.__dict__.setdefault("_stage_pending", set())
         if url not in pend:
             pend.add(url)
@@ -173,15 +173,76 @@ class GameInfoMixin:
                     pend.discard(url)
                     if got:
                         known[url] = got
-                    self.stageReady.emit(url, themes.dress(got, *self._kind_of(url)) if got else {})
+                    self.stageReady.emit(url, self._dressed(url, got) if got else {})
                 return done
             self._bg(work)
         return {}
 
+    @Slot(str, result=str)
+    def stageInstead(self, url):
+        """A screenshot to stage instead of this blurred picture; "" when the game has none that is known."""
+        for grp in self.model.groups:
+            g = self.model.rep(grp)
+            if url in _heroes(g):
+                shots = (details.cached(g.key) or {}).get("screenshots") or []
+                full = shots[0].get("full", "") if shots else ""
+                if full:
+                    self.__dict__.setdefault("_shot_of", {})[full] = url   # dressed as the picture it stands in for
+                return full
+        return ""
+
+    def _dressed(self, url, facts):
+        """The picture's facts in the clothes of its game: its world, and what only this game has (identity.py)."""
+        from .. import identity, themes
+        got = themes.dress(facts, *self._kind_of(url))
+        about = self.__dict__.setdefault("_about", {}).get(self.__dict__.get("_shot_of", {}).get(url, url))
+        return identity.wear(got, identity.of(*about, library=self._titles())) if about else got
+
+    def _titles(self):
+        """Every game's title, gone through only if somebody asks: most of the time the look is known already."""
+        return (g.extra.get("art_title") or g.title for g in map(self.model.rep, self.model.groups))
+
+    @Slot(result="QVariantList")
+    def looks(self):
+        """The worlds a game's options offer."""
+        from .. import themes
+        return sorted(({"label": label, "value": kind} for kind, label in themes.LABELS.items()), key=lambda x: x["label"])
+
+    @Slot(str)
+    def lookChanged(self, key):
+        """Its options chose another world or emblem: the stage that shows it dresses again."""
+        g = self.model.find(key)
+        known = self.__dict__.setdefault("_stage_known", {})
+        wide = _heroes(g) if g else []
+        for url in [*wide, *(shot for shot, of in self.__dict__.get("_shot_of", {}).items() if of in wide)]:
+            self.__dict__.setdefault("_kinds", {}).pop(url, None)
+            if url in known:
+                self.stageReady.emit(url, self._dressed(url, known[url]))
+
+    @Slot(str)
+    def anotherEmblem(self, key):
+        from .. import identity
+        g = self.model.find(key)
+        for url in _heroes(g) if g else []:
+            self._kind_of(url)
+            about = self.__dict__.setdefault("_about", {}).get(url)
+            if about:
+                identity.another(*about[:5], library=self._titles())
+                break
+        self.lookChanged(key)
+
+    @Slot(str)
+    def resetLook(self, key):
+        from .. import identity
+        g = self.model.find(key)
+        if g:
+            identity.reset(g.extra.get("art_title") or g.title)
+        self.lookChanged(key)
+
     def _kind_of(self, url):
         """How the game this wide picture belongs to is dressed (themes.of_game)."""
         from .. import themes
-        at = self.__dict__.setdefault("_kinds", {})
+        at, url = self.__dict__.setdefault("_kinds", {}), self.__dict__.get("_shot_of", {}).get(url, url)
         if url not in at:
             for grp in self.model.groups:
                 g = self.model.rep(grp)
@@ -189,7 +250,12 @@ class GameInfoMixin:
                     continue
                 tags = g.extra.get("tags") or []
                 d = details.cached(g.key) or {}
-                kind = themes.of_game(tags, g.extra.get("art_title") or g.title, d.get("genres") or [], d.get("description") or "")
+                title, text = g.extra.get("art_title") or g.title, d.get("description") or g.extra.get("description") or ""
+                kind = themes.of_game(tags, title, d.get("genres") or [], text)
+                look = game_options.get(g.key).get("look")
+                if look in themes.STYLES:
+                    kind = (look, *kind[1:])
+                self.__dict__.setdefault("_about", {})[url] = (title, kind[0], tags, themes.tag_names(tags), text, bool(d))
                 if not d:
                     return kind   # its description is still on its way: looked at again next time
                 at[url] = kind
@@ -230,6 +296,12 @@ class GameInfoMixin:
                 return done
             self._bg(work)
         return {}
+
+    @Slot(str, result="QVariantMap")
+    def titleFace(self, kind):
+        """How the name of a game without a logo is set, on a stage dressed as this kind."""
+        from .. import lettering
+        return lettering.load(lettering.of_kind(kind))
 
     @Slot(str)
     def stagePrepare(self, key):

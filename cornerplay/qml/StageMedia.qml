@@ -36,7 +36,7 @@ Column {
         readonly property var pic: list[at] || ({})
         scale: shotHover.hovered && !app.still ? 1.015 : 1
         z: shotHover.hovered ? 1 : 0
-        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on scale { enabled: !app.still; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         RoundedArt {
             anchors.fill: parent; radius: sm.radius
             Rectangle { anchors.fill: parent; color: sm.theme.surfaceContainerHigh }

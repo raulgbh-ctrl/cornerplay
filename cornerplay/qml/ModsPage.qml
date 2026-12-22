@@ -298,7 +298,7 @@ KDialog {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 16; height: 16; radius: 8
                                 color: modSwitch.checked ? theme.onPrimary : theme.outline
-                                Behavior on x { NumberAnimation { duration: 120 } }
+                                Behavior on x { enabled: !app.still; NumberAnimation { duration: 120 } }
                             }
                         }
                     }

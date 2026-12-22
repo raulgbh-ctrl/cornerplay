@@ -7,8 +7,8 @@ Item {
     id: la
     property var sources: []
     property string title: ""          // the big title inside the picture (monolith); "" for none
-    property point look: Qt.point(0, 0)  // where the light is, -1 to 1 each way
     property real dive: 0              // how far the camera has moved into the picture
+    property point look: Qt.point(0, 0)  // where the light is, -1 to 1 each way: it follows the pointer (LivingLight.qml)
     property string side: ""           // the words' side; "" lets the picture choose
     property real scrim: 1             // how dark it gets behind the words
     property real warmth: 0            // late at night
@@ -29,11 +29,12 @@ Item {
     readonly property color deep: facts.deep || app.theme.background
     readonly property bool ready: staged
     readonly property bool failed: artImg.status === Image.Error || !(sources || []).some(u => !!u)
+    readonly property int takes: Math.max(1400, Math.min(2300, opens.ms * 1.35 / (.7 + .3 * (facts.pace || 1))))   // time to see it; a calm game opens calmly
     property bool waited: false        // the picture is here but nothing is known about it yet
     property real reveal: 0
     signal arrived()
     onArrived: wake()
-    readonly property var how: ({
+    readonly property var looks: ({
         slash:    { mode: 0, zoom: 1.22, amount: .040, ms: 620,  ease: Easing.OutQuart,   fog: .30, lit: 1.0 },
         hush:     { mode: 1, zoom: 1.04, amount: .018, ms: 1200, ease: Easing.InOutSine,  fog: .12, lit: .55 },
         monolith: { mode: 2, zoom: 1.12, amount: .030, ms: 820,  ease: Easing.InOutCubic, fog: .55, lit: 1.0 },
@@ -65,31 +66,69 @@ Item {
         war:      { mode: 27, zoom: 1.12, amount: 0.03, ms: 1200, ease: Easing.OutCubic, fog: 0.1, lit: 0.7 },
         ash:      { mode: 28, zoom: 1.08, amount: 0.026, ms: 1400, ease: Easing.InOutSine, fog: 0.1, lit: 0.7 },
         forest:   { mode: 29, zoom: 1.08, amount: 0.03, ms: 1300, ease: Easing.InOutSine, fog: 0.0, lit: 0.7 },
-        rain:     { mode: 30, zoom: 1.12, amount: 0.028, ms: 1000, ease: Easing.InOutSine, fog: 0.1, lit: 0.7 } })[style]
-        || { mode: 1, zoom: 1, amount: 0, ms: 420, ease: Easing.OutCubic, fog: 0, lit: 0 }
+        rain:     { mode: 30, zoom: 1.12, amount: 0.028, ms: 1000, ease: Easing.InOutSine, fog: 0.1, lit: 0.7 },
+        nuclear:  { mode: 31, zoom: 1.10, amount: 0.028, ms: 1600, ease: Easing.OutCubic, fog: 0.1, lit: 0.8 },
+        fiesta:   { mode: 32, zoom: 1.08, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0.0, lit: 0.7 },
+        pirate:   { mode: 33, zoom: 1.12, amount: 0.030, ms: 1500, ease: Easing.InOutSine, fog: 0.05, lit: 0.7 },
+        north:    { mode: 34, zoom: 1.08, amount: 0.026, ms: 1500, ease: Easing.InOutSine, fog: 0.05, lit: 0.7 },
+        hell:     { mode: 35, zoom: 1.10, amount: 0.028, ms: 1400, ease: Easing.InOutSine, fog: 0.1, lit: 0.9 },
+        jungle:   { mode: 36, zoom: 1.10, amount: 0.034, ms: 1300, ease: Easing.InOutSine, fog: 0.0, lit: 0.7 },
+        clues:    { mode: 37, zoom: 1.08, amount: 0.024, ms: 1300, ease: Easing.InOutSine, fog: 0.1, lit: 0.5 },
+        cards:    { mode: 38, zoom: 1.10, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0.05, lit: 0.7 },
+        farm:     { mode: 39, zoom: 1.06, amount: 0.026, ms: 1500, ease: Easing.InOutSine, fog: 0.0, lit: 0.6 },
+        kitchen:  { mode: 40, zoom: 1.06, amount: 0.024, ms: 1300, ease: Easing.InOutSine, fog: 0.0, lit: 0.6 },
+        toys:     { mode: 41, zoom: 1.10, amount: 0.030, ms: 1200, ease: Easing.InOutSine, fog: 0.0, lit: 0.7 },
+        school:   { mode: 42, zoom: 1.08, amount: 0.024, ms: 1300, ease: Easing.InOutSine, fog: 0.0, lit: 0.6 },
+        music:    { mode: 43, zoom: 1.12, amount: 0.030, ms: 1000, ease: Easing.OutQuad, fog: 0.15, lit: 0.9 },
+        abyss:    { mode: 44, zoom: 1.10, amount: 0.030, ms: 1700, ease: Easing.InOutSine, fog: 0.25, lit: 0.7 },
+        magic:     { mode: 45, zoom: 1.10, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0.05, lit: 0.7 },
+        siege:     { mode: 46, zoom: 1.10, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        fallen:    { mode: 47, zoom: 1.10, amount: 0.028, ms: 1700, ease: Easing.InOutSine, fog: 0.15, lit: 0.6 },
+        lantern:   { mode: 48, zoom: 1.10, amount: 0.028, ms: 1400, ease: Easing.InOutSine, fog: 0.05, lit: 0.7 },
+        stars:     { mode: 49, zoom: 1.10, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0, lit: 0.8 },
+        planet:    { mode: 50, zoom: 1.10, amount: 0.028, ms: 1500, ease: Easing.InOutSine, fog: 0.05, lit: 0.7 },
+        saber:     { mode: 51, zoom: 1.10, amount: 0.028, ms: 1200, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        airlock:   { mode: 52, zoom: 1.10, amount: 0.028, ms: 1400, ease: Easing.InOutSine, fog: 0.1, lit: 0.7 },
+        heist:     { mode: 53, zoom: 1.10, amount: 0.028, ms: 1000, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        hero:      { mode: 54, zoom: 1.10, amount: 0.028, ms: 1200, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        blueprint: { mode: 55, zoom: 1.10, amount: 0.028, ms: 1700, ease: Easing.InOutSine, fog: 0, lit: 0.6 },
+        horde:     { mode: 56, zoom: 1.10, amount: 0.028, ms: 1100, ease: Easing.InOutSine, fog: 0.15, lit: 0.6 },
+        mech:      { mode: 57, zoom: 1.10, amount: 0.028, ms: 1200, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        arena:     { mode: 58, zoom: 1.10, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        tape:      { mode: 59, zoom: 1.10, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0.1, lit: 0.4 },
+        ink:       { mode: 60, zoom: 1.10, amount: 0.028, ms: 1600, ease: Easing.InOutSine, fog: 0.05, lit: 0.4 },
+        loot:      { mode: 61, zoom: 1.10, amount: 0.028, ms: 1100, ease: Easing.InOutSine, fog: 0, lit: 0.9 },
+        storm:     { mode: 62, zoom: 1.10, amount: 0.028, ms: 1400, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        blocks:    { mode: 63, zoom: 1.10, amount: 0.028, ms: 1300, ease: Easing.InOutSine, fog: 0, lit: 0.6 },
+        garden:    { mode: 64, zoom: 1.10, amount: 0.028, ms: 1400, ease: Easing.InOutSine, fog: 0, lit: 0.6 },
+        tomb:      { mode: 65, zoom: 1.10, amount: 0.028, ms: 1600, ease: Easing.InOutSine, fog: 0.05, lit: 0.8 },
+        dream:     { mode: 66, zoom: 1.10, amount: 0.028, ms: 1600, ease: Easing.InOutSine, fog: 0.05, lit: 0.7 },
+        vampire:   { mode: 67, zoom: 1.10, amount: 0.028, ms: 1400, ease: Easing.InOutSine, fog: 0.1, lit: 0.7 },
+        skies:     { mode: 68, zoom: 1.10, amount: 0.028, ms: 1500, ease: Easing.InOutSine, fog: 0, lit: 0.7 },
+        pals:      { mode: 69, zoom: 1.08, amount: 0.030, ms: 2100, ease: Easing.Linear, fog: 0, lit: 0.6 } })
+    readonly property var how: looks[style] || { mode: 1, zoom: 1, amount: 0, ms: 420, ease: Easing.OutCubic, fog: 0, lit: 0 }
+    // The ways into each world: its own, and others that suit it. Which one is the game's own affair (identity.py), so
+    // that two castles do not open alike. tools/stage_worlds.py reads this.
+    readonly property var doors: ({
+        slash: ["slash", "rays"], shards: ["shards", "rays"], hud: ["hud", "glitch"], frame: ["frame", "wash"], cinema: ["cinema", "ink"], dots: ["dots", "hero"], noir: ["noir", "rain"], rays:
+        ["rays", "hero", "dots"], dread: ["dread", "tape", "manor"], glitch: ["glitch", "hud", "tape"], pixels: ["pixels", "glitch"], speed: ["speed", "rays"], map: ["map", "frame", "wash"], wash:
+        ["wash", "frame"], torn: ["torn", "sand", "ash"], snow: ["snow", "north"], sea: ["sea", "pirate"], sand: ["sand", "tomb", "torn"], blossom: ["blossom", "lantern"], steam: ["steam",
+        "blueprint"], cave: ["cave", "tomb"], myth: ["myth", "sand"], manor: ["manor", "dread", "vampire"], war: ["war", "ash"], ash: ["ash", "sand", "war"], forest: ["forest", "jungle"], rain:
+        ["rain", "glitch", "noir"], nuclear: ["nuclear", "ash", "tape"], fiesta: ["fiesta", "rays"], pirate: ["pirate", "sea", "map"], north: ["north", "snow", "fallen"], hell: ["hell", "ash",
+        "fallen"], jungle: ["jungle", "forest"], clues: ["clues", "noir"], cards: ["cards", "frame", "magic"], farm: ["farm", "garden", "wash"], kitchen: ["kitchen", "dots"], toys: ["toys",
+        "dots", "fiesta"], school: ["school", "clues", "frame"], music: ["music", "arena", "rays"], abyss: ["abyss", "sea", "dread"], magic: ["magic", "frame", "dream"], siege: ["siege", "fallen",
+        "ash"], fallen: ["fallen", "siege", "ash"], lantern: ["lantern", "blossom"], stars: ["stars", "planet", "airlock"], planet: ["planet", "airlock", "stars"], saber: ["saber", "stars"],
+        airlock: ["airlock", "mech", "hud"], heist: ["heist", "noir", "slash"], hero: ["hero", "dots", "rays"], blueprint: ["blueprint", "hud"], horde: ["horde", "ash", "dread"], mech: ["mech",
+        "airlock", "hud"], arena: ["arena", "rays", "music"], tape: ["tape", "dread", "glitch"], ink: ["ink", "cinema", "dots"], loot: ["loot", "rays", "torn"], storm: ["storm", "war", "slash"],
+        blocks: ["blocks", "pixels"], garden: ["garden", "wash", "forest"], tomb: ["tomb", "sand", "cave"], dream: ["dream", "wash", "magic"], vampire: ["vampire", "manor", "dread"], skies:
+        ["skies", "speed"] })
+    readonly property var opens: { const ways = doors[style] || []; return looks[ways[(facts.way ?? 0) % Math.max(1, ways.length)]] || how }
 
-    // Its own motion, while somebody is there: the pointer moving (or a new picture) wakes it, and after a
-    // while alone it slows down and stops where it is. At rest nothing is drawn.
+    // Once it is open it stands still. While somebody is there (a new picture, or alive) its Play button may stir.
     property bool moving: true         // false: covered by something, no use
-    property bool here: Window.active  // the window is the one in use
     property bool awake: false
-    property real pace: 0
-    property real clock: 0
-    readonly property bool stirs: shaded && alive && moving && visible && reveal >= 1 && dive < .5 && here
     function wake() { if (alive) { awake = true; alone.restart() } }
-    onLookChanged: wake()
     Timer { id: alone; interval: 15000; onTriggered: la.awake = false }
-    Timer {
-        interval: 16; repeat: true
-        running: la.stirs && (la.awake || la.pace > 0)
-        property real last: 0
-        onRunningChanged: last = Date.now()
-        onTriggered: {
-            const now = Date.now(), dt = Math.min(.1, (now - last) / 1000); last = now
-            la.pace = Math.max(0, Math.min(1, la.pace + (la.awake ? dt : -dt) / 1.2))
-            la.clock = (la.clock + dt * la.pace) % 3600
-        }
-    }
     readonly property string shown: artImg.status === Image.Ready ? String(artImg.source) : ""
     onReadyChanged: if (ready && reveal === 0) enter()
     Component.onCompleted: if (ready && reveal === 0) enter()
@@ -105,15 +144,15 @@ Item {
     }
     NumberAnimation {
         id: going
-        target: la; property: "reveal"; to: 0; duration: Math.max(900, la.how.ms)
-        easing.type: ({ [Easing.OutQuart]: Easing.InQuart, [Easing.OutCubic]: Easing.InCubic, [Easing.OutQuad]: Easing.InQuad })[la.how.ease] ?? la.how.ease
+        target: la; property: "reveal"; to: 0; duration: 900
+        easing.type: Easing.InOutSine
     }
-    NumberAnimation { id: coming; target: la; property: "reveal"; from: 0; to: 1; duration: la.how.ms; easing.type: la.how.ease; onFinished: la.arrived() }
+    NumberAnimation { id: coming; target: la; property: "reveal"; from: 0; to: 1; duration: la.takes; easing.type: la.opens.ease === Easing.Linear ? Easing.Linear : Easing.InOutSine; onFinished: la.arrived() }
 
     ArtImage {
         id: artImg
         anchors.fill: parent
-        sources: la.sources
+        sources: la.instead ? [la.instead].concat(la.sources) : la.sources
         sourceSize.width: Math.min(3840, Math.max(640, Math.ceil(la.width * app.dpr / 320) * 320))
         // the shader reads it; without facts it is shown itself
         visible: !la.shaded && status === Image.Ready
@@ -121,15 +160,24 @@ Item {
         mipmap: true
         onStatusChanged: if (status === Image.Ready) la.study()
     }
+    // A blurred picture (a small one, blown up) gives way to a screenshot of the game, when there is one.
+    property string instead: ""
+    onSourcesChanged: instead = ""
+    function take(url, f) {
+        const better = f.blurry && !instead ? app.stageInstead(url) : ""
+        if (better) instead = better; else facts = f
+        return better !== ""
+    }
     function study() {
         const url = String(artImg.source)
-        facts = app.stageFacts(url)
+        facts = ({})
+        if (take(url, app.stageFacts(url))) return
         if (!facts.style) patience.restart()
     }
     Timer { id: patience; interval: 900; onTriggered: la.waited = true }
     Connections {
         target: app
-        function onStageReady(url, f) { if (url === String(artImg.source)) { patience.stop(); la.facts = f; if (!f.style) la.waited = true } }
+        function onStageReady(url, f) { if (url === String(artImg.source)) { patience.stop(); if (!la.take(url, f) && !f.style) la.waited = true } }
     }
     // the shade behind the words, for a picture shown as it is
     Rectangle {
@@ -143,6 +191,8 @@ Item {
             GradientStop { position: 1; color: Qt.alpha(app.theme.background, la.words === "left" ? 0 : .92) }
         }
     }
+    Image { id: markImg; source: la.gpu ? la.facts.emblem || "" : ""; visible: false; mipmap: true; sourceSize: Qt.size(256, 256) }   // the game's own emblem (identity.py)
+    Image { id: propsImg; source: la.gpu ? la.facts.props || "" : ""; visible: false; mipmap: true; sourceSize: Qt.size(768, 256) }     // three more things that belong to it
     Image { id: depthImg; source: la.gpu ? la.facts.depth || "" : ""; visible: false; asynchronous: false }
 
     // The title that stands inside the picture.
@@ -168,24 +218,30 @@ Item {
     ShaderEffect {
         id: fx
         anchors.fill: parent
-        visible: la.shaded && la.reveal > 0
+        visible: la.shaded && la.reveal > 0 && world >= 0
         readonly property var f: la.facts
         property var art: artImg
         property var depthMap: depthImg
         property var typeLayer: la.mono ? ghost : depthImg
         property real typed: la.mono ? Math.max(0, Math.min(1, la.reveal * 2 - 1)) : 0
         property real amount: la.alive ? Math.min(la.how.amount * (.45 + .55 * (f.sure || 0)), .12 / Math.max(.5, f.steep || 9)) : 0  // nothing stretches by more than about 12%
-        property real dive: la.dive - (1 - la.reveal) * .10
+        property real dive: la.dive + .42 * (1 - la.reveal) * (1 - la.reveal)   // it starts close by, and draws back
         property real lit: la.how.lit
         property real fog: la.how.fog * (f.sure || 0)
         property real occlude: (f.sure || 0) > .3 ? .6 : 0   // a trace of the title shows through, so it still reads
         property real scrimSide: la.mono && la.side === "" ? 0 : la.words === "left" ? -1 : 1
         property real scrim: la.scrim * (1 - Math.min(1, Math.max(0, la.dive)))
         property real reveal: la.reveal
-        property real mode: la.how.mode + (la.facts.grim ? 100 : 0) + (la.facts.blocky ? 200 : 0)   // horror takes the light away wherever it is; pixel art has pixel weather
+        property real mode: la.how.mode + (la.facts.blocky ? 200 : 0)   // pixel art has sparks of pixels
+        property real entry: la.opens.mode
         property real wide: width / Math.max(1, height)
         property real px: 1 / Math.max(1, height * app.dpr)
-        property real t: la.clock
+        property var emblem: markImg
+        property var props: propsImg
+        property real moves: markImg.status === Image.Ready && propsImg.status === Image.Ready ? f.moves ?? -1 : -1
+        property real seed: f.seed || 0
+        property real low: f.low || 0
+        property real gain: f.gain || 1
         property point look: la.look
         property point aim: Qt.point(f.cx || .5, f.cy || .5)
         readonly property real ratio: f.ratio || 1.8
@@ -198,22 +254,10 @@ Item {
         property color key: Qt.tint(la.key, Qt.alpha("#ff9a50", la.warmth * .5))
         property color rim: f.rim || "white"
         property color deep: f.deep || "black"
-        fragmentShader: "shaders/stage.frag.qsb"
-    }
-    // slash: one hard diagonal in the game's colour
-    Item {
-        anchors.fill: parent; clip: true
-        visible: la.shaded && la.style === "slash"
-        opacity: Math.max(0, la.reveal * 3 - 2) * (1 - Math.min(1, la.dive * 2)) * la.scrim
-        Rectangle {
-            width: Math.max(4, la.height / 90); height: la.height * 1.4; y: -la.height * .2
-            x: (la.words === "left" ? .46 : .54) * la.width; rotation: 14; color: la.key; antialiasing: true
-            clip: true
-            Rectangle {   // a glint runs down it
-                width: parent.width; height: la.height * .3; y: ((la.clock * .16) % 1) * la.height * 3 - height * 2
-                visible: la.clock > 0
-                gradient: Gradient { GradientStop { position: 0; color: "#00ffffff" } GradientStop { position: .5; color: "#d0ffffff" } GradientStop { position: 1; color: "#00ffffff" } }
-            }
-        }
+        // each world has an effect of its own (tools/stage_worlds.py); while nothing is known of the next picture the last one stays
+        readonly property int needs: f.style ? la.how.mode : -1
+        property int world: -1
+        onNeedsChanged: if (needs >= 0) world = needs
+        fragmentShader: world >= 0 ? "shaders/stage/" + world + ".qsb" : ""
     }
 }

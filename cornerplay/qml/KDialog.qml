@@ -31,6 +31,7 @@ Popup {
     onOpened: Qt.callLater(() => { if (d.opened && !d.activeFocus) d.forceActiveFocus() })
     property var snap: null
     Overlay.modal: Item {
+        Behavior on opacity { enabled: !app.light; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }   // the room dims, it is not switched off
         ShaderEffectSource {
             id: snapApp
             anchors.fill: parent
@@ -91,12 +92,12 @@ Popup {
     enter: Transition {
         enabled: !app.light
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.OutCubic }
-        NumberAnimation { property: "rise"; from: 36; to: 0; duration: 280; easing.type: Easing.OutCubic }
-        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: 280; easing.type: Easing.OutCubic }
+        NumberAnimation { property: "rise"; from: app.still ? 0 : 28; to: 0; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
+        NumberAnimation { property: "scale"; from: app.still ? 1 : 0.97; to: 1; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
     }
     exit: Transition {
         enabled: !app.light
-        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 120 }
-        NumberAnimation { property: "rise"; from: 0; to: 18; duration: 120 }
+        NumberAnimation { property: "opacity"; to: 0; duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { property: "scale"; to: app.still ? 1 : 0.98; duration: 160; easing.type: Easing.OutCubic }
     }
 }

@@ -5,6 +5,32 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**New: every game in its own world**
+- **A game opens as what it is about**: Cornerplay reads its title, tags and description. A nuclear wasteland opens in a flash, Mexico behind cut paper, pirates on creaking planks, Vikings under northern lights, hell in flames. Minecraft is built out of blocks. 39 new worlds in all, from castles, wizards and starships to heists, zombies, mechs, gardens and Lovecraft; Palworld has its spheres and creatures. Hardly any game keeps a general look.
+- **No two games open alike**: the way in leads through the game's own emblem, which arrives in one of seven ways, shines, and turns to glass; sparks, snow, petals, bubbles, stars or pixels fly out of it, and light rolls through the picture as the camera draws back. Then the picture stands still, and only its light follows your pointer. Behind it a page turns, a map unfolds, the mist lifts, an iris of iron opens, a wiper clears the rain, a flare falls. Games of one world take different ways, from different sides, with their own doors and gates, at the game's own pace.
+- **An emblem for every game**: a pickaxe for Minecraft, a knight's helmet for Kingdom Come. It opens the banner, sits on the Play button (three more things that belong to the game look over its edge when you point at it) and fills up while the game starts. New games get theirs from their title, tags and description, and keep it.
+- **Choose it yourself**: a game's Options > Look picks another world or another emblem.
+- **The game's name arrives in its own way**: burnt in, frozen, painted, chalked, dealt like cards, blown together from sand.
+- **Play and Install are made for the game**: dozens of clean shapes in metal, wood, ice, stone, paper or plastic. They are still until you point at them: then a light runs over them, they glow, and flash when pressed. In TV mode too.
+
+**Changed**
+- **The pictures stand still**: no more weather, drifting things or moving scenery behind the banner, a game's page and TV mode. All of it now goes into the moment a game opens.
+- **Smoother all round**: a game's page waits for its picture, then grows in one movement that starts at once and lands softly. The banner's own game grows straight out of the banner. The cover you click is the one that flies to the page and back, not a copy of it.
+- **TV mode**: a game's logo, line and Play button come in together, with no plain title first and no button changing shape. Its picture is loaded once instead of twice.
+- **Titles stay off the faces**: Cornerplay looks for the calmest place in each picture, left or right, higher or lower, and puts the game's name there. A name no longer stands behind a character that hides its letters.
+- **Games without a logo have a proper title**: set in a typeface that goes with the game, as big as fits, with its Play button to match.
+- **Better pictures for old games**: a washed-out banner gets its contrast back, and a blurred one gives way to a screenshot of the game.
+- **A calmer top bar**: Filters, View, Add and Refresh are quiet icons; their names show when you point at them.
+- Dialogs: the room behind dims softly. The bars in your statistics rise from the ground.
+- **Reduce motion** now also stops the flying cover, sliding dialogs, the launch card and a few small movements it had missed.
+- **The first banner is there sooner**: each world is a small effect of its own instead of one that held them all.
+
+**Fixed**
+- **Every game's title can be read in its banner**: logos made of black or dark letters (Half-Life 2, Civilization VI, The Walking Dead) are lit up in their own colours, and logos that come as a small drawing in a large empty picture (most of GOG's) are shown at full size. On a game's page and in TV mode too.
+- **Epic and GOG games get their logos**: games these stores sell under a longer name than Steam ("Dishonored - Definitive Edition") are found now, and with a SteamGridDB key their logos come from there when Steam has none (WRC Generations, Fall Guys, Fortnite). Art that was not found is looked for again after two weeks.
+- **Brotato's name is no longer half hidden behind him**: whether a character would hide the title is measured just as it is drawn.
+- The banner no longer says Install for an installed game when the game opened last is a hidden one.
+
 ## 0.36.0 (2026-12-22)
 
 **New: one look, built around the games**

@@ -15,7 +15,7 @@ Item {
     property real fromRadius: 14
     property rect gridRect: Qt.rect(0, 0, 0, 0)
     property string key: ""
-    readonly property bool on: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
+    readonly property bool on: !app.still && GraphicsInfo.api !== GraphicsInfo.Software
     // Where the game page shows its cover (it is the first thing on the page).
     function pageRect() {
         const r = win.needPage().frontRect(flyer.key); return Qt.rect(r.x, r.y - win.needPage().flick.contentY, r.width, r.height)
@@ -52,30 +52,31 @@ Item {
         if (r.y + r.height < 0 || r.y > win.height || r.width <= 0) return  // scrolled out of sight
         fly(pageRect(), r, false)
     }
+    readonly property string awayKey: visible && !melt.running ? key : ""   // its card in the grid is empty meanwhile: there is one cover
     property real t: 0            // the cover rises and glows on its way
     transform: Translate { y: -Math.sin(flyer.t * Math.PI) * 40}
     function fly(a, b, opening) {
-        flight.stop()
-        flight.ms = opening ? win.needPage().growMs : 520
-        flight.ease = Easing.InOutCubic
+        flight.stop(); melt.stop(); opacity = 1
+        flight.ms = opening ? win.needPage().growMs : win.needPage().foldMs
         x = a.x; y = a.y; width = a.width; height = a.height
         ax.to = b.x; ay.to = b.y; aw.to = b.width; ah.to = b.height
         flight.opening = opening
-        win.needPage().coverBox.opacity = 0
+        win.needPage().flying = true
         visible = true
         flight.start()
     }
+    // Down on its card, which may be dimmed or badged: one melts into the other.
+    NumberAnimation { id: melt; target: flyer; property: "opacity"; to: 0; duration: 140; onFinished: { flyer.visible = false; flyer.opacity = 1; flyer.key = "" } }
     ParallelAnimation {
         id: flight
         property bool opening: true
         property int ms: 380
-        property int ease: Easing.OutCubic
-        NumberAnimation { target: flyer; property: "t"; from: 0; to: 1; duration: flight.ms; easing.type: flight.ease }
-        NumberAnimation { id: ax; target: flyer; property: "x"; duration: flight.ms; easing.type: flight.ease }
-        NumberAnimation { id: ay; target: flyer; property: "y"; duration: flight.ms; easing.type: flight.ease }
-        NumberAnimation { id: aw; target: flyer; property: "width"; duration: flight.ms; easing.type: flight.ease }
-        NumberAnimation { id: ah; target: flyer; property: "height"; duration: flight.ms; easing.type: flight.ease }
-        onFinished: { flyer.visible = false; if (win.detail) win.detail.coverBox.opacity = 1; if (!flight.opening) flyer.key = "" }
+        Glide { target: flyer; property: "t"; from: 0; to: 1; duration: flight.ms }
+        Glide { id: ax; target: flyer; property: "x"; duration: flight.ms }
+        Glide { id: ay; target: flyer; property: "y"; duration: flight.ms }
+        Glide { id: aw; target: flyer; property: "width"; duration: flight.ms }
+        Glide { id: ah; target: flyer; property: "height"; duration: flight.ms }
+        onFinished: { if (win.detail) win.detail.flying = false; if (flight.opening) flyer.visible = false; else melt.start() }
     }
     RectangularShadow {
         anchors.fill: parent

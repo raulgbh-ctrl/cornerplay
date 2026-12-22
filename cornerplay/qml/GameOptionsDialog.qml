@@ -65,6 +65,7 @@ KDialog {
         optGpu.select(opts.gpu === undefined ? "default" : opts.gpu)
         optNtsync.select(opts.ntsync === undefined ? "default" : opts.ntsync)
         optCores.select(opts.fast_cores === undefined ? "default" : opts.fast_cores)
+        optLook.select(opts.look === undefined ? "default" : opts.look)
         optWayland.select(opts.wayland === undefined ? "default" : opts.wayland)
         optDlls.text = opts.dll_overrides || ""
         optAudioLat.select(opts.audio_lowlat === true)
@@ -410,6 +411,19 @@ KDialog {
                     KCombo { id: optFix; theme: win.theme; Layout.fillWidth: true; model: gameOpts.fixes }
                     KButton { theme: win.theme; text: qsTr("Install"); iconName: "download"
                               onClicked: app.fixProblem(gameOpts.key, "winetricks:" + optFix.currentValue) }
+                }
+            }
+            // Its banner, opening and Play button follow what the game is about (identity.py); this says otherwise.
+            Row2 {
+                label: qsTr("Look")
+                hint: qsTr("The world its banner and Play button take after, and the emblem that goes with it. Normally the game's own story, tags and artwork decide.")
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    KCombo { id: optLook; theme: win.theme; Layout.fillWidth: true; model: [{ label: qsTr("Chosen by the game"), value: "default" }].concat(app.looks())
+                             onActivated: { app.setGameOption(gameOpts.key, "look", currentValue); app.lookChanged(gameOpts.key) } }
+                    KButton { theme: win.theme; text: qsTr("Another emblem"); onClicked: app.anotherEmblem(gameOpts.key) }
+                    KButton { theme: win.theme; text: qsTr("Reset"); onClicked: { optLook.select("default"); app.setGameOption(gameOpts.key, "look", "default"); app.resetLook(gameOpts.key) } }
                 }
             }
             Row2 {

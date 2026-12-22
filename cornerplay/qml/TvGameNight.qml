@@ -62,7 +62,7 @@ Rectangle {
                         RoundedArt {
                             width: parent.width; height: width * 1.46; radius: gn.u * 1.4
                             scale: card.lit && !app.still ? 1.05 : 1
-                            Behavior on scale { NumberAnimation { duration: 140 } }
+                            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 140 } }
                             ArtImage { anchors.fill: parent; sources: [card.modelData.cover]; sourceSize.width: 400 }
                             Rectangle { anchors.fill: parent; color: "transparent"; radius: gn.u * 1.4
                                         border.width: card.lit ? 4 : 0; border.color: gn.tint.primary }

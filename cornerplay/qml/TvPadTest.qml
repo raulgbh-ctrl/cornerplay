@@ -108,7 +108,7 @@ Rectangle {
         width: d * stage.k; height: width
         readonly property bool lit: pt.on(b) || (ax >= 0 && pt.axis(ax) > 0.5)
         scale: lit ? 0.88 : 1
-        Behavior on scale { NumberAnimation { duration: 70 } }
+        Behavior on scale { enabled: !app.still; NumberAnimation { duration: 70 } }
         Rectangle { anchors.centerIn: parent; width: parent.width * 1.4; height: width; radius: width / 2
                     color: Qt.alpha(pt.tint.primary, 0.4); visible: parent.lit }
         PadButton { anchors.centerIn: parent; button: parent.glyph; style: pt.padStyle; size: Math.round(parent.width) }

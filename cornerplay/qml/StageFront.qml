@@ -32,7 +32,9 @@ Item {
         readonly property bool flip: !sf.stage.mono && sf.stage.words === "right"
         width: Math.round(Math.min(230, sf.height * .24)); height: Math.round(width * 1.5)
         x: flip ? 64 : sf.width - 64 - width
-        y: sf.height - height - 60
+        // On its way it is the flying cover that shows; when none flies it comes up with the page.
+        opacity: sf.page.flying ? 0 : Math.max(0, Math.min(1, sf.page.grown * 2 - 1))
+        y: sf.height - height - 60 + (1 - sf.page.grown) * 28
         RoundedArt {
             anchors.fill: parent; radius: 6
             ArtImage { anchors.fill: parent; sources: sf.page.visible ? (sf.g.covers || []) : []; sourceSize.width: 480 }

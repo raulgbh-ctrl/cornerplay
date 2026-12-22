@@ -27,7 +27,7 @@ Item {
         parent = null; parent = over  // over what is open (the game's page is a popup), under what opens from now on
         stay = onPage; key = k; game = app.game(k); state_ = "start"
         const c = app.gameColour(k); glow = c || theme.primary
-        lift.restart(); giveUp.restart()
+        if (!app.still) lift.restart(); giveUp.restart()
     }
     function done() { key = ""; giveUp.stop(); fade.stop() }
 
@@ -117,8 +117,8 @@ Item {
             Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: 1; border.color: Qt.alpha("white", 0.16) }
             ParallelAnimation {
                 id: lift
-                NumberAnimation { target: coverBox; property: "scale"; from: 0.82; to: 1; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.3 }
-                NumberAnimation { target: coverBox; property: "y"; from: 40; to: 0; duration: 420; easing.type: Easing.OutCubic }
+                NumberAnimation { target: coverBox; property: "scale"; from: 0.88; to: 1; duration: 520; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
+                NumberAnimation { target: coverBox; property: "y"; from: 40; to: 0; duration: 520; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
             }
         }
         Text {
@@ -137,11 +137,28 @@ Item {
                 color: Qt.alpha("white", 0.8)
                 font.pixelSize: 16
             }
+            Item {   // the game's own emblem fills with its colour while it starts
+                id: loads
+                visible: into.emblem !== "" && lc.state_ !== "fail"; width: 72; height: 72
+                anchors.horizontalCenter: parent.horizontalCenter
+                property real go: 0
+                NumberAnimation on go { running: loads.visible && lc.visible && !app.still; from: 0; to: Math.PI * 2; duration: 2600; loops: Animation.Infinite }
+                rotation: into.moves === 3 || into.moves === 5 ? 14 * Math.sin(go) : into.moves === 4 ? 12 * Math.sin(go) : 0
+                scale: into.moves === 6 ? 1 + .1 * Math.max(0, Math.sin(go * 2)) : 1
+                transform: Translate { x: into.moves === 2 || into.moves === 7 ? 9 * Math.sin(loads.go) : 0; y: into.moves === 0 || into.moves === 7 ? -6 * Math.sin(loads.go * 2) : into.moves === 1 ? 6 * Math.sin(loads.go) : 0 }
+                Image { anchors.fill: parent; source: into.emblem; sourceSize: Qt.size(192, 192); mipmap: true; opacity: .28 }
+                Item {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    clip: true; height: parent.height * (lc.state_ === "ok" ? 1 : app.still ? .5 : .5 - .5 * Math.cos(loads.go / 2))
+                    Behavior on height { enabled: lc.state_ === "ok" && !app.still; NumberAnimation { duration: 350 } }
+                    Image { anchors.bottom: parent.bottom; width: 72; height: 72; source: into.emblem ? into.emblem.replace("%23fff", encodeURIComponent(Qt.lighter(lc.glow, 1.25).toString())) : ""; sourceSize: Qt.size(192, 192); mipmap: true }
+                }
+            }
             Rectangle {  // a short bar that glides back and forth while it starts
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 180; height: 4; radius: 2
                 color: Qt.alpha("white", 0.15)
-                visible: lc.state_ !== "fail"
+                visible: lc.state_ !== "fail" && !loads.visible
                 clip: true
                 Rectangle {
                     width: lc.state_ === "ok" ? parent.width : 60; height: parent.height; radius: 2

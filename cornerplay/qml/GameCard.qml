@@ -71,6 +71,7 @@ Item {
         if (job !== jobWas) progressWas = -1
         jobWas = job
     }
+    property bool away: false     // its cover is in the air, on the way to the game's page or back
     property bool caption: false
     property string captionSub: ""
     transform: Translate {
@@ -115,6 +116,7 @@ Item {
     }
     Rectangle {
         id: frame
+        opacity: card.away ? 0 : 1
         anchors.fill: parent
         anchors.margins: card.gap
         anchors.bottomMargin: card.style === "box" ? card.gap + 18 : card.caption ? card.gap + (card.bare ? 40 : 46) : card.gap

@@ -8,6 +8,8 @@ from the words of its title and description. A game without a clear one is dress
 """
 import re
 
+from . import identity
+
 # Steam's tag numbers, their names, and how much each says about a game's kind.
 TAGS = {
     "dread": {1667: ("Horror", 1), 3978: ("Survival Horror", 1.1), 1721: ("Psychological Horror", 1.1),
@@ -76,39 +78,115 @@ TAGS = {
 WORLDS = {
     "snow": ({9803: 1.6, 7309: 1.5, 28444: 1.5}, r"snow\w*|frozen|frost\w*|\bice\b|\bicy|winter|arctic|antarctic\w*|blizzard|glaci\w+|eternal cold|himalaya\w*|siberia\w*|skiing"),
     "sea": ({9157: 1.7, 19780: 1.6}, r"underwater|under the sea|undersea|submarine|ocean (?:floor|depths|planet|world)|deep sea|\bdiv(?:er|ing)\b|scuba|coral|sunken|seabed|beneath the waves|\bshark"),
-    "sand": ({6702: 1.0}, r"desert\b|deserts\b|dunes?\b|sandstorm|egypt\w*|pyramids?|pharaoh\w*|sahara|oasis|arabia\w*|persia\w*|red planet"),
-    "torn": ({1647: 1.7, 1681: 1.5}, r"wild west|\bwestern\b|frontier|cowboys?|outlaws?|gunslinger\w*|pirates?\b|buccaneer\w*|caribbean|treasure island"),
+    "sand": ({6702: 1.0}, r"desert\b|deserts\b|dunes?\b|sandstorm|sahara|oasis|arabia\w*|persia\w*|red planet"),
+    "torn": ({1647: 1.7}, r"wild west|\bwestern\b|frontier|cowboys?|outlaws?|gunslinger\w*|sheriff\w*|saloon"),
     "blossom": ({10617: 1.3, 1688: 1.0}, r"samurai|ninjas?\b|shinobi|feudal japan|sengoku|yokai|ronin|\bedo\b|shogun\w*|katana|geisha"),
     "steam": ({1777: 1.5, 255534: 0.9, 1616: 0.9, 5981: 0.7}, r"steampunk|clockwork|factor(?:y|ies)\b|industrial\w*|steam[- ]powered|machinery|railway\w*|railroad\w*|locomotives?|foundry|conveyor\w*|\bgears?\b"),
     "cave": ({21006: 1.4, 1720: 0.55, 4535: 0.7}, r"dungeons?\b|caves?\b|caverns?\b|underground|catacombs?|crypts?\b|\bmines?\b|mineshaft|labyrinth\w*|subterranean|depths of|sewers?\b|tombs?\b"),
     "myth": ({16094: 1.3, 6948: 1.4}, r"greek|greece|olymp(?:us|ian)\w*|\brome\b|\broman\w*|spart(?:a|an)\w*|zeus|hades|underworld|ancient gods?|mytholog\w+|gladiator\w*|titans? of|minotaur\w*|\btemples?\b"),
-    "manor": ({3952: 1.2, 12686: 1.1}, r"mansion|manor|victorian|gothic|vampires?|haunted|asylum|orphanage|castlevania|\bbutler|old house|graveyard|cemetery|ghosts?\b"),
+    "manor": ({3952: 1.2}, r"mansion|manor|victorian|gothic|haunted|asylum|orphanage|\bbutler|old house|graveyard|cemetery|ghosts?\b"),
     "war": ({4150: 1.6, 5382: 1.6, 5179: 1.0, 4168: 0.8, 1678: 0.7, 13276: 0.9}, r"world war|\bwwi+\b|battlefields?\b|frontlines?|trench(?:es)?\b|soldiers?\b|warfare|\bmilitary|\btanks?\b|normandy|d-day|stalingrad|\bnazis?\b|special forces|\bsquads?\b"),
-    "ash": ({3835: 1.5, 1659: 0.9}, r"post[- ]apocalyp\w+|apocalyp\w+|wasteland\w*|zombies?\b|nuclear|fallout|ruined world|after the (?:end|fall)|the infected|outbreak|end of the world|radioactive|\bvolcan\w+|\bhell\b|inferno|demons?\b"),
+    "ash": ({3835: 1.5}, r"post[- ]apocalyp\w+|apocalyp\w+|wasteland\w*|ruined world|after the (?:end|fall)|end of the world|\bvolcan\w+"),
     "glitch": ({4115: 1.7, 5502: 1.0, 5030: 0.6, 4137: 0.8, 7926: 0.6}, r"cyberpunk|megacity|megacorp\w*|hack(?:er|ers|ing)\b|neon|cyber\w*|dystopian?|virtual reality|androids?\b|cybernetic\w*"),
-    "hud": ({1755: 1.2, 16598: 1.3, 4291: 0.9, 1673: 0.6, 3942: 0.45, 6702: 0.6}, r"\bspace\b|outer space|galax(?:y|ies)|galactic|spaceships?|starships?|space ?station|planets?\b|cosmos|cosmic|interstellar|astronauts?|alien (?:world|planet)|\bstars\b|solar system|\borbit\w*|\bmoon\b"),
-    "forest": ({30358: 1.1, 87918: 1.1, 22602: 0.7, 4520: 0.9, 5160: 0.9, 9564: 0.8}, r"forests?\b|\bwoods\b|jungle\w*|wilderness|gardens?\b|farms?\b|farming|meadows?|national park|rainforest|\btrees?\b|countryside|tropical|island|nature\b|\bvalley\b|dinosaurs?"),
-    "rain": ({6378: 0.9, 6052: 1.0, 5673: 0.7, 5613: 0.5, 4328: 0.7}, r"\bcity\b|cities\b|streets?\b|downtown|metropolis|new york|los angeles|chicago|tokyo|london|paris\b|hong kong|mafia|mobsters?|gangs?\b|gangsters?|underworld of crime|police|detectives?|skyscrapers?|urban|crime"),
-    "frame": ({4172: 1.0, 4604: 0.75, 1684: 0.6, 4046: 0.8, 11634: 0.9, 6054: 0.8, 4057: 0.4}, r"medieval|kingdoms?\b|castles?\b|knights?\b|dragons?\b|wizard\w*|witch\w*|magic\w*|sorcer\w+|elves|vikings?\b|fantasy|\brealm\w*|swords?\b|\bthrone|enchanted|\bquest\b"),
+    "hud": ({1755: 0.5, 1673: 0.9, 3942: 0.6}, r"sci-?fi|science fiction|aliens?\b|extraterrestrial\w*|laborator(?:y|ies)|\bfuturistic|\bhologra\w+|\bexperiments?\b|space ?suits?|\btechnolog\w+"),
+    "forest": ({30358: 1.1, 9564: 0.8}, r"forests?\b|\bwoods\b|wilderness|gardens?\b|meadows?|national park|\btrees?\b|countryside|nature\b|\bvalley\b"),
+    "rain": ({6378: 0.9, 6052: 1.0, 5673: 0.7, 4328: 0.7}, r"\bcity\b|cities\b|streets?\b|downtown|metropolis|new york|los angeles|chicago|tokyo|london|paris\b|hong kong|mafia|mobsters?|gangs?\b|gangsters?|skyscrapers?|urban"),
+    "frame": ({4604: 0.4, 1684: 0.7, 4046: 0.9, 6054: 0.9}, r"kingdoms?\b|dragons?\b|elves|fairy[- ]?tales?|fantasy|\brealm\w*|swords?\b|\bthrone|enchanted|\bquest\b"),
+    "nuclear": ({}, r"nuclear|fallout\b|atomic|radioactiv\w+|radiation|\bvault[- ]?\d*\b(?= dweller|-tec)|bomb shelter|bunkers?\b|irradiated|cold war|preppers?\b|chernobyl|meltdown|mutants?\b"),
+    "fiesta": ({}, r"mexic\w+|luchador\w*|lucha libre|d[ií]a de (?:los )?muertos|day of the dead|\baztecs?\b|\bmayan?s?\b|mariachi\w*|tequila|piñata\w*|cartels?\b|guacamelee"),
+    "pirate": ({1681: 1.8, 13577: 1.1, 6910: 0.8}, r"pirates?\b|buccaneer\w*|corsairs?\b|caribbean|treasure island|high seas|galleons?\b|\bcaptain (?:blood|of a ship)|privateer\w*|set sail|seven seas|naval battles?"),
+    "north": ({11634: 1.7}, r"vikings?\b|\bnorse\b|ragnar[oö]k|valhalla|midgard|asgard|\bodin\b|\bthor\b|\bj[oö]tun\w*|\brunes?\b|berserkers?|scandinavian?|valkyrie\w*"),
+    "hell": ({9541: 1.3}, r"\bhell\b|hellish|inferno|demons?\b|demonic|damned\b|purgatory|satan\w*|\bdevils?\b|\bimps?\b|brimstone"),
+    "jungle": ({5160: 1.1}, r"jungles?\b|rainforests?|tropical|amazon\b|dinosaurs?|jurassic|prehistoric|primeval|stone age|\bislands?\b|\bmonkeys?\b|expedition|\bsavage\b"),
+    "clues": ({5613: 1.5, 8369: 1.2, 5716: 0.75}, r"detectives?|investigat\w+|murders?\b|sherlock|crime scenes?|\bclues?\b|\bsuspects?\b|interrogat\w+|whodunit|\bmystery\b|mysteries|evidence|missing person"),
+    "cards": ({1666: 1.3, 32322: 1.4, 13070: 1.5, 17389: 0.6}, r"\bcards?\b|deck[- ]?build\w*|\bdecks?\b|poker|casino|gambl\w+|solitaire|mahjong|blackjack|\bdice\b|roulette"),
+    "farm": ({87918: 1.8, 22602: 1.4}, r"\bfarm(?:s|er|ers|ing|land)?\b|harvest\w*|\bcrops?\b|livestock|ranch\w*|homestead|tractors?\b|\bbarn\b"),
+    "kitchen": ({3920: 1.7}, r"\bcook(?:s|ing|ed)?\b|restaurants?|\bchefs?\b|kitchens?\b|baker(?:y|ies)|\btaverns?\b|caf[eé]s?\b|\bburgers?\b|recipes?\b|\bdiner\b|food truck|ingredients|sushi|culinary"),
+    "toys": ({1736: 2.0}, r"\blego\b|\btoys?\b|building blocks?|bricks?\b|plastic soldiers?|action figures?|playsets?|\bdolls?\b"),
+    "school": ({}, r"\bschools?\b|students?\b|academy|classrooms?|teachers?\b|\bcampus\b|universit(?:y|ies)|scholarship|\bboarding school|pupils?\b"),
+    "music": ({1752: 1.8, 1621: 0.8, 61357: 0.8}, r"\brhythm\b|\bmusical\b|\bto the beat|\bguitars?\b|\brock band\b|\bconcerts?\b|\bdj\b|soundtrack comes alive|\bdance\b|\bsongs?\b"),
+    "abyss": ({7432: 1.8}, r"lovecraft\w*|cthulhu|eldritch|cosmic horror|\bdagon\b|old ones|unspeakable|tentacle\w*|\babyss\b|madness"),
+    "magic": ({4057: 1.2}, r"wizard\w*|witch(?:es|craft)?\b|\bspells?\b|sorcer\w+|\bmages?\b|arcane|\bmagic\w*|alchem\w+|enchant\w+|hogwarts|\bwands?\b"),
+    "siege": ({4172: 1.1}, r"medieval|\bsieges?\b|\bknights?\b|castles?\b|\bkings?\b|crusade\w*|middle ages|\bfeudal (?:lord|europe)|\bplague\b|\bthrone\b|armou?red|\blances?\b"),
+    "fallen": ({29482: 1.2, 4604: 1.1}, r"cathedral|\bsouls?[- ]?like|sanctuary|\bcursed\b|\bcrusaders?\b|forsaken|corrupted|fallen (?:gods?|kingdom|angels?)|dark fantasy|\bundead kingdom"),
+    "lantern": ({}, r"three kingdoms|\bchina\b|chinese|\bdynasty|wuxia|xianxia|kung[- ]?fu|\bshaolin|exorcists?\b|\bjade\b|\bemperor of"),
+    "stars": ({1755: 1.2, 16598: 1.6, 4291: 1.1}, r"galax(?:y|ies)|galactic|spaceships?|starships?|starfighter|interstellar|cosmos|hyperspace|\bfleets?\b|\bouter space|deep space|asteroids?|\bspace\b|\bcosmic\b(?! horror)|\bstars\b|solar system|\borbit\w*|\bmoon\b"),
+    "planet": ({6702: 2.0}, r"\bmars\b|martian|terraform\w*|alien (?:world|planet)|\bcolon(?:y|ies|ists?) on|red planet|exoplanet|\bplanet\b"),
+    "saber": ({}, r"star wars|\bjedi\b|\bsith\b|light ?sabers?"),
+    "airlock": ({}, r"space ?station|derelict|airlock|\bcrew\b(?=.{0,80}(?:ship|station|space))|zero[- ]g\b|life support|astronauts?|aboard (?:the|a) (?:space|ship)"),
+    "heist": ({1680: 1.7, 6378: .8}, r"\bheists?\b|\brobber(?:y|ies)|\bbanks?\b(?= (?:job|robb|heist))|\brob\b|criminals?\b|\bcops?\b|getaway|hitm[ae]n|assassin for hire|911|dispatcher"),
+    "hero": ({1671: 1.8}, r"super ?hero\w*|super ?villain\w*|marvel\b|\bbatman|gotham|justice league|avengers|x-men|spider-man|superpowers?"),
+    "blueprint": ({4328: 1.3, 1643: 1.0, 255534: .9, 220585: .5}, r"\bbuild(?:er|ing)? (?:and|your|a|machines|vehicles)|city[- ]build\w*|tycoon|construct\w*|engineer\w*|design (?:and|your)|\bphysics-based build"),
+    "horde": ({1659: 1.6}, r"zombies?\b|undead hordes?|the infected|\bhordes? of|walking dead|\bwalkers\b|zeds?\b|outbreak"),
+    "mech": ({4821: 1.8}, r"\bmechs?\b|mecha\b|exosuits?|giant robots?|\btitans?\b(?= pilot)|war ?machines?|armou?red core"),
+    "arena": ({701: 1.0, 47827: 1.6, 1254546: 1.5, 1254552: 1.5, 1746: 1.5, 7038: 1.4, 1753: 1.0}, r"\bstadiums?|championships?|wrestl\w+|\bgolf\w*|football|\bsoccer|basketball|tennis|\bsports?\b|\bboxing|\bboxer|tournament|skateboard\w*|quidditch"),
+    "tape": ({42089: .9}, r"\bvhs\b|found footage|camcorder|\banimatronics?|security cameras?|creepy neighbou?r|\b(?:19)?90s horror"),
+    "ink": ({}, r"\bink\b|1930s|rubber ?hose|old cartoons?|animation studio|black and white cartoon"),
+    "loot": ({353880: 1.7}, r"borderlands|vault hunters?|\bloot(?:er)?[- ]shooter|bazillions?|billions of guns|\bpandora\b"),
+    "storm": ({176981: 1.8}, r"battle royale|last (?:one|man|player|squad) standing|parachut\w+|\bdrop in\b|\bzone closes"),
+    "blocks": ({1732: 1.7}, r"\bvoxels?\b|\bblocks?\b(?= (?:world|by|and|build))|blocky|minecraft|made of (?:blocks|cubes)|sandbox world"),
+    "garden": ({}, r"botan\w+|\bflowers?\b|\bgarden\w*|horticultur\w+|\bbloom\w*|butterfl\w+|frogs?\b|\bbees?\b"),
+    "tomb": ({}, r"egypt\w*|pharaohs?|pyramids?|\btombs?\b|mumm(?:y|ies)|hieroglyph\w*|archaeolog\w*|sarcophag\w+|ancient ruins"),
+    "dream": ({1710: 1.4}, r"\bdream\w*|surreal|impossible (?:architecture|geometry)|\bthe (?:human )?mind\b|subconscious|imagination|optical illusions?|nightmares and"),
+    "vampire": ({12686: 1.7, 17015: 1.3, 3952: .5}, r"vampir\w+|dracula|werewol(?:f|ves)|castlevania|\bblood ?lines?\b|nosferatu|\bbats\b"),
+    "skies": ({15045: 1.5}, r"\bjets?\b|fighter (?:planes?|pilots?)|\baircraft|\bdogfights?|\baviat\w+|\bpilots?\b|airplanes?|\bflight\b|airships?|\bskies\b"),
+    "pals": ({916648: 1.9}, r"creature[- ]collect\w*|monster[- ](?:taming|catching|collect\w*)|(?:catch|tame|collect) (?:and \w+ )?(?:the )?(?:\w+ )?(?:creatures|monsters|beasts)|\bcalled .?pals\b"),
 }
 # Places the tags and the words get wrong, by title.
 KNOWN = [(re.compile(t, re.I), w) for t, w in (
     (r"^the long dark|^god of war", "snow"), (r"^far cry primal|^monster hunter|^horizon (?:zero|forbidden)|^witcher|^the witcher", "forest"),
     (r"^dishonored|^bioshock infinite", "steam"), (r"^world of warcraft|^genshin|^dauntless|^rogue legacy", "frame"), (r"^hades", "myth"),
     (r"^sekiro|^nioh|^ghost of", "blossom"), (r"^dune\b|^journey$|^homeworld: deserts|^assassin.?s creed.*origins", "sand"), (r"^red dead", "torn"),
-    (r"^dying light|^horizon chase", ""), (r"^grand theft auto|^sleeping dogs|^watch.?dogs|^batman|^telltale batman|^the wolf among", "rain"),
-    (r"^subnautica|^abz", "sea"), (r"^doom(?!blade)|^the ultimate doom|^final doom", "ash"), (r"^titanfall|^call of duty(?!.*(?:infinite|advanced))|^battlefield", "war"))]
+    (r"^grand theft auto|^sleeping dogs|^watch.?dogs|^batman|^telltale batman|^the wolf among", "rain"),
+    (r"^subnautica|^abz", "sea"), (r"^doom(?!blade)|^the ultimate doom|^final doom", "hell"), (r"^fallout|^wasteland|^metro (?:2033|last|exodus)|^s\.?t\.?a\.?l\.?k|^atom rpg", "nuclear"),
+    (r"^guacamelee|^grim fandango|^mulaka", "fiesta"), (r"^bully\b|^two point campus", "school"), (r"^disco elysium|^l\.?a\.? noire|^sherlock|^paradise killer|^return of the obra", "clues"),
+    (r"^valheim|^jotun|^assassin.?s creed.*valhalla|^northgard|^bad north", "north"), (r"^lego|^toy ", "toys"), (r"^horizon chase|^dying light 1", "speed"), (r"^dying light|^dead island|^left 4 dead|^killing floor", "ash"),
+    (r"^sea of thieves|^skull and bones|^assassin.?s creed.*(?:black flag|rogue)", "pirate"), (r"^stardew|^farming simulator|^sugardew|^rustler", "farm"),
+    # what these games are does not show in their tags or their text
+    (r"^borderlands|^tiny tina.?s wonder|^new tales from the border|^trigun|^nightingale", "torn"), (r"^60 (?:minutes|seconds)", "nuclear"),
+    (r"^dysmantle|^undying|^pubg|^unturned", "ash"), (r"^conan|^30 birds|^just cause 4|^sable$|^spec ops", "sand"), (r"^don.?t starve|^just cause|^minecraft|^pine$|^tomb raider i-iii|^caveman", "jungle"),
+    (r"^death stranding|^mountaineer", "rain"), (r"^yakuza|^like a dragon(?!.*pirate)|^sifu|^payday|^hitman|^saints row", "rain"), (r"^deus ex|^gamedec|^overload|^gravity circuit|^clone drone", "glitch"),
+    (r"^half-life(?! 2$)|^quake ii|^hellpoint|^a story about my uncle|^terratech|^high on life|^evolve|^predecessor|^overwatch", "hud"),
+    (r"^bloodstained|^higurashi|^the binding of isaac", "manor"), (r"^brotato|^rugrats|^fall guys|^moving out|^totally reliable|^just die|^south park|^the jackbox|^goat simulator|^squirrel with", "toys"),
+    (r"^b(?:ō|o): path", "blossom"), (r"^eschalon|^styx|^lure of the temptress|^besiege|^epistory|^earthlock|^songs of|^clash - |^afterimage|^godfall|^next up hero|^bloodshed", "frame"),
+    (r"^super meat boy|^scourgebringer|^felix the reaper|^megabonk|^mortal kombat", "hell"), (r"^rocket league|^trackmania|^wrc|^torque drift|^wwe|^hot wheels", "speed"), (r"^multiversus|^divine knockout|^marvel rivals", "rays"),
+    (r"^abriss|^portal|^q\.?u\.?b\.?e|^infinifactory", "steam"), (r"^love$|^hue$", "pixels"), (r"^check in, please", "kitchen"), (r"^alone with you|^hiveswap", "hud"), (r"^kamaeru", "forest"), (r"^industria|^deathloop|^team fortress|^zero hour|^insurgency", "war"),
+    (r"^dreamscaper|^psychonauts|^figment", "wash"), (r"^cuphead|^bendy", "cinema"), (r"^assassin.?s creed syndicate|^deadlock", "steam"),
+     (r"^overcooked|^plateup|^cook, serve", "kitchen"),
+    (r"^titanfall|^call of duty(?!.*(?:infinite|advanced))|^battlefield", "war"))]
 PLACE = .75      # less than this is not a clear place
+FAINT = .3       # one word of it: enough for a game that says nothing else
 GRIM = {1667: 1, 3978: 1.1, 1721: 1.1, 42089: .6, 7432: .6, 4345: .15}   # horror
 
 # Which of the four settings of the words (StageWords.qml) goes with each.
-BASE = {"shards": "slash", "speed": "slash", "glitch": "slash", "dread": "hush", "sea": "hush", "manor": "hush", "war": "slash", "rain": "slash"}
+BASE = {"shards": "slash", "speed": "slash", "glitch": "slash", "dread": "hush", "sea": "hush", "manor": "hush", "war": "slash", "rain": "slash",
+        "nuclear": "slash", "hell": "slash", "abyss": "hush", "north": "hush", "music": "slash",
+        "fallen": "hush", "vampire": "hush", "tape": "hush", "dream": "hush", "heist": "slash", "storm": "slash", "mech": "slash", "arena": "slash", "loot": "slash", "horde": "slash", "hero": "slash", "skies": "slash"}
 # What is heard there, when the sounds are on (a game that is nothing in particular: a quiet evening): a loop in sounds/ (packaging/make-ambience.py).
 SOUNDS = {"snow": "snow", "sea": "sea", "sand": "sand", "torn": "sand", "forest": "forest", "wash": "forest", "blossom": "stream", "steam": "works",
           "cave": "cave", "myth": "heights", "manor": "house", "dread": "house", "war": "front", "ash": "embers", "hud": "ship", "glitch": "ship",
           "rain": "rain", "noir": "rain", "frame": "fire",
-          "shards": "front", "speed": "track", "pixels": "arcade", "dots": "arcade", "slats": "glass", "map": "heights", "rays": "drums"}
+          "shards": "front", "speed": "track", "pixels": "arcade", "dots": "arcade", "slats": "glass", "map": "heights", "rays": "drums",
+          "nuclear": "embers", "fiesta": "fire", "pirate": "sea", "north": "heights", "hell": "embers", "jungle": "forest", "clues": "rain", "cards": "glass",
+          "farm": "forest", "kitchen": "fire", "toys": "glass", "school": "evening", "music": "drums", "abyss": "cave",
+          "magic": "fire", "siege": "fire", "fallen": "cave", "lantern": "stream", "stars": "ship", "planet": "sand", "saber": "ship", "airlock": "ship", "heist": "rain", "hero": "rain", "blueprint": "works",
+          "horde": "embers", "mech": "works", "arena": "track", "tape": "house", "ink": "house", "loot": "sand", "storm": "front", "blocks": "forest", "garden": "forest", "tomb": "cave", "dream": "glass",
+          "vampire": "house", "skies": "heights", "pals": "forest"}
 STYLES = ("slash", "hush", "monolith", "poster", *TAGS, *(w for w in WORLDS if w not in TAGS))
+# What a game's options call them.
+LABELS = {
+    "pals": "Creature catching",
+    "abyss": "Cosmic horror", "airlock": "Lost spaceship", "arena": "Stadium", "ash": "After the end", "blocks": "Voxel blocks", "blossom": "Old Japan",
+    "blueprint": "Blueprint", "cards": "Card table", "cave": "Caves", "cinema": "Film", "clues": "Detective's desk", "dots": "Comic print",
+    "dread": "Horror", "dream": "Dream", "fallen": "Fallen cathedral", "farm": "Farm", "fiesta": "Mexican fiesta", "forest": "Forest",
+    "frame": "Storybook", "garden": "Garden", "glitch": "Cyberpunk", "heist": "Heist", "hell": "Hell", "hero": "Superheroes",
+    "horde": "Zombies", "hud": "Science fiction", "ink": "Ink cartoon", "jungle": "Jungle", "kitchen": "Kitchen", "lantern": "Old China",
+    "loot": "Loot and dust", "magic": "Magic", "manor": "Haunted manor", "map": "Old map", "mech": "War machines", "music": "Music",
+    "myth": "Ancient myths", "noir": "Noir", "north": "Vikings", "nuclear": "Nuclear wasteland", "pirate": "Pirates", "pixels": "Pixel art",
+    "planet": "Another planet", "rain": "Rainy city", "rays": "Anime fight", "saber": "Blades of light", "sand": "Desert", "school": "School",
+    "sea": "Under the sea", "shards": "Shattered glass", "siege": "Castle siege", "skies": "Up in the clouds", "slats": "Puzzle", "snow": "Snow",
+    "speed": "Racing", "stars": "Among the stars", "steam": "Steam and brass", "storm": "Last circle", "tape": "Old videotape", "tomb": "Egyptian tomb",
+    "torn": "Wild West", "toys": "Toy box", "vampire": "Vampires", "war": "Battlefield", "wash": "Watercolour"}
 CLEAR = .8   # less than this says too little
 
 _BY_ID = {}
@@ -141,9 +219,12 @@ def of_words(text):
     return max(score, key=score.get, default="")
 
 
-def place(tags, title, text):
+def place(tags, title, text, least=None):
     """Where the game happens (WORLDS), or "". The title says most, then the tags, then how often its
     description speaks of the place, the first sentence before the rest."""
+    hand = identity.by_hand(title)
+    if hand:
+        return hand[0]
     for known, name in KNOWN:
         if known.search(title):
             return name
@@ -155,7 +236,7 @@ def place(tags, title, text):
         first = {m.group(0) for m in _PLACES[name].finditer(re.split(r"[.!?]\s", text.lower(), maxsplit=1)[0])}
         score[name] = said + .8 * bool(_PLACES[name].search(title.lower())) + min(.9, .3 * len(found) + .2 * len(first))
     best = max(score, key=score.get)
-    return best if score[best] >= PLACE else ""
+    return best if score[best] >= (least or PLACE) else ""
 
 
 def grim(tags, text=""):
@@ -170,7 +251,11 @@ def of_game(tags, title, genres, text):
     """How to dress this game: its place or else its kind, whether it is horror, whether it is pixel art."""
     dark, top = grim(tags, text), max((n for _t, n in tags), default=0)
     blocky = any(t == 3964 and n >= .45 * top for t, n in tags) if tags else "pixel" in text.lower()
+    hand = identity.by_hand(title)
+    if hand:
+        return hand[0], dark, blocky
     kind = place(tags, title, text) or (of_tags(tags) if tags else of_words(" ".join([title, *genres, text])))
+    kind = kind or place(tags, title, text, FAINT) or of_words(" ".join([title, *genres, text]))   # better a faint word than nothing
     return ("dread" if dark and kind in ("", *(k for k in TAGS if k not in WORLDS)) else kind), dark, blocky
 
 
@@ -182,3 +267,9 @@ def dress(facts, kind, dark=False, blocky=False):
     if blocky and name in WORLDS:
         facts = dict(facts, blocky=True)
     return dict(facts, style=name, sound=SOUNDS.get(name, "evening"), base=BASE.get(name, name if name in ("slash", "hush", "monolith", "poster") else "poster"))
+
+
+def tag_names(tags, most=10):
+    """What Steam calls the tags that were voted for most, as far as they are known here."""
+    names = {i: n for group in TAGS.values() for i, (n, _w) in group.items()}
+    return [names[t] for t, _n in sorted(tags, key=lambda x: -x[1]) if t in names][:most]

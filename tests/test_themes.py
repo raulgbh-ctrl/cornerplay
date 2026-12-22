@@ -37,13 +37,16 @@ def test_every_kind_is_drawn():
     assert set(modes) == set(themes.STYLES) and len(set(modes.values())) == len(modes)
     shader = (qml / "shaders" / "stage.frag").read_text()
     for kind in {**themes.TAGS, **themes.WORLDS}:
-        assert f"is({modes[kind]}.0)" in shader, kind
+        assert f"by({modes[kind]}.0)" in shader, kind      # the way it opens
 
 
-def test_every_look_moves_and_then_rests():
-    qml = (Path(themes.__file__).parent / "qml" / "LiveArt.qml").read_text()
-    assert "running: la.stirs && (la.awake || la.pace > 0)" in qml and "onTriggered: la.awake = false" in qml
-    assert "alive && moving && visible && reveal >= 1" in qml, "nothing moves with reduced motion, or covered"
+def test_a_picture_that_is_open_stands_still():
+    qml = Path(themes.__file__).parent / "qml"
+    art, shader = (qml / "LiveArt.qml").read_text(), (qml / "shaders" / "stage.frag").read_text()
+    assert "loops:" not in art and not re.search(r"\b(Frame|Timer)\w* \{[^}]*repeat: true", art)
+    assert not re.search(r"\bfloat t;", shader), "the effect is given no time that runs on"
+    assert "NumberAnimation on go { running: sp.alive && sp.mark !== \"\" && sp.near > 0" in (qml / "StagePlay.qml").read_text(), "nor does its button move"
+    assert "win.lamp.over(" in (qml / "LibraryArea.qml").read_text(), "but its light follows the pointer"
 
 
 @pytest.mark.parametrize("title, text, where", [

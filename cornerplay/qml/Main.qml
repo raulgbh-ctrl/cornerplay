@@ -208,9 +208,16 @@ ApplicationWindow {
     function select(key) {
         selectedKey = key
         selected = app.game(key)
-        if (selected.key) { const p = win.needPage(); if (p.opened) p.load(); else p.open() }
-        if (selected.key && !tv) stageKey = key
+        if (!selected.key) return
+        const p = win.needPage(), over = p.opened
+        if (over) p.load(); else p.open()
+        // The banner changes to this game once the page covers it, not under the page as it opens.
+        nextStage = tv ? "" : key
+        if (over) bannerNow()
     }
+    property string nextStage: ""
+    Timer { id: bannerSoon; interval: 120; onTriggered: win.bannerNow() }   // the page has been drawn by then
+    function bannerNow() { if (nextStage) stageKey = nextStage; nextStage = "" }
     // Play straight away when it is clear which copy to start; otherwise open the game's panel.
     // Install from a button: the Install window first when it applies (Epic, GOG, Amazon), else straight away.
     function install(key) {
@@ -413,7 +420,6 @@ ApplicationWindow {
     // TV mode is built the first time it is opened (it costs ~45 ms at start otherwise), then kept.
     property bool tvUsed: startTv
 
-    readonly property bool topLabels: win.width >= 1280   // room for words next to the top bar's icons
 
     // ---- the stage: art staged from its own picture, under one light. Without a graphics card (or in
     // light mode) the same room, the pictures as they are and no light.
@@ -421,7 +427,7 @@ ApplicationWindow {
     // The banner's game: the one opened last, else the one played last. Always asked for the same way,
     // so it is the same picture here and on the game's page.
     readonly property string heroKey: stageKey || (app.recentGames.length ? app.recentGames[0].key : "")
-    readonly property var heroInfo: { app.recentGames; const g = heroKey ? app.game(heroKey) : ({}); return g.key && !g.hidden ? g : (app.recentGames[0] || ({})) }
+    readonly property var heroInfo: { app.recentGames; const g = heroKey ? app.game(heroKey) : ({}); return g.key && !g.hidden ? g : app.recentGames.length ? app.game(app.recentGames[0].key) : ({}) }
     // A game's art with the picture the banner is showing first: its page starts from that one.
     property string heroShown: ""
     function artOf(g) {
@@ -433,7 +439,7 @@ ApplicationWindow {
     readonly property color panel: "#130d0e"      // its buttons and the search field
     readonly property color tileOn: Qt.darker(lamp.glow, 2.6)
     // A game's page grows out of the banner: what stands around it steps back meanwhile.
-    readonly property real chrome: detail && detail.visible ? 1 - detail.grown : 1
+    readonly property real chrome: detail && detail.visible && !detail.fading ? 1 - detail.covers : 1
     LivingLight { id: lamp; on: win.lit; still: app.still; colour: win.heroAccent || win.theme.primary
                   Behavior on night { NumberAnimation { duration: 4000 } } }
     HoverHandler { enabled: !win.tv; onPointChanged: if (hovered) lamp.move(point.scenePosition) }
@@ -443,6 +449,10 @@ ApplicationWindow {
     }
     property string stageKey: ""      // the game opened last has the banner; "" the last played
     // where the banner stands in the window, for the page that grows out of it
+    function bannerUp() {
+        const b = grid.headerItem ? grid.headerItem.banner : null
+        return !!b && b.visible && grid.visible && b.mapToItem(null, 0, b.height).y > 80
+    }
     function bannerRect() {
         const b = grid.headerItem ? grid.headerItem.banner : null
         if (b && b.visible && grid.visible && b.width > 0) { const p = b.mapToItem(null, 0, 0); if (p.y + b.height > 0) return Qt.rect(p.x, p.y, b.width, b.height) }
@@ -747,7 +757,9 @@ ApplicationWindow {
             const page = gamePageComponent.createObject(win, { win: win,   // its colours are the game's (GamePage.tint)
                                                                x: Qt.binding(() => 0),
                                                                width: Qt.binding(() => win.width) })
+            page.aboutToHide.connect(win.bannerNow)   // first: the page goes back into the banner of its game
             page.aboutToHide.connect(flyer.back)
+            page.settledChanged.connect(() => { if (page.settled) bannerSoon.restart() })
             win.detail = page
         }
         return win.detail

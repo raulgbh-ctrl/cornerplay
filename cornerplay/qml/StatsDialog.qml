@@ -20,6 +20,9 @@ KDialog {
     property int page: 0
     property var journal: []
     property var ch: ({})
+    property real risen: 1        // the bars stand up as it opens
+    Glide { id: rising; target: statsBox; property: "risen"; from: 0; to: 1; duration: 620 }
+    onAboutToShow: if (!app.still) { risen = 0; rising.restart() }
     function show() { d = app.stats(); yr = d.year || {}; journal = []; ch = app.challenges(); page = 0; open() }
     function go(p) { if (p === 2 && !journal.length) journal = app.journal(); if (p === 3) ch = app.challenges(); page = p }
     Shortcut { sequences: ["Ctrl+Tab", "Ctrl+PgDown"]; enabled: statsBox.visible; onActivated: statsBox.go((statsBox.page + 1) % 4) }
@@ -222,10 +225,9 @@ KDialog {
                                     id: dayFill
                                     anchors.bottom: dayName.top; anchors.bottomMargin: 6
                                     width: parent.width
-                                    height: Math.max(4, (parent.height - 40) * dayBar.modelData / days14.peak)
+                                    height: Math.max(4, (parent.height - 40) * dayBar.modelData / days14.peak * statsBox.risen)
                                     radius: 4
                                     color: dayBar.modelData > 0 ? theme.primary : Qt.alpha(theme.onSurface, 0.08)
-                                    Behavior on height { enabled: !app.still; NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
                                 }
                                 Text {
                                     visible: dayBar.modelData > 0

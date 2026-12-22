@@ -72,6 +72,42 @@ def norm(title: str) -> str:
     return compact(t)
 
 
+_EDITION = re.compile(r"\s*(?:[-–—:|]\s*)?(?:\b(?:the|game of the year|goty|definitive|complete|deluxe|standard|ultimate|"
+                      r"enhanced|gold|digital|starter)\s+)+(?:edition|access)\s*$", re.IGNORECASE)
+
+
+_EXTRA = re.compile(r"\s*(?:\((?:19|20)\d\d\)|\+\s.*\bDLC)\s*$", re.IGNORECASE)   # "Lure of the Temptress (1992)", "Besiege + ... DLC"
+
+
+def base_title(title: str) -> str:
+    """The game's name without the year, the edition or the DLC a store sells it with."""
+    t = _EDITION.sub("", _EXTRA.sub("", title))
+    return t if t.strip() else title
+
+
+def search_terms(title: str) -> list:
+    """What to type into a store's search for this game: its name without signs the search trips over
+    ("LEGO® 2K Drive", "Deus Ex - Mankind Divided"), then without the edition ("Dishonored - Definitive
+    Edition" is plain "Dishonored" on Steam, and searching for the long name finds nothing)."""
+    def plain(t):
+        return " ".join(re.sub(r"[™®©]|\s[-–—|]\s|[|:]", " ", t).split())
+    return list(dict.fromkeys(t for t in (plain(title), plain(base_title(title))) if t))
+
+
+def _steam_match(title: str):
+    """The app in Steam's store with this title: its search entry, {} for a definite miss, None when a search failed."""
+    want = {norm(title), norm(base_title(title))}
+    for term in search_terms(title):
+        r = requests.get("https://store.steampowered.com/api/storesearch/",
+                         params={"term": term, "cc": "us", "l": "en"}, timeout=15)
+        if r.status_code != 200:
+            return None
+        hit = next((i for i in r.json().get("items", []) if i.get("type") == "app" and norm(i.get("name", "")) in want), None)
+        if hit:
+            return hit
+    return {}
+
+
 def steam_art(appid):
     """Vertical library art for a Steam app: URL, "" if it has none, None if the call failed."""
     query = {"ids": [{"appid": int(appid)}], "context": {"country_code": "US", "language": "english"},
@@ -90,15 +126,9 @@ def steam_art(appid):
 
 def _steam(title: str):
     """Return a URL, "" for a definite miss, or None when the lookup itself failed."""
-    r = requests.get("https://store.steampowered.com/api/storesearch/",
-                     params={"term": title, "cc": "us", "l": "en"}, timeout=15)
-    if r.status_code != 200:
-        return None
-    want = norm(title)
-    items = [i for i in r.json().get("items", []) if i.get("type") == "app"]
-    match = next((i for i in items if norm(i.get("name", "")) == want), None)
+    match = _steam_match(title)
     if not match:
-        return ""
+        return None if match is None else ""
     return steam_art(match["id"])
 
 
@@ -278,14 +308,8 @@ def steam_assets(appids) -> dict:
 
 def _steam_id(title):
     """Steam app id for a title: int, 0 for a definite miss, None when the lookup failed."""
-    r = requests.get("https://store.steampowered.com/api/storesearch/",
-                     params={"term": title, "cc": "us", "l": "en"}, timeout=15)
-    if r.status_code != 200:
-        return None
-    want = norm(title)
-    items = [i for i in r.json().get("items", []) if i.get("type") == "app"]
-    hit = next((i for i in items if norm(i.get("name", "")) == want), None)
-    return int(hit["id"]) if hit else 0
+    hit = _steam_match(title)
+    return None if hit is None else int(hit.get("id") or 0)
 
 
 def _sgdb_hero(title, key):
@@ -306,11 +330,45 @@ def _sgdb_hero(title, key):
     return heroes[0]["url"] if heroes else ""
 
 
+def _sgdb_logo(title, key):
+    """A game's own logo from SteamGridDB: URL, "" when it has none, None when the lookup failed.
+    Only for a game of that very name: another game's logo is worse than none."""
+    h = {"Authorization": "Bearer " + key}
+    want, game = {norm(title), norm(base_title(title))}, None
+    for term in search_terms(title):
+        r = requests.get(f"{SGDB}/search/autocomplete/{quote(term, safe='')}", headers=h, timeout=15)
+        if r.status_code != 200:
+            return None
+        hits = r.json().get("data") or []
+        game = next((g for g in hits if norm(g.get("name", "")) in want), None)
+        if not game and " " in base_title(title).strip():
+            # "Fallout 2" is "Fallout 2: A Post Nuclear Role Playing Game" there: only when one game alone fits
+            longer = [g for g in hits if norm(re.split(r":|\(", g.get("name", ""))[0]) in want]
+            game = longer[0] if len(longer) == 1 else None
+        if game:
+            break
+    if not game:
+        return ""
+    r = requests.get(f"{SGDB}/logos/game/{game['id']}", headers=h, timeout=15,
+                     params={"types": "static", "nsfw": "false", "humor": "false"})
+    if r.status_code != 200:
+        return None
+    logos = [x for x in r.json().get("data") or [] if x.get("url")]
+    # the publisher's own before one redrawn, and not one in another language's letters
+    logos.sort(key=lambda x: (x.get("language", "en") != "en", x.get("style") != "official"))
+    return logos[0]["url"] if logos else ""
+
+
 def _cached_lookups(kind, titles, fn):
-    """Run fn(title) for titles not yet in the lookup cache (misses are cached too)."""
+    """Run fn(title) for titles not yet in the lookup cache. Misses are kept too, for LOOKUP_TTL: art gets
+    added, and one kept for good (as they were before they had a time) is never found."""
     with _lock:
         cache = read_json(CACHE_FILE) or {}
-    todo = sorted({t for t in titles if f"{kind}:{norm(t)}" not in cache})
+    now = time.time()
+
+    def known(k):
+        return k in cache and (bool(cache[k]) or now - cache.get(k + "#t", 0) < LOOKUP_TTL)
+    todo = sorted({t for t in titles if not known(f"{kind}:{norm(t)}")})
     if todo:
         def one(t):
             if QUITTING.is_set():
@@ -324,6 +382,7 @@ def _cached_lookups(kind, titles, fn):
             for t, v in pool.map(one, todo):
                 if v is not None:  # None = the lookup failed; try again next refresh
                     found[f"{kind}:{norm(t)}"] = v
+                    found[f"{kind}:{norm(t)}#t"] = now
         if found:
             with _lock:
                 merged = read_json(CACHE_FILE) or {}
@@ -364,6 +423,9 @@ def add_backup_art(games):
     steam_known = steamappinfo.known()
     key = settings.get("steamgriddb_key").strip()
     sgdb = _cached_lookups("sgdbhero", [g.title for g in games], lambda t: _sgdb_hero(t, key)) if key else {}
+    # Steam's client only knows the logos of games you have there; for the others Steam's address is a guess.
+    bare = [g.title for g in games if not g.extra.get("store_logos") and not (steam_known.get(appid(g)) or {}).get("logo")]
+    sgdb_logos = _cached_lookups("sgdblogo", bare, lambda t: _sgdb_logo(t, key)) if key else {}
 
     for g in games:
         a = assets.get(appid(g)) or {}
@@ -410,6 +472,7 @@ def add_backup_art(games):
             if local.get("logo"):
                 _add(logos, f"{STEAM_ASSETS}steam/apps/{appid(g)}/{local['logo']}")
             _add(logos, f"{STEAM_ASSETS}steam/apps/{appid(g)}/logo.png")
+        _add(logos, sgdb_logos.get(g.title))
         if generated:
             covers = [u for u in covers if "portrait" not in u] + [a.get("cover"), a.get("cover2x")]
         primary = g.extra["current_cover"] or g.cover

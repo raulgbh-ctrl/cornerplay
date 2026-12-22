@@ -43,15 +43,15 @@ ColumnLayout {
         Layout.rightMargin: la.edge
         Layout.topMargin: 18
         Layout.bottomMargin: 18
-        spacing: 10
+        spacing: 4
         KField {
             id: search
             theme: win.theme
             implicitHeight: 40
             Layout.fillWidth: true
             Layout.maximumWidth: 440
-            iconName: ""
-            leftPadding: 16
+            iconName: "search"
+            leftPadding: 42
             font.pixelSize: 14
             fill: win.panel
             corner: 8
@@ -63,6 +63,7 @@ ColumnLayout {
         }
         // How many games, when it tells you something (a search, a filter, a store or a list).
         Text {
+            Layout.leftMargin: 10
             // Never "0 games": the empty page below says what happened and how to get back.
             visible: (!!library.search || ((library && library.tags) || []).length > 0 || library.installedOnly || !!library.storeFilter || !!library.shelf)
                      && grid.count > 0
@@ -74,7 +75,6 @@ ColumnLayout {
         // Filters: the chip row shows while this is on, or while a filter is set.
         TopButton {
             icon: "filter"; tip: qsTr("Filters")
-            label: win.topLabels ? qsTr("Filters") : ""
             badge: ((library && library.tags) || []).length
             on: win.showFilters || ((library && library.tags) || []).length > 0
             onPicked: win.showFilters = !win.showFilters
@@ -83,7 +83,6 @@ ColumnLayout {
         TopButton {
             id: viewButton
             icon: ({ list: "list", logos: "tv", boxes: "library", shelves: "bookmark" })[app.settingsMap.view] || "layout-grid"; tip: qsTr("View")
-            label: win.topLabels ? qsTr("View") : ""
             onPicked: viewMenu.opened ? viewMenu.close() : viewMenu.open()
             Popup {
                 id: viewMenu
@@ -126,10 +125,10 @@ ColumnLayout {
                 }
             }
         }
-        TopButton { icon: "plus"; tip: qsTr("Add a game"); label: win.topLabels ? qsTr("Add") : ""; onPicked: win.need(addBoxLoader).show() }
+        TopButton { icon: "plus"; tip: qsTr("Add a game"); onPicked: win.need(addBoxLoader).show() }
         // Refresh: Cornerplay refreshes on its own at start and when you come back to it.
-        // Labelled like the buttons beside it, and its tooltip says how long ago it last refreshed.
-        Rectangle {
+        // Its tooltip says how long ago it last refreshed.
+        TopButton {
             id: rfButton
             property real hoveredAt: 0  // the time the pointer arrived, for "2 min ago" (a tooltip doesn't tick)
             readonly property string ago: {
@@ -138,33 +137,11 @@ ColumnLayout {
                 const m = Math.floor((hoveredAt - t) / 60000)
                 return m < 1 ? qsTr("just now") : m < 60 ? qsTr("%1 min ago").arg(m) : qsTr("%1 h ago").arg(Math.floor(m / 60))
             }
-            readonly property bool bare: win.topLabels
-            implicitWidth: bare ? Math.max(92, rfRow.implicitWidth + 32) : rfLabel.visible ? rfRow.implicitWidth + 22 : 40
-            width: implicitWidth; height: 40; radius: 8
-            color: rfHover.hovered ? theme.surfaceContainerHigh : win.panel
-            PanelLight { lamp: win.lamp; radius: rfButton.radius }
-            Row {
-                id: rfRow
-                anchors.centerIn: parent
-                spacing: 8
-                Item {
-                    visible: !rfButton.bare
-                    width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
-                    Icon {
-                        id: rfIcon
-                        anchors.centerIn: parent; name: "refresh-cw"; size: 17; color: theme.onSurfaceVariant
-                        RotationAnimation on rotation { running: app.refreshing && !app.still; from: 0; to: 360; duration: 1100; loops: Animation.Infinite
-                                                        onRunningChanged: if (!running) rfIcon.rotation = 0 }
-                    }
-                }
-                Text { id: rfLabel; visible: win.topLabels; anchors.verticalCenter: parent.verticalCenter
-                       text: app.refreshing ? qsTr("Refreshing…") : qsTr("Refresh"); color: rfButton.bare ? "#d8d0d0" : theme.onSurface; font.pixelSize: 14}
-            }
-            HoverHandler { id: rfHover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) rfButton.hoveredAt = Date.now() }
-            TapHandler { enabled: !app.refreshing; onTapped: app.refresh("", true) }
-            ToolTip.visible: rfHover.hovered; ToolTip.delay: 300
-            ToolTip.text: app.refreshing ? qsTr("Refreshing every store…")
-                          : qsTr("Refresh every store (Ctrl+R)") + (ago ? "\n" + qsTr("Last refreshed %1").arg(ago) : "")
+            icon: "refresh-cw"; busy: app.refreshing
+            tip: app.refreshing ? qsTr("Refreshing every store…") : qsTr("Refresh every store (Ctrl+R)")
+            more: ago && !app.refreshing ? qsTr("Last refreshed %1").arg(ago) : ""
+            onHoveredChanged: if (hovered) hoveredAt = Date.now()
+            onPicked: app.refresh("", true)
         }
     }
 
@@ -513,6 +490,7 @@ ColumnLayout {
                             readonly property bool inView: grid.contentY - grid.originY < 700 && !win.tv
                             sources: hero.visible && !win.tv ? (hero.info.heroes || []) : []
                             title: hero.info.title || ""
+                            entrance: !win.detailOpen   // it changes under a game's page, which closes into it: up at once
                             onShownChanged: if (shown) win.heroShown = shown   // a game's page starts from this picture
                             warmth: win.lamp.night
                             alive: !app.still; moving: !win.tv && !(win.detail && win.detail.visible)
@@ -542,6 +520,8 @@ ColumnLayout {
                             id: heroWords
                             anchors.fill: parent
                             stage: liveHero; grown: 0
+                            // The page's words take over from these as it grows, and hand back as it closes.
+                            show: !win.detailOpen ? 1 : win.heroInfo.key === win.selectedKey ? (win.detail.leaves && win.detail.grown > 0 ? 0 : 1) : Math.max(0, 1 - win.detail.grown * 3)
                             game: hero.game
                             status: win.justPlayed.key && win.justPlayed.key === hero.info.key ? win.justPlayed.text
                                     : [hero.game.update ? qsTr("Update ready") : "", app.playedText(hero.game.playtime || 0, hero.game.lastPlayed || 0) || qsTr("Not played yet")].filter(t => t).join("  ·  ")
@@ -600,6 +580,7 @@ ColumnLayout {
                 caption: grid.cardStyle === "cover"
                 captionSub: caption ? app.playedText(app.game(key).playtime || 0, 0) : ""
                 welcome: win.welcomeKey === key
+                away: flyer.awayKey === key
                 Component.onCompleted: if (wantsAnim) win.askAnim(key)
                 // One highlight at a time: while the pointer is over a card, the keyboard
                 // selection steps back.
@@ -743,7 +724,7 @@ ColumnLayout {
                             width: 150; height: 210
                             radius: 6
                             y: shelfHover.hovered && !app.light ? -4 : 0
-                            Behavior on y { NumberAnimation { duration: 120 } }
+                            Behavior on y { enabled: !app.still; NumberAnimation { duration: 120 } }
                             Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
                             ArtImage { anchors.fill: parent; sources: shelfCard.modelData.covers || []; sourceSize.width: 300
                                        opacity: shelfCard.modelData.installed || !app.settingsMap.dim_uninstalled ? 1 : 0.78 }

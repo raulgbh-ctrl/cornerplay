@@ -1,23 +1,29 @@
 #version 440
-// The living stage (LiveArt.qml): one picture as a layered space. depthMap: red how near, green what moves.
+// The stage (LiveArt.qml): one picture as a layered space, and the way it opens. Once it is open only
+// the light moves, with the pointer (look).
+// depthMap: red how near, green what moves.
 layout(location=0) in vec2 qt_TexCoord0;
 layout(location=0) out vec4 fragColor;
 layout(std140, binding=0) uniform buf {
     mat4 qt_Matrix; float qt_Opacity;
     float amount; float dive; float lit; float fog; float occlude; float scrimSide; float scrim; float typed;
-    float reveal; float mode; float wide; float px; float t;
+    float reveal; float mode; float wide; float px; float low; float gain; float moves; float seed; float entry;
     vec2 look; vec2 aim; vec2 span; vec2 anchor;
     vec4 key; vec4 rim; vec4 deep;
 };
 layout(binding=1) uniform sampler2D art;
 layout(binding=2) uniform sampler2D depthMap;
 layout(binding=3) uniform sampler2D typeLayer;
+layout(binding=5) uniform sampler2D props;    // three more shapes that belong to it, side by side
+layout(binding=4) uniform sampler2D emblem;   // the game's own (identity.py); moves < 0: it has none
+// The art; one under a pale haze gets its contrast back (stage.washed).
+vec4 far_(vec2 p, float lod) { vec4 v = textureLod(art, p, lod); return gain > 1.0 ? vec4(clamp((v.rgb - low) * gain + 0.04, 0.0, 1.0), v.a) : v; }   // the same out of focus
+vec4 pic(vec2 p) { vec4 v = texture(art, p); return gain > 1.0 ? vec4(clamp((v.rgb - low) * gain + 0.04, 0.0, 1.0), v.a) : v; }
 float mov(vec2 p) { return texture(depthMap, clamp(p, 0.004, 0.996)).g; }
 float dep(vec2 p) { return texture(depthMap, clamp(p, 0.004, 0.996)).r; }
-// t: seconds this picture has been moving (LiveArt.qml); it stops when nobody is there, wherever it is.
-// mode: how it is dressed (LiveArt.qml); 100 more for horror, which takes the light away wherever it is,
-// 200 more for pixel art, whose weather is pixels too.
+// mode: its world (LiveArt.qml); 200 more for pixel art, whose sparks are pixels too.
 bool is(float m) { return abs(mod(mode, 100.0) - m) < 0.5; }
+bool by(float m) { return abs(entry - m) < 0.5; }   // the way in, which need not be the world's own: games of one world open differently
 // A line w thick (in heights of the picture) at distance d, its edges one pixel soft.
 float line(float d, float w) { return 1.0 - smoothstep(w * 0.5 - px * 0.5, w * 0.5 + px * 0.5 + 0.0001, abs(d)); }
 float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
@@ -25,543 +31,373 @@ float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+float own(float k) { return hash(vec2(seed * 0.137 + k, k * 3.71 + 1.0)); }   // this game's own number k, 0..1: no two games do a thing the same way
 float cloud(vec2 p) { return noise(p) * 0.5 + noise(p * 2.03 + 7.1) * 0.27 + noise(p * 4.1 + 3.7) * 0.15 + noise(p * 8.3) * 0.08; }
-// One soft dot in each cell of a grid: snow, dust, bubbles.
-float motes(vec2 q, float size) {
-    q = vec2(q.x * 0.94 + q.y * 0.34, q.y * 0.94 - q.x * 0.34); q.x += hash(vec2(floor(q.y), 5.0)) * 9.0;
-    vec2 i = floor(q), o = (vec2(hash(i + 1.3), hash(i + 7.9)) - 0.5) * 0.8; float r = size * (0.45 + 0.75 * hash(i + 2.7));
-    return (1.0 - smoothstep(r * 0.5, r, length(fract(q) - 0.5 - o))) * step(0.55, hash(i + 4.1));
-}
+float puff_(vec2 p) { return abs(noise(p) * 2.0 - 1.0); }
+float billow(vec2 p) { vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p; return 0.10 + 0.42 * cloud(p * 0.8) + 0.62 * (puff_(p * 1.1) * 0.40 + puff_(q * 2.3 + 5.0) * 0.30 + puff_(p * 4.7 + 9.0) * 0.18 + puff_(q * 9.5) * 0.12); }   // rounder: steam, clouds, dust
 vec2 turned(vec2 v, float a) { return vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a)); }
 // A leaf or a petal of half-length z, tumbling.
 float leaf(vec2 v, float a, float z) { v = turned(v, a); v.y *= 1.0 + 0.6 * sin(a * 2.7); return length(vec2(v.x, abs(v.y) + z * 0.75)) - z * 1.25; }
-// A gear of radius r with n teeth; below 0 inside.
-float gear(vec2 v, float r, float n, float a) {
-    float d = length(v), w = atan(v.y, v.x) * n + a * n;
-    float body = d - r * (1.0 + 0.075 * clamp(sin(w) * 3.0, -1.0, 1.0)), spokes = min(abs(sin((atan(v.y, v.x) + a) * 2.5)) * d - r * 0.10, 1.0);
-    return max(body, min(max(r * 0.74 - d, -(d - r * 0.30)), 1.0) > 0.0 && d < r * 0.74 && d > r * 0.30 ? spokes : -1.0);
+float slab(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+float fill(float d) { return 1.0 - smoothstep(-px, px, d); }
+// The emblem, z from its middle to its edge; soft: how blurred. In a world of blocks it is made of them.
+float mark(vec2 v, float z, float soft) {
+    vec2 u = v / (z * 2.0) + 0.5; bool built = mode >= 200.0 || is(63.0); float lod = max(0.0, log2(128.0 * px / max(z, 0.001))) + soft;
+    if (built) { float n_ = is(63.0) ? 20.0 : 28.0; u = (floor(u * n_) + 0.5) / n_; lod = max(3.2, soft); }
+    float a = textureLod(emblem, clamp(u, 0.0, 1.0), lod).a; if (built && soft < 2.9) a = step(0.30, a);
+    vec2 e = 0.5 - abs(v / (z * 2.0)); return a * smoothstep(0.0, 0.02 + 0.03 * soft, min(e.x, e.y));   // no edge of the picture shows in the glow
+}
+// One of its other shapes (k 1..3), or the emblem (0).
+float prop(vec2 v, float z, float soft, float k) {
+    if (k < 0.5) return mark(v, z, soft);
+    vec2 u = v / (z * 2.0) + 0.5; float lod = max(0.0, log2(128.0 * px / max(z, 0.001))) + soft; bool built = mode >= 200.0 || is(63.0); if (built) { u = (floor(u * 24.0) + 0.5) / 24.0; lod = max(2.6, soft); }
+    vec2 e = 0.5 - abs(v / (z * 2.0)); if (min(e.x, e.y) <= 0.0) return 0.0;
+    float a = textureLod(props, vec2((clamp(u.x, 0.01, 0.99) + k - 1.0) / 3.0, clamp(u.y, 0.0, 1.0)), min(lod, 4.0)).a; if (built && soft < 2.9) a = step(0.30, a); return a * smoothstep(0.0, 0.03 + 0.02 * soft, min(e.x, e.y));
+}
+float glow(vec2 v, float k) { return exp(-dot(v, v) * k); }
+// A bat with its wings out to z.
+float bat(vec2 v, float z, float flap) {
+    v /= z; float x = abs(v.x); v.y += x * (0.45 * flap - 0.10); float top = -0.30 * sin(min(x, 1.0) * 2.6), low_ = 0.10 - 0.16 * abs(sin(x * 7.8)) * step(0.16, x) + 0.05 * step(x, 0.10);
+    float ears = max(abs(abs(v.x) - 0.06) - 0.035, abs(v.y + 0.14) - 0.09); return min(max(max(top - v.y, v.y - low_), x - 1.0), ears) * z * 0.6;
+}
+// The sphere a creature is caught in, r large, rolled by a: rgb and how much of it is there.
+vec4 sphere(vec2 v, float r, float a, float beat) {
+    float q = length(v) / r; if (q > 1.0 + 3.0 * px / r) return vec4(0.0);
+    vec2 u = turned(v / r, a); float z = sqrt(max(0.0, 1.0 - min(q, 1.0) * min(q, 1.0))); vec2 s = u * (1.0 + 0.25 * (1.0 - z));
+    float core = abs(s.x) * 1.15 + abs(s.y), groove = 9.0;
+    groove = min(groove, abs(s.y - 0.10 + 0.22 * s.x * s.x)); if (s.y < 0.0) groove = min(groove, abs(s.x)); else groove = min(groove, abs(abs(s.x) - 0.42 * s.y - 0.05 * s.y * s.y));
+    groove = core < 0.46 ? abs(core - 0.40) : groove; float soft = px / r + 0.012;
+    vec3 n = vec3(v / r, z); float lamp = max(0.0, dot(n, normalize(vec3(-0.45, -0.65, 0.62)))), edge_ = pow(1.0 - z, 2.5);
+    vec3 shell = mix(vec3(0.05, 0.22, 0.38), vec3(0.32, 0.78, 0.94), lamp) + vec3(0.9, 1.0, 1.0) * pow(lamp, 22.0) * 0.85 + vec3(0.25, 0.80, 0.95) * edge_ * 0.6;
+    shell = mix(shell, vec3(0.62, 0.97, 1.0) * (0.75 + 0.5 * beat), 1.0 - smoothstep(0.040, 0.040 + soft, groove));
+    shell = mix(shell, mix(vec3(0.75, 0.96, 1.0), vec3(1.0), beat), 1.0 - smoothstep(0.31, 0.31 + soft, core)); return vec4(shell, 1.0 - smoothstep(1.0 - px / r, 1.0 + px / r, q));
+}
+// What flies out as it opens, seen from the middle of the emblem, go 0..1: kind 0 sparks, 1 dust and snow, 2 petals and
+// paper, 3 bubbles, 4 pixels, 5 stars. Three rings of them, the nearer the larger and the faster; one in each slice.
+vec4 burst(vec2 v, float go, float kind) {
+    vec4 sum = vec4(0.0); float seen = smoothstep(0.0, 0.08, go) * (1.0 - smoothstep(0.50, 1.0, go)), out_ = 1.0 - pow(1.0 - go, 2.4);
+    float sinks = kind < 0.5 ? -0.16 : kind < 1.5 ? 0.10 : kind < 2.5 ? 0.20 : kind < 3.5 ? -0.22 : 0.05;
+    vec3 warm = mix(key.rgb, vec3(1.0, 0.86, 0.62), 0.45), pale = mix(key.rgb, vec3(1.0), 0.70);
+    for (int j = 0; j < 3; j++) {
+        float k = float(j), n = 26.0 - 6.0 * k; vec2 w = turned(v - vec2(0.0, sinks * go * go), own(20.0 + k) * 6.28 + (own(23.0) - 0.5) * 0.9 * out_);
+        float q = length(w), an = (atan(w.y, w.x) / 6.2832 + 0.5) * n, id = floor(an), h1 = hash(vec2(id + 57.0 * k, seed + 1.0)), h2 = hash(vec2(id + 57.0 * k, seed + 2.0)), h3 = hash(vec2(id + 57.0 * k, seed + 3.0));
+        float at = 0.06 + (0.22 + 0.95 * h1) * (0.75 + 0.45 * k) * out_, room = 3.1416 * max(q, 0.001) / n;         // half a slice wide, here
+        vec2 u = vec2(q - at, (fract(an) - 0.5 - (h2 - 0.5) * 0.4) * room * 2.0); float z = min((0.0045 + 0.0075 * h3) * (1.0 + 0.55 * k), room * 0.55), turn_ = h2 * 6.28 + go * (4.0 + 5.0 * h3);
+        float blink = 0.65 + 0.35 * sin(go * 30.0 * (0.5 + h3) + h1 * 6.28), lit_ = seen * step(0.18, h3);
+        if (kind < 0.5) { float tail = u.x < 0.0 ? 9.0 - 6.0 * go : 1.3; sum.rgb += mix(warm, vec3(1.0, 0.95, 0.85), h1 * 0.6) * lit_ * blink * exp(-dot(u / vec2(z * tail, z * 0.55), u / vec2(z * tail, z * 0.55))) * 1.3; }
+        else if (kind < 1.5) sum.rgb += pale * lit_ * 0.75 * exp(-dot(u, u) / (z * z) * (k > 1.5 ? 0.7 : 1.4));
+        else if (kind < 2.5) { float a_ = fill(leaf(u, turn_, z * 1.25)) * lit_; vec3 tint = mix(key.rgb, h1 < 0.5 ? vec3(1.0, 0.97, 0.92) : rim.rgb, 0.25 + 0.45 * h2) * (0.70 + 0.45 * abs(cos(turn_ * 1.3))); sum = mix(sum, vec4(tint, 1.0), a_); }
+        else if (kind < 3.5) { float o = length(u); z *= 1.3; sum.rgb += pale * lit_ * (0.70 * line(o - z, 0.0022) + 0.10 * step(o, z) + 0.8 * (1.0 - smoothstep(0.0, z * 0.30, length(u + z * 0.4)))); }
+        else if (kind < 4.5) { vec2 b = abs(turned(u, -(an / n) * 6.2832)); float a_ = step(max(b.x, b.y), z * 0.95) * lit_; sum = mix(sum, vec4(mix(key.rgb, vec3(1.0), h1 * 0.65) * (0.6 + 0.6 * blink), 1.0), a_); }
+        else { vec2 b = abs(turned(u, 0.4)); z *= 1.5; sum.rgb += mix(pale, vec3(1.0), 0.4) * lit_ * blink * (exp(-dot(u, u) / (z * z * 0.10)) + 0.9 * exp(-(b.x / z * 1.1 + b.y / z * 14.0)) + 0.9 * exp(-(b.y / z * 1.1 + b.x / z * 14.0))); }
+    }
+    return sum;
 }
 void main() {
     vec2 tc = qt_TexCoord0;
     vec2 at_ = tc * vec2(wide, 1.0);                                  // in heights of the picture
-    float still = scrim * (1.0 - min(1.0, max(0.0, dive) * 2.0));     // the graphics go as the camera moves in
-    float drawn = smoothstep(0.55, 1.0, reveal) * still;
     float from = scrimSide > 0.0 ? 1.0 - tc.x : tc.x;                 // 0 on the words' side
     float cut = from + (tc.y - 0.5) * 0.25 / wide * (scrimSide > 0.0 ? -1.0 : 1.0);
-    // pieces of the picture that stand a little apart
-    vec2 apart = vec2(0.0);
-    float piece = 0.0, torn = 0.0;
-    if (is(4.0)) {          // war, shooters: shards
-        piece = cut < 0.42 ? 0.0 : cut - 0.02 * (tc.y - 0.5) < 0.49 ? 1.0 : cut + 0.05 * (tc.y - 0.5) < 0.63 ? 2.0 : cut - 0.04 * (tc.y - 0.5) < 0.88 ? 3.0 : 4.0;
-        apart.y = piece < 0.5 ? 0.0 : piece < 1.5 ? 0.075 : piece < 2.5 ? -0.030 : piece < 3.5 ? 0.0 : 0.045;
-        apart.y += step(0.5, piece) * 0.010 * sin(t * 0.55 + piece * 1.9);
-    } else if (is(8.0)) {   // comics: three panels, each with its own view
-        piece = cut < 0.46 ? 0.0 : tc.y + (tc.x - 0.5) * 0.16 < 0.60 ? 1.0 : 2.0;
-        apart = piece < 0.5 ? vec2(0.05, 0.03) : piece < 1.5 ? vec2(0.0) : vec2(0.03 * sin(t * 0.3), -0.06);
-    } else if (is(9.0)) {   // puzzles: tiles, some still out of place; now and then one slides
-        vec2 g = floor(at_ / 0.25);
-        float odd = step(0.42, hash(g + 2.0)) * (1.0 - smoothstep(0.50, 0.62, (scrimSide > 0.0 ? wide - (g.x + 0.5) * 0.25 : (g.x + 0.5) * 0.25) / wide));
-        float turn = smoothstep(0.35, 0.65, 0.5 + 0.5 * sin(t * 0.35 + hash(g) * 6.28));
-        apart = (hash(g + 5.0) < 0.5 ? vec2(0.25 / wide, 0.0) : vec2(0.0, 0.25)) * odd * (hash(g + 8.0) < 0.5 ? -1.0 : 1.0) * (1.0 - turn);
-        piece = odd * (1.0 - turn);
-    } else if (is(13.0)) {  // cyberpunk: a signal that slips
-        float beat = floor(t * 11.0), burst = step(0.80, hash(vec2(floor(t * 0.9), 31.0))) * step(fract(t * 0.9), 0.34);
-        float row = floor(tc.y * 46.0), r = hash(vec2(row, 3.0 + burst * beat));
-        torn = step(0.84 - 0.12 * burst, r) * (1.0 - smoothstep(0.62, 0.95, from));
-        apart.x = torn * (hash(vec2(row, 9.0 + burst * beat)) - 0.5) * (0.09 + 0.09 * burst);
-    } else if (is(14.0)) {  // pixel art: blocks towards the words
-        vec2 g = floor(at_ / 0.030);
-        torn = step(hash(g) + 0.16 * sin(t * (0.6 + hash(g + 9.0)) + hash(g + 3.0) * 6.28), smoothstep(0.74, 0.34, from));
-        apart = mix((floor(at_ / 0.0075) + 0.5) * 0.0075 / vec2(wide, 1.0) - tc, (g + 0.5) * 0.030 / vec2(wide, 1.0) - tc, torn);
-    } else if (is(18.0)) {  // westerns, pirates, ruins: torn paper
-        float rough = cloud(vec2(at_.y * 5.0, 1.0)) * 0.10 + noise(vec2(at_.y * 60.0, 5.0)) * 0.012 + cloud(at_ * 9.0) * 0.02 + 0.006 * sin(t * 1.1 + at_.y * 5.0) * at_.y;
-        torn = from * wide - (0.47 * wide - 0.06 + rough);
-        apart.y = torn < 0.0 ? 0.03 : 0.0;
-    }
-    // places that bend the light: water, heat, a wet window
-    if (is(20.0)) apart = vec2(sin(at_.y * 9.0 + t * 1.1) + 0.5 * sin(at_.y * 21.0 - t * 1.7), cos(at_.x * 7.0 + t * 0.9)) * 0.0028;
-    else if (is(21.0)) apart = vec2(noise(vec2(at_.x * 9.0, at_.y * 26.0 - t * 2.4)) - 0.5, noise(vec2(at_.x * 9.0 + 5.0, at_.y * 26.0 - t * 2.4)) - 0.5) * 0.011 * smoothstep(0.35, 1.0, tc.y);
-    else if (is(30.0)) {
-        for (int i = 0; i < 3; i++) {              // drops on the glass, some running down
-            float n = float(i), size = 13.0 + 11.0 * n; vec2 q = at_ * size, g = vec2(floor(q.x), 0.0);
-            q.y -= t * (0.10 + 0.55 * step(0.72, hash(g + n))) * (1.0 + hash(g + 2.0 + n)); g.y = floor(q.y);
-            vec2 f = fract(q) - 0.5 - (vec2(hash(g + 1.0 + n), hash(g + 5.0 + n)) - 0.5) * 0.5; f.y *= 0.75;
-            float drop = (1.0 - smoothstep(0.10, 0.20, length(f))) * step(0.74, hash(g + 9.0 + n));
-            apart -= f * drop * 1.9 / size; torn = max(torn, drop);
-        }
-    }
-    apart *= still;
-    vec2 view = tc - 0.5;
-    if (is(15.0)) {         // racing: the camera leans into the bend
-        float lean_ = (scrimSide > 0.0 ? 1.0 : -1.0) * (0.060 + 0.008 * sin(t * 0.7)) * still;
-        vec2 q = view * vec2(wide, 1.0);
-        view = mix(view, vec2(q.x * cos(lean_) - q.y * sin(lean_), q.x * sin(lean_) + q.y * cos(lean_)) / vec2(wide, 1.0) * 0.90, still);
-    }
-    vec2 base = anchor + (view + apart) * span;
-    float out_ = 0.0;       // horror: the light goes out, and when it is back everything is a step closer
-    bool grim = mod(floor(mode / 100.0 + 0.001), 2.0) > 0.5 || is(12.0);
-    if (grim) {
-        float beat = t / 6.0, near = mod(floor(beat), 5.0) * 0.048, gone = min(fract(beat), 1.0 - fract(beat)) * 6.0;
-        out_ = t < 3.0 ? 0.0 : max(1.0 - smoothstep(0.16, 0.24, gone), 0.45 * (1.0 - smoothstep(0.05, 0.12, abs(fract(beat) * 6.0 - 5.35))));
-        base = aim + (base - aim) * (1.0 - near * still);
-    }
-    // the camera: near things grow a little faster than far ones as it moves in
-    vec2 p = base;
-    for (int i = 0; i < 7; i++) {
-        float m = mov(p);
-        vec2 q = aim + (base - aim) / (1.0 + dive * (0.55 + m * 0.25));
-        p = mix(p, q - look * amount * (m - 0.35), 0.7);
-    }
+    float piece = 0.0;      // shards: which piece of the picture this is
+    if (by(4.0)) piece = cut < 0.42 ? 0.0 : cut - 0.02 * (tc.y - 0.5) < 0.49 ? 1.0 : cut + 0.05 * (tc.y - 0.5) < 0.63 ? 2.0 : cut - 0.04 * (tc.y - 0.5) < 0.88 ? 3.0 : 4.0;
+    // The camera draws back as the picture opens: near things faster than far ones. Near things lean a little as the light moves.
+    vec2 base = anchor + (tc - 0.5) * span, p = base;
+    for (int i = 0; i < 7; i++) p = mix(p, aim + (base - aim) / (1.0 + dive * (0.55 + mov(p) * 0.25)) - look * amount * (mov(p) - 0.35), 0.7);
     p = clamp(p, 0.001, 0.999);
     float d = dep(p);
-    vec3 c = texture(art, p).rgb;
+    vec3 c = pic(p).rgb;
     float l = dot(c, vec3(.299, .587, .114));
     c = mix(c, mix(deep.rgb, c, 0.35 + 0.65 * d), fog);
-    // the light falls on the shape in the depth map
+    // The light comes round to the front as it opens, over the shapes in the depth map; then it is where the pointer is.
+    vec2 lamp = look + vec2(own(15.0) < 0.5 ? 1.7 : -1.7, -0.7) * (1.0 - reveal) * (1.0 - reveal);
     vec2 e = vec2(0.012, 0.024);
-    vec2 slope = vec2(dep(p + vec2(e.x, 0)) - dep(p - vec2(e.x, 0)), dep(p + vec2(0, e.y)) - dep(p - vec2(0, e.y)));
-    float facing = dot(slope, -look);
-    vec2 away = (tc - 0.5 - look * 0.42) * vec2(1.5, 1.0);
+    float facing = dot(vec2(dep(p + vec2(e.x, 0)) - dep(p - vec2(e.x, 0)), dep(p + vec2(0, e.y)) - dep(p - vec2(0, e.y))), -lamp);
+    vec2 away = (tc - 0.5 - lamp * 0.42) * vec2(1.5, 1.0);
     float fall = exp(-dot(away, away) * 4.5);
     c += lit * (rim.rgb * max(facing, 0.0) * 1.6 * (0.25 + l) + key.rgb * fall * (0.05 + l * 0.45) * (0.35 + d));
-    c *= 1.0 - lit * 0.35 * max(-facing, 0.0) - lit * 0.16 * (1.0 - fall);
+    c *= 1.0 - lit * 0.35 * clamp(-facing, 0.0, 1.0) - lit * 0.16 * (1.0 - fall);
+    // and once it is open a wave of light rolls through it, from the back to the front
+    if (reveal < 1.0) {
+        float at = mix(-0.35, 1.35, smoothstep(0.42, 0.98, reveal)), wave = exp(-pow((d - at) * 6.0, 2.0));
+        c += mix(key.rgb, vec3(1.0), 0.45) * wave * (0.10 + 0.75 * l) * smoothstep(0.40, 0.55, reveal) * smoothstep(1.0, 0.88, reveal);
+    }
     // the big title stands between the subject and the background
-    if (typed > 0.0) {
-        vec4 t = texture(typeLayer, tc + look * amount * 0.12) * typed;
-        c = mix(c, t.rgb / max(t.a, 0.001), t.a * (1.0 - occlude * smoothstep(0.42, 0.6, d)));
-    }
-    // the four that follow the picture: a light that breathes, a gleam over the title, a slow band of light
-    if (is(1.0)) c += key.rgb * drawn * 0.10 * (0.5 - 0.5 * cos(t * 0.6)) * exp(-dot(away, away) * 3.0) * (0.3 + l);
-    if (is(2.0) && typed > 0.0) c += vec3(1.0) * drawn * 0.55 * texture(typeLayer, tc + look * amount * 0.12).a * (1.0 - smoothstep(0.42, 0.6, d)) * exp(-pow((tc.x + tc.y * 0.3 - fract(t * 0.11) * 2.6 + 0.6) * 9.0, 2.0));
-    if (is(3.0)) c += (key.rgb * 0.5 + 0.5) * drawn * 0.16 * (0.25 + l) * exp(-pow((cut - fract(t * 0.07) * 2.0 + 0.5) * 5.0, 2.0));
-    // How each kind of game is dressed. front: what stands before the graphics, when the picture has a clear subject
-    float front = occlude > 0.0 ? smoothstep(0.44, 0.60, d) : 0.0, behind = drawn * (1.0 - front);
+    if (typed > 0.0) { vec4 t = texture(typeLayer, tc + look * amount * 0.12) * typed; c = mix(c, t.rgb / max(t.a, 0.001), t.a * (1.0 - occlude * smoothstep(0.42, 0.6, d))); }
     vec2 hub = 0.5 + (aim - anchor) / span, h = (tc - hub) * vec2(wide, 1.0);   // where the subject is; from there, in heights
-    if (is(4.0)) {
-        c = mix(c, c * 0.55 + key.rgb * (0.18 + l * 0.75), drawn * (abs(piece - 1.0) < 0.5 ? 0.85 : 0.0));
-        float gap = min(abs(cut - 0.49 - 0.02 * (tc.y - 0.5)), min(abs(cut - 0.63 + 0.05 * (tc.y - 0.5)), abs(cut - 0.88 - 0.04 * (tc.y - 0.5)))) * wide;
-        c = mix(c, deep.rgb * 0.35, drawn * (1.0 - smoothstep(0.007 - px, 0.007 + px, gap)));
-        c += vec3(1.0, 0.97, 0.92) * drawn * 0.55 * line(gap - 0.0085, 0.0022);
-        c = mix(c, key.rgb, drawn * line((cut - 0.42) * wide, 0.013));
-        c += vec3(1.0, 0.95, 0.9) * drawn * 0.8 * line((cut - 0.42) * wide, 0.011) * exp(-pow((tc.y - fract(t * 0.16) * 2.4 + 0.7) * 6.0, 2.0));
-    } else if (is(5.0)) {   // space, science fiction: a sight closes on the subject
-        vec3 ink = mix(key.rgb, vec3(0.75, 0.95, 1.0), 0.45);
-        float r = length(h), turn = atan(h.y, h.x) / 6.2832 + 0.5;
-        float spin = t * 0.006;
-        float tick = step(abs(fract((turn + spin) * 72.0) - 0.5), 0.09) * step(0.405, r) * step(r, fract((turn + spin) * 12.0 + 0.042) < 0.084 ? 0.435 : 0.418);
-        float ring = line(r - 0.39, 0.004) * step(0.16, fract((turn - t * 0.018) * 2.0 + 0.1)) + line(r - 0.47, 0.0022) * step(0.55, fract((turn + t * 0.03) * 3.0));
-        float swept = pow(1.0 - fract(t * 0.11 - turn), 9.0) * (1.0 - smoothstep(0.386, 0.39, r));
-        vec2 q = abs(h) - 0.30;                                       // four corners inside it
-        float corner = max(line(q.x, 0.006) * step(q.y, 0.0) * step(-0.05, q.y), line(q.y, 0.006) * step(q.x, 0.0) * step(-0.05, q.x));
-        float reach = max(line(h.y, 0.0018) * step(0.47, abs(h.x)), line(h.x, 0.0018) * step(0.47, abs(h.y))) * 0.6;
-        vec2 dots = abs(fract(at_ / 0.09) - 0.5) * 0.09;
-        c *= 1.0 - behind * 0.22 * smoothstep(0.388, 0.392, r);
-        c = mix(c, vec3(l) * vec3(0.55, 0.95, 1.10), 0.34 * still * (1.0 - front * 0.7));
-        vec2 w = vec2(wide, 1.0) * 0.5 - abs(at_ - vec2(wide, 1.0) * 0.5) - 0.045;   // brackets in the window's corners
-        tick += max(line(w.x, 0.005) * step(0.0, w.y) * step(w.y, 0.09), line(w.y, 0.005) * step(0.0, w.x) * step(w.x, 0.09));
-        float side_ = (scrimSide > 0.0 ? at_.x : wide - at_.x) - 0.045;              // and a scale that runs along the edge
-        float mark = floor((at_.y + t * 0.012) / 0.018);
-        tick += line(fract((at_.y + t * 0.012) / 0.018) * 0.018 - 0.009, 0.0022) * step(0.0, side_) * step(side_, mod(mark, 5.0) < 0.5 ? 0.030 : 0.014) * step(0.16, at_.y) * step(at_.y, 0.84);
-        c += ink * behind * 0.30 * swept;
-        c = mix(c, ink, behind * clamp(tick + ring + corner + reach, 0.0, 1.0) * 0.95);
-        c += ink * behind * 0.30 * (1.0 - smoothstep(0.0012, 0.0012 + px, length(dots)));
-    } else if (is(6.0)) {   // fantasy: the border of an old book, that the subject steps out of
-        vec2 half_ = vec2(wide, 1.0) * 0.5, q = abs(at_ - half_) - half_;   // from the edges inwards, negative
-        float e = max(q.x, q.y);
-        float bite = 0.085 - length(q + 0.045);                       // the corners cut out round
-        float o1 = max(e + 0.045, bite), o2 = max(e + 0.060, bite + 0.012);
-        vec3 gold = mix(key.rgb, vec3(0.93, 0.78, 0.50), 0.62);
-        float flame = 0.92 + 0.08 * noise(vec2(t * 3.0, 2.0));
-        c = mix(c, c * vec3(1.14, 1.0, 0.80), 0.7 * still);
-        c *= mix(1.0, 0.45 + 0.70 * flame * smoothstep(0.95, 0.30, length((tc - hub) * vec2(1.05, 1.0))), still * 0.75);
-        float gem = min(abs(q.x + 0.045) + abs(at_.y - 0.5), abs(q.y + 0.045) + abs(at_.x - half_.x));
-        vec2 k_ = q + 0.045;                                          // scrolls in the corners
-        float knot = min(abs(length(k_ + 0.013) - 0.016), min(abs(length(k_ + vec2(0.125, 0.030)) - 0.018), abs(length(k_ + vec2(0.030, 0.125)) - 0.018)));
-        knot = min(knot, min(abs(length(k_ + vec2(0.165, 0.022)) - 0.010), abs(length(k_ + vec2(0.022, 0.165)) - 0.010)));
-        c *= 1.0 - 0.60 * behind * smoothstep(-px, px, o1);
-        c = mix(c, gold, behind * max(line(o1, 0.0045), line(o2, 0.0020) * 0.8));
-        float way = atan(at_.y - 0.5, at_.x - half_.x) / 6.2832, gleam = exp(-pow((fract(way - t * 0.07) - 0.5) * 16.0, 2.0));
-        c += vec3(1.0, 0.86, 0.6) * behind * gleam * (line(o1, 0.0065) * 0.9 + smoothstep(0.03, 0.0, abs(o1)) * 0.12);
-        for (int i = 0; i < 22; i++) {                                // embers
-            float n = float(i), life = fract(t * (0.035 + 0.05 * hash(vec2(n, 4.0))) + hash(vec2(n, 6.0)));
-            vec2 at = vec2(hash(vec2(n, 1.0)) * wide + 0.03 * sin(t * 0.8 + n * 2.0), 1.05 - life * 1.0);
-            c += vec3(1.0, 0.55, 0.22) * drawn * min(1.0, t * 0.5) * sin(life * 3.1416) * 0.85 * (1.0 - smoothstep(0.0014, 0.0040 + 0.0050 * hash(vec2(n, 12.0)), length(at_ - at)));
-        }
-        c = mix(c, gold, behind * max(1.0 - smoothstep(0.015 - px, 0.015 + px, gem), line(knot, 0.0036)));
-    } else if (is(7.0)) {   // stories: film
-        float e = 0.5 - abs(tc.y - 0.5);
-        c *= 1.0 + still * 0.045 * (noise(vec2(t * 9.0, 1.0)) - 0.5);
-        float leak = exp(-pow((tc.x - 0.5 - 0.62 * sin(t * 0.13)) * 3.2, 2.0)) * smoothstep(0.75, 0.05, tc.y);
-        c += mix(key.rgb, vec3(1.0, 0.62, 0.32), 0.6) * drawn * leak * 0.13;
-        c = mix(c, deep.rgb * 0.55, behind * (1.0 - smoothstep(0.115 - px, 0.115 + px, e)));
-        c = mix(c, key.rgb, behind * line(e - 0.115, 0.003));
-        vec2 hole = abs(vec2(fract((at_.x + t * 0.022) / 0.072) * 0.072 - 0.036, e - 0.056)) - vec2(0.013, 0.017);
-        float cutout = length(max(hole, 0.0)) + min(max(hole.x, hole.y), 0.0) - 0.006;
-        c = mix(c, mix(key.rgb, vec3(1.0, 0.93, 0.82), 0.6) * 0.62, behind * 0.85 * (1.0 - smoothstep(-px, px, cutout)));
-    } else if (is(8.0)) {   // comics, comedy: printed dots
-        vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * at_ / 0.021;
-        c = mix(c, mix(vec3(l), floor(c * 5.0 + 0.5) / 5.0, 1.25), 0.60 * still);      // flat inks
-        float size = 0.72 * smoothstep(0.86, 0.16, cut) * (0.55 + 0.45 * (1.0 - l)) * (1.0 + 0.24 * sin(length(h) * 13.0 - t * 1.7));
-        c = mix(c, key.rgb * (0.55 + 0.45 * l), behind * 0.9 * (1.0 - smoothstep(size - px / 0.021, size + px / 0.021, length(fract(g) - 0.5))));
-        float g1 = (cut - 0.46) * wide, g2 = (tc.y + (tc.x - 0.5) * 0.16 - 0.60) + (cut < 0.46 ? 9.0 : 0.0);
-        float gutter = min(abs(g1), abs(g2));
-        c = mix(c, vec3(0.03), drawn * (1.0 - smoothstep(0.0165 - px, 0.0165 + px, gutter)));
-        c = mix(c, vec3(0.97, 0.95, 0.90), drawn * (1.0 - smoothstep(0.0095 - px, 0.0095 + px, gutter)));
-    } else if (is(9.0)) {
-        vec2 g = (0.5 - abs(fract(at_ / 0.25) - 0.5)) * 0.25; float gap = min(g.x, g.y);
-        c *= 1.0 - drawn * 0.30 * piece;
-        c += drawn * 0.16 * (1.0 - smoothstep(0.004, 0.011, gap)) * step(fract(at_.x / 0.25) + fract(at_.y / 0.25), 1.0);   // each has an edge that catches light
-        c = mix(c, deep.rgb * 0.5, drawn * (1.0 - smoothstep(0.0035 - px, 0.0035 + px, gap)));
-    } else if (is(10.0)) {  // detectives, crime: black and white, light through a blind
-        float grey = smoothstep(0.03, 0.80, l), slat = abs(fract((at_.y + at_.x * (scrimSide > 0.0 ? 0.22 : -0.22)) / 0.105) - 0.5) * 2.0;
-        vec3 bw = mix(deep.rgb * 0.4, vec3(1.0, 0.97, 0.92), grey);
-        float light = smoothstep(0.42 - px * 14.0, 0.42 + px * 14.0, slat) * smoothstep(0.30, 0.50, from) * smoothstep(1.02, 0.70, from);
-        float pass = exp(-pow((tc.x - (fract(t * 0.085) * 2.6 - 0.8)) * 4.0, 2.0));   // a car goes by outside
-        light *= 0.85 + 0.9 * pass * min(1.0, t);
-        bw *= mix(1.0, 0.42 + 0.95 * light, still * (0.85 - 0.45 * front));
-        vec2 fall_ = vec2((at_.x + at_.y * 0.10) * 85.0, 0.0); float lane = floor(fall_.x), speed_ = 1.1 + 0.9 * hash(vec2(lane, 2.0));
-        float drop = fract(at_.y * 0.8 - t * speed_ + hash(vec2(lane, 6.0)) * 7.0);
-        bw += vec3(0.75, 0.82, 0.90) * drawn * 0.30 * (1.0 - 0.6 * front) * step(0.52, hash(vec2(lane, 14.0))) * smoothstep(0.86, 1.0, drop) * (1.0 - smoothstep(0.10, 0.22, abs(fract(fall_.x) - 0.5)));
-        c = mix(c, mix(bw, c, front * 0.28 * smoothstep(0.35, 0.9, reveal)), 0.95 * still);
-    } else if (is(11.0)) {  // fighters, heroes, anime: a burst behind them
-        float r = length(h), ray = abs(fract(atan(h.y, h.x) / 6.2832 * 18.0 + 0.25 + t * 0.10) - 0.5) * 2.0, soft = px / max(0.02, r) * 6.0;
-        c = mix(c, c * 0.45 + key.rgb * (0.30 + l * 0.5), behind * 0.72 * smoothstep(1.35, 0.25, r) * smoothstep(0.02, 0.16, r) * smoothstep(0.5 - soft, 0.5 + soft, ray));
-        float a_ = atan(h.y, h.x) / 6.2832 * 150.0, spoke = floor(a_), jump = floor(t * 7.0);
-        float reach = 0.50 + 0.34 * hash(vec2(mod(spoke, 150.0), 3.0 + mod(jump, 50.0)));
-        float ink_ = step(0.45, hash(vec2(mod(spoke, 150.0), 8.0))) * (1.0 - smoothstep(0.0, 0.5, abs(fract(a_) - 0.5) / max(0.02, (r - reach) * 1.6)));
-        c = mix(c, mix(key.rgb, vec3(1.0), 0.72), behind * step(reach, r) * ink_ * 0.62);
-    } else if (is(13.0)) {
-        float split = still * (0.0025 + 0.010 * torn) * (1.0 - front * 0.8);
-        c.r = mix(c.r, texture(art, clamp(p + vec2(split, 0.0), 0.001, 0.999)).r, 0.9 * still);
-        c.b = mix(c.b, texture(art, clamp(p - vec2(split, 0.0), 0.001, 0.999)).b, 0.9 * still);
-        c = mix(c, mix(vec3(0.0, 0.95, 1.0), vec3(1.0, 0.05, 0.55), step(0.5, hash(vec2(floor(tc.y * 46.0), 21.0)))) * (0.25 + l), torn * still * 0.42);
-        c += vec3(0.10, 0.22, 0.26) * drawn * exp(-pow((tc.y - fract(t * 0.13) * 1.4 + 0.2) * 22.0, 2.0)) * (1.0 - front * 0.5);
-        vec3 neon = mix(vec3(0.02, 0.42, 0.62), vec3(0.72, 0.02, 0.48), smoothstep(0.25, 0.75, tc.x + (tc.y - 0.5) * 0.5));
-        c = mix(c, neon * (0.12 + 1.35 * l), still * 0.52 * smoothstep(0.62, 0.08, l) * (1.0 - front * 0.35));
-        vec2 b_ = vec2(at_.x, tc.y); float nb = floor(t * 0.5);
-        for (int i = 0; i < 5; i++) {                                  // loose frames of light
-            float n = float(i); vec2 o_ = vec2(hash(vec2(n, nb + 1.0)) * wide, hash(vec2(n, nb + 2.0))), z_ = vec2(0.03 + 0.12 * hash(vec2(n, nb + 3.0)), 0.008 + 0.028 * hash(vec2(n, nb + 4.0)));
-            vec2 q_ = abs(b_ - o_) - z_; float e_ = max(q_.x, q_.y);
-            c = mix(c, mod(n, 2.0) < 0.5 ? vec3(0.0, 0.95, 1.0) : vec3(1.0, 0.10, 0.60), behind * 0.85 * line(e_, 0.0028));
-        }
-        c *= 1.0 - still * 0.16 * step(0.5, fract(tc.y / px / 4.0)) * (1.0 - front * 0.6);
-    } else if (is(14.0)) {
-        vec2 g = fract(at_ / 0.030);
-        c = mix(c, floor(c * 8.0 + 0.5 + (mod(floor(at_.x / 0.0075) + floor(at_.y / 0.0075), 2.0) - 0.5) * 0.5) / 8.0, still * (1.0 - 0.6 * front));
-        c *= 1.0 - torn * still * 0.18 * max(step(0.90, g.x), step(0.90, g.y));
-    } else if (is(15.0)) {  // racing, sports: everything but the subject rushes by
-        vec3 blur = vec3(0.0);
-        for (int i = 0; i < 9; i++) blur += texture(art, clamp(p + vec2((float(i) - 4.0) * 0.011, 0.0), 0.001, 0.999)).rgb;
-        c = mix(c, blur / 9.0, still * 0.85 * (1.0 - front));
-        float y = at_.y + (at_.x - wide * 0.5) * (scrimSide > 0.0 ? 0.10 : -0.10), row = floor(y * 64.0);
-        float pick = hash(vec2(row, 5.0)), start = fract(hash(vec2(row, 11.0)) - t * (0.35 + 0.65 * hash(vec2(row, 23.0)))) * 1.9 - 0.7, run = 0.12 + 0.5 * hash(vec2(row, 17.0));
-        float along = (from - start) / run, streak = step(0.60, pick) * step(0.0, along) * step(along, 1.0) * along * line(fract(y * 64.0) / 64.0 - 0.0078, 0.0024 + 0.0040 * hash(vec2(row, 29.0)));
-        c = mix(c, mix(key.rgb, vec3(1.0), 0.45), behind * streak * 0.9);
-        vec2 f_ = vec2((cut - 0.40) * wide, at_.y - t * 0.035) / 0.027;   // the flag's two rows
-        float inside = step(0.0, f_.x) * step(f_.x, 3.0), square = mod(floor(f_.x) + floor(f_.y), 2.0);
-        c = mix(c, square < 0.5 ? vec3(0.95) : vec3(0.03), behind * inside * 0.92);
-        c = mix(c, key.rgb, behind * max(line(f_.x + 0.35, 0.22), line(f_.x - 3.35, 0.22)));
-    } else if (is(16.0)) {  // strategy, history: a map, its contours around the subject
-        vec2 m = at_ * 1.5; float s = 0.002;
-        float up = cloud(m) * 1.3 + mov(p) * 0.8;
-        float gx = cloud(m + vec2(s, 0)) * 1.3 + mov(p + vec2(s / 1.5 * span.x / wide, 0)) * 0.8 - up;
-        float gy = cloud(m + vec2(0, s)) * 1.3 + mov(p + vec2(0, s / 1.5 * span.y)) * 0.8 - up;
-        float steepness = max(length(vec2(gx, gy)) * 1.5 / s, 0.35), k = up * 15.0 + t * 0.10, n = floor(k + 0.5);
-        float iso = line((k - n) / 15.0 / steepness, mod(n, 4.0) < 0.5 ? 0.0036 : 0.0018);
-        vec2 g = abs(fract(at_ / 0.25) - 0.5) * 0.25;                  // crosses where a grid would meet
-        float cross_ = max(line(g.x, 0.0018) * step(g.y, 0.011), line(g.y, 0.0018) * step(g.x, 0.011));
-        c = mix(c, mix(deep.rgb, key.rgb, l) , behind * 0.42);
-        float turn_ = t * 0.16, since = fract(turn_);                  // a ping, somewhere else each time
-        vec2 where = vec2((0.25 + 0.5 * hash(vec2(floor(turn_), 3.0))) * wide, 0.2 + 0.6 * hash(vec2(floor(turn_), 7.0)));
-        float far = length(at_ - where);
-        c += key.rgb * behind * min(1.0, t) * (1.0 - since) * (line(far - since * 0.38, 0.004) + 0.8 * (1.0 - smoothstep(0.005, 0.005 + px, far)));
-        vec3 pale = mix(key.rgb, vec3(1.0, 0.95, 0.82), 0.55);
-        c = mix(c, pale, behind * max(iso * 0.62, cross_ * 0.9));
-        vec2 b_ = vec2(wide, 1.0) * 0.5 - abs(at_ - vec2(wide, 1.0) * 0.5); float e_ = min(b_.x, b_.y);   // a scale round the edge
-        float along_ = b_.x < b_.y ? at_.y : at_.x, band_ = step(0.022, e_) * step(e_, 0.034);
-        c = mix(c, mod(floor(along_ / 0.0625), 2.0) < 0.5 ? pale : deep.rgb, behind * band_ * 0.95);
-        c = mix(c, pale, behind * max(line(e_ - 0.022, 0.0022), max(line(e_ - 0.034, 0.0022), line(e_ - 0.044, 0.0016))));
-        vec2 n_ = at_ - vec2(scrimSide > 0.0 ? 0.20 : wide - 0.20, 0.21); float sway = 0.22 * sin(t * 0.35) + 0.05 * sin(t * 1.3), rr = length(n_);   // a compass
-        n_ = vec2(n_.x * cos(sway) - n_.y * sin(sway), n_.x * sin(sway) + n_.y * cos(sway));
-        vec2 m_ = abs(n_); float star = min(m_.x * 5.2 + m_.y, m_.x + m_.y * 5.2) - 0.105;
-        vec2 di = abs(vec2(n_.x + n_.y, n_.x - n_.y) * 0.7071); float star2 = min(di.x * 4.6 + di.y, di.x + di.y * 4.6) - 0.062;
-        float rose = max(1.0 - smoothstep(-px * 3.0, px * 3.0, star), (1.0 - smoothstep(-px * 3.0, px * 3.0, star2)) * 0.6);
-        float half_ = step(0.0, n_.x * n_.y) * 0.55;                   // each point light on one side
-        c = mix(c, deep.rgb, drawn * 0.45 * (1.0 - smoothstep(0.120, 0.124, rr)));
-        c = mix(c, pale, drawn * max(line(rr - 0.088, 0.0026), line(rr - 0.122, 0.0020)));
-        c = mix(c, n_.y < 0.0 && m_.x < 0.02 ? mix(key.rgb, vec3(1.0, 0.35, 0.2), 0.6) * (1.0 - half_) : pale * (1.0 - half_), drawn * rose);
-    } else if (is(17.0)) {  // quiet, homely games: a brush, and warm light
-        float brush = cloud(vec2(at_.x * 1.6 + at_.y * 0.5, at_.y * 9.0)) * 0.26 + cloud(at_ * 14.0) * 0.05;
-        vec2 q = min(tc, 1.0 - tc) * vec2(wide, 1.0);
-        float paint = smoothstep(0.0, 0.03, from * wide - 0.16 * wide - brush * wide * 0.8) * smoothstep(0.0, 0.02, min(q.y, (1.0 - from) * wide) + 0.045 - brush * 0.55);
-        c = mix(vec3(l), c, 1.0 + 0.16 * still);
-        c += vec3(1.0, 0.72, 0.42) * 0.13 * still * smoothstep(1.1, 0.0, length((tc - vec2(scrimSide > 0.0 ? 0.0 : 1.0, 0.0)) * vec2(wide, 1.0)));
-        for (int i = 0; i < 16; i++) {
-            float n = float(i); vec2 at = vec2(hash(vec2(n, 1.0)) * wide + 0.05 * sin(t * 0.25 + n * 1.7), 1.1 - fract(1.1 - hash(vec2(n, 2.0)) * 0.9 + t * (0.022 + 0.030 * hash(vec2(n, 8.0)))) * 1.2); float r = 0.018 + 0.040 * hash(vec2(n, 3.0));
-            if (mod(n, 2.0) < 0.5) {                                     // every other one is a leaf
-                float a_ = t * (0.25 + 0.3 * hash(vec2(n, 4.0))) + n; vec2 v = vec2(hash(vec2(n, 1.0)) * wide + 0.09 * sin(t * 0.5 + n), fract(hash(vec2(n, 2.0)) + t * (0.018 + 0.02 * hash(vec2(n, 8.0)))) * 1.2 - 0.1);
-                v = at_ - v; v = vec2(v.x * cos(a_) - v.y * sin(a_), v.x * sin(a_) + v.y * cos(a_)); v.y *= 1.0 + 0.6 * sin(t * 0.8 + n * 3.0);
-                float z_ = 0.021 + 0.018 * hash(vec2(n, 9.0)), leaf = length(vec2(v.x, abs(v.y) + z_ * 0.75)) - z_ * 1.25;
-                c = mix(c, mix(mix(key.rgb, vec3(0.98, 0.62, 0.30), 0.55), vec3(1.0, 0.92, 0.75), smoothstep(0.0012, 0.0, abs(v.y))), drawn * 0.92 * (1.0 - smoothstep(-px, px, leaf)));
-                continue;
-            }
-            c += mix(key.rgb, vec3(1.0, 0.85, 0.6), 0.6) * behind * (0.15 + 0.11 * sin(t * 0.9 + n * 2.3)) * (1.0 - smoothstep(r * 0.80, r, length(at_ - at)));
-        }
-        c = mix(c, mix(deep.rgb, c, 0.10), still * (1.0 - paint));
-    } else if (is(18.0)) {
-        vec3 old = mix(vec3(0.13, 0.08, 0.04), vec3(0.93, 0.80, 0.58), smoothstep(0.0, 0.85, l)) * (0.82 + 0.3 * cloud(at_ * 7.0));
-        c = mix(c, old, still * (torn < 0.0 ? 0.92 : 0.16));
-        c = mix(c, vec3(0.93, 0.87, 0.75) * (0.75 + 0.4 * noise(at_ * 90.0)), drawn * step(0.0, torn) * (1.0 - smoothstep(0.012, 0.020, torn - noise(vec2(at_.y * 34.0, 2.0)) * 0.012)));
-        vec2 b_ = vec2(wide, 1.0) * 0.5 - abs(at_ - vec2(wide, 1.0) * 0.5); float burn = min(b_.x, b_.y) - cloud(at_ * 6.0) * 0.085 + 0.012;
-        c *= mix(1.0, smoothstep(-0.004, 0.050, burn), drawn * 0.94);
-        c += vec3(1.0, 0.42, 0.10) * drawn * 0.40 * line(burn, 0.005) * (0.6 + 0.4 * noise(vec2(t * 2.0, at_.x * 9.0 + at_.y * 9.0)));
-        float nail = length(at_ - vec2(scrimSide > 0.0 ? wide - 0.17 : 0.17, 0.17));
-        c *= 1.0 - drawn * 0.7 * smoothstep(0.030, 0.008, nail - 0.004);
-        c = mix(c, mix(vec3(0.16, 0.13, 0.11), vec3(0.85, 0.80, 0.72), smoothstep(0.014, 0.0, length(at_ - vec2(scrimSide > 0.0 ? wide - 0.175 : 0.165, 0.164)))), drawn * (1.0 - smoothstep(0.0135, 0.0135 + px, nail)));
-        for (int i = 0; i < 10; i++) {                                // dust in the light
-            float n = float(i); vec2 at = vec2(fract(hash(vec2(n, 1.0)) + t * (0.010 + 0.016 * hash(vec2(n, 5.0)))) * wide, hash(vec2(n, 2.0)) + 0.03 * sin(t * 0.5 + n));
-            c += vec3(1.0, 0.85, 0.6) * drawn * step(0.0, torn) * min(1.0, t * 0.5) * 0.45 * (1.0 - smoothstep(0.001, 0.005, length(at_ - at)));
-        }
-        c *= 1.0 - drawn * 0.6 * step(torn, 0.0) * smoothstep(-0.05, 0.0, torn);
-    }
-    // The places a game happens in: their light and their weather.
-    vec2 fine = at_; if (mode > 199.5) at_ = (floor(at_ / 0.0075) + 0.5) * 0.0075;
-    if (is(19.0)) {         // snow and ice
-        vec2 q = min(tc, 1.0 - tc) * vec2(wide, 1.0);
-        c = mix(c, mix(vec3(l), c, 0.62) * vec3(0.88, 1.0, 1.13) + vec3(0.02, 0.035, 0.06), 0.45 * still);
-        float ice = min(q.x, q.y) - cloud(at_ * 3.0) * 0.17 - abs(noise(at_ * 22.0 + noise(at_ * 9.0) * 4.0) - 0.5) * 0.10 + 0.02;   // it grows in from the edges
-        vec3 rime = vec3(0.80, 0.91, 1.0) * (0.42 + 0.5 * pow(1.0 - abs(noise(at_ * vec2(46.0, 40.0) + cloud(at_ * 12.0) * 6.0) - 0.5) * 2.0, 5.0));
-        c = mix(c, rime, drawn * 0.62 * (1.0 - smoothstep(-0.05, 0.05, ice)));
-        c += vec3(0.75, 0.88, 1.0) * behind * 0.55 * motes(at_ * 26.0 + vec2(sin(t * 0.4 + at_.y * 3.0) * 0.8 - t * 0.5, -t * 1.7), 0.10);
-        c += vec3(0.85, 0.94, 1.0) * behind * 0.70 * motes(at_ * 15.0 + vec2(sin(t * 0.5 + at_.y * 2.0) * 0.7 - t * 0.5, -t * 1.5), 0.11);
-    } else if (is(20.0)) {  // under the sea
-        vec3 water = mix(vec3(0.10, 0.52, 0.58), vec3(0.00, 0.07, 0.16), smoothstep(-0.1, 1.0, tc.y));
-        c = mix(c, water * (0.25 + 1.9 * l), still * 0.42 * (1.0 - 0.5 * front)); c = mix(c, water * 0.55, still * 0.30 * (1.0 - d));
-        vec2 v = vec2(at_.x - wide * 0.5 - 0.15 * look.x, at_.y + 0.55); float a_ = v.x / v.y;
-        c += vec3(0.45, 0.95, 0.92) * still * 0.42 * pow(noise(vec2(a_ * 9.0 + t * 0.10, t * 0.22)) * 0.6 + noise(vec2(a_ * 23.0 - t * 0.16, t * 0.3)) * 0.4, 2.2) * smoothstep(1.0, 0.0, tc.y) * (1.0 - 0.5 * front);
-        vec2 k = at_ * 5.5; k += vec2(sin(k.y * 1.3 + t * 0.7), cos(k.x * 1.1 - t * 0.6)) * 0.6;
-        c += vec3(0.55, 1.0, 0.95) * still * (0.05 + 0.30 * front * l) * pow(max(0.0, 1.0 - abs(noise(k + t * 0.25) - noise(k * 1.07 + 9.0 - t * 0.2)) * 2.0), 9.0);   // light through the waves
-    } else if (is(21.0)) {  // desert
-        c = mix(c, mix(vec3(l), c, 0.60) * vec3(1.16, 0.98, 0.74) + vec3(0.05, 0.025, 0.0), 0.42 * still);
-        vec2 sun = (tc - vec2(scrimSide > 0.0 ? 0.30 : 0.70, 0.02)) * vec2(wide, 1.0);
-        c += vec3(1.0, 0.74, 0.38) * still * (0.42 * exp(-dot(sun, sun) * 5.0) + 0.10) * (1.0 - 0.6 * front);
-        float gust = 0.55 + 0.45 * sin(t * 0.5 + at_.x);
-        float sand = cloud(vec2(at_.x * 1.5 - t * 0.55, at_.y * 16.0 + sin(at_.x * 2.0) * 1.5)) * smoothstep(0.35, 1.0, tc.y + 0.10 * noise(vec2(at_.x * 2.0 - t * 0.3, 3.0)));
-        c = mix(c, vec3(0.90, 0.67, 0.40), behind * clamp(sand * 1.25 * gust, 0.0, 0.85));
-    } else if (is(22.0)) {  // old Japan: a red sun, ink, blossom
-        float disc = length(h - vec2(0.0, -0.10)) - 0.36;
-        c = mix(c, mix(vec3(l), c, 0.45), still * 0.7);
-        c = mix(c, vec3(0.78, 0.09, 0.08) * (0.55 + 0.75 * l), behind * 0.88 * (1.0 - smoothstep(-px, px * 2.0, disc)));
-        float ink = from * wide - 0.30 * wide - cloud(vec2(at_.x * 1.2, at_.y * 13.0)) * 0.42 - noise(vec2(at_.x * 5.0, at_.y * 90.0)) * 0.08;
-        c = mix(c, vec3(0.020, 0.018, 0.020), drawn * 0.93 * (1.0 - smoothstep(-0.02, 0.02, ink)));
-    } else if (is(23.0)) {  // steam and iron: wheels turn behind it, the furnace glows from below
-        c = mix(c, mix(vec3(l), c, 0.55) * vec3(1.12, 0.95, 0.74), 0.40 * still);
-        vec2 g = vec2(scrimSide > 0.0 ? wide - at_.x : at_.x, at_.y);
-        float w1 = gear(g - vec2(0.24, 0.24), 0.26, 16.0, t * 0.16), w2 = gear(g - vec2(0.635, 0.395), 0.145, 9.0, -t * 0.16 * 16.0 / 9.0 + 0.17), w3 = gear(g - vec2(0.12, 0.80), 0.31, 19.0, -t * 0.13);
-        float w = min(w1, min(w2, w3)); vec3 brass = mix(key.rgb, vec3(0.86, 0.58, 0.28), 0.75);
-        c = mix(c, brass * (0.17 + 0.10 * noise(g * 40.0)), behind * 0.90 * (1.0 - smoothstep(-px, px, w)));
-        c += brass * behind * 0.75 * line(w, 0.003);
-        c += vec3(1.0, 0.42, 0.10) * still * (0.30 + 0.08 * noise(vec2(t * 2.2, 1.0))) * smoothstep(0.55, 1.05, tc.y) * (0.4 + l);
-        float puff = cloud(at_ * vec2(2.2, 1.6) + vec2(sin(t * 0.2) * 0.3, t * 0.30)); 
-        c = mix(c, vec3(0.86, 0.82, 0.76) * (0.35 + 0.5 * l), behind * 0.80 * smoothstep(0.50, 0.80, puff + 0.28 * (tc.y - 0.6)));
-    } else if (is(24.0)) {  // under the ground: rock all round, and one lantern
-        float flick = 0.88 + 0.12 * noise(vec2(t * 4.0, 2.0)), rock = length((tc - hub) * vec2(wide * 0.62, 0.92)) + (cloud(at_ * 3.4) - 0.5) * 0.42 + abs(noise(at_ * 11.0) - 0.5) * 0.10;
-        float light = smoothstep(0.62, 0.0, length((tc - hub) * vec2(wide * 0.75, 1.0)) / flick);
-        c = mix(c, c * vec3(1.18, 0.94, 0.66), 0.7 * still) * mix(1.0, 0.25 + 1.15 * light, still);
-        vec3 stone = vec3(0.075, 0.060, 0.052) * (0.5 + 1.1 * cloud(at_ * 9.0)) + vec3(0.34, 0.20, 0.09) * light * pow(1.0 - abs(noise(at_ * 8.0) - 0.5) * 2.0, 4.0);
-        float wall = smoothstep(0.50, 0.53, rock);
-        c = mix(c, stone, drawn * wall * (1.0 - 0.75 * front));
-        c += vec3(1.0, 0.62, 0.25) * drawn * 0.28 * flick * (1.0 - smoothstep(0.0, 0.05, abs(rock - 0.505))) * (1.0 - front);
-        c += vec3(1.0, 0.75, 0.42) * drawn * light * 0.65 * motes(at_ * 17.0 + vec2(sin(t * 0.2) * 0.8, t * 0.14), 0.06);
-    } else if (is(25.0)) {  // gods and heroes: light from above, stone cracked with gold
-        vec2 v = turned(at_ - vec2(scrimSide > 0.0 ? wide * 0.35 : wide * 0.65, -0.35), scrimSide > 0.0 ? 0.35 : -0.35); float beam = v.x / (v.y + 0.35);
-        c = mix(c, c * vec3(1.10, 1.0, 0.84), still);
-        c += vec3(1.0, 0.86, 0.55) * still * 0.50 * pow(noise(vec2(beam * 7.0 + t * 0.05, 1.0 + t * 0.06)), 1.8) * smoothstep(1.15, 0.0, tc.y) * (1.0 - 0.7 * front);
-        vec2 q = at_ * 3.1 + (vec2(cloud(at_ * 5.0), cloud(at_ * 5.0 + 8.0)) - 0.5) * 0.7, g = floor(q); float n1 = 9.0, n2 = 9.0;
-        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-            vec2 o = vec2(float(x), float(y)); float e_ = length(o + vec2(hash(g + o), hash(g + o + 5.0)) - fract(q));
-            if (e_ < n1) { n2 = n1; n1 = e_; } else n2 = min(n2, e_);
-        }
-        float crack = n2 - n1, slab = 1.0 - smoothstep(0.36, 0.56, from + (cloud(at_ * 2.0) - 0.5) * 0.25);
-        c = mix(c, vec3(0.30, 0.28, 0.25) * (0.40 + 0.55 * cloud(at_ * 13.0)), behind * slab * 0.88);
-        c = mix(c, vec3(1.0, 0.78, 0.36) * (0.75 + 0.35 * sin(t * 0.8 + at_.x * 3.0 + at_.y * 5.0)), behind * slab * (1.0 - smoothstep(0.012, 0.030, crack)));
-        c += vec3(1.0, 0.86, 0.5) * drawn * 0.6 * motes(at_ * 14.0 + vec2(t * 0.10, sin(t * 0.2) * 0.5 - t * 0.05), 0.055);
-    } else if (is(26.0)) {  // an old house at night: the moon through a tall window
-        c = mix(c, mix(vec3(l), c, 0.42) * vec3(0.74, 0.88, 1.12), 0.55 * still);
-        vec2 v = vec2(at_.x - hub.x * wide + (at_.y - 0.5) * 0.55, at_.y - 0.44); float sway = 0.012 * sin(t * 0.6);
-        vec2 pane = abs(fract(vec2(v.x / 0.30 + 0.5, v.y / 0.27 + 0.5)) - 0.5) * vec2(0.30, 0.27);
-        float glass = smoothstep(0.010, 0.022, 0.150 - pane.x) * smoothstep(0.010, 0.022, 0.135 - pane.y) * smoothstep(0.455, 0.440, abs(v.x)) * smoothstep(0.415, 0.400, abs(v.y));
-        float branch = smoothstep(0.030, 0.0, abs(noise(vec2(v.x * 5.0 + sway * 40.0 * v.y, v.y * 3.0)) - 0.5) - 0.012);
-        c *= mix(1.0, 0.30 + 1.05 * glass * (1.0 - 0.55 * branch), still * (1.0 - 0.45 * front));
-        c += vec3(0.50, 0.66, 0.95) * still * 0.075 * glass * (1.0 - branch);
-        c = mix(c, vec3(0.42, 0.50, 0.62) * (0.25 + 0.5 * l), behind * 0.85 * smoothstep(0.42, 0.85, cloud(vec2(at_.x * 1.6 - t * 0.06, at_.y * 4.0 + t * 0.02)) + 0.75 * (tc.y - 0.75)));
-        c += vec3(0.75, 0.85, 1.0) * drawn * glass * 0.5 * motes(at_ * 16.0 + vec2(t * 0.05, -t * 0.08), 0.05);
-    } else if (is(27.0)) {  // war: smoke, and lights that search the sky
-        c = mix(c, mix(vec3(l), c, 0.38) * vec3(1.04, 1.0, 0.88), 0.50 * still);
-        for (int i = 0; i < 2; i++) {
-            float n = float(i); vec2 v = at_ - vec2(wide * (0.30 + 0.45 * n), 1.12); float a_ = atan(v.x, -v.y) - (n < 0.5 ? 0.30 : -0.35) - 0.32 * sin(t * (0.23 + 0.08 * n) + n * 2.0);
-            c += vec3(0.95, 0.96, 0.84) * behind * 0.30 * (1.0 - smoothstep(0.045, 0.075, abs(a_))) * smoothstep(1.6, 0.2, length(v));
-        }
-        float smoke = cloud(vec2(at_.x * 1.3 - t * 0.055, at_.y * 2.1 + t * 0.03)) * 0.65 + cloud(vec2(at_.x * 2.9 - t * 0.10, at_.y * 3.6 + t * 0.05)) * 0.35;
-        c = mix(c, vec3(0.17, 0.165, 0.15) * (0.7 + 0.8 * l), behind * 0.90 * smoothstep(0.42, 0.72, smoke + 0.32 * (tc.y - 0.45)));
-        vec2 v = turned(at_, 0.42); float lane = floor(v.y * 24.0), run = fract(v.x * 0.42 - t * (0.75 + 0.5 * hash(vec2(lane, 3.0))) + hash(vec2(lane, 8.0)));
-        c += vec3(1.0, 0.70, 0.32) * behind * step(0.90, hash(vec2(lane, 5.0 + floor(t * 0.35)))) * smoothstep(0.93, 1.0, run) * line((fract(v.y * 24.0) - 0.5) / 24.0, 0.0035);
-    } else if (is(28.0)) {  // after the end: ash comes down, embers go up
-        c = mix(c, mix(vec3(l), c, 0.42) * vec3(1.12, 0.96, 0.80), 0.45 * still);
-        float haze = cloud(vec2(at_.x * 1.4 - t * 0.04, at_.y * 2.4)); 
-        c = mix(c, mix(vec3(0.42, 0.20, 0.08), key.rgb * 0.5, 0.2) * (0.6 + 0.9 * l), behind * 0.85 * smoothstep(0.30, 1.05, tc.y + (haze - 0.5) * 0.9));
-        c += vec3(1.0, 0.36, 0.07) * still * (0.20 + 0.05 * sin(t * 1.3)) * smoothstep(0.62, 1.1, tc.y);
-        c += vec3(1.0, 0.50, 0.14) * drawn * 1.0 * motes(at_ * 15.0 + vec2(sin(t * 0.7 + at_.y * 4.0) * 0.6, t * 1.1), 0.065) * (0.6 + 0.4 * noise(vec2(t * 3.0, at_.x * 9.0)));
-        c = mix(c, vec3(0.60, 0.57, 0.53), behind * 0.65 * motes(at_ * 20.0 + vec2(sin(t * 0.3 + at_.y * 2.0) * 0.9 - t * 0.25, -t * 0.55), 0.10));
-    } else if (is(29.0)) {  // forest: sun through the leaves
-        c = mix(c, c * vec3(0.98, 1.06, 0.86), 0.7 * still);
-        vec2 v = turned(at_ - vec2(scrimSide > 0.0 ? 0.0 : wide, 0.0), scrimSide > 0.0 ? 0.62 : -0.62); vec2 b = at_ + vec2(0.012 * sin(t * 0.7 + at_.y * 3.0), 0.010 * cos(t * 0.6 + at_.x * 3.0));
-        float shaft = pow(noise(vec2(v.x * 6.0 + t * 0.04, 4.0 + t * 0.05)) * 0.65 + noise(vec2(v.x * 17.0, 8.0 - t * 0.06)) * 0.35, 2.0);
-        c += vec3(1.0, 0.93, 0.56) * still * 0.72 * shaft * smoothstep(1.35, 0.1, length(at_ - vec2(scrimSide > 0.0 ? 0.0 : wide, 0.0))) * (1.0 - 0.6 * front);
-        float crown = cloud(b * 4.6) * 0.8 + cloud(b * 15.0) * 0.35, away_ = min(at_.y * 1.15, 1.10 * from * wide + 0.10);   // boughs over the top and on the words' side
-        float bough = smoothstep(0.02, -0.02, away_ + 0.17 - crown * 0.62);
-        c = mix(c, vec3(0.018, 0.048, 0.022) + vec3(0.12, 0.17, 0.04) * smoothstep(0.55, 0.8, noise(b * 34.0)), drawn * bough * 0.95);
-        c += vec3(1.0, 0.96, 0.62) * drawn * 0.65 * (1.0 - bough) * motes(at_ * 15.0 + vec2(sin(t * 0.3 + at_.y * 3.0) * 0.6 - t * 0.12, sin(t * 0.21) * 0.6), 0.055);
-    } else if (is(30.0)) {  // the city at night, through a wet window
-        c = mix(c, mix(vec3(l), c, 0.85) * vec3(0.80, 0.92, 1.12), 0.40 * still);
-        for (int i = 0; i < 12; i++) {             // its lights, out of focus
-            float n = float(i), r = 0.045 + 0.060 * hash(vec2(n, 3.0)); vec2 at = vec2(hash(vec2(n, 1.0)) * 0.62 * wide, 0.12 + 0.72 * hash(vec2(n, 2.0)));
-            float o = length(vec2(from * wide, at_.y) + apart * 6.0 - at); vec3 lamp = n < 4.0 ? vec3(1.0, 0.58, 0.22) : n < 8.0 ? key.rgb : vec3(0.95, 0.18, 0.28);
-            c += lamp * behind * (0.26 + 0.07 * sin(t * (0.4 + 0.2 * n) + n)) * (1.0 - smoothstep(r * 0.86, r, o)) * (0.72 + 0.5 * smoothstep(r * 0.6, r * 0.9, o));
-        }
-        c *= 1.0 + 0.16 * drawn * torn;
-        vec2 f = vec2((at_.x + at_.y * 0.07) * 95.0, 0.0); float lane = floor(f.x);
-        c += vec3(0.65, 0.78, 0.95) * behind * 0.40 * step(0.45, hash(vec2(lane, 14.0))) * smoothstep(0.85, 1.0, fract(at_.y * 0.7 - t * (1.2 + 0.9 * hash(vec2(lane, 2.0))) + hash(vec2(lane, 6.0)) * 7.0)) * (1.0 - smoothstep(0.08, 0.2, abs(fract(f.x) - 0.5)));
-    }
-    if (grim) {             // horror: what the dark leaves of it
-        vec2 q = min(tc, 1.0 - tc) * vec2(wide, 1.0);
-        float eaten = smoothstep(0.02, 0.34, min(q.x, q.y) - (cloud(at_ * 2.4 + vec2(t * 0.045, -t * 0.03)) - 0.30) * (0.42 + 0.07 * sin(t * 0.7)));
-        vec2 lamp_ = hub + vec2(0.10 * sin(t * 0.37) + 0.03 * sin(t * 1.3), 0.07 * sin(t * 0.53 + 1.0));   // one weak light, held by an unsteady hand
-        float pool = smoothstep(0.62, 0.05, length((tc - lamp_) * vec2(wide * 0.72, 1.0)));
-        float grain = hash(floor(tc / px * vec2(wide, 1.0) * 0.5) + mod(floor(t * 12.0), 64.0) * 7.0) - 0.5;
-        c = mix(c, mix(vec3(l), c, 0.30) * vec3(0.86, 0.98, 1.0), 0.85 * still);      // the colour has gone out of it
-        c *= mix(1.0, eaten * (0.16 + 1.10 * pool) * (1.0 + grain * 0.16), still);
-        c *= 1.0 - 0.97 * out_ * still;
-    }
     // room for the words
     float side = scrimSide == 0.0 ? 0.0 : smoothstep(0.62, 0.0, scrimSide < 0.0 ? tc.x : 1.0 - tc.x);
-    float low = smoothstep(0.45, 1.0, tc.y);
-    c = mix(c, deep.rgb, clamp(side * 0.86 + low * (scrimSide == 0.0 ? 0.92 : 0.55), 0.0, 0.94) * scrim);
-    // weather close to the window, over the words' side too
-    if (is(19.0)) c += vec3(0.92, 0.97, 1.0) * drawn * 0.50 * motes(at_ * 5.5 + vec2(sin(t * 0.6 + at_.y * 2.0) * 0.5 - t * 0.45, -t * 1.25), 0.13);
-    else if (is(20.0)) for (int i = 0; i < 12; i++) {       // bubbles
-        float n = float(i), r = 0.004 + 0.012 * hash(vec2(n, 3.0)), y = 1.06 - fract(hash(vec2(n, 2.0)) + t * (0.05 + 0.6 * r * 4.0)) * 1.14;
-        vec2 v = at_ - vec2(hash(vec2(n, 1.0)) * wide + 0.012 * sin(t * 1.6 + n * 2.0 + y * 9.0), y); float o = length(v);
-        c += vec3(0.70, 1.0, 1.0) * drawn * (0.55 * line(o - r, 0.0022) + 0.10 * step(o, r) + 0.8 * (1.0 - smoothstep(0.0, r * 0.28, length(v + r * 0.4))));
-    }
-    else if (is(22.0) || is(29.0)) for (int i = 0; i < 12; i++) {   // blossom, leaves
-        float n = float(i), z = (is(22.0) ? 0.009 : 0.013) + 0.010 * hash(vec2(n, 9.0)), y = fract(hash(vec2(n, 2.0)) + t * (0.030 + 0.030 * hash(vec2(n, 8.0)))) * 1.2 - 0.1;
-        vec2 v = at_ - vec2(fract(hash(vec2(n, 1.0)) + t * 0.012 + 0.05 * sin(t * 0.5 + n)) * wide, y);
-        vec3 tint = is(22.0) ? vec3(1.0, 0.74, 0.78) : mix(vec3(0.42, 0.52, 0.13), vec3(0.88, 0.58, 0.16), hash(vec2(n, 6.0)));
-        c = mix(c, tint, drawn * 0.92 * (1.0 - smoothstep(-px, px, leaf(v, t * (0.5 + 0.5 * hash(vec2(n, 4.0))) + n, z))));
-    }
-    at_ = fine;
+    float under_ = smoothstep(0.45, 1.0, tc.y);
+    c = mix(c, deep.rgb, clamp(side * 0.86 + under_ * (scrimSide == 0.0 ? 0.92 : 0.55), 0.0, 0.94) * scrim);
     // the way in, one for each style
     float a = 1.0;
+    vec3 scene = c; vec2 hub_ = hub, at0 = at_;
     if (reveal < 1.0) {
-        if (is(0.0)) {          // slash: a cut runs across, its edge in the game's colour
+        if (own(1.0) < 0.5) { tc.x = 1.0 - tc.x; at_.x = wide - at_.x; hub.x = 1.0 - hub.x; h.x = -h.x; from = 1.0 - from; }   // half of the games come in from the other side
+        if (by(0.0)) {          // slash: a cut runs across, its edge in the game's colour
             float x = (scrimSide > 0.0 ? 1.0 - tc.x : tc.x) + (tc.y - 0.5) * 0.25 / wide * (scrimSide > 0.0 ? -1.0 : 1.0);
             float at = reveal * 1.4 - 0.2;
             a = smoothstep(at, at - 0.004, x);
             c = mix(c, key.rgb, smoothstep(at - 0.05 * (1.0 - reveal) - 0.012, at - 0.05 * (1.0 - reveal) - 0.008, x));
-        } else if (is(1.0)) {   // hush: light blooms out of the subject
+        } else if (by(1.0)) {   // hush: light blooms out of the subject
             float r = length((tc - 0.5 - (aim - anchor) / span) * vec2(wide, 1.0)) / (wide + 0.6);
             a = smoothstep(reveal * 1.6, reveal * 1.6 - 0.6, r);
             c += key.rgb * (1.0 - reveal) * 0.55 * a;
-        } else if (is(2.0)) {   // monolith: two doors
+        } else if (by(2.0)) {   // monolith: two doors
             float x = abs(tc.x - 0.5) * 2.0;
             a = smoothstep(reveal, reveal - 0.003, x);
             c = mix(c, key.rgb, smoothstep(reveal - 0.012, reveal - 0.009, x) * (1.0 - reveal));
             c *= 0.35 + 0.65 * reveal;
-        } else if (is(4.0)) {      // the pieces come from above and below in turn
+        } else if (by(4.0)) {      // the pieces come from above and below in turn
             float t = clamp(reveal * 1.8 - piece * 0.2, 0.0, 1.0);
             a = step(mod(piece, 2.0) < 0.5 ? tc.y : 1.0 - tc.y, t * t * (3.0 - 2.0 * t));
             c = mix(key.rgb, c, smoothstep(0.0, 0.5, t));
-        } else if (is(9.0)) {      // tile after tile, each growing into its place
+        } else if (by(9.0)) {      // tile after tile, each growing into its place
             vec2 g = floor(at_ / 0.25), q = abs(fract(at_ / 0.25) - 0.5);
             float t_ = clamp(reveal * 1.9 - from * 0.55 - hash(g) * 0.35, 0.0, 1.0);
             a = step(max(q.x, q.y), t_ * 0.5) * step(0.001, t_);
-        } else if (is(5.0) || is(11.0)) {     // it opens from the subject
+        } else if (by(5.0)) {      // a scan runs out from the subject; the picture sets, cell by cell
+            float z = 0.026; vec2 id = floor(at_ / z), mid = (id + 0.5) * z - hub * vec2(wide, 1.0); float at = pow(reveal, 1.5) * (wide + 0.55), q = length(mid) + 0.16 * hash(id) * (1.0 - reveal), r = length(h), an = atan(h.y, h.x) / 6.2832, k = clamp((at - q) / 0.10, 0.0, 1.0); vec2 v = abs(fract(at_ / z) - 0.5);
+            vec3 ink = mix(key.rgb, vec3(0.72, 0.95, 1.0), 0.5); float rings = line(r - at, 0.0035) + 0.7 * line(r - at - 0.035, 0.0025) * step(0.45, fract(an * 9.0 + reveal * 2.0)) + 0.5 * line(r - at - 0.060, 0.010) * step(0.86, fract(an * 40.0 - reveal * 3.0)); rings *= smoothstep(1.0, 0.75, reveal);
+            float in_ = step(0.001, k) * step(max(v.x, v.y), 0.16 + 0.36 * k); vec3 night = scene * vec3(0.10, 0.15, 0.20) + ink * 0.10 * line(0.5 - max(v.x, v.y), 0.05); c = mix(night, mix(ink * (0.35 + l), c, smoothstep(0.2, 1.0, k)), in_) + ink * rings; a = smoothstep(0.0, 0.14, reveal);
+        } else if (by(11.0)) {     // a blow lands, and the picture bursts out of it
+            float r = length(h), an = atan(h.y, h.x) / 6.2832 + 0.5, n = 13.0 + floor(own(4.0) * 8.0), cell = floor(an * n), tooth = 1.0 - abs(fract(an * n) - 0.5) * 2.0, at = (0.10 * smoothstep(0.0, 0.12, reveal) + pow(max(0.0, reveal - 0.12) / 0.88, 1.7) * (wide + 0.5)) * (0.72 + tooth * (0.35 + 0.45 * hash(vec2(cell, 2.0 + seed)))), e_ = r - at; float seen = 1.0 - smoothstep(0.55, 0.95, reveal);
+            float ray_ = noise(vec2(an * 130.0, 3.0)), lines = smoothstep(0.60, 0.60 + max(0.04, 1.5 * px * 130.0 / max(r, 0.02) * 0.16), ray_) * smoothstep(0.02, 0.35, e_) * smoothstep(0.0, 0.1, reveal); vec3 hot = mix(key.rgb, vec3(1.0, 0.95, 0.75), 0.35); vec3 out_c = scene * 0.10 + hot * lines * 0.55 * (0.5 + 0.5 * hash(vec2(floor(an * 130.0), floor(reveal * 18.0))));
+            float s_ = clamp(fwidth(e_), px, 0.03); c = mix(out_c, c + hot * 0.9 * exp(-reveal * 7.0), 1.0 - smoothstep(-s_, s_, e_)); c = mix(c, hot, seen * smoothstep(-s_, s_, e_) * (1.0 - smoothstep(0.026 - s_, 0.026 + s_, e_))); c = mix(c, vec3(1.0, 0.98, 0.92), seen * smoothstep(-0.016 - s_, -0.016 + s_, e_) * (1.0 - smoothstep(-s_, s_, e_))); a = smoothstep(0.0, 0.08, reveal);
+        } else if (false) {
             float r = length(h) / (wide + 0.4), at = reveal * 1.15;
             a = 1.0 - smoothstep(at - 0.004, at, r);
             c = mix(c, key.rgb, smoothstep(at - 0.05 * (1.0 - reveal) - 0.006, at - 0.05 * (1.0 - reveal), r));
-        } else if (is(7.0)) {      // the bars part
+        } else if (by(7.0)) {      // the bars part
             float e = abs(tc.y - 0.5) * 2.0;
             a = smoothstep(reveal, reveal - 0.003, e);
             c = mix(c, key.rgb, smoothstep(reveal - 0.014, reveal - 0.010, e) * (1.0 - reveal));
-        } else if (is(8.0)) {      // dots that grow until they are the picture
+        } else if (by(8.0)) {      // dots that grow until they are the picture
             vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * at_ / 0.05;
             float size = clamp((reveal * 1.9 - from * 0.9) * 0.9, 0.0, 0.9);
             a = 1.0 - smoothstep(size - px / 0.05, size, length(fract(g) - 0.5) + 0.02);
             c = mix(key.rgb, c, smoothstep(0.35, 0.8, size));
-        } else if (is(10.0)) {     // the blind opens
+        } else if (by(10.0)) {     // the blind opens
             float slat = abs(fract((at_.y + at_.x * (scrimSide > 0.0 ? 0.22 : -0.22)) / 0.105) - 0.5) * 2.0;
             a = smoothstep(1.0 - reveal * 1.1 - 0.05, 1.0 - reveal * 1.1, slat);
-        } else if (is(12.0)) {     // it comes out of the dark in patches
-            a = smoothstep(0.0, 0.25, reveal * 1.3 - cloud(at_ * 3.2) - length(h) * 0.05);
-        } else if (is(13.0)) {     // rows that switch on
+        } else if (by(12.0)) {     // it comes out of the dark in patches
+            a = smoothstep(0.0, 0.25, reveal * 1.3 - cloud(seed * 0.7 + at_ * 3.2) - length(h) * 0.05);
+        } else if (by(13.0)) {     // rows that switch on
             a = step(hash(vec2(floor(tc.y * 46.0), floor(reveal * 9.0))), reveal * 1.25);
             c += vec3(0.0, 0.5, 0.55) * (1.0 - reveal) * a;
-        } else if (is(14.0)) {     // blocks that switch on
+        } else if (by(14.0)) {     // blocks that switch on
             a = step(hash(floor(at_ / 0.060) + 5.0) * 0.6 + from * 0.4, reveal * 1.05);
-        } else if (is(15.0)) {     // it rushes in
+        } else if (by(15.0)) {     // it rushes in
             float at = reveal * 1.3 + (hash(vec2(floor(tc.y * 40.0), 2.0)) - 0.5) * 0.35 * (1.0 - reveal);
             a = step(from, at);
             c = mix(c, key.rgb, smoothstep(at - 0.05, at, from) * (1.0 - reveal));
-        } else if (is(6.0) || is(16.0) || is(17.0) || is(18.0)) {   // ink that spreads over paper
-            float at = reveal * 1.5 - 0.25 - cloud(at_ * 4.0) * 0.25;
+        } else if (by(6.0)) {      // a page of a book is turned, its emblem printed on it
+            float k = smoothstep(0.10, 1.0, reveal), R = 0.17, lean = 0.10 * (at_.y - 0.5) * sin(k * 3.1416), f = (wide + 0.30) * (1.0 - k) - 0.02 + lean, x = at_.x - f; a = smoothstep(0.0, 0.10, reveal);
+            vec3 paper = mix(vec3(0.80, 0.70, 0.52), key.rgb, 0.10) * (0.80 + 0.12 * cloud(seed * 0.7 + at_ * 7.0) + 0.08 * noise(at_ * vec2(220.0, 90.0))) * 0.86; vec2 q = min(at_, vec2(wide, 1.0) - at_); float rim_ = min(q.x, q.y); vec3 ink = mix(vec3(0.20, 0.11, 0.06), deep.rgb, 0.25);
+            float print_ = max(line(rim_ - 0.050, 0.0045), 0.7 * line(rim_ - 0.064, 0.0020)); print_ = max(print_, 0.85 * line(length(q - 0.052) - 0.030, 0.0030)); vec2 m_ = at0 - vec2(0.5 * wide, 0.5); print_ = max(print_, moves < 0.0 ? 0.0 : 0.88 * mark(m_, 0.19, 0.0)); print_ = max(print_, 0.8 * line(length(m_) - 0.27, 0.0035)); print_ = max(print_, 0.7 * line(length(m_) - 0.285, 0.0016));
+            for (int i = 0; i < 4; i++) { float n = float(i); vec2 w = m_ - vec2((mod(n, 2.0) < 0.5 ? -1.0 : 1.0) * (0.42 + 0.04 * wide), n < 1.5 ? -0.20 : 0.20); print_ = max(print_, moves < 0.0 ? 0.0 : 0.70 * prop(w, 0.062, 0.0, mod(n, 3.0) + 1.0)); }
+            vec3 page = mix(paper, ink, print_ * (0.75 + 0.2 * noise(at_ * 150.0))) * (1.0 - 0.45 * smoothstep(0.30, 0.0, -x - R)); float u = clamp(-x / R, 0.0, 1.0); vec3 under = paper * (0.42 + 0.85 * sin(u * 2.6 + 0.25));
+            c *= 1.0 - 0.72 * exp(-max(0.0, x) * 8.0) * smoothstep(1.0, 0.9, reveal); c = mix(c, x < -R ? page : under, fill(x));
+        } else if (by(16.0)) {     // a map is unfolded, fold by fold
+            float n = 3.0 + floor(own(4.0) * 2.0), w_ = wide * 0.5 / n, x = abs(at_.x - wide * 0.5), id = floor(x / w_); float k = clamp(reveal * 2.3 - 0.22 - id * 0.40, 0.0, 1.0), open_ = sin(k * 1.5708), u = fract(x / w_) / max(open_, 0.001); a = smoothstep(0.0, 0.10, reveal) * (id < 0.5 ? 1.0 : step(0.001, k)) * step(fract(x / w_), max(open_, 0.001));
+            u = min(u, 1.0); vec3 paper = vec3(0.80, 0.69, 0.48) * (0.82 + 0.25 * cloud(seed * 0.7 + at_ * 5.0)); float land = cloud(vec2(at_.x, at_.y) * 2.6 + seed), coast = line(land - 0.50, 0.012) + 0.5 * line(land - 0.56, 0.006) + 0.35 * line(land - 0.62, 0.005), grid_ = 0.35 * max(line((fract(at_.x / 0.16) - 0.5) * 0.16, 0.0016), line((fract(at_.y / 0.16) - 0.5) * 0.16, 0.0016)); paper = mix(paper, vec3(0.30, 0.17, 0.09), clamp(coast + grid_, 0.0, 1.0) * 0.8);
+            float draw_ = smoothstep(0.0, 0.5, reveal * 2.0 - 0.75 - 0.25 * id / n - 0.35 * cloud(seed * 0.7 + at_ * 4.0)); c = mix(paper, c, draw_); float side_ = mod(id, 2.0) < 0.5 ? 1.0 : -1.0; c *= 1.0 - (1.0 - open_) * (0.45 + 0.25 * side_) - 0.22 * exp(-max(0.0, min(u, 1.0 - u)) * w_ * 60.0) * (1.0 - smoothstep(0.75, 1.0, reveal));
+        } else if (by(17.0)) {     // wet colour runs into the paper, drop by drop
+            float best = -9.0; for (int i = 0; i < 11; i++) { float n = float(i); vec2 p = vec2((hash(vec2(n, 41.0 + seed)) * 1.1 - 0.05) * wide, hash(vec2(n, 42.0 + seed))); float go = max(0.0, reveal * 1.25 - 0.045 * n - 0.03); best = max(best, 1.15 * sqrt(go) * (0.35 + 0.30 * hash(vec2(n, 43.0))) * (0.5 + 1.1 * go) - length(at_ - p)); }
+            float wet = best + 0.10 * (cloud(seed * 0.7 + at_ * 7.0) - 0.5) + 0.03 * (noise(at_ * 38.0) - 0.5) + smoothstep(0.80, 1.0, reveal); vec3 paper = vec3(0.90, 0.87, 0.80) * (0.60 + 0.07 * noise(at_ * 190.0)); a = smoothstep(0.0, 0.12, reveal);
+            float edge_ = exp(-abs(wet - 0.012) * 55.0) * smoothstep(1.0, 0.8, reveal); c = mix(mix(paper, c * 1.15 + 0.05, 0.75), c, smoothstep(0.05, 0.30, wet)); c = mix(paper, c, smoothstep(-0.006, 0.010, wet)); c *= 1.0 - 0.50 * edge_ * step(-0.004, wet);
+        } else if (by(18.0)) {     // an old poster is torn off it
+            float go = max(0.0, reveal * 1.9 - 0.18 - 0.75 * tc.y), gap = go * go * wide * 0.75, rip = at_.x - hub.x * wide - 0.10 * (noise(vec2(at_.y * 5.0, seed)) - 0.5) - 0.022 * (noise(vec2(at_.y * 34.0, seed + 3.0)) - 0.5) - 0.006 * noise(vec2(at_.y * 160.0, 1.0)), e_ = abs(rip) - gap, fibre = 0.014 + 0.012 * noise(vec2(at_.y * 60.0, 5.0 + sign(rip)));
+            vec2 q = min(at_, vec2(wide, 1.0) - at_); vec3 paper = vec3(0.60, 0.47, 0.30) * (0.70 + 0.35 * cloud(seed * 0.7 + at_ * 4.0) + 0.10 * noise(at_ * vec2(60.0, 200.0))); paper = mix(paper, vec3(0.17, 0.09, 0.05), 0.8 * max(line(min(q.x, q.y) - 0.055, 0.007), line(min(q.x, q.y) - 0.072, 0.003))); vec2 nail = q - 0.03; paper = mix(paper, vec3(0.08), fill(length(nail) - 0.008)); a = smoothstep(0.0, 0.10, reveal);
+            c *= 1.0 - 0.65 * exp(min(0.0, e_) * 14.0) * smoothstep(1.0, 0.8, reveal); c = mix(c, vec3(0.88, 0.82, 0.70) * (0.8 + 0.25 * noise(at_ * 180.0)), step(0.0, e_) * step(0.001, go)); c = mix(c, paper, step(fibre * step(0.001, go), e_));
+        } else if (false) {   // ink that spreads over paper
+            float at = reveal * 1.5 - 0.25 - cloud(seed * 0.7 + at_ * 4.0) * 0.25;
             a = smoothstep(at + 0.02, at - 0.02, from) ;
             c = mix(c, key.rgb * 0.8, smoothstep(at - 0.05, at, from) * (1.0 - reveal) * 0.8);
-        } else if (is(19.0)) {     // the ice on it melts away from the middle
-            float at = reveal * 1.5 - length(h) / (wide * 0.62) * 0.75 - cloud(at_ * 5.0) * 0.40 + 0.12;
+        } else if (by(19.0)) {     // the ice on it melts away from the middle
+            float at = reveal * 1.5 - length(h) / (wide * 0.62) * 0.75 - cloud(seed * 0.7 + at_ * 5.0) * 0.40 + 0.12;
             a = smoothstep(-0.16, -0.12, at);
-            c = mix(vec3(0.82, 0.92, 1.0) * (0.55 + 0.45 * noise(at_ * 40.0)), c, smoothstep(-0.03, 0.10, at));
-        } else if (is(20.0)) {     // it goes under
+            vec3 rime = vec3(0.70, 0.86, 1.0) * (0.40 + 0.25 * cloud(seed * 0.7 + at_ * 9.0) + 0.55 * pow(1.0 - abs(noise(at_ * vec2(30.0, 26.0) + cloud(seed * 0.7 + at_ * 8.0) * 6.0) - 0.5) * 2.0, 4.0)); a = smoothstep(0.0, 0.10, reveal); c = mix(rime, c, smoothstep(-0.12, 0.12, at)); c += vec3(0.8, 0.95, 1.0) * 0.5 * exp(-abs(at) * 26.0) * (1.0 - reveal);
+        } else if (by(20.0)) {     // it goes under
             float at = reveal * 1.16 - 0.06 + (0.018 * sin(at_.x * 7.0 + reveal * 9.0) + 0.010 * sin(at_.x * 17.0 - reveal * 14.0)) * (1.0 - reveal * 0.5);
-            a = smoothstep(1.0 - at - px, 1.0 - at + px, tc.y);
-            c += vec3(0.6, 1.0, 1.0) * line(tc.y - 1.0 + at, 0.012) * (1.0 - reveal);
-        } else if (is(21.0)) {     // the wind blows the sand off it
+            float under = smoothstep(1.0 - at - px, 1.0 - at + px, tc.y); a = smoothstep(0.0, 0.14, reveal); vec3 night = scene * vec3(0.16, 0.24, 0.30) + vec3(0.01, 0.03, 0.05); float deep_ = clamp(tc.y - 1.0 + at, 0.0, 1.0);
+            c = mix(night, mix(c, c * vec3(0.55, 0.95, 1.0) + vec3(0.0, 0.05, 0.06), (1.0 - reveal) * 0.8), under); c += vec3(0.6, 1.0, 1.0) * (line(tc.y - 1.0 + at, 0.008) + 0.35 * under * exp(-deep_ * 16.0) + 0.5 * under * exp(-deep_ * 5.0) * smoothstep(0.55, 0.9, noise(vec2(at_.x * 26.0 + 3.0 * sin(at_.y * 20.0), at_.y * 30.0 + reveal * 22.0)))) * (1.0 - reveal);
+        } else if (by(21.0)) {     // the wind blows the sand off it
             float at = reveal * 1.7 - (1.0 - from) * 0.75 - cloud(vec2(at_.x * 2.0 - reveal * 3.0, at_.y * 18.0)) * 0.75;
             a = smoothstep(-0.05, 0.05, at); c = mix(vec3(0.88, 0.66, 0.40), c, smoothstep(0.0, 0.30, at));
-        } else if (is(22.0)) {     // strokes of a wide brush, one after the other
+        } else if (by(22.0)) {     // strokes of a wide brush, one after the other
             float row = floor(tc.y * 6.0), dir = mod(row, 2.0) < 0.5 ? tc.x : 1.0 - tc.x;
             float at = reveal * 2.1 - row * 0.15 - dir - noise(vec2(at_.x * 3.0, at_.y * 70.0)) * 0.12;
             a = smoothstep(0.0, 0.015, at); c = mix(vec3(0.03, 0.025, 0.03), c, smoothstep(0.02, 0.22, at));
-        } else if (is(23.0)) {     // an iris of iron plates
+        } else if (by(23.0)) {     // an iris of iron plates
             float n = 8.0, a_ = atan(h.y, h.x) + reveal * 1.4, k = 6.2832 / n; a_ = mod(a_, k) - k * 0.5;
             float e_ = length(h) * cos(a_ - 0.25) - reveal * reveal * (wide + 0.5);
-            a = 1.0 - smoothstep(-px, px, e_); c = mix(c, vec3(0.86, 0.58, 0.28), line(e_, 0.012) * (1.0 - reveal));
-        } else if (is(24.0)) {     // somebody lights a lantern
+            float leaf_ = floor(mod(atan(h.y, h.x) + reveal * 1.4, 6.2832) / k); vec3 iron = mix(vec3(0.15, 0.125, 0.11), vec3(0.30, 0.20, 0.12), 0.5 * hash(vec2(leaf_, seed))) * (0.65 + 0.5 * noise(vec2(e_ * 60.0, leaf_ * 7.0)) + 0.6 * smoothstep(-0.4, 0.4, sin(a_ * 1.0 + leaf_ * 0.8))); iron *= 1.0 - 0.6 * smoothstep(0.03, 0.0, k * 0.5 - abs(a_)); iron = mix(iron, vec3(0.80, 0.55, 0.28), max(line(e_ - 0.012, 0.006), fill(length(vec2(e_ - 0.055, mod(a_ * length(h), 0.09) - 0.045)) - 0.0065) * 0.7)); iron += vec3(1.0, 0.72, 0.35) * 0.5 * exp(-max(0.0, e_) * 16.0) * (1.0 - reveal); a = smoothstep(0.0, 0.08, reveal); c *= 1.0 - 0.6 * exp(min(0.0, e_) * 18.0) * (1.0 - reveal); c = mix(c, iron, 1.0 - fill(e_));
+        } else if (by(24.0)) {     // somebody lights a lantern
             float glow = smoothstep(0.0, 0.25, reveal) * (0.75 + 0.25 * noise(vec2(reveal * 22.0, 1.0)));
             a = smoothstep(0.0, 0.35, reveal * 1.5 * (wide * 0.5 + 0.6) * glow - length(h)); c *= 0.35 + 0.65 * reveal; c += vec3(1.0, 0.55, 0.18) * (1.0 - reveal) * 0.35 * a;
-        } else if (is(25.0)) {     // light comes down on it
+        } else if (by(25.0)) {     // light comes down on it
             float at = reveal * 1.45 - tc.y - 0.12 * noise(vec2(at_.x * 6.0, 1.0));
             a = smoothstep(0.0, 0.35, at); c += vec3(1.0, 0.86, 0.55) * (1.0 - reveal) * 1.1 * (1.0 - smoothstep(0.0, 0.5, at)) * a;
-        } else if (is(26.0)) {     // a door opens: a slit of light that widens
-            float e_ = (tc.x - hub.x) * wide, w_ = reveal * reveal * wide * (1.0 + 0.25 * (tc.y - 0.5) * (1.0 - reveal));
-            a = 1.0 - smoothstep(w_ - 0.004, w_, abs(e_)); c = mix(vec3(0.72, 0.82, 1.0) * (0.35 + l), c, smoothstep(0.0, 0.75, reveal));
-        } else if (is(27.0)) {     // a flare
-            a = smoothstep(0.0, 0.12, reveal); float white = 1.0 - smoothstep(0.08, 0.95, reveal);
-            c = mix(c, vec3(1.0, 0.97, 0.88) * (0.25 + 0.95 * smoothstep(0.15, 0.55, l)), white * 0.70);
-        } else if (is(28.0)) {     // it burns through
-            float at = reveal * 1.35 - cloud(at_ * 3.6) * 0.95 - length(h) * 0.12 + 0.05;
+        } else if (by(26.0)) {     // a door opens: a slit of light that widens
+            float x = (tc.x - hub.x) * wide, w_ = pow(reveal, 1.9) * (wide + 0.12), e_ = abs(x) - w_, turn_ = 1.0 - 0.62 * sin(min(1.0, reveal * 1.3) * 1.5708), u = max(0.0, e_) / turn_, y = 0.5 + (tc.y - 0.5) * (1.0 + 0.16 * (1.0 - turn_) * (0.6 - u)); a = smoothstep(0.0, 0.10, reveal);
+            vec2 cell_ = vec2(mod(u, 0.62) - 0.31, y < 0.56 ? y - 0.30 : y - 0.80), half_ = vec2(0.215, y < 0.56 ? 0.205 : 0.145); vec2 q = abs(cell_) - half_; float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+            vec3 wood = mix(vec3(0.085, 0.060, 0.055), vec3(0.150, 0.100, 0.080), noise(vec2(u * 46.0 + 2.0 * noise(vec2(u * 6.0, y * 2.0)), y * 3.0))); float groove = line(box, 0.007) + 0.7 * line(box + 0.030, 0.004), lift = smoothstep(0.030, 0.0, abs(box + 0.015)) * (q.x > q.y ? -sign(cell_.x) : -sign(cell_.y) * 0.8);
+            wood *= 1.0 - 0.7 * groove; wood += vec3(0.16, 0.18, 0.24) * max(0.0, lift) * 0.35; vec3 moon_ = vec3(0.62, 0.76, 1.0); wood += moon_ * (0.42 * exp(-max(0.0, e_) * 16.0) + 0.05 * exp(-max(0.0, e_) * 3.0)) * (1.0 - 0.6 * reveal);
+            float knob = length(vec2(u - 0.055, y - 0.54)) - 0.019; wood = mix(wood, mix(vec3(0.45, 0.33, 0.16), vec3(1.0, 0.92, 0.70), smoothstep(0.012, -0.018, knob + 0.35 * (y - 0.54))), fill(knob)); c = mix(c, moon_ * (0.25 + l), 0.65 * (1.0 - smoothstep(0.0, 0.75, reveal))) * (1.0 - 0.6 * exp(min(0.0, e_) * 14.0) * (1.0 - reveal)); c = mix(c, wood, 1.0 - fill(e_));
+        } else if (by(27.0)) {     // a flare
+            a = smoothstep(0.0, 0.10, reveal); vec2 at = vec2(wide * (0.30 + 0.40 * own(4.0)) + 0.16 * reveal, 0.02 + 0.30 * reveal + 0.012 * sin(reveal * 26.0)), v = at_ - at; float r = length(v), burn_ = smoothstep(0.04, 0.16, reveal) * (0.86 + 0.14 * noise(vec2(reveal * 46.0, 3.0))), day = smoothstep(0.55, 1.0, reveal);
+            vec3 hot = vec3(1.0, 0.62, 0.36); float lit_ = burn_ * exp(-r * r * (3.4 - 3.0 * smoothstep(0.15, 0.75, reveal))); c = mix(scene * vec3(0.05, 0.07, 0.11) + scene * hot * lit_ * 1.5 + hot * lit_ * 0.10 * cloud(seed * 0.7 + at_ * 3.0 + vec2(-reveal, reveal * 2.0)), scene, day);
+            float smoke = exp(-pow((v.x + 0.35 * v.y * v.y + 0.03 * (noise(vec2(at_.y * 9.0, reveal * 5.0)) - 0.5)) * (26.0 + 30.0 * v.y), 2.0)) * smoothstep(0.0, -0.05, v.y); c += (hot * 0.35 * smoke + hot * glow(v, 26.0) * 1.1 + vec3(1.0, 0.95, 0.85) * glow(v, 240.0) * 1.6) * burn_ * (1.0 - day);
+        } else if (by(28.0)) {     // it burns through
+            float at = reveal * 1.35 - cloud(seed * 0.7 + at_ * 3.6) * 0.95 - length(h) * 0.12 + 0.05;
             a = smoothstep(0.0, 0.006, at); c = mix(vec3(1.0, 0.45, 0.10) * 1.3, c, smoothstep(0.0, 0.035, at)); c *= mix(0.25 + 0.75 * smoothstep(0.02, 0.14, at), 1.0, reveal);
-        } else if (is(29.0)) {     // leaves drawn aside
-            float at = reveal * 1.5 - length(h) / (wide * 0.62) * 0.6 - cloud(at_ * 6.0) * 0.55 + 0.05;
-            a = smoothstep(-0.10, -0.09, at); c = mix(vec3(0.05, 0.12, 0.04) * (0.6 + noise(at_ * 30.0)), c, smoothstep(0.0, 0.02, at));
-        } else if (is(30.0)) {     // a wiper clears the window
+        } else if (by(29.0)) {     // the sun comes up between the trees
+            vec2 v = turned(at_ - vec2(hub.x * wide, -0.25), 0.35); float beam = noise(vec2(v.x * 5.0 / (0.5 + max(0.0, v.y)), seed)) * 0.7 + noise(vec2(v.x * 14.0 / (0.5 + max(0.0, v.y)), seed + 3.0)) * 0.3;
+            float at = reveal * 1.9 - 0.45 * length(h) / wide - 0.40 * tc.y - 0.45 * (1.0 - beam); a = smoothstep(0.0, 0.10, reveal);
+            c = mix(scene * vec3(0.05, 0.07, 0.06), c, smoothstep(0.0, 0.65, at)); c += vec3(1.0, 0.90, 0.58) * 0.55 * beam * beam * smoothstep(0.0, 0.40, at) * (1.0 - reveal) * smoothstep(1.2, 0.0, tc.y);
+        } else if (by(30.0)) {     // a wiper clears the window
             vec2 v = vec2(tc.x - 0.5, 1.15 - tc.y) * vec2(wide, 1.0); float a_ = atan(v.y, v.x) / 3.1416, at = reveal * 1.25 - 0.10;
-            a = smoothstep(at + 0.003, at, a_); c = mix(c, vec3(0.03), line(a_ - at, 0.012) * (1.0 - reveal)); c += vec3(0.5, 0.7, 0.9) * 0.25 * (1.0 - reveal) * smoothstep(0.10, 0.0, at - a_) * a;
+            vec3 wet = vec3(0.0); vec2 bend = vec2(0.0); float shine_ = 0.0;
+            for (int i = 0; i < 3; i++) { float n = float(i), z = 0.030 + 0.034 * n; vec2 q = at_ / z + n * 7.3, g = floor(q), f = fract(q) - 0.5 - (vec2(hash(g + n), hash(g + 5.0 + n)) - 0.5) * 0.45; f.y *= 0.82; float r = 0.13 + 0.16 * hash(g + 9.0 + n), drop = smoothstep(r, r - 0.06, length(f)) * step(0.42 + 0.12 * n, hash(g + 3.0 + n)); bend = mix(bend, -f * 0.55, drop); shine_ = max(shine_ * (1.0 - drop), drop * (0.35 + 1.3 * smoothstep(0.10, 0.0, length(f + r * 0.38)) + 0.5 * smoothstep(0.0, r, f.y))); }
+            for (int i = 0; i < 8; i++) { float n = float(i) * 0.7854, k = mod(float(i), 2.0) * 0.5 + 0.5; wet += far_(clamp(base + (vec2(cos(n) / wide, sin(n)) * 0.034 * k * (shine_ > 0.0 ? 0.2 : 1.0) + bend) * span, 0.002, 0.998), shine_ > 0.0 ? 2.0 : 4.0).rgb / 8.0; }
+            wet = wet * mix(vec3(0.32, 0.38, 0.46), vec3(0.62, 0.70, 0.80), min(1.0, shine_ * 2.0)) + vec3(0.55, 0.68, 0.80) * 0.16 * shine_;
+            a = smoothstep(0.0, 0.10, reveal); c = mix(c, wet, smoothstep(at, at + 0.003, a_)); c = mix(c, vec3(0.03), line(a_ - at, 0.012) * (1.0 - reveal)); c += vec3(0.5, 0.7, 0.9) * 0.25 * (1.0 - reveal) * smoothstep(0.10, 0.0, at - a_) * step(a_, at);
+        } else if (by(31.0)) {     // the flash, then the wave
+            float far = length((tc - vec2(hub.x, 0.8)) * vec2(wide, 1.0)), at = reveal * reveal * (wide + 0.6); a = smoothstep(0.0, 0.08, reveal);
+            c = mix(vec3(1.0, 0.98, 0.80), c, smoothstep(0.10, 0.75, reveal) * mix(0.55, 1.0, step(far, at))); c += vec3(1.0, 0.85, 0.45) * exp(-pow((far - at) * 13.0, 2.0)) * (1.0 - reveal);
+        } else if (by(32.0)) {     // sheets of cut paper fall away, one after the other
+            float col = floor(at_.x / 0.16), at = clamp(reveal * 1.9 - 0.75 * hash(vec2(col, 3.0)), 0.0, 1.0), e_ = tc.y - (1.0 - at * at) * 1.12 + 0.055 * abs(sin(at_.x / 0.16 * 9.42)); float hue = mod(col, 5.0);
+            vec3 paper = hue < 0.5 ? vec3(0.95, 0.16, 0.50) : hue < 1.5 ? vec3(0.10, 0.72, 0.74) : hue < 2.5 ? vec3(1.0, 0.72, 0.10) : hue < 3.5 ? vec3(0.62, 0.22, 0.74) : vec3(0.98, 0.42, 0.12);
+            float hole = step(length(fract(at_ / 0.08) - 0.5), 0.20); a = smoothstep(0.0, 0.10, reveal * 2.0 - 0.3 * hash(vec2(col, 5.0))); c = mix(c, paper * 0.85, (1.0 - step(0.0, e_)) * (1.0 - hole));
+        } else if (by(33.0)) {     // a wave comes over the rail and runs off
+            float at = reveal * 1.75 - 0.10 - from * 0.75 + 0.10 * (tc.y - 0.5) - 0.045 * sin(at_.y * 7.0 + reveal * 5.0) - 0.05 * cloud(vec2(at_.x * 3.0, at_.y * 5.0)), lace = noise(vec2(at_.x * 7.0 - reveal * 9.0, at_.y * 26.0)) * 0.6 + noise(vec2(at_.x * 18.0 - reveal * 16.0, at_.y * 60.0)) * 0.4;
+            a = smoothstep(0.0, 0.012, at - 0.02 * lace); vec3 sea = mix(vec3(0.02, 0.13, 0.16), vec3(0.08, 0.38, 0.40), smoothstep(0.25, 0.0, at) * (0.5 + 0.5 * lace));
+            sea = mix(sea, vec3(0.86, 0.95, 0.93), max(smoothstep(0.075, 0.0, at - 0.05 * lace), 0.75 * smoothstep(0.58, 0.80, lace) * smoothstep(0.42, 0.10, at))); c = mix(sea, c, smoothstep(0.14, 0.42, at + 0.14 * (lace - 0.5)));
+        } else if (by(34.0)) {     // the lights sweep over it
+            float at = reveal * 1.6 - tc.y * 0.55 - 0.45 * noise(vec2(at_.x * 4.0 + reveal * 2.0, 3.0)); a = smoothstep(0.0, 0.20, at); c += mix(vec3(0.10, 0.95, 0.52), vec3(0.45, 0.25, 0.90), tc.y) * (1.0 - smoothstep(0.05, 0.60, at)) * a * (1.0 - reveal) * 1.3;
+        } else if (by(35.0)) {     // fire climbs, and leaves it standing
+            float at = reveal * 1.9 - (1.0 - tc.y) * 0.85 - cloud(vec2(at_.x * 4.0, at_.y * 3.0 + reveal * 3.0)) * 0.80; float lick = noise(vec2(at_.x * 15.0, at_.y * 8.0 + reveal * 14.0)); a = smoothstep(0.0, 0.03, at); c = mix(mix(vec3(0.55, 0.05, 0.01), mix(vec3(1.0, 0.36, 0.05), vec3(1.0, 0.80, 0.34), lick), smoothstep(0.0, 0.10, at)), c, smoothstep(0.06, 0.26, at + 0.10 * (lick - 0.5)));
+        } else if (by(36.0)) {     // the mist lifts
+            float puff = billow(vec2(at_.x * 1.5 - reveal * 0.5 + seed, at_.y * 2.2 + reveal * 0.6)), at = reveal * 2.1 - 0.55 * length(h) / wide - 0.85 * puff - 0.25 * tc.y; a = smoothstep(0.0, 0.14, reveal);
+            vec3 mist = mix(deep.rgb, vec3(0.46, 0.56, 0.48), 0.45) * (0.45 + 0.65 * puff); c = mix(mix(mist, scene, 0.10), c, smoothstep(0.0, 0.75, at));
+        } else if (by(37.0)) {     // photographs are laid down until they are the picture
+            vec2 size = vec2(0.30, 0.25), g = floor(at_ / size), q = abs(fract(at_ / size) - 0.5) * size; float at = clamp((reveal * 1.6 - hash(g + 3.0) * 0.6 - from * 0.35) * 5.0, 0.0, 1.0); a = step(0.02, at); float white = step(min(size.x * 0.5 - q.x, size.y * 0.5 - q.y), 0.010 * (1.0 - smoothstep(0.75, 1.0, reveal)));
+            c = mix(c, vec3(0.90, 0.87, 0.80), white * step(reveal, 0.995)); c += (1.0 - at) * vec3(1.0, 0.96, 0.88);
+        } else if (by(38.0)) {     // dealt, card by card, and turned over
+            vec2 size = vec2(0.215, 0.334), g = floor(at_ / size), v = (fract(at_ / size) - 0.5) * size; float at = clamp((reveal * 1.8 - (g.x * 0.09 + g.y * 0.16) * 1.1) * 2.2, 0.0, 1.0), turn_ = cos(at * 3.1416); v.x /= max(0.02, abs(turn_)); float round_ = 0.016 * (1.0 - smoothstep(0.8, 1.0, reveal)), e_ = slab(v, size * 0.5 - 0.0015 * step(reveal, 0.98), round_);
+            a = step(0.001, at) * fill(e_); vec2 q = abs(fract(vec2(v.x + v.y, v.x - v.y) / 0.040) - 0.5); if (turn_ > 0.0) c = mix(mix(key.rgb * 0.8, deep.rgb, step(0.34, max(q.x, q.y))), vec3(0.95, 0.93, 0.88), step(-0.013, e_)); c *= 0.55 + 0.45 * abs(turn_);
+        } else if (by(39.0)) {     // the sun comes up
+            float far = length((tc - vec2(hub.x, 1.15)) * vec2(wide, 1.0)), at = reveal * (wide * 0.7 + 1.0); a = smoothstep(at, at - 0.25, far); c = mix(c, c * 0.4 + vec3(1.0, 0.66, 0.26) * (0.30 + l), (1.0 - reveal) * 0.9); c += vec3(1.0, 0.80, 0.40) * exp(-pow((far - at + 0.12) * 7.0, 2.0)) * (1.0 - reveal) * 0.8 * a;
+        } else if (by(40.0)) {     // the lid comes off, and the steam clears
+            float at = reveal * 1.7 - 0.55 * tc.y - (0.35 * billow(vec2(at_.x * 2.6, at_.y * 2.6 + reveal * 2.0)) + 0.65 * cloud(vec2(at_.x * 2.6, at_.y * 2.6 + reveal * 2.0))) * 0.95; a = smoothstep(0.0, 0.12, reveal); c = mix(vec3(0.95, 0.92, 0.87), c, smoothstep(-0.15, 0.35, at + reveal * 0.25));
+        } else if (by(41.0)) {     // it is built, brick on brick
+            vec2 size = vec2(0.16, 0.088); float row = floor((1.0 - at_.y) / size.y), col = floor(at_.x / size.x + mod(row, 2.0) * 0.5), at = clamp((reveal * 1.75 - row * size.y * 0.85 - hash(vec2(col, row)) * 0.32) * 5.0, 0.0, 1.0); a = step(0.001, at); float hue = floor(hash(vec2(row, col * 3.0)) * 4.0); vec3 plastic = hue < 0.5 ? vec3(0.84, 0.10, 0.10) : hue < 1.5 ? vec3(0.98, 0.78, 0.08) : hue < 2.5 ? vec3(0.06, 0.36, 0.76) : vec3(0.10, 0.60, 0.24);
+            vec2 v = vec2(fract(at_.x / size.x + mod(row, 2.0) * 0.5) - 0.5, fract((1.0 - at_.y) / size.y) - 0.5) * size; float stud = length(vec2(abs(v.x) - 0.040, v.y)) - 0.018; plastic *= 0.85 + 0.25 * line(stud, 0.004) + 0.10 * step(stud, 0.0) - 0.35 * step(size.y * 0.5 - 0.002, abs(v.y)) - 0.35 * step(size.x * 0.5 - 0.002, abs(v.x)); c = mix(plastic, c, smoothstep(0.35, 1.0, at));
+        } else if (by(42.0)) {     // wiped off the board with a wet cloth
+            float row = floor(tc.y * 5.0), dir = mod(row, 2.0) < 0.5 ? tc.x : 1.0 - tc.x, at = reveal * 2.0 - row * 0.17 - dir * 0.95 + 0.03 * sin(at_.y * 60.0); a = smoothstep(0.0, 0.15, reveal); vec3 board = vec3(0.045, 0.115, 0.085) + 0.16 * cloud(seed * 0.7 + at_ * vec2(2.0, 9.0)); c = mix(board, c, smoothstep(0.0, 0.10, at));
+        } else if (by(43.0)) {     // it rises with the bars
+            float col = floor(at_.x / 0.060), at = reveal * 1.5 - 0.5 * (1.0 - reveal) * noise(vec2(col * 0.9, reveal * 7.0)) - (1.0 - tc.y); a = step(0.0, at) * max(step(abs(fract(at_.x / 0.060) - 0.5), 0.40), smoothstep(0.75, 0.95, reveal)); c = mix(c, key.rgb * 1.1, smoothstep(0.05, 0.0, at) * (1.0 - reveal));
+        } else if (by(44.0)) {     // an eye opens
+            float x = (tc.x - 0.5) * 2.0, lids = reveal * reveal * 1.25 * (1.0 + 0.9 * reveal - x * x * (1.0 - 0.65 * reveal)), e_ = abs(tc.y - 0.5) * 2.0 - lids; a = 1.0 - smoothstep(-0.02, 0.0, e_); c = mix(c * vec3(0.5, 0.9, 0.6), c, smoothstep(0.4, 1.0, reveal)); c *= smoothstep(0.0, -0.35 * (1.05 - reveal), e_);
+        } else if (by(45.0)) {     // the circle is drawn, and opens
+            float q = length((tc - hub) * vec2(wide, 1.0)), at = reveal * reveal * (wide + 0.4), an = fract(atan(tc.y - hub.y, (tc.x - hub.x) * wide) / 6.2832 + reveal * 1.3); vec3 light = mix(vec3(1.0, 0.80, 0.42), key.rgb, 0.4); a = 1.0 - smoothstep(at, at + 0.004, q); float seen = smoothstep(0.0, 0.10, reveal) * (1.0 - reveal);
+            c += light * (1.3 * line(q - at, 0.010) + 0.7 * exp(-abs(q - at) * 18.0)) * seen; float spark = step(0.90, hash(floor(vec2(an * 90.0, q * 40.0 - reveal * 30.0)))) * exp(-abs(q - at) * 9.0) * seen; float ring = line(q - at - 0.05, 0.004) * step(0.3, fract(an * 24.0)); c = mix(c, light, (1.0 - a) * (ring + spark)); a = max(a, (ring + spark + exp(-abs(q - at) * 18.0) * 0.6) * seen);
+        } else if (by(46.0)) {     // the gate goes up
+            float n_ = 0.088 + 0.070 * own(20.0);
+            float up = 1.0 - (1.0 - reveal) * (1.0 - reveal), y = at_.y + up * 1.12; vec2 q = abs(fract(vec2(at_.x / n_, y / n_)) - 0.5) * n_; float iron = min((n_ * 0.5) - q.x, (n_ * 0.5) - q.y) - (0.0075 + 0.0060 * own(21.0)), tip = 1.12 - 0.055 * (1.0 - abs(fract(at_.x / n_) - 0.5) * 2.0) * 0.0 - y; float in_ = step(0.0, tip + 0.06 * smoothstep(0.012, 0.0, (n_ * 0.5) - q.x)); a = smoothstep(0.0, 0.18, reveal); c *= 0.35 + 0.65 * reveal; vec3 metal = (own(22.0) < 0.4 ? vec3(0.085, 0.080, 0.085) : own(22.0) < 0.7 ? vec3(0.17, 0.085, 0.045) : vec3(0.15, 0.115, 0.055)) * (0.8 + 0.6 * noise(at_ * 70.0)) + 0.16 * line(iron + 0.004, 0.003); c = mix(c, metal, in_ * fill(iron)); 
+        } else if (by(47.0)) {     // the doors of the church
+            float open_ = reveal * reveal * (wide * 0.5 + 0.12), x = abs(at_.x - wide * 0.5), q = x - open_; a = smoothstep(0.0, 0.06, reveal); float n_ = 0.070 + 0.070 * own(20.0), rail = own(21.0) < 0.4 ? abs(abs(at_.y - 0.5) - 0.28) : own(21.0) < 0.7 ? abs(abs(at_.y - 0.5) - 0.40) : min(abs(abs(at_.y - 0.5) - 0.36), abs(at_.y - 0.5)); vec2 cut_ = vec2(q * sign(at_.x - wide * 0.5), at_.y - 0.5); float board = line((fract(q / n_) - 0.5) * n_, 0.0040), band = step(rail, 0.012 + 0.014 * own(23.0)), carved = moves < 0.0 ? 0.0 : mark(cut_, 0.27, 0.6), lip = moves < 0.0 ? 0.0 : carved - mark(cut_ + vec2(0.004, 0.006), 0.27, 0.6), stud = fill(length(vec2((fract(q / 0.047) - 0.5) * 0.047, rail)) - 0.008); float kind_ = own(22.0); vec3 wood = (kind_ < 0.25 ? vec3(0.115, 0.070, 0.042) : kind_ < 0.45 ? vec3(0.090, 0.085, 0.080) : kind_ < 0.65 ? vec3(0.130, 0.040, 0.030) : kind_ < 0.82 ? vec3(0.045, 0.070, 0.058) : vec3(0.055, 0.050, 0.075)) * (0.65 + 0.7 * noise(vec2(q * 90.0, at_.y * 5.0))) * (1.0 - 0.6 * board); wood = wood * (1.0 - 0.55 * carved) + vec3(0.30, 0.24, 0.16) * max(0.0, -lip) + vec3(0.02) * carved; wood = mix(wood, vec3(0.06, 0.06, 0.065) + 0.12 * stud, band * (1.0 - carved)); wood += vec3(1.0, 0.88, 0.62) * exp(-max(0.0, q) * 26.0) * 0.55; c += vec3(1.0, 0.92, 0.72) * 0.7 * (1.0 - reveal) * (1.0 - reveal); c = mix(c, wood, fill(-q));
+        } else if (by(48.0)) {     // the scroll is unrolled
+            float open_ = (1.0 - pow(1.0 - reveal, 2.4)) * (wide * 0.5 + 0.09), x = abs(at_.x - wide * 0.5), q = x - open_; a = fill(q - 0.045); vec3 paper = vec3(0.86, 0.78, 0.60) * (0.92 + 0.12 * noise(at_ * 60.0)); c = mix(mix(paper, c, smoothstep(0.02, 0.22, reveal * (1.0 + 0.3 * wide) - x * 0.6 - 0.12 * cloud(seed * 0.7 + at_ * 5.0))), c, smoothstep(0.7, 1.0, reveal)); float roll = clamp(q / 0.045, 0.0, 1.0); c = mix(c, (abs(at_.y - 0.5) > 0.455 ? vec3(0.80, 0.58, 0.20) : vec3(0.60, 0.08, 0.06)) * (0.35 + 0.95 * sin(roll * 3.1416)), step(0.0, q));
+        } else if (by(49.0)) {     // out of hyperspace
+            vec2 v = (tc - hub) * vec2(wide, 1.0); float q = length(v), an = atan(v.y, v.x), lane = floor(an * 34.0), n = hash(vec2(lane, 3.0)), run_ = fract(n * 5.0 + 1.0 / max(q, 0.05) * 0.12 + reveal * 2.4), streak = smoothstep(0.55, 1.0, run_) * smoothstep(0.5, 0.1, abs(fract(an * 34.0) - 0.5)) * step(0.35, n) * smoothstep(0.02, 0.3, q); float k = smoothstep(0.45, 0.85, reveal); vec3 far = vec3(0.012, 0.016, 0.040) + mix(vec3(0.62, 0.78, 1.0), key.rgb, 0.3) * streak * 1.5; a = smoothstep(0.0, 0.12, reveal); c = mix(far, c, k) + vec3(0.85, 0.93, 1.0) * exp(-pow((reveal - 0.55) * 11.0, 2.0)) * (0.35 + 0.9 * exp(-q * 2.5));
+        } else if (by(50.0)) {     // the dust of a landing
+            float q = length((tc - vec2(hub.x, 0.9)) * vec2(wide * 0.8, 1.2)), puff = billow(vec2(at_.x * 2.6 - (at_.x - hub.x * wide) * reveal * 1.4, at_.y * 3.0 - reveal)), at = reveal * 2.1 - q * 0.75 - puff * 0.75; a = smoothstep(0.0, 0.14, reveal); c = mix(vec3(0.72, 0.38, 0.22) * (0.5 + 0.9 * puff), c, smoothstep(-0.05, 0.40, at)); c += vec3(1.0, 0.72, 0.35) * exp(-q * 4.0) * (1.0 - reveal) * (1.0 - reveal);
+        } else if (by(51.0)) {     // the wipe everybody knows, with a blade for its edge
+            float at = reveal * (wide + 0.5) - 0.2 - (scrimSide > 0.0 ? wide - at_.x : at_.x) - (at_.y - 0.5) * 0.25; a = smoothstep(-0.006, 0.006, at); float e_ = abs(at), seen = smoothstep(1.0, 0.92, reveal); vec3 col = mix(vec3(0.18, 0.50, 1.0), key.rgb, 0.15); c += col * (exp(-e_ * 40.0) + 0.5 * exp(-e_ * 9.0)) * seen; c = mix(c, vec3(1.0), smoothstep(0.010, 0.004, e_) * seen); a = max(a, seen * exp(-e_ * 26.0));
+        } else if (by(52.0)) {     // the hatch turns open
+            vec2 v = turned((tc - 0.5) * vec2(wide, 1.0), (1.0 - reveal) * 1.5); float an = atan(v.y, v.x), seg = 6.2832 / 6.0, k = mod(an, seg) - seg * 0.5, q = length(v) * cos(k), at = reveal * reveal * (wide * 0.62 + 0.2); vec2 b = turned(v, floor(an / seg) * -seg); a = smoothstep(0.0, 0.05, reveal); vec3 steel = vec3(0.17, 0.19, 0.21) * (0.75 + 0.35 * noise(vec2(length(v) * 90.0, floor(an / seg)))) + 0.10 * line(b.y - 0.02, 0.004); steel *= 0.75 + 0.35 * hash(vec2(floor(an / seg), 2.0)); steel = mix(steel, mix(vec3(0.05), vec3(0.92, 0.70, 0.10), step(0.5, fract(k * length(v) / 0.05 + q * 4.0))), step(q - at, 0.030)); steel += vec3(1.0, 0.2, 0.08) * 0.25 * exp(-(q - at) * 7.0); c = mix(c, steel, fill(at - q));
+        } else if (by(53.0)) {     // the shutter is thrown up
+            float up = 1.0 - pow(1.0 - reveal, 2.0) + 0.012 * sin(reveal * 60.0) * (1.0 - reveal), y = at_.y + up * 1.08, s_ = fract(y / 0.048); a = smoothstep(0.0, 0.06, reveal); vec3 tin = vec3(0.30, 0.31, 0.34) * (0.45 + 0.75 * sin(s_ * 3.1416)) * (0.9 + 0.15 * noise(vec2(at_.x * 5.0, floor(y / 0.048)))); tin += (vec3(1.0, 0.06, 0.08) * step(fract(reveal * 4.0), 0.5) * exp(-at_.x * 1.4) + vec3(0.06, 0.2, 1.0) * step(0.5, fract(reveal * 4.0)) * exp(-(wide - at_.x) * 1.4)) * 0.45; tin = mix(tin, vec3(0.05), step(1.045, y)); c = mix(c, tin, step(y, 1.08));
+        } else if (by(54.0)) {     // panel by panel
+            float x = at_.x + (at_.y - 0.5) * -0.22, w_ = wide / 4.0, id = floor(x / w_), k = clamp(reveal * 1.9 - 0.30 * mod(id + 8.0, 4.0), 0.0, 1.0), go = 1.0 - pow(1.0 - k, 3.0), y = mod(id + 8.0, 2.0) < 0.5 ? at_.y : 1.0 - at_.y; a = step(1.0 - go, y) * step(0.001, k); float gutter = min(fract(x / w_), 1.0 - fract(x / w_)) * w_; c = mix(c, vec3(0.97), step(gutter, 0.013 * (1.0 - smoothstep(0.75, 1.0, reveal)))); c = mix(c, vec3(0.03), step(abs(gutter - 0.016), 0.003) * (1.0 - smoothstep(0.75, 1.0, reveal))); c += (1.0 - go) * 0.5;
+        } else if (by(55.0)) {     // lines first, then it is there
+            vec2 e = vec2(px * 1.6 / wide, px * 1.6); vec2 at = base; vec3 lm = vec3(0.299, 0.587, 0.114); float gx = dot(pic(at + vec2(e.x, 0.0) * span).rgb - pic(at - vec2(e.x, 0.0) * span).rgb, lm), gy = dot(pic(at + vec2(0.0, e.y) * span).rgb - pic(at - vec2(0.0, e.y) * span).rgb, lm), pen = smoothstep(0.025, 0.14, length(vec2(gx, gy))); float g_ = max(line((fract(at_.x / 0.056) - 0.5) * 0.056, 0.0015), line((fract(at_.y / 0.056) - 0.5) * 0.056, 0.0015)) * 0.20;
+            float drawn_ = smoothstep(0.0, 0.10, reveal * 2.2 - from - 0.10 * hash(floor(at_ / 0.056))), solid = smoothstep(0.0, 0.25, reveal * 2.3 - 0.95 - (1.0 - tc.y) * 0.9); a = smoothstep(0.0, 0.10, reveal); c = mix(mix(vec3(0.035, 0.145, 0.36), key.rgb * 0.3, 0.2) + g_ + vec3(0.80, 0.90, 1.0) * pen * drawn_, c, solid);
+        } else if (by(56.0)) {     // torn open, with nails
+            float x = at_.x - hub.x * wide * 0.4 + (at_.y - 0.5) * 0.35, w_ = 0.17, id = floor(x / w_), k = clamp(reveal * 1.8 - 0.10 * abs(id - 1.0) - 0.2 * tc.y, 0.0, 1.0), q = abs(fract(x / w_) - 0.5) * w_, open_ = w_ * 0.53 * k * k * (0.55 + 0.9 * sin(min(1.0, tc.y * 0.9 + 0.1) * 3.1416) + k) + 0.010 * (noise(vec2(at_.y * 34.0, id)) - 0.5) * step(0.01, k); a = fill(q - open_); c = mix(c, vec3(0.42, 0.01, 0.015), smoothstep(0.016, 0.0, open_ - q) * (1.0 - smoothstep(0.7, 0.95, reveal)));
+        } else if (by(57.0)) {     // the plates part
+            float y = at_.y - 0.5 - 0.10 * (abs(fract(at_.x / 0.5) - 0.5) * 4.0 - 1.0) * step(0.25, abs(fract(at_.x / 0.5) - 0.5)) , open_ = reveal * reveal * 0.72, q = abs(y) - open_; a = smoothstep(0.0, 0.05, reveal); vec3 steel = mix(vec3(0.15, 0.165, 0.18), key.rgb * 0.4, 0.3) * (0.8 + 0.35 * noise(vec2(at_.x * 6.0, at_.y * 140.0))) + 0.12 * line((fract(at_.x / 0.25) - 0.5) * 0.25, 0.004); steel = mix(steel, mix(vec3(0.05), vec3(0.92, 0.70, 0.10), step(0.5, fract((at_.x + at_.y) / 0.05))), step(q, 0.030)); steel += vec3(1.0, 0.75, 0.40) * step(0.93, hash(floor(vec2(at_.x * 90.0, q * 60.0 - reveal * 40.0)))) * exp(-max(0.0, q) * 16.0); c = mix(c, steel, fill(-q)); c += vec3(1.0, 0.70, 0.35) * exp(-abs(q) * 60.0) * (1.0 - reveal);
+        } else if (by(58.0)) {     // bank after bank of lights goes on
+            float bank = floor(tc.x * 4.0), go = reveal * 1.5 - bank * 0.22, on = step(0.0, go) * (go < 0.10 ? step(0.5, fract(go * 40.0)) : 1.0), near_ = 0.0; a = smoothstep(0.0, 0.10, reveal); for (int i = 0; i < 4; i++) { float g_ = reveal * 1.5 - float(i) * 0.22; near_ += step(0.0, g_) * (g_ < 0.10 ? step(0.5, fract(g_ * 40.0)) : 1.0) * exp(-pow((tc.x * 4.0 - float(i) - 0.5) * 0.95, 2.0)); } c = mix(c * 0.05, c, min(1.0, near_ + smoothstep(0.75, 1.0, reveal))); c += vec3(1.0, 0.98, 0.90) * on * exp(-max(0.0, go) * 9.0) * exp(-tc.y * 1.6) * 0.8;
+        } else if (by(59.0)) {     // the set is switched on
+            float y = abs(tc.y - 0.5), x = abs(tc.x - 0.5), wide_ = smoothstep(0.0, 0.22, reveal) * 0.52, tall = 0.004 + 0.50 * smoothstep(0.20, 0.42, reveal); a = step(x, wide_) * step(y, tall); float snow_ = hash(floor(at_ / px / 3.0) + mod(floor(reveal * 40.0), 37.0)); c = mix(vec3(snow_) * vec3(0.85, 0.92, 0.95), c, smoothstep(0.42, 0.72, reveal + 0.12 * (noise(vec2(at_.y * 20.0, floor(reveal * 26.0))) - 0.5))); c += vec3(0.8, 0.95, 1.0) * (1.0 - smoothstep(0.20, 0.50, reveal)) * 0.9;
+        } else if (by(60.0)) {     // an iris, as in the first cartoons
+            vec2 v = (tc - hub) * vec2(wide, 1.0); float an = atan(v.y, v.x), at = (reveal < 0.45 ? 0.26 * smoothstep(0.0, 0.22, reveal) : 0.26 + (reveal - 0.45) * (reveal - 0.45) * 3.4 * (wide + 0.3)) + 0.010 * sin(an * 9.0 + reveal * 20.0) + 0.006 * sin(an * 23.0); a = 1.0; c = mix(vec3(0.022, 0.016, 0.016), c, fill(length(v) - at)); a = max(fill(length(v) - at), smoothstep(0.0, 0.10, reveal));
+        } else if (by(61.0)) {     // the chest springs open
+            float y = tc.y - 0.5, open_ = pow(reveal, 1.6) * 0.62, q = abs(y) - open_, x = at_.x; a = smoothstep(0.0, 0.05, reveal); vec3 lid = mix(vec3(0.62, 0.30, 0.07), key.rgb * 0.6, 0.35) * (0.80 + 0.25 * noise(at_ * 24.0)); float pen = max(line((fract(x / 0.30) - 0.5) * 0.30, 0.012), max(line(q - 0.055, 0.010), line((fract((x + at_.y) / 0.022) - 0.5) * 0.022, 0.004) * step(0.6, noise(at_ * 4.0)))); lid = mix(lid, vec3(0.03, 0.02, 0.02), pen); lid += vec3(1.0, 0.72, 0.22) * exp(-max(0.0, q) * 9.0) * 0.8; c += vec3(1.0, 0.72, 0.24) * (1.0 - reveal) * (1.0 - reveal) * 1.2; c = mix(c, lid, fill(-q));
+        } else if (by(62.0)) {     // the storm draws back
+            float q = length((tc - hub) * vec2(wide, 1.0)) + 0.02 * noise(at_ * 9.0 + reveal * 6.0), at = reveal * (wide + 0.3); vec3 volt = mix(vec3(0.42, 0.22, 1.0), key.rgb, 0.3); a = smoothstep(0.0, 0.10, reveal); c = mix(c, c * volt * 0.5 + volt * 0.22 * cloud(seed * 0.7 + at_ * 4.0 + vec2(0.0, reveal * 3.0)), smoothstep(at - 0.004, at + 0.004, q)); c += mix(volt, vec3(1.0), 0.5) * (exp(-abs(q - at) * 70.0) + 0.5 * exp(-abs(q - at) * 14.0)) * (0.7 + 0.5 * noise(vec2(q * 40.0, reveal * 30.0))) * smoothstep(1.0, 0.85, reveal);
+        } else if (by(63.0)) {     // it is placed, block by block
+            float z = 0.0835; vec2 id = floor(vec2(at_.x, 1.0 - at_.y) / z), v = (fract(vec2(at_.x, 1.0 - at_.y) / z) - 0.5) * z; float k = clamp((reveal * 1.7 - id.y * z * 0.75 - hash(id) * 0.28) * 4.5, 0.0, 1.0), s_ = z * 0.5 * (1.0 - pow(1.0 - k, 3.0)); a = step(max(abs(v.x), abs(v.y)), s_ + (k >= 1.0 ? 1.0 : 0.0)) * step(0.001, k); vec3 face = mix(vec3(0.42, 0.28, 0.17), vec3(0.34, 0.62, 0.20), step(v.y, s_) * step(s_ * 0.35, v.y)) * (0.75 + 0.35 * hash(floor(v / z * 8.0) + id * 9.0)); c = mix(face, c, smoothstep(0.55, 1.0, k)); c += 0.25 * step(s_ - 0.005, max(abs(v.x), abs(v.y))) * (1.0 - k);
+        } else if (by(64.0)) {     // it blooms
+            vec2 v = (tc - hub) * vec2(wide, 1.0); float q = length(v), an = atan(v.y, v.x) + reveal * 0.8, at = reveal * reveal * (wide + 0.5), pet = at * (0.72 + 0.28 * abs(cos(an * 2.5))), pet2 = at * 0.66 * (0.72 + 0.28 * abs(cos(an * 2.5 + 1.2))); a = fill(q - pet); vec3 col = mix(vec3(1.0, 0.70, 0.78), key.rgb, 0.45); c = mix(c, col * (0.70 + 0.4 * q / max(pet, 0.01)), smoothstep(pet2 - 0.02, pet2, q) * (1.0 - smoothstep(0.55, 0.95, reveal))); 
+        } else if (by(65.0)) {     // the sand runs off it
+            float col = noise(vec2(at_.x * 9.0, 1.0)) * 0.45 + noise(vec2(at_.x * 38.0, 2.0)) * 0.16, at = reveal * 1.75 - col - (1.0 - tc.y) * 0.0 - tc.y * 0.35, run_ = noise(vec2(at_.x * 260.0, at_.y * 16.0 - reveal * 26.0)); a = smoothstep(0.0, 0.10, reveal); vec3 sand_ = vec3(0.80, 0.60, 0.34) * (0.62 + 0.5 * run_) * (0.8 + 0.3 * cloud(seed * 0.7 + at_ * 5.0)); c = mix(sand_, c, smoothstep(0.0, 0.16, at + 0.10 * (run_ - 0.5)));
+        } else if (by(66.0)) {     // it comes into focus, as rings on water
+            vec2 v = (tc - hub) * vec2(wide, 1.0); float q = length(v), wave = sin(q * 26.0 - reveal * 22.0) * (1.0 - reveal) * (1.0 - reveal); vec2 off = v / max(q, 0.01) * wave * 0.05 / vec2(wide, 1.0); vec3 soft = vec3(0.0); for (int i = 0; i < 6; i++) { float n = float(i) * 1.0472; soft += pic(clamp(base + (off + vec2(cos(n) / wide, sin(n)) * 0.030 * (1.0 - reveal)) * span, 0.002, 0.998)).rgb / 6.0; } a = smoothstep(0.0, 0.40, reveal * 1.3 - q * 0.25); c = mix(soft + mix(key.rgb, vec3(1.0), 0.5) * (0.35 * (1.0 - reveal) + 0.20 * max(0.0, wave)), c, smoothstep(0.55, 1.0, reveal));
+        } else if (by(67.0)) {     // the bats leave
+            float left_ = 1.0; for (int k = 0; k < 2; k++) { float n = float(k), z = 0.17 - 0.05 * n; vec2 q = at_ / z + n * 0.5 + vec2(0.0, reveal * 0.9), id = floor(q); float go = clamp(reveal * 1.9 - 0.75 * hash(id + n * 3.0) - 0.25 * (1.0 - tc.y), 0.0, 1.0), size = z * (1.35 * (1.0 - go)); vec2 v = (fract(q) - 0.5) * z; left_ = min(left_, size < 0.004 ? 1.0 : bat(v, size, sin(reveal * 40.0 + hash(id) * 9.0))); } float dark_ = 1.0 - smoothstep(0.05, 0.50, reveal); a = smoothstep(0.0, 0.05, reveal); c = mix(c, vec3(0.030, 0.008, 0.014), max(dark_, fill(left_))); c += vec3(0.7, 0.05, 0.06) * (1.0 - reveal) * 0.20;
+        } else if (by(68.0)) {     // up through the clouds
+            float puff = billow(vec2(at_.x * 2.2, at_.y * 2.6 - reveal * 3.4)), puff2 = billow(vec2(at_.x * 1.1 + 5.0, at_.y * 1.4 - reveal * 5.0)), at = reveal * 1.9 - puff * 0.75 - puff2 * 0.55; a = smoothstep(0.0, 0.10, reveal); c = mix(mix(mix(rim.rgb, vec3(0.58, 0.67, 0.80), 0.7), vec3(0.98), smoothstep(0.22, 0.55, puff)), c, smoothstep(0.0, 0.42, at));
+        } else if (by(69.0)) {     // a sphere is thrown in, it lands, rocks three times, and opens
+            vec2 start = vec2(scrimSide > 0.0 ? wide + 0.15 : -0.15, 0.95), land = mix(vec2(0.5 * wide, 0.56), hub * vec2(wide, 1.0), 0.6); float dir = scrimSide > 0.0 ? 1.0 : -1.0, k = clamp(reveal / 0.26, 0.0, 1.0), hop = clamp((reveal - 0.26) / 0.12, 0.0, 1.0), rock = clamp((reveal - 0.38) / 0.24, 0.0, 1.0), open_ = clamp((reveal - 0.62) / 0.38, 0.0, 1.0), r = 0.085;
+            float tick = pow(max(0.0, sin(rock * 9.4248)), 2.0) * step(0.001, rock) * step(rock, 0.999); vec2 v = at_ - land; float q = length(v);
+            vec3 air = (vec3(0.03, 0.09, 0.13) + vec3(l) * vec3(0.10, 0.24, 0.32) + c * 0.07) * smoothstep(0.0, 0.22, reveal) + vec3(0.10, 0.42, 0.55) * (0.30 + 0.35 * tick) * exp(-q * q * 9.0) * smoothstep(0.10, 0.30, reveal); air += vec3(0.20, 0.55, 0.65) * 0.25 * smoothstep(0.05, 0.0, abs(v.y - r - 0.012) * 6.0) * exp(-v.x * v.x * 30.0) * smoothstep(0.22, 0.28, reveal);
+            for (int i = 10; i >= 0; i--) { float g = k - float(i) * 0.020; if (g <= 0.0 || (k >= 1.0 && i > 0) || open_ > 0.0) continue; vec2 p = mix(start, land, g) - vec2(0.0, 0.62 * sin(g * 3.1416) * (1.0 - g * 0.45)); p.y -= 0.075 * sin(hop * 3.1416) * step(1.0, k); p.x += 0.020 * sin(rock * 18.85) * (1.0 - 0.4 * rock);
+                if (i == 0) { vec4 o = sphere(at_ - p, r, -dir * (1.0 - k) * 11.0 + 0.24 + 0.30 * sin(rock * 18.85) * (1.0 - 0.4 * rock), tick); air = mix(air, o.rgb, o.a); } else air += vec3(0.25, 0.80, 1.0) * 0.13 * (1.0 - float(i) / 11.0) * smoothstep(r, 0.0, length(at_ - p)); }
+            float R = r * smoothstep(0.0, 0.05, open_) + pow(open_, 1.8) * (wide + 0.55), an = atan(v.y, v.x), jag = R * (1.0 + 0.05 * sin(an * 9.0 + open_ * 6.0) * (1.0 - open_)), in_ = step(0.0001, open_) * fill(q - jag), f = (1.0 - open_);
+            air += vec3(0.45, 0.93, 1.0) * step(0.0001, open_) * f * f * (0.9 * exp(-max(0.0, q - jag) * 9.0) + 0.55 * pow(abs(cos(an * 5.0 + 0.4)), 24.0) * exp(-max(0.0, q - jag) * 2.4));
+            if (open_ > 0.0) for (int i = 0; i < 2; i++) { float up = i == 0 ? -1.0 : 1.0; vec2 w = turned(v - vec2(0.10 * dir * up * open_, up * (0.02 + 1.7 * open_)), up * dir * open_ * 2.5); vec4 o = sphere(w, r * (1.0 + 0.8 * open_), 0.24, 1.0); float half_ = step(0.0, turned(w, 0.24).y * up); air = mix(air, o.rgb, o.a * half_); c = mix(c, o.rgb, o.a * half_ * in_); }
+            c = mix(c, vec3(0.80, 0.98, 1.0), in_ * clamp(f * f * f * 1.5 + 0.7 * exp(-abs(q - jag) * 40.0) * f, 0.0, 1.0));
+            c = mix(air, c, in_); a = max(in_, smoothstep(0.0, 0.06, reveal));
         } else {                   // poster: a flat block of colour slides over and leaves the picture
             float x = scrimSide > 0.0 ? 1.0 - tc.x : tc.x;
             a = step(x, min(1.0, reveal * 2.0));
             c = mix(key.rgb, c, step(x, reveal * 2.0 - 1.0));
         }
+    }
+    vec2 heart = by(44.0) || by(47.0) || by(48.0) || by(52.0) || by(57.0) || by(59.0) || by(61.0) ? vec2(0.5) : clamp(hub_, vec2(0.22, 0.34), vec2(0.78, 0.62));   // where the emblem comes up
+    // The way in, whatever the world: the game's emblem arrives in its own manner, turns to glass, and the way leads through it.
+    if (moves >= 0.0 && reveal < 0.62 && !by(2.0) && !by(6.0) && !by(69.0)) {
+        tc = qt_TexCoord0;
+        float k = smoothstep(0.0, 0.20, reveal), left_ = 1.0 - k, grow = pow(max(0.0, reveal - 0.24) / 0.76, 1.9), z = 0.165 + 0.02 * k + 3.4 * grow, manner = floor(own(3.0) * 7.0), lean = (own(6.0) - 0.5) * 2.0; vec2 v = (tc - heart) * vec2(wide, 1.0); float seen = smoothstep(0.0, 0.10, reveal) * (1.0 - smoothstep(0.40, 0.60, reveal)), m = 0.0, spin = grow * lean * 1.2;
+        float soft_ = 0.0, shown = 1.0;       // the emblem is looked up once, whichever way it comes
+        if (manner < 0.5) { v = turned(v, spin + left_ * left_ * 3.0 * sign(lean)); z *= 0.25 + 0.75 * k; }                                                                // it spins up
+        else if (manner < 1.5) { v = turned(v, spin); float half_ = sign(v.x + v.y * lean); v += half_ * vec2(0.5, lean * 0.4) * left_ * left_; shown = step(0.0, half_ * (v.x + v.y * lean)); }   // its halves meet
+        else if (manner < 2.5) { v = turned(v, spin); shown = smoothstep(0.0, 0.10, k * 1.5 - 0.25 - (v.x * sign(lean) / z * 0.5 + 0.5)); }                                // a light draws it
+        else if (manner < 3.5) { float fall = k < 0.7 ? 1.0 - (k / 0.7) * (k / 0.7) : 0.10 * sin((k - 0.7) / 0.3 * 3.1416); v = turned(v + vec2(0.0, 0.75 * fall), spin + 0.5 * lean * fall); }   // it drops, and settles
+        else if (manner < 4.5) { v = turned(v, spin); float row = floor((v.y / z * 0.5 + 0.5) * 9.0); v.x += (mod(row, 2.0) < 0.5 ? 1.0 : -1.0) * (0.35 + 0.4 * hash(vec2(row, seed))) * left_ * left_; }   // strip by strip
+        else if (manner < 5.5) { v = turned(v, spin); shown = smoothstep(0.6, 1.0, k); if (k < 1.0) for (int i = 0; i < 5; i++) { float an = float(i) * 1.2566 + left_ * 2.5 * sign(lean) + own(7.0) * 6.0; m = max(m, prop(v - vec2(cos(an), sin(an)) * 0.36 * left_, z * (0.30 + 0.70 * k * k), 0.0, i > 2 ? 0.0 : float(i) + 1.0) * (1.0 - smoothstep(0.75, 1.0, k))); } }   // what belongs to the game runs together into it
+        else { v = turned(v, spin); z *= 1.0 + 1.3 * left_ * left_; soft_ = 3.5 * left_; }                                                                                  // out of a blur, from close by
+        m = max(m, mark(v, z, soft_) * shown);
+        m *= seen; float edge_ = max(0.0, m - mark(v + vec2(0.030, 0.045) * z, z, 1.2) * seen), g_ = mark(v, z, 4.0) * seen * k, through = smoothstep(0.17, 0.38, reveal), shine = exp(-pow((v.x + v.y * 0.6 - (k * 3.4 - 1.9) * z) / (z * 0.20), 2.0));
+        vec3 light = mix(key.rgb, vec3(1.0), 0.55), face = mix(key.rgb, vec3(1.0), clamp(0.42 - 0.45 * v.y / z, 0.05, 0.95)) + shine * 0.6; vec3 glass = mix(face, scene * 1.10 + light * 0.05, through) + light * edge_ * (0.55 + 0.6 * through);
+        // light shines out through its shape, in rays from its middle
+        float rays = 0.0, stir = 0.5 * hash(gl_FragCoord.xy * 0.37); for (int i = 0; i < 9; i++) { float q = (float(i) + stir) / 9.0; rays += mark(v * (1.0 - 0.72 * q), z, 1.2 + 1.6 * q) * (1.0 - q) * (1.0 - q); }
+        rays *= 0.30 * seen * smoothstep(0.35, 1.0, k) * (1.0 - 0.75 * through) * (1.0 - m);
+        c = mix(c * a, glass, m) + light * (g_ * 0.30 * (1.0 - m) * (1.0 - 0.7 * through) + rays); a = max(a, max(m, max(g_ * 0.35, min(1.0, rays * 1.2)))); c /= max(a, 0.001);
+    }
+    if (reveal > 0.18 && reveal < 1.0) {    // and what flies out as it goes through
+        float kind = 5.0;
+        if (is(35.0) || is(28.0) || is(27.0) || is(31.0) || is(23.0) || is(46.0) || is(57.0) || is(61.0) || is(62.0) || is(56.0) || is(40.0) || is(0.0) || is(15.0) || is(4.0)) kind = 0.0;
+        else if (is(19.0) || is(34.0) || is(21.0) || is(18.0) || is(24.0) || is(65.0) || is(10.0) || is(26.0) || is(47.0) || is(12.0) || is(59.0) || is(60.0) || is(29.0) || is(36.0) || is(7.0) || is(30.0) || is(1.0) || is(2.0)) kind = 1.0;
+        else if (is(22.0) || is(32.0) || is(64.0) || is(39.0) || is(38.0) || is(37.0) || is(42.0) || is(16.0) || is(17.0) || is(67.0)) kind = 2.0;
+        else if (is(20.0) || is(44.0) || is(33.0) || is(66.0) || is(69.0)) kind = 3.0;
+        else if (is(63.0) || is(14.0) || is(13.0) || is(5.0) || is(41.0) || is(9.0) || is(55.0)) kind = 4.0;
+        if (mode >= 200.0) kind = 4.0;
+        vec4 fly = burst((qt_TexCoord0 - heart) * vec2(wide, 1.0), (reveal - 0.18) / 0.82, kind);
+        c = mix(c * a, fly.rgb, min(1.0, fly.a)) + fly.rgb * (1.0 - step(0.001, fly.a)); a = max(a, max(fly.a, min(1.0, max(fly.r, max(fly.g, fly.b))))); c /= max(a, 0.001);
     }
     c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 200.0;   // no banding in the dark
     fragColor = vec4(clamp(c, 0.0, 1.0) * a, a) * qt_Opacity;

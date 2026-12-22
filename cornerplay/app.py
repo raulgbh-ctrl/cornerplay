@@ -667,7 +667,11 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
                 done = lambda msg=f"{type(e).__name__}: {e}": self.toast.emit(msg)
             if done:
                 self._after.emit(done)
-        (pool or self.pool).submit(work)
+        try:
+            (pool or self.pool).submit(work)
+        except RuntimeError:
+            if not getattr(self, "_quitting", False):   # on the way out the workers are gone already
+                raise
 
     # --- games -----------------------------------------------------------
     @Slot(str, result="QVariantMap")

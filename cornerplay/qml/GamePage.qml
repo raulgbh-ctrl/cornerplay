@@ -26,17 +26,29 @@ KDialog {
     // It grows out of the banner, at the pace of the game's own style, and goes back into it.
     property real grown: 1
     property rect grownFrom: Qt.rect(0, 0, 0, 0)
+    readonly property int foldMs: 440
+    property bool flying: false   // its cover is on the way (CoverFlight.qml)
     readonly property int growMs: ({ slash: 520, hush: 900, monolith: 760 })[app.stageFacts(win.artOf(win.selected)[0] || "").base] || 620
     onAboutToShow: {
         opacity = 1; scale = 1
         growAnim.stop()
         grownFrom = win.bannerRect()
-        grown = app.still ? 1 : 0
-        if (!app.still) { growAnim.duration = growMs; growAnim.start() }
+        fromBanner = !app.still && win.heroInfo.key === win.selectedKey && win.bannerUp()
+        grown = 0; fading = false; hold.restart()
     }
+    // The banner's own game: the picture is up already, it only grows. Any other opens in its own way.
+    property bool fromBanner: false
+    // It sets off once its picture is there, or there is nothing to see growing; a slow one is not waited for.
+    Timer { id: hold; interval: 320; onTriggered: detail.grow() }
+    readonly property bool pictured: stage.staged && stage.shown !== ""   // (a stage without a picture counts as staged)
+    onPicturedChanged: if (pictured && hold.running) grow()
+    function grow() { hold.stop(); if (app.still) { grown = 1; return } growAnim.duration = growMs; growAnim.restart() }
     // Closed while it still grows, or after the window changed size: back to where the banner is now.
-    onAboutToHide: { growAnim.stop(); if (leaves) grownFrom = win.bannerRect() }
-    NumberAnimation { id: growAnim; target: detail; property: "grown"; to: 1; easing.type: Easing.InOutCubic }
+    // How far it hides the library: that only steps back at first, and goes as the picture comes in over it.
+    readonly property real covers: Math.max(grown * .55, Math.min(grown, stage.reveal))
+    property bool fading: false   // closed from further down, or with motion reduced: it fades over the library
+    onAboutToHide: { fading = !leaves; hold.stop(); growAnim.stop(); if (leaves) grownFrom = win.bannerRect() }
+    Glide { id: growAnim; target: detail; property: "grown"; to: 1 }
     theme: detail.tint
     heading: ""
     // The panel takes on the game's own colour (from its cover).
@@ -124,7 +136,7 @@ KDialog {
         enabled: !app.light
         // From its first screen the page leaves the way it came.
         NumberAnimation { property: "opacity"; from: 1; to: detail.leaves ? 1 : 0; duration: 140 }
-        NumberAnimation { target: detail.leaves ? detail : null; property: "grown"; to: 0; duration: 520; easing.type: Easing.InOutCubic }
+        Glide { target: detail; property: "grown"; to: detail.leaves ? 0 : detail.grown; duration: detail.leaves ? detail.foldMs : 140 }
     }
     onClosed: { win.selectedKey = ""; about.calm() }
     background: Rectangle {
@@ -134,11 +146,13 @@ KDialog {
             id: stage
             readonly property rect o: detail.grownFrom
             readonly property real t: detail.grown
+            opacity: detail.grown > 0 ? 1 : 0   // waiting for its picture, it stands empty over the banner
             x: o.x * (1 - t); y: o.y * (1 - t)
             width: o.width * (1 - t) + parent.width * t; height: o.height * (1 - t) + parent.height * t
             readonly property real gone: Math.max(0, Math.min(1, detailFlick.contentY / Math.max(1, height)))
             sources: detail.visible ? win.artOf(win.selected) : []
             title: win.selected.title || ""
+            entrance: !detail.fromBanner
             dive: app.still ? 0 : gone * .7
             warmth: win.lamp.night
             alive: !app.still; moving: detailFlick.contentY < height * .8 && !win.tv
