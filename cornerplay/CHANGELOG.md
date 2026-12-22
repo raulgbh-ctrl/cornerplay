@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.37.0 (2026-12-22)
+
 **New: every game in its own world**
 - **A game opens as what it is about**: Cornerplay reads its title, tags and description. A nuclear wasteland opens in a flash, Mexico behind cut paper, pirates on creaking planks, Vikings under northern lights, hell in flames. Minecraft is built out of blocks. 39 new worlds in all, from castles, wizards and starships to heists, zombies, mechs, gardens and Lovecraft; Palworld has its spheres and creatures. Hardly any game keeps a general look.
 - **No two games open alike**: the way in leads through the game's own emblem, which arrives in one of seven ways, shines, and turns to glass; sparks, snow, petals, bubbles, stars or pixels fly out of it, and light rolls through the picture as the camera draws back. Then the picture stands still, and only its light follows your pointer. Behind it a page turns, a map unfolds, the mist lifts, an iris of iron opens, a wiper clears the rain, a flare falls. Games of one world take different ways, from different sides, with their own doors and gates, at the game's own pace.
