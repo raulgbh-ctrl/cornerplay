@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.37.1 (2026-12-22)
+
 **Changed**
 - **Lighter library**: about 45 MB less memory with the library open, and 80 to 95 MB less after scrolling through a big one. The parts of a cover you rarely see are only made when they are needed.
 - **Smoother search**: clearing the search in a big library held the window for a quarter of a second; now about 0.06 s.
