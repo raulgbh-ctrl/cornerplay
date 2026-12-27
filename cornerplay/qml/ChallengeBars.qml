@@ -25,7 +25,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Text { Layout.fillWidth: true; text: modelData.label; color: cb.theme.onSurfaceVariant; font.pixelSize: Math.round(13 * cb.unit); elide: Text.ElideRight }
                 Text { text: (parent.parent.met ? "✓  " : "") + modelData.done + modelData.unit + " / " + modelData.goal + modelData.unit
-                       color: parent.parent.met ? "#7bd88f" : cb.theme.onSurface; font.pixelSize: Math.round(13 * cb.unit); font.weight: Font.DemiBold }
+                       color: parent.parent.met ? cb.theme.good : cb.theme.onSurface; font.pixelSize: Math.round(13 * cb.unit); font.weight: Font.DemiBold }
             }
             Rectangle {
                 Layout.fillWidth: true
@@ -34,8 +34,8 @@ ColumnLayout {
                 Rectangle {
                     height: parent.height; radius: parent.radius
                     width: parent.width * Math.min(1, modelData.goal ? modelData.done / modelData.goal : 0)
-                    color: parent.parent.met ? "#7bd88f" : cb.theme.primary
-                    Behavior on width { enabled: !app.still; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+                    color: parent.parent.met ? cb.theme.good : cb.theme.primary
+                    Behavior on width { enabled: !app.still; NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
                 }
             }
         }

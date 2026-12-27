@@ -18,7 +18,7 @@ Slider {
         y: s.topPadding + s.availableHeight / 2 - height / 2
         width: s.availableWidth
         height: s.lively ? 6 : 4
-        Behavior on height { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on height { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
         Rectangle {  // the empty track, a little sunk in
             anchors.fill: parent
@@ -54,8 +54,8 @@ Slider {
             color: Qt.alpha(s.theme.primary, 0.16)
             opacity: s.pressed || s.visualFocus ? 1 : 0
             scale: s.pressed || s.visualFocus ? 1 : 0.6
-            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 160 } }
-            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 180 } }
+            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
         }
         Rectangle {
             id: knob
@@ -63,7 +63,7 @@ Slider {
             width: 16; height: 16; radius: 5
             color: s.enabled ? s.theme.onSurface : s.theme.outline
             scale: s.pressed ? 1.15 : s.hovered ? 1.08 : 1
-            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
         }
 
         Rectangle {  // the value, shown while dragging
@@ -76,7 +76,7 @@ Slider {
             opacity: s.pressed ? 1 : 0
             scale: s.pressed ? 1 : 0.7
             transformOrigin: Item.Bottom
-            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
+            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 120 } }
             Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
             Text {
                 id: bubbleText

@@ -65,7 +65,7 @@ KDialog {
                 ColumnLayout {
                     id: boxPin
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
-                    Text { text: app.pairPin; color: theme.primary; font.pixelSize: 30; font.weight: Font.Bold; font.letterSpacing: 6 }
+                    Text { text: app.pairPin; color: theme.primary; font.pixelSize: 34; font.weight: Font.Bold; font.letterSpacing: 6 }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurface; font.pixelSize: 12
                            text: qsTr("Type this PIN on %1: Cornerplay > Settings > Advanced > Pair a device, or Sunshine's page > PIN.").arg(streamBox.pc) }
                 }

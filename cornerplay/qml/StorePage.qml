@@ -58,7 +58,7 @@ Popup {
         property var art: []
         property string title
         property string line1
-        property color line1Color: store.theme.primary
+        property color line1Color: store.theme.onSurface
         property string line2: ""
         property string badge: ""
         property string url
@@ -107,7 +107,7 @@ Popup {
                 Column {
                     Layout.fillWidth: true
                     spacing: 4
-                    Text { text: qsTr("Store"); color: store.theme.onSurface; font.family: app.titleFamily; font.pixelSize: 28; font.weight: Font.Bold }
+                    Text { text: qsTr("Store"); color: store.theme.onSurface; font.family: app.titleFamily; font.pixelSize: 26; font.weight: Font.Bold }
                     Text {
                         width: parent.width; wrapMode: Text.WordWrap
                         text: qsTr("Search and browse every store, with free games, sales on your wishlist and bundles, in one place. Games you own are marked.")
@@ -160,7 +160,7 @@ Popup {
                                 width: parent.width
                                 spacing: 8
                                 Text { Layout.fillWidth: true; text: hit.modelData.title; font.family: app.titleFamily; color: store.theme.onSurface
-                                       font.pixelSize: 15; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                                       font.pixelSize: 16; font.weight: Font.DemiBold; elide: Text.ElideRight }
                                 Text { visible: hit.modelData.owned; text: qsTr("In your library"); color: store.theme.outline; font.pixelSize: 12 }
                             }
                             Flow {
@@ -231,7 +231,7 @@ Popup {
                                 art: modelData.art; title: modelData.title; url: modelData.url
                                 line1: modelData.owned ? qsTr("In your library") : modelData.now ? (modelData.when ? qsTr("Free until ") + modelData.when : qsTr("Free now"))
                                                                                                  : qsTr("Free from ") + modelData.when
-                                line1Color: modelData.now && !modelData.owned ? store.theme.primary : store.theme.outline
+                                line1Color: modelData.now && !modelData.owned ? store.theme.onSurface : store.theme.outline
                                 line2: modelData.shop
                                 badge: modelData.now && !modelData.owned ? qsTr("FREE") : ""
                             }
@@ -270,9 +270,8 @@ Popup {
                             required property var modelData
                             art: modelData.art; title: modelData.title; url: modelData.url
                             line1: modelData.owned ? qsTr("In your library") : (modelData.price || qsTr("See the price"))
-                            line1Color: modelData.owned ? store.theme.outline : store.theme.primary
+                            line1Color: modelData.owned ? store.theme.outline : store.theme.onSurface
                             line2: modelData.shop
-                            badge: modelData.owned ? qsTr("OWNED") : ""
                         }
                     }
                     }
@@ -336,7 +335,7 @@ Popup {
                                            font.weight: Font.DemiBold; elide: Text.ElideRight }
                                     Text { width: parent.width; elide: Text.ElideRight; font.pixelSize: 12
                                            text: (pw.modelData.price || "") + (pw.modelData.cut ? "  ·  -" + pw.modelData.cut + "%" : "")
-                                           color: pw.modelData.cut ? store.theme.primary : store.theme.outline }
+                                           color: pw.modelData.cut ? store.theme.onSurface : store.theme.outline }
                                 }
                                 Rectangle {
                                     id: chip
@@ -394,7 +393,7 @@ Popup {
                                         url: modelData.url
                                         badge: modelData.label
                                         line1: modelData.out ? qsTr("Out now") + (modelData.price ? "  ·  " + modelData.price : "") : modelData.when
-                                        line1Color: modelData.out ? store.theme.primary : store.theme.onSurface
+                                        line1Color: modelData.out ? store.theme.onSurface : store.theme.onSurfaceVariant
                                         line2: modelData.store === "gog" ? "GOG" : "Steam"
                                     }
                                 }

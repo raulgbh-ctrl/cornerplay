@@ -6,28 +6,38 @@ import shlex
 import shutil
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 from .config import CACHE_DIR, find_tool, settings
 from .osinfo import WINDOWS
 
-_overrides: dict = {}
+# One game's options, per thread: two games started at once each see only their own.
+_overrides: ContextVar[dict] = ContextVar("overrides", default={})
 
 
 @contextmanager
 def using(overrides: dict):
     """Apply one game's overrides to everything built inside the block."""
-    global _overrides
-    old, _overrides = _overrides, overrides or {}
+    before = _overrides.set(overrides or {})
     try:
         yield
     finally:
-        _overrides = old
+        _overrides.reset(before)
 
 
 def opt(name):
     """A setting, unless the current game overrides it."""
-    return _overrides[name] if name in _overrides else settings.get(name)
+    own = _overrides.get()
+    return own[name] if name in own else settings.get(name)
+
+
+def split_args(text: str) -> list:
+    """A game's launch options as separate words; a quote left open is said in plain words."""
+    try:
+        return shlex.split(text or "")
+    except ValueError:
+        raise StoreError("its launch options have a quote that is not closed") from None
 
 
 def parse_env(text: str) -> dict:
@@ -59,7 +69,7 @@ def user_env() -> dict:
         from . import audioout
         env.update(audioout.env(sink))
     env.update(parse_env(settings.get("env")))
-    env.update(parse_env(_overrides.get("env", "")))
+    env.update(parse_env(_overrides.get().get("env", "")))
     return env
 
 
@@ -80,7 +90,7 @@ def steam_env(appid: str) -> dict:
         from . import audioout
         env.update(audioout.env(sink))
     env.update(parse_env(settings.get("env")))
-    env.update(parse_env(_overrides.get("env", "")))
+    env.update(parse_env(_overrides.get().get("env", "")))
     return env
 
 
@@ -150,7 +160,7 @@ def wine_env(store: str, game_id: str, umu_id: str = "umu-default") -> dict:
     """Environment for umu-run / wine for one game. On Windows: only what the user set."""
     if WINDOWS:
         env = parse_env(settings.get("env"))
-        env.update(parse_env(_overrides.get("env", "")))
+        env.update(parse_env(_overrides.get().get("env", "")))
         return env
     env = {"WINEPREFIX": prefix_path(store, game_id, create=True)}
     env.update(anticheat_runtimes())

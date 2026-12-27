@@ -1,7 +1,10 @@
 import os
 import time
 
+import pytest
+
 from cornerplay import personal, savebackup
+from cornerplay.runner import StoreError
 from cornerplay.stores.base import Game
 
 
@@ -40,3 +43,27 @@ def test_share_between_two_pcs(tmp_path, monkeypatch):
     assert g.read_text() == "chapter 7"
     assert savebackup.newer_elsewhere(game) is None     # in step now
     assert any("before restoring" in b["reason"] for b in savebackup.backups(game))  # B's old save kept
+
+
+def test_a_save_in_the_games_own_folder_follows_the_game(tmp_path, monkeypatch):
+    """Each PC (and a moved game) has that folder somewhere else."""
+    monkeypatch.setattr(savebackup, "HOME", tmp_path / "home")
+    monkeypatch.setattr(savebackup, "BACKUPS", tmp_path / "backups")
+    monkeypatch.setattr(savebackup, "prefix_for", lambda g, appid=None: str(tmp_path / "pfx"))
+    monkeypatch.setattr(savebackup, "paths_for", lambda g, appid=None: [g.install_path + "/saves"] if g.install_path else [])
+    there, here = tmp_path / "home/Games/Demo", tmp_path / "disk/Demo"
+    for folder, text in ((there, "level 9"), (here, "level 1")):
+        (folder / "saves").mkdir(parents=True)
+        (folder / "saves/slot1.sav").write_text(text)
+    game = lambda path: Game(store="gog", id="9", title="Demo", install_path=str(path) if path else "")
+    out = tmp_path / "pc-a.zip"
+    name = savebackup.backup(game(there))
+    (savebackup._folder(game(there)) / name).rename(out)
+    (there / "saves/slot1.sav").unlink()
+
+    with pytest.raises(StoreError):  # not installed here: said, and nothing written in the other PC's folder
+        savebackup.take(game(None), out)
+    assert not (there / "saves/slot1.sav").exists() and not list(savebackup._folder(game(None)).glob("*-from-*"))
+    assert savebackup.take(game(here), out) == 1
+    assert (here / "saves/slot1.sav").read_text() == "level 9"
+    assert not (there / "saves/slot1.sav").exists()

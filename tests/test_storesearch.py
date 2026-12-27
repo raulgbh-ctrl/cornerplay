@@ -24,3 +24,12 @@ def test_search_groups_stores(monkeypatch):
     assert first["title"] == "Hades II" and [o["store"] for o in first["offers"]] == ["steam", "gog"]
     assert [o["price"] for o in first["offers"]] == ["€20.00", "≈ €20.00"]
     assert res["failed"] == ["epic"] and {l["store"] for l in res["links"]} == {"humble", "amazon", "battlenet"}
+
+
+def test_a_sale_steam_lists_twice_shows_once(monkeypatch):
+    item = lambda i, name: {"id": i, "name": name, "final_price": 999, "original_price": 1999, "currency": "EUR"}
+    answer = type("R", (), {"raise_for_status": lambda s: None,
+                            "json": lambda s: {"specials": {"items": [item(1, "A"), item(2, "B"), item(2, "B"), item(3, "C")]}}})()
+    monkeypatch.setattr(S.requests, "get", lambda *a, **k: answer)
+    monkeypatch.setattr(S, "_country", lambda: "ro")
+    assert [r["title"] for r in S._steam_shelf()] == ["A", "B", "C"]

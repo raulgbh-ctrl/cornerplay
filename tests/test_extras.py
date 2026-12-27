@@ -17,8 +17,8 @@ def test_because_row_is_empty_without_a_game():
 
 def test_fps_cap_wins_over_the_profile(monkeypatch):
     from cornerplay import runner
-    monkeypatch.setattr(runner, "_overrides", {"perf": "balanced", "fps_cap": 40, "perf_log": False, "show_fps": False})
-    env = runner.perf_env("epic", "x")
+    with runner.using({"perf": "balanced", "fps_cap": 40, "perf_log": False, "show_fps": False}):
+        env = runner.perf_env("epic", "x")
     assert env["DXVK_FRAME_RATE"] == "40" and "fps_limit=40" in env["MANGOHUD_CONFIG"]
     assert env.get("WINE_FULLSCREEN_FSR") == "1"  # Balanced's upscaling stays
 
@@ -123,3 +123,15 @@ def test_year_video_slides_and_pictures_without_ffmpeg(tmp_path, monkeypatch):
     monkeypatch.setattr(recapvideo.shutil, "which", lambda name: None)
     path, err = recapvideo.make(yr, "", "#f0a868", tmp_path)
     assert "ffmpeg" in err and len(list((tmp_path / "Cornerplay 2026").glob("*.png"))) == 6
+
+
+def test_stats_go_by_the_calendar():
+    """Last night is yesterday's bar, and "this week" is the week the chart shows."""
+    from datetime import datetime
+    from cornerplay import statsdata
+    now = datetime(2026, 12, 28, 17).timestamp()    # a Monday
+    at = lambda *d: datetime(2026, *d).timestamp()
+    log = [["a", at(12, 27, 20), at(12, 27, 22)], ["a", at(12, 27, 23, 30), at(12, 28, 0, 30)], ["b", at(11, 30, 23), at(12, 1, 1)]]
+    assert statsdata.daily(log, now)[-3:] == [0, 2.5, .5]
+    assert statsdata.weekly(log, now)[-1]["hours"] == .5
+    assert statsdata.this_month(log, now) == 4.0    # from the first at midnight

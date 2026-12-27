@@ -62,7 +62,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
                 Icon { name: tp.secret ? "lock" : "keyboard"; size: 24; color: tp.theme.onSurfaceVariant }
-                Text { Layout.fillWidth: true; text: tp.title; color: tp.theme.onSurface; font.pixelSize: 24; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                Text { Layout.fillWidth: true; text: tp.title; color: tp.theme.onSurface; font.pixelSize: 26; font.weight: Font.DemiBold; elide: Text.ElideRight }
             }
             Text { visible: tp.hint !== ""; Layout.fillWidth: true; text: tp.hint; color: tp.theme.onSurfaceVariant; font.pixelSize: 16; wrapMode: Text.WordWrap }
             Rectangle {
@@ -74,7 +74,7 @@ Item {
                     anchors { left: parent.left; leftMargin: 24; right: eye.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     text: tp.text === "" ? (tp.secret ? qsTr("Password") : "") : tp.secret && !tp.reveal ? "•".repeat(tp.text.length) : tp.text
                     color: tp.text === "" ? tp.theme.onSurfaceVariant : tp.theme.onSurface
-                    font.pixelSize: 24
+                    font.pixelSize: 26
                     font.letterSpacing: tp.secret && !tp.reveal && tp.text !== "" ? 3 : 0
                     elide: Text.ElideLeft
                 }
@@ -171,7 +171,7 @@ Item {
                                 radius: 8
                                 z: lit ? 1 : 0
                                 scale: lit && !app.still ? 1.08 : 1
-                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                                 color: lit ? tp.tint.primary : on ? Qt.alpha(tp.tint.primary, 0.35)
                                      : k === "done" ? Qt.alpha(tp.tint.primary, 0.22)
                                      : special ? Qt.alpha(tp.theme.surfaceContainerHighest, 0.95) : Qt.alpha(tp.theme.surfaceContainerHighest, 0.7)
@@ -183,7 +183,7 @@ Item {
                                            color: key.lit ? tp.tint.onPrimary : tp.theme.onSurface }
                                     Text { anchors.verticalCenter: parent.verticalCenter; text: board.label(key.k)
                                            color: key.lit ? tp.tint.onPrimary : key.special ? tp.theme.onSurfaceVariant : tp.theme.onSurface
-                                           font.pixelSize: key.special ? 16 : 21; font.weight: Font.DemiBold }
+                                           font.pixelSize: key.special ? 16 : 22; font.weight: Font.DemiBold }
                                 }
                                 TapHandler { onTapped: { board.row = keyRow.index; board.col = key.index; board.press(key.k) } }
                             }
@@ -224,7 +224,7 @@ Item {
                         Rectangle { visible: !!parent.modelData.k; height: 26; radius: 6; width: kk.implicitWidth + 16
                                     color: Qt.alpha(tp.theme.surfaceContainerHighest, 0.9); border.width: 1; border.color: tp.theme.outlineVariant
                                     Text { id: kk; anchors.centerIn: parent; text: parent.parent.modelData.k || ""; color: tp.theme.onSurface; font.pixelSize: 12; font.weight: Font.DemiBold } }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; color: tp.theme.onSurfaceVariant; font.pixelSize: 15 }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; color: tp.theme.onSurfaceVariant; font.pixelSize: 16 }
                     }
                 }
             }

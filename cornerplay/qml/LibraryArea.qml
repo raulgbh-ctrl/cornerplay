@@ -152,7 +152,7 @@ ColumnLayout {
         Layout.preferredHeight: 1
         color: theme.outlineVariant
         opacity: grid.contentY > grid.originY + 4 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: 180 } }
     }
 
     // Filter chips: pick several; a genre from the details fetched so far.
@@ -289,8 +289,8 @@ ColumnLayout {
         }
         ParallelAnimation {
             id: gridSwap
-            NumberAnimation { target: grid; property: "opacity"; from: 0.2; to: 1; duration: 260; easing.type: Easing.OutCubic }
-            NumberAnimation { target: gridSlide; property: "y"; from: 22; to: 0; duration: 300; easing.type: Easing.OutCubic }
+            NumberAnimation { target: grid; property: "opacity"; from: 0.2; to: 1; duration: 240; easing.type: Easing.OutCubic }
+            NumberAnimation { target: gridSlide; property: "y"; from: 22; to: 0; duration: 320; easing.type: Easing.OutCubic }
         }
         // A to Z down the right side, for a big library sorted by name (as TV mode has):
         // only letters that have games, the one you are at lit, a click scrolls there.
@@ -310,7 +310,7 @@ ColumnLayout {
             visible: available
             opacity: inGames ? 1 : 0
             enabled: inGames
-            Behavior on opacity { NumberAnimation { duration: 160 } }
+            Behavior on opacity { NumberAnimation { duration: 180 } }
             anchors { right: grid.right; rightMargin: 3; verticalCenter: parent.verticalCenter }
             property var letters: []
             property string at: ""
@@ -419,8 +419,8 @@ ColumnLayout {
             // Filters and searches: covers fade in and slide to their new places.
             add: Transition {
                 enabled: !app.light
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 }
-                NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 240 }
+                NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: 240; easing.type: Easing.OutCubic }
             }
             displaced: Transition {
                 enabled: !app.light
@@ -469,7 +469,7 @@ ColumnLayout {
                         // A short window (a laptop) keeps the banner low, so the library still shows under it.
                         // About a quarter of the window, so a full row of covers shows under it.
                         height: Math.round(Math.max(300, Math.min(440, win.height * 0.42)))
-                        Behavior on height { enabled: !app.still; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                        Behavior on height { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
 
                         LiveStage {
                             id: liveHero
@@ -488,7 +488,7 @@ ColumnLayout {
                             width: 28; height: 28; radius: 6
                             color: Qt.alpha(win.tile, foldHover.hovered ? 1 : 0.7)
                             opacity: heroHover.hovered ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 150 } }
+                            Behavior on opacity { NumberAnimation { duration: 180 } }
                             Icon { anchors.centerIn: parent; name: "chevron-up"; size: 16; color: "white" }
                             HoverHandler { id: foldHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: win.toggleHome("banner") }
@@ -531,7 +531,7 @@ ColumnLayout {
                               : library.shelf.startsWith("s:") ? ((app.statusNames.find(s => "s:" + s.id === library.shelf) || {}).name || "")
                               : library.shelf.replace(/^c:/, ""))
                         color: "#cfc6c6"
-                        font.pixelSize: 17
+                        font.pixelSize: 18
                         font.weight: Font.DemiBold
                         font.capitalization: Font.AllUppercase
                         font.letterSpacing: 2
@@ -679,7 +679,7 @@ ColumnLayout {
                     spacing: 10
                     Text {
                         text: shelfRow.modelData.name
-                        color: rowHead.hovered ? "white" : "#cfc6c6"; font.pixelSize: 17; font.weight: Font.DemiBold; font.family: app.titleFamily
+                        color: rowHead.hovered ? "white" : "#cfc6c6"; font.pixelSize: 18; font.weight: Font.DemiBold; font.family: app.titleFamily
                         font.capitalization: Font.AllUppercase; font.letterSpacing: 2
                         HoverHandler { id: rowHead; cursorShape: Qt.PointingHandCursor }
                         TapHandler {
@@ -896,7 +896,7 @@ ColumnLayout {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 color: theme.onSurface
-                font.pixelSize: 20
+                font.pixelSize: 22
                 font.weight: Font.DemiBold
                 text: library.showHidden ? qsTr("No hidden games")
                       : app.refreshing ? qsTr("Loading your libraries…")

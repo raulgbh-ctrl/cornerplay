@@ -54,6 +54,8 @@ class RemoteMixin:
         """Every paired phone has to type the code again."""
         from .. import remote
         remote.forget_phones()
+        if self._remote:
+            self._remote.new_code()
         self.remoteChanged.emit()
         self.toast.emit("Paired phones forgotten: they need the code again")
 

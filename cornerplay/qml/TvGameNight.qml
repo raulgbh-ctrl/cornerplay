@@ -62,7 +62,7 @@ Rectangle {
                         RoundedArt {
                             width: parent.width; height: width * 1.46; radius: gn.u * 1.4
                             scale: card.lit && !app.still ? 1.05 : 1
-                            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 140 } }
+                            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120 } }
                             ArtImage { anchors.fill: parent; sources: [card.modelData.cover]; sourceSize.width: 400 }
                             Rectangle { anchors.fill: parent; color: "transparent"; radius: gn.u * 1.4
                                         border.width: card.lit ? 4 : 0; border.color: gn.tint.primary }
@@ -81,7 +81,7 @@ Rectangle {
                             color: Qt.alpha(gn.theme.onSurface, 0.1)
                             Rectangle { height: parent.height; radius: parent.radius; color: gn.tint.primary
                                         width: gn.topVotes ? parent.width * card.modelData.votes / gn.topVotes : 0
-                                        Behavior on width { NumberAnimation { duration: 300 } } }
+                                        Behavior on width { NumberAnimation { duration: 320 } } }
                         }
                         Text { text: card.modelData.votes === 1 ? qsTr("1 vote") : qsTr("%1 votes").arg(card.modelData.votes)
                                color: gn.theme.onSurfaceVariant; font.pixelSize: gn.u * 1.9 }

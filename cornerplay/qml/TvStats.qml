@@ -40,7 +40,7 @@ Rectangle {
         contentHeight: col.implicitHeight
         clip: true
         interactive: false
-        Behavior on contentY { enabled: !app.still; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on contentY { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         ColumnLayout {
             id: col
             width: flick.width
@@ -106,7 +106,7 @@ Rectangle {
                                 width: parent.width
                                 height: Math.max(st.u * 0.5, (parent.height - st.u * 5) * modelData / parent.parent.parent.peak)
                                 radius: st.u * 0.8
-                                color: modelData > 0 ? st.tint.primary : Qt.alpha(st.theme.onSurface, 0.1)
+                                color: modelData <= 0 ? Qt.alpha(st.theme.onSurface, 0.1) : modelData === parent.parent.parent.peak ? st.tint.primary : Qt.alpha(st.theme.onSurface, 0.26)
                             }
                             Text { id: ml; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter
                                    text: qsTr("JFMAMJJASOND")[index]; color: st.theme.onSurfaceVariant; font.pixelSize: Math.round(st.u * 2) }

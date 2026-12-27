@@ -50,6 +50,20 @@ ColumnLayout {
         ToolTip.visible: fact.tip !== "" && factHover.hovered; ToolTip.delay: 500; ToolTip.text: fact.tip
     }
 
+    // Fix it for me, trying one fix after another: which one, and the way out.
+    RowLayout {
+        visible: page.heal.at > 0
+        Layout.fillWidth: true
+        spacing: 12
+        Text {
+            Layout.maximumWidth: 720; wrapMode: Text.WordWrap
+            color: theme.onSurface; font.pixelSize: 14
+            text: qsTr("Trying fix %1 of %2: %3").arg(page.heal.at || 0).arg(page.heal.of || 0).arg(page.heal.label || "")
+        }
+        KButton { theme: page.tint; text: qsTr("Stop trying"); iconName: "x"; onClicked: app.healStop(win.selectedKey) }
+        Item { Layout.fillWidth: true }
+    }
+
     // Job progress.
     ColumnLayout {
         visible: !!win.selected.job
@@ -239,6 +253,7 @@ ColumnLayout {
                 id: noteField
                 theme: page.tint
                 Layout.fillWidth: true
+                Layout.maximumWidth: 720   // as wide as the text above it
                 iconName: "bookmark"
                 placeholderText: qsTr("Your note (where you got to, what to try next)")
                 // The game this note is for: another one can be picked while it is being typed.

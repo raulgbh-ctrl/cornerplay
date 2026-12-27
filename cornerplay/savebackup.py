@@ -20,6 +20,7 @@ from pathlib import Path
 from .config import CACHE_DIR, DATA_DIR, HOME, read_json, settings, write_json
 from .net import requests
 from .osinfo import python_argv
+from .runner import StoreError
 from .search import compact
 
 MANIFEST_URL = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml"
@@ -266,7 +267,9 @@ def backup(game, appid=None, reason="before playing"):
         newest = max((os.path.getmtime(f) for f in files), default=0)
         z.writestr("cornerplay-saves.json", json.dumps({"game": game.title, "key": game.key, "made": time.time(),
                                                         "reason": reason, "files": where, "newest": newest,
-                                                        "portable": {a: portable(f, game, appid) for a, f in where.items()}}))
+                                                        "portable": {a: portable(f, game, appid) for a, f in where.items()},
+                                                        # beside "portable", which older Cornerplays read
+                                                        "base": {a: b for a, f in where.items() if (b := in_game(f, game, appid))}}))
     write_json(folder / "last.json", {"stamp": stamp, "name": name})
     prune(folder)
     return name
@@ -381,6 +384,12 @@ def portable(path, game, appid=None):
     return path
 
 
+def in_game(path, game, appid=None):
+    """A save path's part inside the game's own folder ("" when it is kept elsewhere): that folder
+    is somewhere else on another PC, and after the game is moved."""
+    return "" if _inside(path, prefix_for(game, appid)) else _inside(path, game.install_path or "")
+
+
 def _here(base, rest):
     """base plus a portable path's rest ("/a/b"), with this system's separators."""
     parts = [x for x in rest.split("/") if x]
@@ -397,19 +406,31 @@ def local_path(port, game, appid=None):
     return port
 
 
-def restore(game, name, appid=None):
-    """Put a backup's files back where they came from (after backing up what is there now)."""
+def restore(game, name, appid=None, foreign=False):
+    """Put a backup's files back where they came from (after backing up what is there now).
+    foreign: another PC made it, so a file with no known place on this PC stops it before anything
+    is written, instead of landing in that PC's folder."""
     if not name or "/" in name or name.startswith(".") or not name.endswith(".zip"):
         raise ValueError("Not a save backup")
     path = _folder(game) / name
     with zipfile.ZipFile(path) as z:
         meta = json.loads(z.read("cornerplay-saves.json"))
         contents = {arc: z.read(arc) for arc in meta.get("files") or {}}
-    backup(game, appid, reason="before restoring " + name.removesuffix(".zip"))
-    ports = meta.get("portable") or {}
+    ports, bases = meta.get("portable") or {}, meta.get("base") or {}
+    targets = {}
     for arc, target in (meta.get("files") or {}).items():
-        if arc in ports:  # made on another PC (or before a move): this PC's own path
-            target = local_path(ports[arc], game, appid) or target
+        here = ""
+        if arc in bases:  # in the game's own folder, wherever that is on this PC
+            if ".." in bases[arc].split("/"):
+                raise ValueError("Not a save backup")
+            here = _here(game.install_path, bases[arc]) if game.install_path else ""
+        elif arc in ports:  # made on another PC (or before a move): this PC's own path
+            here = local_path(ports[arc], game, appid)
+        if not here and foreign:
+            raise StoreError("This PC has no place for that save yet: install the game and start it once")
+        targets[arc] = here or target
+    backup(game, appid, reason="before restoring " + name.removesuffix(".zip"))
+    for arc, target in targets.items():
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "wb") as f:
             f.write(contents[arc])
@@ -482,4 +503,8 @@ def take(game, path, appid=None):
     folder.mkdir(parents=True, exist_ok=True)
     name = time.strftime("%Y-%m-%d_%H-%M-%S") + "-from-" + re.sub(r"[^A-Za-z0-9_-]", "", src.stem)[:30] + ".zip"
     shutil.copy2(src, folder / name)
-    return restore(game, name, appid)
+    try:
+        return restore(game, name, appid, foreign=True)
+    except (StoreError, ValueError):
+        (folder / name).unlink(missing_ok=True)
+        raise

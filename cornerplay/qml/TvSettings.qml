@@ -101,7 +101,7 @@ Rectangle {
                     height: 58
                     radius: 8
                     color: lit ? ts.tint.primary : cur ? Qt.alpha(ts.tint.primary, 0.16) : navHover.hovered ? Qt.alpha(ts.theme.onSurface, 0.06) : "transparent"
-                    Behavior on color { enabled: !app.still; ColorAnimation { duration: 110 } }
+                    Behavior on color { enabled: !app.still; ColorAnimation { duration: 120 } }
                     Rectangle {  // the open section's mark, while you are in its rows
                         visible: navRow.cur && !navRow.lit
                         anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
@@ -117,7 +117,7 @@ Rectangle {
                         anchors { left: parent.left; leftMargin: 58; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                         text: navRow.modelData.label
                         color: navRow.lit ? ts.tint.onPrimary : ts.theme.onSurface
-                        font.pixelSize: 19; font.weight: navRow.cur ? Font.DemiBold : Font.Medium
+                        font.pixelSize: 18; font.weight: navRow.cur ? Font.DemiBold : Font.Medium
                         elide: Text.ElideRight
                     }
                     HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
@@ -204,7 +204,7 @@ Rectangle {
                             color: Qt.alpha(ts.theme.surfaceContainerHighest, 0.9); border.width: 1; border.color: ts.theme.outlineVariant
                             Text { id: kk; anchors.centerIn: parent; text: parent.parent.modelData.k || (parent.parent.modelData.pad ? parent.parent.modelData.b[0] : "")
                                    color: ts.theme.onSurface; font.pixelSize: 12; font.weight: Font.DemiBold } }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; color: ts.theme.onSurfaceVariant; font.pixelSize: 15 }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; color: ts.theme.onSurfaceVariant; font.pixelSize: 16 }
             }
         }
     }

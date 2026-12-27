@@ -35,6 +35,28 @@ def _overlap(s, e, lo, hi):
     return max(0, min(e, hi) - max(s, lo))
 
 
+def _midnight(d):
+    return datetime.combine(d, datetime.min.time()).timestamp()
+
+
+def daily(log, now=None, days=14):
+    """Hours per day (local time, midnight to midnight), oldest first, today last."""
+    today = date.fromtimestamp(now or time.time())
+    out = []
+    for i in range(days - 1, -1, -1):
+        d = today - timedelta(days=i)
+        lo, hi = _midnight(d), _midnight(d + timedelta(days=1))
+        out.append(round(sum(_overlap(s, e, lo, hi) for _, s, e in log) / 3600, 2))
+    return out
+
+
+def this_month(log, now=None):
+    """Hours since the first of this month (local time)."""
+    now = now or time.time()
+    lo = _midnight(date.fromtimestamp(now).replace(day=1))
+    return round(sum(_overlap(s, e, lo, now) for _, s, e in log) / 3600, 1)
+
+
 def weekly(log, now=None, weeks=12):
     """Hours per week (weeks start on Monday, local time), oldest first, the current week last.
     [{"label": "3 Nov", "hours": 4.5}]"""

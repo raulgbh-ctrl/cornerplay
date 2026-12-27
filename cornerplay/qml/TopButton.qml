@@ -21,7 +21,7 @@ Rectangle {
     ToolTip.text: tb.tip + (tb.more ? "\n" + tb.more : "")
     ToolTip.delay: 300
     color: on ? win.tileOn : tbHover.hovered ? Qt.alpha(app.theme.onSurface, .10) : Qt.alpha(app.theme.onSurface, 0)
-    Behavior on color { enabled: !app.still; ColorAnimation { duration: 140 } }
+    Behavior on color { enabled: !app.still; ColorAnimation { duration: 120 } }
     Icon {
         id: tbIcon
         anchors.centerIn: parent; name: tb.icon; size: 19
@@ -33,7 +33,7 @@ Rectangle {
         visible: tb.badge > 0
         anchors { right: parent.right; top: parent.top; margins: 2 }
         width: 16; height: 16; radius: 8; color: app.theme.primary
-        Text { anchors.centerIn: parent; text: tb.badge; color: app.theme.onPrimary; font.pixelSize: 10; font.weight: Font.Bold }
+        Text { anchors.centerIn: parent; text: tb.badge; color: app.theme.onPrimary; font.pixelSize: 11; font.weight: Font.Bold }
     }
     HoverHandler { id: tbHover; cursorShape: Qt.PointingHandCursor }
     TapHandler { enabled: !tb.busy; onTapped: tb.picked() }

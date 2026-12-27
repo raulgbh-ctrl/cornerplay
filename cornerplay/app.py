@@ -650,7 +650,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
         new = [t for k, t in found.items() if k not in self._updates_seen]
         self._updates_seen = set(found)
         if len(new) == 1:
-            self.toast.emit(f"Update available: {new[0]}")
+            self.toast.emit(f"Update ready: {new[0]}")
         elif new:
             self.toast.emit(f"{len(new)} game updates available")
 
@@ -870,12 +870,6 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
         """A toast in the interface language (toastsi18n.py)."""
         from . import toastsi18n
         return toastsi18n.translate(message)
-
-    @Slot(str, bool, str, result="QVariantMap")
-    def pickGame(self, length, installed_only, avoid):
-        """One game to play (the first of pickGames), for callers that want just one."""
-        picks = self.pickGames(length, installed_only, avoid, "")
-        return picks[0] if picks else {}
 
     @Slot(str, bool, str, str, result="QVariantList")
     def pickGames(self, length, installed_only, avoid, company):

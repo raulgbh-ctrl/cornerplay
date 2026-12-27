@@ -19,7 +19,7 @@ Item {
         slide.to = Math.max(view.originX, Math.min(max, view.contentX + dir * view.width * 0.8))
         slide.restart()
     }
-    NumberAnimation { id: slide; target: arrows.view; property: "contentX"; duration: app.still ? 0 : 360; easing.type: Easing.OutCubic }
+    NumberAnimation { id: slide; target: arrows.view; property: "contentX"; duration: app.still ? 0 : 320; easing.type: Easing.OutCubic }
 
     // A soft edge where tiles run on past the side, so the cut reads as "more this way".
     Repeater {
@@ -28,7 +28,7 @@ Item {
             required property int modelData
             readonly property bool can: arrows.more && (modelData < 0 ? !arrows.view.atXBeginning : !arrows.view.atXEnd)
             opacity: can ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 150 } }
+            Behavior on opacity { NumberAnimation { duration: 180 } }
             x: modelData < 0 ? 0 : parent.width - width
             width: 56; height: parent.height
             gradient: Gradient {
@@ -45,7 +45,7 @@ Item {
             readonly property bool can: arrows.more && (modelData < 0 ? !arrows.view.atXBeginning : !arrows.view.atXEnd)
             visible: opacity > 0
             opacity: can ? (arrows.pointed ? 1 : 0.0) : 0
-            Behavior on opacity { NumberAnimation { duration: 150 } }
+            Behavior on opacity { NumberAnimation { duration: 180 } }
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -20
             x: modelData < 0 ? 8 : parent.width - width - 8

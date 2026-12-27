@@ -117,7 +117,7 @@ Window {
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: Qt.formatTime(ov.now, Qt.locale().timeFormat(Locale.ShortFormat)); color: ov.theme.onSurface
-                       font.pixelSize: 30; font.weight: Font.Bold }
+                       font.pixelSize: 34; font.weight: Font.Bold }
                 Item { Layout.fillWidth: true }
                 Row {
                     visible: !!ov.info.battery && ov.info.battery.percent !== undefined
@@ -189,7 +189,7 @@ Window {
                         spacing: 12
                         Icon { anchors.verticalCenter: parent.verticalCenter; name: act.modelData.i; size: 18
                                color: act.modelData.danger ? "#ff8a8a" : act.on ? ov.theme.primary : ov.theme.onSurfaceVariant }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: act.modelData.t; font.pixelSize: 15; font.weight: Font.DemiBold
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: act.modelData.t; font.pixelSize: 16; font.weight: Font.DemiBold
                                color: act.modelData.danger ? "#ff8a8a" : ov.theme.onSurface }
                     }
                     HoverHandler { id: actHover; onHoveredChanged: if (hovered) ov.choice = act.index }

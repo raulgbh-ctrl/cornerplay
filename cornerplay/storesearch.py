@@ -222,7 +222,8 @@ def _steam_shelf():
                      params={"cc": _country(), "l": "english"}, headers=UA, timeout=TIMEOUT)
     r.raise_for_status()
     out = []
-    for it in (r.json().get("specials") or {}).get("items") or []:
+    specials = (r.json().get("specials") or {}).get("items") or []
+    for it in {it["id"]: it for it in specials}.values():  # Steam lists some games twice
         p = {"final": it.get("final_price", 0), "initial": it.get("original_price") or 0, "currency": it.get("currency", "")}
         out.append({"store": "steam", "shop": "Steam", "id": str(it["id"]), "title": it.get("name", ""),
                     "art": _steam_art(it["id"]) + [u for u in (it.get("large_capsule_image"),) if u],

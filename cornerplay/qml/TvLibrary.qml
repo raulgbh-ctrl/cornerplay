@@ -184,7 +184,7 @@ FocusScope {
             Text {
                 Layout.leftMargin: 6
                 text: lib.picking ? lib.picked.length + qsTr(" picked") : lib.count + (lib.count === 1 ? qsTr(" game") : qsTr(" games"))
-                color: lib.theme.onSurfaceVariant; font.pixelSize: 20
+                color: lib.theme.onSurfaceVariant; font.pixelSize: 18
             }
             Item { Layout.fillWidth: true }
             // All games, Installed and the stores, like Home's tabs: LB / RB (or a tap).
@@ -255,7 +255,7 @@ FocusScope {
                         anchors.centerIn: parent
                         spacing: 7
                         Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; size: 15; color: lib.theme.onSurfaceVariant }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: lib.theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: lib.theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold }
                         Icon { anchors.verticalCenter: parent.verticalCenter; name: "x"; size: 13; color: lib.theme.onSurfaceVariant }
                     }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -438,11 +438,11 @@ FocusScope {
                         anchors { left: rowArt.right; leftMargin: lib.picking ? 58 : 18; right: facts.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
                         spacing: 4
                         Text { width: parent.width; text: row.title; elide: Text.ElideRight
-                               color: row.lit ? lib.tint.onPrimary : lib.theme.onSurface; font.pixelSize: 20; font.weight: Font.DemiBold }
+                               color: row.lit ? lib.tint.onPrimary : lib.theme.onSurface; font.pixelSize: 18; font.weight: Font.DemiBold }
                         Text {
                             width: parent.width; elide: Text.ElideRight
                             text: [row.storeName, row.job ? qsTr("Working… ") + Math.max(0, Math.floor(row.progress)) + "%" : row.installed ? qsTr("Installed") : qsTr("Not installed")].join("  ·  ")
-                            color: row.lit ? Qt.alpha(lib.tint.onPrimary, 0.8) : lib.theme.onSurfaceVariant; font.pixelSize: 15
+                            color: row.lit ? Qt.alpha(lib.tint.onPrimary, 0.8) : lib.theme.onSurfaceVariant; font.pixelSize: 16
                         }
                     }
                     Row {
@@ -450,10 +450,10 @@ FocusScope {
                         anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
                         spacing: 28
                         Text { anchors.verticalCenter: parent.verticalCenter; text: row.g.playtime ? app.playedText(row.g.playtime, row.g.lastPlayed) : qsTr("Not played yet")
-                               color: row.lit ? lib.tint.onPrimary : lib.theme.onSurfaceVariant; font.pixelSize: 15 }
+                               color: row.lit ? lib.tint.onPrimary : lib.theme.onSurfaceVariant; font.pixelSize: 16 }
                         Text { anchors.verticalCenter: parent.verticalCenter; text: row.g.sizeText || ""
                                width: 90; horizontalAlignment: Text.AlignRight
-                               color: row.lit ? lib.tint.onPrimary : lib.theme.onSurfaceVariant; font.pixelSize: 15 }
+                               color: row.lit ? lib.tint.onPrimary : lib.theme.onSurfaceVariant; font.pixelSize: 16 }
                     }
                     HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor
                                    onPointChanged: if (hovered && lib.pointerMoved(point.scenePosition)) list.currentIndex = row.index }
@@ -540,7 +540,7 @@ FocusScope {
                         border.width: 1; border.color: lib.theme.outlineVariant
                         Text { id: hk; anchors.centerIn: parent; text: modelData.k || ""; color: lib.theme.onSurface; font.pixelSize: 12; font.weight: Font.DemiBold }
                     }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: lib.theme.onSurfaceVariant; font.pixelSize: 15 }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: lib.theme.onSurfaceVariant; font.pixelSize: 16 }
                 }
             }
         }

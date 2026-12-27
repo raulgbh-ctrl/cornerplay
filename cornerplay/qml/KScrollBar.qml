@@ -64,8 +64,8 @@ ScrollBar {
     }
     padding: 2
     minimumSize: 0.06       // a long list still gets a thumb you can grab
-    Behavior on implicitWidth { enabled: !app.still && sb.upright; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-    Behavior on implicitHeight { enabled: !app.still && !sb.upright; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+    Behavior on implicitWidth { enabled: !app.still && sb.upright; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    Behavior on implicitHeight { enabled: !app.still && !sb.upright; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
     background: Rectangle {  // the track, a little sunk in: faint at rest, clearer while used
         x: sb.upright ? (parent.width - width) / 2 : sb.leftPadding
@@ -77,14 +77,14 @@ ScrollBar {
         border.width: 1
         border.color: Qt.alpha(sb.theme.onSurface, 0.05)
         opacity: sb.lively ? 1 : 0.55  // always a faint lane, clearer while used
-        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 200 } }
+        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 180 } }
     }
 
     contentItem: Item {
         implicitWidth: sb.thick
         implicitHeight: sb.thick
         opacity: sb.active || sb.lively ? 1 : 0.45
-        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 250 } }
+        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 240 } }
 
         Rectangle {  // the slider's halo while the thumb is held, kept inside the bar's own room
             anchors.centerIn: thumb
@@ -92,7 +92,7 @@ ScrollBar {
             radius: Math.min(width, height) / 2
             color: Qt.alpha(sb.theme.primary, 0.22)
             opacity: sb.pressed ? 1 : 0
-            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 160 } }
+            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 180 } }
         }
         Rectangle {
             id: thumb

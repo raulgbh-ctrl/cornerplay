@@ -241,7 +241,7 @@ Item {
                             width: parent.width - 28
                             text: card.title
                             color: theme.onSurface
-                            font.pixelSize: 17
+                            font.pixelSize: 18
                             font.family: app.titleFamily
                             font.weight: Font.DemiBold
                             wrapMode: Text.WordWrap
@@ -574,7 +574,7 @@ Item {
                     width: newText.implicitWidth + 18
                     color: card.theme.primary
                     Text { id: newText; anchors.centerIn: parent; text: qsTr("NEW"); color: card.theme.onPrimary
-                           font.pixelSize: 10; font.weight: Font.Black; font.letterSpacing: 1.0 }
+                           font.pixelSize: 11; font.weight: Font.Black; font.letterSpacing: 1.0 }
                 }
 
                 // New DLC out since you last opened the game's DLC list (gives way like NEW does).
@@ -592,7 +592,7 @@ Item {
                         anchors.centerIn: parent
                         spacing: 4
                         Icon { name: "puzzle"; size: 11; color: card.dlcColour; anchors.verticalCenter: parent.verticalCenter }
-                        Text { text: qsTr("NEW DLC"); color: card.dlcColour; font.pixelSize: 10; font.weight: Font.Black
+                        Text { text: qsTr("NEW DLC"); color: card.dlcColour; font.pixelSize: 11; font.weight: Font.Black
                                font.letterSpacing: 1.0; anchors.verticalCenter: parent.verticalCenter }
                     }
                 }
@@ -799,7 +799,7 @@ Item {
     Accessible.description: [card.storeName,
                              card.job !== "" ? (card.progress >= 0 ? qsTr("%1% done").replace("%1", Math.floor(card.progress)) : qsTr("Starting…"))
                                              : card.installed ? qsTr("Installed") : qsTr("Not installed"),
-                             card.update ? qsTr("Update available") : "",
+                             card.update ? qsTr("Update ready") : "",
                              card.isNew ? qsTr("New") : "",
                              card.favourite ? qsTr("Favourite") : ""].filter(s => s !== "").join(", ")
     Accessible.selected: card.current

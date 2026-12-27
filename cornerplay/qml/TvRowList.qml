@@ -126,7 +126,7 @@ ListView {
             height: cell.row.kind === "slider" ? 78 : cell.row.sub ? 66 : 56
             radius: 8
             color: cell.lit ? rl.tint.primary : cell.row.kind === "slider" ? Qt.alpha(rl.theme.onSurface, 0.05) : "transparent"
-            Behavior on color { enabled: !app.still; ColorAnimation { duration: 100 } }
+            Behavior on color { enabled: !app.still; ColorAnimation { duration: 120 } }
             opacity: rl.pickable(cell.row) ? 1 : 0.72
             readonly property color ink: cell.lit ? rl.tint.onPrimary : cell.row.danger ? rl.theme.error : rl.theme.onSurface
             readonly property color soft: cell.lit ? Qt.alpha(rl.tint.onPrimary, 0.8) : rl.theme.onSurfaceVariant
@@ -143,7 +143,7 @@ ListView {
                           verticalCenterOffset: cell.row.sub && cell.row.kind !== "slider" ? -9 : 0 }
                 text: cell.row.label || ""
                 color: body.ink
-                font.pixelSize: 19; font.weight: Font.DemiBold
+                font.pixelSize: 18; font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             Text {  // a second, small line (the network you are on, a download's speed)
@@ -197,7 +197,7 @@ ListView {
                         elide: Text.ElideRight
                         text: ((cell.row.options || [])[choiceRow.at] || { t: "" }).t
                         color: body.ink
-                        font.pixelSize: 17; font.weight: Font.DemiBold
+                        font.pixelSize: 18; font.weight: Font.DemiBold
                     }
                     Icon { anchors.verticalCenter: parent.verticalCenter; name: "chevron-right"; size: 16
                            color: body.soft; opacity: cell.lit ? 1 : 0.35 }
@@ -207,12 +207,12 @@ ListView {
                     anchors.fill: parent
                     radius: 8
                     color: cell.row.on ? (cell.lit ? rl.tint.onPrimary : rl.tint.primary) : Qt.alpha(rl.theme.onSurface, 0.18)
-                    Behavior on color { enabled: !app.still; ColorAnimation { duration: 140 } }
+                    Behavior on color { enabled: !app.still; ColorAnimation { duration: 120 } }
                     Rectangle {
                         width: 20; height: 20; radius: 6
                         anchors.verticalCenter: parent.verticalCenter
                         x: cell.row.on ? parent.width - width - 3 : 3
-                        Behavior on x { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on x { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         color: cell.row.on ? (cell.lit ? rl.tint.primary : rl.tint.onPrimary) : rl.theme.onSurface
                     }
                 }
@@ -231,7 +231,7 @@ ListView {
                     id: track
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                     height: cell.lit ? 10 : 8; radius: height / 2
-                    Behavior on height { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    Behavior on height { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     color: cell.lit ? Qt.alpha(rl.tint.onPrimary, 0.25) : Qt.alpha(rl.theme.onSurface, 0.10)
                     border.width: 1
                     border.color: cell.lit ? "transparent" : Qt.alpha(rl.theme.onSurface, 0.05)

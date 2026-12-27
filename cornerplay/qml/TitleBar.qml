@@ -45,7 +45,7 @@ Rectangle {
             text: bar.window.title
             color: bar.window.active ? bar.theme.onSurface : bar.theme.outline
             font.pixelSize: 13; font.weight: Font.DemiBold
-            Behavior on color { enabled: !app.still; ColorAnimation { duration: 160 } }
+            Behavior on color { enabled: !app.still; ColorAnimation { duration: 180 } }
         }
     }
 

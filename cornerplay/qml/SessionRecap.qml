@@ -18,8 +18,8 @@ Item {
     anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
     visible: opacity > 0
     opacity: shown && !win.tv ? 1 : 0
-    transform: Translate { y: recap.shown ? 0 : 24; Behavior on y { enabled: !app.still; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } } }
-    Behavior on opacity { NumberAnimation { duration: app.still ? 0 : 220 } }
+    transform: Translate { y: recap.shown ? 0 : 24; Behavior on y { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } } }
+    Behavior on opacity { NumberAnimation { duration: app.still ? 0 : 240 } }
     Connections {
         target: app
         function onSessionRecap(key, d) { recap.key = key; recap.d = d; recap.unlocked = []; recapNote.visible = false; recap.shown = true; recapLife.restart() }

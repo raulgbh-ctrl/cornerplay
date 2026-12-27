@@ -21,8 +21,10 @@ KDialog {
     property var journal: []
     property var ch: ({})
     property real risen: 1        // the bars stand up as it opens
-    Glide { id: rising; target: statsBox; property: "risen"; from: 0; to: 1; duration: 620 }
+    Glide { id: rising; target: statsBox; property: "risen"; from: 0; to: 1; duration: 600 }
     onAboutToShow: if (!app.still) { risen = 0; rising.restart() }
+    readonly property color past: Qt.alpha(theme.onSurface, 0.26)   // bars that are not now: one colour marks today, this week, the busiest month
+    function hours(v) { return v >= 1 ? v.toFixed(1) + " h" : Math.max(1, Math.round(v * 60)) + " min" }
     function show() { d = app.stats(); yr = d.year || {}; journal = []; ch = app.challenges(); page = 0; open() }
     function go(p) { if (p === 2 && !journal.length) journal = app.journal(); if (p === 3) ch = app.challenges(); page = p }
     Shortcut { sequences: ["Ctrl+Tab", "Ctrl+PgDown"]; enabled: statsBox.visible; onActivated: statsBox.go((statsBox.page + 1) % 4) }
@@ -106,11 +108,11 @@ KDialog {
                             Layout.topMargin: 6
                             Layout.preferredWidth: 156
                             spacing: 2
-                            Text { text: jm.modelData.label; color: theme.onSurface; font.pixelSize: 15; font.weight: Font.Bold
+                            Text { text: jm.modelData.label; color: theme.onSurface; font.pixelSize: 16; font.weight: Font.Bold
                                    width: 156; elide: Text.ElideRight }
                             Text { text: jm.modelData.hours + " h  \u00B7  " + jm.modelData.games.length + qsTr(" games"); color: theme.onSurfaceVariant; font.pixelSize: 12 }
                             Text { visible: jm.modelData.started > 0; text: jm.modelData.started + qsTr(" started"); color: theme.primary; font.pixelSize: 12 }
-                            Text { visible: jm.modelData.finished > 0; text: jm.modelData.finished + qsTr(" finished"); color: "#7bd88f"; font.pixelSize: 12 }
+                            Text { visible: jm.modelData.finished > 0; text: jm.modelData.finished + qsTr(" finished"); color: theme.good; font.pixelSize: 12 }
                         }
                         // The thread of the timeline, a dot per month.
                         Item {
@@ -152,10 +154,10 @@ KDialog {
                                                    color: theme.onSurfaceVariant; font.pixelSize: 11 }
                                             Rectangle { visible: jg.modelData.first; height: 16; width: nt.implicitWidth + 10; radius: 8
                                                         color: Qt.alpha(theme.primary, 0.18)
-                                                        Text { id: nt; anchors.centerIn: parent; text: qsTr("Started"); color: theme.primary; font.pixelSize: 10; font.weight: Font.DemiBold } }
+                                                        Text { id: nt; anchors.centerIn: parent; text: qsTr("Started"); color: theme.primary; font.pixelSize: 11; font.weight: Font.DemiBold } }
                                             Rectangle { visible: jg.modelData.finished; height: 16; width: ft.implicitWidth + 10; radius: 8
-                                                        color: Qt.alpha("#7bd88f", 0.18)
-                                                        Text { id: ft; anchors.centerIn: parent; text: qsTr("Finished"); color: "#7bd88f"; font.pixelSize: 10; font.weight: Font.DemiBold } }
+                                                        color: Qt.alpha(theme.good, 0.18)
+                                                        Text { id: ft; anchors.centerIn: parent; text: qsTr("Finished"); color: theme.good; font.pixelSize: 11; font.weight: Font.DemiBold } }
                                         }
                                     }
                                     HoverHandler { id: jgHover; cursorShape: Qt.PointingHandCursor }
@@ -182,7 +184,7 @@ KDialog {
                 RowLayout {
                     Layout.fillWidth: true
                     Heading { Layout.fillWidth: true; text: qsTr("Last two weeks  ·  ") + (statsBox.d.weekHours || 0) + qsTr(" h this week, ") + (statsBox.d.monthHours || 0) + qsTr(" h this month")
-                           font.pixelSize: 15; elide: Text.ElideRight }
+                           font.pixelSize: 16; elide: Text.ElideRight }
                     // Days in a row with at least ten minutes played.
                     Rectangle {
                         readonly property var st: statsBox.d.streak || ({})
@@ -198,14 +200,14 @@ KDialog {
                                    color: (parent.parent.st.current || 0) > 1 ? theme.primary : theme.outline }
                             Text { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; color: theme.onSurface
                                    text: ((parent.parent.st.current || 0) > 1 ? parent.parent.st.current + qsTr(" days in a row") + "  \u00B7  " : "")
-                                         + qsTr("best ") + (parent.parent.st.longest || 0) }
+                                         + qsTr("longest run %1 days").arg(parent.parent.st.longest || 0) }
                         }
                     }
                 }
                 Item {
                     id: days14
                     Layout.fillWidth: true
-                    height: 128
+                    height: 176
                     // Fourteen bars, today on the right; empty days still show as low stubs.
                     readonly property var vals: (statsBox.d.days && statsBox.d.days.length) ? statsBox.d.days : Array(14).fill(0)
                     readonly property real peak: Math.max(1, ...days14.vals)
@@ -227,19 +229,19 @@ KDialog {
                                     width: parent.width
                                     height: Math.max(4, (parent.height - 40) * dayBar.modelData / days14.peak * statsBox.risen)
                                     radius: 4
-                                    color: dayBar.modelData > 0 ? theme.primary : Qt.alpha(theme.onSurface, 0.08)
+                                    color: dayBar.modelData <= 0 ? Qt.alpha(theme.onSurface, 0.08) : dayBar.today ? theme.primary : statsBox.past
                                 }
                                 Text {
                                     visible: dayBar.modelData > 0
                                     anchors { bottom: dayFill.top; bottomMargin: 3; horizontalCenter: parent.horizontalCenter }
-                                    text: dayBar.modelData >= 1 ? Math.round(dayBar.modelData * 10) / 10 + "h" : Math.round(dayBar.modelData * 60) + "m"
-                                    color: theme.onSurfaceVariant; font.pixelSize: 10
+                                    text: statsBox.hours(dayBar.modelData)
+                                    color: dayBar.today ? theme.onSurface : theme.onSurfaceVariant; font.pixelSize: 11
                                 }
                                 Text {
                                     id: dayName
                                     anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
-                                    text: new Date(Date.now() - (days14.vals.length - 1 - dayBar.index) * 86400000)
-                                          .toLocaleDateString(Qt.locale(app.uiLocale), "ddd").charAt(0).toUpperCase()
+                                    text: { const d = new Date(); d.setDate(d.getDate() - (days14.vals.length - 1 - dayBar.index))
+                                            return d.toLocaleDateString(Qt.locale(app.uiLocale), "ddd").charAt(0).toUpperCase() }
                                     color: dayBar.today ? theme.primary : theme.outline
                                     font.pixelSize: 11; font.weight: dayBar.today ? Font.Bold : Font.Normal
                                 }
@@ -255,12 +257,12 @@ KDialog {
                     color: theme.outline; font.pixelSize: 12
                 }
                 // The last 12 weeks (sessions Cornerplay saw: its own games, and Steam's while it runs).
-                Heading { text: qsTr("Last 12 weeks"); font.pixelSize: 15; Layout.topMargin: 10
+                Heading { text: qsTr("Last 12 weeks"); font.pixelSize: 16; Layout.topMargin: 10
                        visible: (statsBox.d.sessions || 0) > 0 }
                 Item {
                     Layout.fillWidth: true
                     visible: (statsBox.d.sessions || 0) > 0
-                    height: 130
+                    height: 84
                     readonly property real peak: Math.max(1, ...((statsBox.d.weeks || []).map(w => w.hours)))
                     Row {
                         anchors.fill: parent
@@ -269,27 +271,29 @@ KDialog {
                             model: statsBox.d.weeks || []
                             Item {
                                 required property var modelData
+                                required property int index
+                                readonly property bool now: index === (statsBox.d.weeks || []).length - 1
                                 width: (parent.width - 11 * 6) / 12
                                 height: parent.height
                                 Text { id: wkHours; anchors.horizontalCenter: parent.horizontalCenter; y: wkBar.y - height - 2
-                                       visible: modelData.hours > 0; color: theme.onSurfaceVariant; font.pixelSize: 10
-                                       text: modelData.hours >= 1 ? Math.round(modelData.hours * 10) / 10 + "h" : Math.max(1, Math.round(modelData.hours * 60)) + "m" }
+                                       visible: modelData.hours > 0; color: parent.now ? theme.onSurface : theme.outline; font.pixelSize: 11
+                                       text: statsBox.hours(modelData.hours) }
                                 Rectangle {
                                     id: wkBar
                                     anchors.bottom: wkLabel.top; anchors.bottomMargin: 4
                                     width: parent.width
                                     height: Math.max(3, (parent.height - 36) * modelData.hours / parent.parent.parent.peak)
                                     radius: 4
-                                    color: modelData.hours > 0 ? theme.primary : Qt.alpha(theme.onSurface, 0.08)
+                                    color: modelData.hours <= 0 ? Qt.alpha(theme.onSurface, 0.08) : parent.now ? theme.primary : statsBox.past
                                 }
                                 Text { id: wkLabel; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter
-                                       text: modelData.label; color: theme.outline; font.pixelSize: 10 }
+                                       text: modelData.label; color: parent.now ? theme.primary : theme.outline; font.pixelSize: 11 }
                             }
                         }
                     }
                 }
                 // Backlog: of the games you meant to play (Playing, Want to play, Finished), how many are done.
-                Heading { text: qsTr("Backlog"); font.pixelSize: 15; Layout.topMargin: 10 }
+                Heading { text: qsTr("Backlog"); font.pixelSize: 16; Layout.topMargin: 10 }
                 Text {
                     Layout.fillWidth: true
                     visible: !(statsBox.d.backlog || {}).total
@@ -312,7 +316,7 @@ KDialog {
                                     width: parent.width * ((statsBox.d.backlog || {}).percent || 0) / 100 }
                     }
                 }
-                Heading { text: qsTr("Most played"); font.pixelSize: 15; Layout.topMargin: 10 }
+                Heading { text: qsTr("Most played"); font.pixelSize: 16; Layout.topMargin: 10 }
                 Repeater {
                     model: statsBox.d.top || []
                     RowLayout {
@@ -346,7 +350,7 @@ KDialog {
                         }
                     }
                 }
-                Heading { text: qsTr("By store"); font.pixelSize: 15; Layout.topMargin: 10; visible: (statsBox.d.perStore || []).length > 0 }
+                Heading { text: qsTr("By store"); font.pixelSize: 16; Layout.topMargin: 10; visible: (statsBox.d.perStore || []).length > 0 }
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
@@ -426,15 +430,15 @@ KDialog {
                                     width: parent.width
                                     height: Math.max(3, (parent.height - 22) * modelData / parent.parent.parent.peak)
                                     radius: 4
-                                    color: modelData > 0 ? theme.primary : theme.surfaceContainerHighest
+                                    color: modelData <= 0 ? theme.surfaceContainerHighest : modelData === parent.parent.parent.peak ? theme.primary : statsBox.past
                                 }
                                 Text { id: mLabel; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter
-                                       text: qsTr("JFMAMJJASOND")[index]; color: theme.outline; font.pixelSize: 10 }
+                                       text: qsTr("JFMAMJJASOND")[index]; color: theme.outline; font.pixelSize: 11 }
                             }
                         }
                     }
                 }
-                Heading { text: qsTr("Most played"); font.pixelSize: 15; Layout.topMargin: 10
+                Heading { text: qsTr("Most played"); font.pixelSize: 16; Layout.topMargin: 10
                        visible: (parent.yr.top || []).length > 0 }
                 Repeater {
                     model: statsBox.yr.top || []
@@ -448,14 +452,14 @@ KDialog {
                         Text { text: modelData.hours + " h"; color: theme.onSurfaceVariant; font.pixelSize: 13 }
                     }
                 }
-                Heading { text: qsTr("Finished"); font.pixelSize: 15; Layout.topMargin: 10
+                Heading { text: qsTr("Finished"); font.pixelSize: 16; Layout.topMargin: 10
                        visible: (parent.yr.finished || []).length > 0 }
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
                     Repeater { model: statsBox.yr.finished || []; Pill { required property string modelData; label: modelData; accent: true } }
                 }
-                Heading { text: qsTr("Started for the first time"); font.pixelSize: 15; Layout.topMargin: 10
+                Heading { text: qsTr("Started for the first time"); font.pixelSize: 16; Layout.topMargin: 10
                        visible: (parent.yr.newGames || []).length > 0 }
                 Flow {
                     Layout.fillWidth: true

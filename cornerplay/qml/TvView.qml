@@ -143,8 +143,8 @@ FocusScope {
         id: shelfSwap
         function go(dx, dy) { if (app.still) return; sx.from = dx; sy.from = dy; restart() }
         NumberAnimation { target: grid; property: "opacity"; from: 0.15; to: 1; duration: 240; easing.type: Easing.OutCubic }
-        NumberAnimation { id: sx; target: shelfSlide; property: "x"; to: 0; duration: 280; easing.type: Easing.OutCubic }
-        NumberAnimation { id: sy; target: shelfSlide; property: "y"; to: 0; duration: 280; easing.type: Easing.OutCubic }
+        NumberAnimation { id: sx; target: shelfSlide; property: "x"; to: 0; duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { id: sy; target: shelfSlide; property: "y"; to: 0; duration: 240; easing.type: Easing.OutCubic }
     }
     Connections {
         target: app
@@ -201,7 +201,7 @@ FocusScope {
         const grp = qsTr("%1 has an update waiting").arg(g.title)
         pickList = [{ group: grp, label: qsTr("Update first"), icon: "arrow-up", value: "", act: "do", run: () => { pickSheet.hide(); app.update(key) } },
                     { group: grp, label: qsTr("Play now"), icon: "play", value: qsTr("This version"), act: "do", run: () => { pickSheet.hide(); app.play(key) } }]
-        pickSheet.title = qsTr("Update available")
+        pickSheet.title = qsTr("Update ready")
         pickSheet.show()
     }
     function buildActions() {
@@ -697,14 +697,14 @@ FocusScope {
                     id: metaRow
                     visible: text !== ""
                     color: theme.onSurfaceVariant
-                    font.pixelSize: 19
+                    font.pixelSize: 18
                     textFormat: Text.StyledText
                     text: {
                         if (!tv.cur.key) return ""
                         const stores = tv.cur.copies.length ? tv.cur.copies.map(c => c.storeName).join(", ") : tv.cur.storeName
                         // an update in its green, as on the covers and the desktop
                         const state = tv.cur.job ? "" : !tv.cur.installed ? qsTr("Not installed")
-                                    : tv.cur.update ? "<font color='#3fb27f'>" + qsTr("Update available") + "</font>" : ""
+                                    : tv.cur.update ? "<font color='#3fb27f'>" + qsTr("Update ready") + "</font>" : ""
                         const played = app.playedText(tv.cur.playtime, tv.cur.lastPlayed)
                         return [stores, state, tv.cur.playtime ? played : ""].filter(t => !!t).join("   \u00B7   ")
                     }
@@ -719,7 +719,7 @@ FocusScope {
                         id: playBtn
                         readonly property string label: tv.cur.job ? ({ install: qsTr("Installing"), update: qsTr("Updating"), dlc: qsTr("Installing DLC"), move: qsTr("Moving"), verify: qsTr("Checking files"), fix: qsTr("Fixing"), queued: qsTr("Queued"), paused: qsTr("Paused") }[tv.cur.job] || qsTr("Removing"))
                                                                        + (tv.cur.job !== "uninstall" ? " " + Math.max(0, Math.floor(tv.cur.progress || 0)) + "%" : "")
-                                                        : tv.cur.installed ? (tv.cur.playtime ? qsTr("Resume") : qsTr("Play")) : qsTr("Install")
+                                                        : tv.cur.installed ? qsTr("Play") : qsTr("Install")
                         height: 56; radius: 8
                         width: playRow.implicitWidth + (dressed ? dress.leftPadding + dress.rightPadding : 44)
                         // shaped and set like the game's own logo (StagePlay, lettering.py)
@@ -763,7 +763,7 @@ FocusScope {
                             spacing: 10
                             PadButton { visible: pad.connected; anchors.verticalCenter: parent.verticalCenter; button: "x"; style: pad.style; size: 28 }
                             Icon { visible: !pad.connected; anchors.verticalCenter: parent.verticalCenter; name: "ellipsis"; size: 22; color: theme.onSurface }
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("More"); color: theme.onSurface; font.pixelSize: 21; font.weight: Font.Medium }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("More"); color: theme.onSurface; font.pixelSize: 22; font.weight: Font.Medium }
                         }
                         TapHandler { enabled: tv.homeLive; onTapped: if (tv.pointerOk()) tv.openPage() }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -785,7 +785,7 @@ FocusScope {
             text: (tvLibrary.search !== "" ? qsTr("Results for \u201c") + tvLibrary.search + "\u201d" : tv.shelf.name)
                   + (tvLibrary.installedOnly ? "  \u00B7  " + qsTr("Installed only") : "")
             color: "#cfc6c6"
-            font.pixelSize: 21; font.weight: Font.DemiBold; font.family: app.titleFamily
+            font.pixelSize: 22; font.weight: Font.DemiBold; font.family: app.titleFamily
             font.capitalization: Font.AllUppercase; font.letterSpacing: 2
         }
 
@@ -854,7 +854,7 @@ FocusScope {
                     height: Math.round(parent.height * 0.1)
                     clip: true
                     opacity: tvCard.current ? 0.22 : 0.1
-                    Behavior on opacity { NumberAnimation { duration: 200 } }
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
                     ArtImage {
                         width: parent.width
                         height: tvCard.height - 16
@@ -1006,7 +1006,7 @@ FocusScope {
             border.width: 1; border.color: theme.outlineVariant
             Text { id: hintKey; anchors.centerIn: parent; text: hint.k || ""; color: theme.onSurface; font.pixelSize: 12; font.weight: Font.DemiBold }
         }
-        Text { anchors.verticalCenter: parent.verticalCenter; text: hint.t || ""; color: theme.onSurfaceVariant; font.pixelSize: 15 }
+        Text { anchors.verticalCenter: parent.verticalCenter; text: hint.t || ""; color: theme.onSurfaceVariant; font.pixelSize: 16 }
     }
 
     // The TV intro (Settings > Appearance, off by default): the corner lights up, the name
@@ -1072,7 +1072,7 @@ FocusScope {
                 ScaleAnimator { target: introIcon; from: 0.8; to: 1; duration: 900; easing.type: Easing.OutBack }
             }
             OpacityAnimator { target: introName; from: 0; to: 1; duration: 450 }
-            PauseAnimation { duration: 700 }
+            PauseAnimation { duration: 600 }
             OpacityAnimator { target: intro; from: 1; to: 0; duration: 450; easing.type: Easing.InCubic }
             ScriptAction { script: tv.skipIntro() }
         }
@@ -1209,7 +1209,7 @@ FocusScope {
                                 radius: 8
                                 z: lit ? 1 : 0
                                 scale: lit && !app.still ? 1.08 : 1
-                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                                 color: lit ? tv.tint.primary
                                      : special ? Qt.alpha(theme.surfaceContainerHighest, 0.95)
                                      : Qt.alpha(theme.surfaceContainerHighest, 0.7)
@@ -1227,7 +1227,7 @@ FocusScope {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: ({ space: "space", del: qsTr("Delete"), done: qsTr("Done"), clear: qsTr("Clear") })[key.k] || key.k.toUpperCase()
                                         color: key.lit ? tv.tint.onPrimary : key.special ? theme.onSurfaceVariant : theme.onSurface
-                                        font.pixelSize: key.special ? 17 : 21
+                                        font.pixelSize: key.special ? 16 : 22
                                         font.weight: Font.DemiBold
                                     }
                                 }
@@ -1420,7 +1420,7 @@ FocusScope {
             sources: tv.cur.heroes || []
             sourceSize.width: Math.min(2560, Math.max(640, Math.ceil(width * app.dpr / 40) * 40))
             opacity: status === Image.Ready ? 0.38 : 0
-            Behavior on opacity { NumberAnimation { duration: 300 } }
+            Behavior on opacity { NumberAnimation { duration: 320 } }
         }
         Rectangle {
             anchors.fill: parent
@@ -1506,7 +1506,7 @@ FocusScope {
                 Layout.topMargin: 8
                 text: tv.cur.title || ""
                 color: theme.onSurface
-                font.pixelSize: 24
+                font.pixelSize: 26
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
@@ -1551,7 +1551,7 @@ FocusScope {
                         text: panel.armed === parent.index ? qsTr("Press again to uninstall") : parent.modelData.label
                         color: parent.ListView.isCurrentItem ? tv.tint.onPrimary
                                : parent.modelData.act === "uninstall" ? theme.error : theme.onSurface
-                        font.pixelSize: 19
+                        font.pixelSize: 18
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -2159,12 +2159,12 @@ FocusScope {
         // The state is read again now and then while it is open (a controller that connects).
         Timer { interval: 5000; repeat: true; running: sheet.open && sheet.tabs.length > 0; onTriggered: app.refreshSystem() }
 
-        Frost { opacity: sheet.open ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
+        Frost { opacity: sheet.open ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: 180 } } }
         Rectangle {  // the dimmed screen behind; a click on it closes the menu
             anchors.fill: parent
             color: "black"
             opacity: sheet.open ? 0.5 : 0
-            Behavior on opacity { enabled: !app.still; NumberAnimation { id: fadeIn; duration: 200 } }
+            Behavior on opacity { enabled: !app.still; NumberAnimation { id: fadeIn; duration: 180 } }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: sheet.hide(); onWheel: w => w.accepted = true }
         }
         Rectangle {
@@ -2172,7 +2172,7 @@ FocusScope {
             width: sheet.w
             height: parent.height
             x: sheet.side === "left" ? (sheet.open ? 0 : -width) : (sheet.open ? parent.width - width : parent.width)
-            Behavior on x { enabled: !app.still; NumberAnimation { id: slide; duration: 220; easing.type: Easing.OutCubic } }
+            Behavior on x { enabled: !app.still; NumberAnimation { id: slide; duration: 240; easing.type: Easing.OutCubic } }
             color: Qt.alpha(theme.surfaceContainerLow, 0.97)  // at 0.9 the clock and the button hints behind showed through
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: w => w.accepted = true }
             RectangularShadow {
@@ -2210,7 +2210,7 @@ FocusScope {
                     Layout.preferredHeight: 40
                     WordMark { visible: sheet === mainMenu; anchors.verticalCenter: parent.verticalCenter; size: 28 }
                     Text { visible: sheet !== mainMenu; anchors.verticalCenter: parent.verticalCenter
-                           text: sheet.title; color: theme.onSurface; font.pixelSize: 24; font.weight: Font.Medium }
+                           text: sheet.title; color: theme.onSurface; font.pixelSize: 26; font.weight: Font.Medium }
                     // Steam-style status at a glance: Wi-Fi, Bluetooth, volume.
                     Row {
                         visible: sheet.side !== "left"
@@ -2270,7 +2270,7 @@ FocusScope {
                     onPicked: row => sheet.picked(row)
                     onAlt: row => sheet.alt(row)
                     transform: Translate { id: tabShift }
-                    NumberAnimation { id: tabSwap; target: tabShift; property: "x"; from: 18; to: 0; duration: 200; easing.type: Easing.OutCubic }
+                    NumberAnimation { id: tabSwap; target: tabShift; property: "x"; from: 18; to: 0; duration: 180; easing.type: Easing.OutCubic }
                 }
                 Row {
                     spacing: 20

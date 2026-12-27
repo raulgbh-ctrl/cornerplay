@@ -230,7 +230,6 @@ def play_steam(appid, start_wait=180, poll=2.0, run=None, running=None, sleep=No
 def play(key):
     """Start one game in the foreground: download saves, run it, upload saves.
     Steam (and Game Mode) treat the game as running for as long as this process lives."""
-    import shlex
     from . import runner, saves, session
     from .config import CACHE_DIR, LOG_DIR, game_options, read_json
     from .stores import all_stores
@@ -255,11 +254,10 @@ def play(key):
     try:
         with runner.using(opts):
             cmd = store.launch(game)
+        cmd.argv += runner.split_args(opts.get("args"))
     except Exception as e:
         session.notify(f"{game.title} did not start", str(e))
         return 1
-    if opts.get("args"):
-        cmd.argv += shlex.split(opts["args"])
     log = str(LOG_DIR / (key.replace(":", "_") + ".log"))
     return session.run(game, cmd.argv, cmd.env, cmd.cwd, log, sync)
 

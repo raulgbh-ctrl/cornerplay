@@ -44,7 +44,7 @@ KDialog {
                 Rectangle {
                     x: 14; anchors.verticalCenter: parent.verticalCenter
                     width: 22; height: 22; radius: 6
-                    color: modelData.ok === true ? "#6fd08c" : modelData.ok === false ? theme.error : theme.surfaceContainerHighest
+                    color: modelData.ok === true ? theme.good : modelData.ok === false ? theme.error : theme.surfaceContainerHighest
                     Icon { anchors.centerIn: parent; visible: modelData.ok !== null; name: modelData.ok ? "check" : "x"; size: 13; color: "#111" }
                 }
                 Column {

@@ -97,7 +97,7 @@ Popup {
             }
             Text {
                 text: sound.muted ? "\u{1F507}" : "\u{1F50A}"
-                color: "#ffffff"; font.pixelSize: 15; anchors.verticalCenter: parent.verticalCenter
+                color: "#ffffff"; font.pixelSize: 16; anchors.verticalCenter: parent.verticalCenter
                 TapHandler { onTapped: sound.muted = !sound.muted }
             }
         }

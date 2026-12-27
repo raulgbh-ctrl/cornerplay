@@ -33,7 +33,7 @@ KDialog {
             spacing: 12
             EmptyScene { anchors.horizontalCenter: parent.horizontalCenter; width: 240; height: 160; theme: win.theme; kind: "lamp" }
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("No screenshots yet")
-                   color: theme.onSurface; font.pixelSize: 20; font.weight: Font.DemiBold }
+                   color: theme.onSurface; font.pixelSize: 22; font.weight: Font.DemiBold }
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                    color: theme.onSurfaceVariant; font.pixelSize: 13
                    text: qsTr("Take one in a game with F12 (Steam) or your desktop's screenshot key: pictures in ~/Pictures and ~/Pictures/Screenshots taken while a game ran show up here under that game.") }
@@ -57,7 +57,7 @@ KDialog {
                 spacing: 10
                 Row {
                     spacing: 10
-                    Text { text: shotGame.modelData.title; color: theme.onSurface; font.pixelSize: 17; font.weight: Font.DemiBold
+                    Text { text: shotGame.modelData.title; color: theme.onSurface; font.pixelSize: 18; font.weight: Font.DemiBold
                            font.family: app.titleFamily }
                     Text { anchors.baseline: parent.children[0].baseline; color: theme.outline; font.pixelSize: 12
                            text: shotGame.modelData.count + "  \u00B7  " + shotGame.modelData.when }
@@ -82,7 +82,7 @@ KDialog {
                             RoundedArt {
                                 anchors.fill: parent; radius: 8
                                 scale: tileHover.hovered && !app.still ? 1.03 : 1
-                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                                 Rectangle { anchors.fill: parent; color: theme.surfaceContainerHigh }
                                 Image { anchors.fill: parent; source: shotTile.modelData.thumb; fillMode: Image.PreserveAspectCrop
                                         asynchronous: true; sourceSize.width: 480 }

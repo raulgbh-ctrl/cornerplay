@@ -44,7 +44,7 @@ KDialog {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold
+                    color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold
                     text: achBox.info.partial ? qsTr("%1 unlocked").arg(achBox.info.done || 0)
                                               : qsTr("%1 of %2 unlocked").arg(achBox.info.done || 0).arg(achBox.info.total || 0)
                 }
@@ -68,7 +68,7 @@ KDialog {
                     height: parent.height; radius: 3
                     width: parent.width * Math.min(1, (achBox.info.done || 0) / Math.max(1, achBox.info.total || 0))
                     color: achBox.info.total && achBox.info.done === achBox.info.total ? "#f2c230" : theme.primary
-                    Behavior on width { enabled: !app.still; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                    Behavior on width { enabled: !app.still; NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
                 }
             }
             Text {

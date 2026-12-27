@@ -138,7 +138,7 @@ SURFACES = ("background", "surface", "surfaceContainerLowest", "surfaceContainer
 ROOM = {"background": "#080506", "surface": "#080506", "surfaceContainerLowest": "#050304",
         "surfaceContainerLow": "#0c0809", "surfaceContainer": "#0a0607", "surfaceContainerHigh": "#1a1314",
         "surfaceContainerHighest": "#261c1d", "outlineVariant": "#2c2223", "outline": "#8f8686",
-        "onSurface": "#ece6e6", "onSurfaceVariant": "#b3a9a9"}
+        "onSurface": "#ece6e6", "onSurfaceVariant": "#b3a9a9", "good": "#7bd88f"}
 
 
 def dark_room(t):

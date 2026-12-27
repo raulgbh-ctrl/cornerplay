@@ -218,7 +218,7 @@ KDialog {
                             sourceSize.width: 256
                             // the game's own art standing in (no store had a picture): quieter
                             opacity: status === Image.Ready ? (dlcRow.modelData.artFromGame ? 0.45 : dlcRow.modelData.status === "available" ? 0.7 : 1) : 0
-                            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 200 } }
+                            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 180 } }
                         }
                         Rectangle {
                             visible: !!dlcRow.modelData.artFromGame && dlcArt.status === Image.Ready

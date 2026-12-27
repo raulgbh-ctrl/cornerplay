@@ -1,3 +1,5 @@
+import pytest
+
 from cornerplay import runner
 from cornerplay.config import settings
 
@@ -63,3 +65,34 @@ def test_gamescope_missing(monkeypatch):
     monkeypatch.setattr(runner.shutil, "which", lambda name: None)
     with runner.using({"gamescope": "fullscreen"}):
         assert runner.gamescope_argv() == []
+
+
+def test_two_games_started_at_once_keep_their_own_options():
+    import threading
+    a_in, b_in, a_out, seen = threading.Event(), threading.Event(), threading.Event(), {}
+
+    def first():
+        with runner.using({"proton": "A"}):
+            a_in.set()
+            b_in.wait(5)
+        a_out.set()
+
+    def second():
+        a_in.wait(5)
+        with runner.using({"proton": "B"}):
+            b_in.set()
+            a_out.wait(5)
+            seen["b"] = runner.opt("proton")
+        seen["after"] = runner._overrides.get()
+    jobs = [threading.Thread(target=f) for f in (first, second)]
+    for j in jobs:
+        j.start()
+    for j in jobs:
+        j.join(10)
+    assert seen == {"b": "B", "after": {}}
+
+
+def test_launch_options_with_an_open_quote_say_so():
+    assert runner.split_args('-name "Two Words" -w') == ["-name", "Two Words", "-w"] and runner.split_args(None) == []
+    with pytest.raises(runner.StoreError, match="quote"):
+        runner.split_args('-name "Two')

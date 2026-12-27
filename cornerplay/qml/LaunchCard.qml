@@ -20,7 +20,7 @@ Item {
     anchors.fill: parent
     visible: opacity > 0.01
     opacity: key !== "" ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: app.still ? 0 : 260; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: app.still ? 0 : 240; easing.type: Easing.OutCubic } }
 
     function show(k) {
         const over = parent           // (it has no Overlay of its own while it is nowhere)
@@ -85,7 +85,7 @@ Item {
     Rectangle {  // ...and dims
         anchors.fill: parent
         color: Qt.alpha("black", !into.staged ? 0.72 : lc.state_ === "ok" ? 0.15 : 0.45)
-        Behavior on color { enabled: !app.still; ColorAnimation { duration: 500 } }
+        Behavior on color { enabled: !app.still; ColorAnimation { duration: 450 } }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: lc.done(); onWheel: w => w.accepted = true }
     }
     Column {
@@ -117,8 +117,8 @@ Item {
             Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: 1; border.color: Qt.alpha("white", 0.16) }
             ParallelAnimation {
                 id: lift
-                NumberAnimation { target: coverBox; property: "scale"; from: 0.88; to: 1; duration: 520; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
-                NumberAnimation { target: coverBox; property: "y"; from: 40; to: 0; duration: 520; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
+                NumberAnimation { target: coverBox; property: "scale"; from: 0.88; to: 1; duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
+                NumberAnimation { target: coverBox; property: "y"; from: 40; to: 0; duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
             }
         }
         Text {
@@ -150,7 +150,7 @@ Item {
                 Item {
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                     clip: true; height: parent.height * (lc.state_ === "ok" ? 1 : app.still ? .5 : .5 - .5 * Math.cos(loads.go / 2))
-                    Behavior on height { enabled: lc.state_ === "ok" && !app.still; NumberAnimation { duration: 350 } }
+                    Behavior on height { enabled: lc.state_ === "ok" && !app.still; NumberAnimation { duration: 320 } }
                     Image { anchors.bottom: parent.bottom; width: 72; height: 72; source: into.emblem ? into.emblem.replace("%23fff", encodeURIComponent(Qt.lighter(lc.glow, 1.25).toString())) : ""; sourceSize: Qt.size(192, 192); mipmap: true }
                 }
             }
@@ -163,12 +163,12 @@ Item {
                 Rectangle {
                     width: lc.state_ === "ok" ? parent.width : 60; height: parent.height; radius: 2
                     color: lc.glow
-                    Behavior on width { NumberAnimation { duration: 300 } }
+                    Behavior on width { NumberAnimation { duration: 320 } }
                     SequentialAnimation on x {
                         running: lc.visible && lc.state_ === "start" && !app.still
                         loops: Animation.Infinite
-                        NumberAnimation { from: 0; to: 120; duration: 800; easing.type: Easing.InOutQuad }
-                        NumberAnimation { from: 120; to: 0; duration: 800; easing.type: Easing.InOutQuad }
+                        NumberAnimation { from: 0; to: 120; duration: 900; easing.type: Easing.InOutQuad }
+                        NumberAnimation { from: 120; to: 0; duration: 900; easing.type: Easing.InOutQuad }
                     }
                     onWidthChanged: if (lc.state_ === "ok") x = 0
                 }

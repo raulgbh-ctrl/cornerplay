@@ -437,14 +437,6 @@ class PeopleMixin:
     def removeSmartList(self, name):
         self._store_smart([x for x in settings.get("smart_lists") or [] if x.get("name") != name])
 
-    @Slot(str, str)
-    def renameSmartList(self, old, new):
-        new = (new or "").strip()[:40]
-        if not new:
-            return
-        self._store_smart([dict(x, name=new) if x.get("name") == old else x
-                           for x in settings.get("smart_lists") or [] if x.get("name") != new or old == new])
-
     @Slot("QVariantList", str, str)
     def bulk(self, keys, action, arg=""):
         """One action for several games picked in the library (Ctrl / Shift + click)."""
@@ -540,13 +532,7 @@ class PeopleMixin:
         top = sorted(played, key=lambda r: -r[0])[:10]
         now = time.time()
         log = playtime.sessions()
-        week = sum(e - s for _, s, e in log if e > now - 7 * 86400)
-        month = sum(e - s for _, s, e in log if e > now - 30 * 86400)
-        days = []  # hours per day, last 14 days (oldest first)
-        for d in range(13, -1, -1):
-            lo = now - (d + 1) * 86400
-            hi = now - d * 86400
-            days.append(round(sum(max(0, min(e, hi) - max(s, lo)) for _, s, e in log) / 3600, 2))
+        weeks = statsdata.weekly(log, now)
         statuses, by_id = {}, {}
         for grp in groups:
             st = shelves.meta(grp, "status")
@@ -555,15 +541,15 @@ class PeopleMixin:
                 by_id[st] = by_id.get(st, 0) + 1
         years = sorted(set(statsdata.years(log)) | {time.localtime(now).tm_year}, reverse=True)
         return {
-            "weeks": statsdata.weekly(log, now),
+            "weeks": weeks,
             "backlog": statsdata.backlog(by_id),
             "years": years,
             "year": self.yearStats(years[0]),
             "totalHours": round(sum(r[0] for r in played) / 3600),
             "games": len(groups), "played": len(played), "neverPlayed": len(groups) - len(played),
             "installed": sum(1 for g in groups if any(x.installed for x in g)),
-            "weekHours": round(week / 3600, 1), "monthHours": round(month / 3600, 1),
-            "sessions": len(log), "days": days, "streak": statsdata.streaks(log, now),
+            "weekHours": weeks[-1]["hours"], "monthHours": statsdata.this_month(log, now),
+            "sessions": len(log), "days": statsdata.daily(log, now), "streak": statsdata.streaks(log, now),
             "perStore": [{"name": n, "hours": round(v / 3600)} for n, v in sorted(per_store.items(), key=lambda kv: -kv[1])],
             "top": [{"key": r[2].key, "title": r[2].title, "hours": round(r[0] / 3600, 1),
                      "cover": _cover(r[2]), "covers": _covers(r[2])} for r in top],
@@ -777,6 +763,3 @@ class PeopleMixin:
         QGuiApplication.clipboard().setText(f"Game night? Let's play {title} together: steam://run/{appid}")
         self.toast.emit(f"Invite for {title} copied: paste it in your chat")
 
-    @Slot(str)
-    def messageFriend(self, steamid):
-        self.openUrl(f"steam://friends/message/{steamid}")

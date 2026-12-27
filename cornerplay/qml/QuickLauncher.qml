@@ -83,7 +83,7 @@ Window {
                             ArtImage { anchors.fill: parent; sources: row.modelData.covers || []; sourceSize.width: 80 }
                         }
                         Text { Layout.fillWidth: true; text: row.modelData.title; elide: Text.ElideRight; color: ql.theme.onSurface
-                               font.pixelSize: 15; font.weight: Font.DemiBold; font.family: app.titleFamily }
+                               font.pixelSize: 16; font.weight: Font.DemiBold; font.family: app.titleFamily }
                         Text { text: (app.game(row.modelData.key).installed ? qsTr("Play") : qsTr("Install")) + (row.on ? "  ⏎" : "")
                                color: row.on ? ql.theme.primary : ql.theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold }
                     }

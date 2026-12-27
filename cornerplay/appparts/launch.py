@@ -12,8 +12,6 @@ from pathlib import Path
 
 from PySide6.QtCore import (QTimer, Property, Signal, Slot)
 
-import shlex
-
 
 from .. import family, osinfo
 from .. import perf, steamrun, health, savebackup, personal, shelves, playtime, runner, saves, session
@@ -286,11 +284,11 @@ class LaunchMixin:
             try:
                 with runner.using(opts):
                     cmd = store.launch(g)
+                if opts.get("args") and g.store in ("epic", "gog", "amazon", "custom", "humble"):
+                    cmd.argv += runner.split_args(opts["args"])
             except Exception as e:  # a store said no (sign-in expired, files missing): say so at once
                 msg = str(e) or type(e).__name__
                 return lambda: (self._launch_state(key, "fail"), self.toast.emit(f"Could not start {g.title}: {msg}"))
-            if opts.get("args") and g.store in ("epic", "gog", "amazon", "custom", "humble"):
-                cmd.argv += shlex.split(opts["args"])
             return lambda: self._start(g, cmd, saves.enabled_for(g))
         self._bg(work)
 

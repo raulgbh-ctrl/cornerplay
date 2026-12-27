@@ -118,11 +118,11 @@ Rectangle {
                     Layout.maximumWidth: 760
                     height: 62; radius: 8
                     color: lit ? rl.tint.primary : Qt.alpha(rl.theme.surfaceContainerHigh, 0.75)
-                    Behavior on color { enabled: !app.still; ColorAnimation { duration: 100 } }
+                    Behavior on color { enabled: !app.still; ColorAnimation { duration: 120 } }
                     Icon { anchors { left: parent.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
                            name: frow.modelData.icon; size: 22; color: frow.lit ? rl.tint.onPrimary : rl.theme.onSurfaceVariant }
                     Text { anchors { left: parent.left; leftMargin: 58; verticalCenter: parent.verticalCenter }
-                           text: frow.modelData.label; color: frow.lit ? rl.tint.onPrimary : rl.theme.onSurface; font.pixelSize: 19; font.weight: Font.DemiBold }
+                           text: frow.modelData.label; color: frow.lit ? rl.tint.onPrimary : rl.theme.onSurface; font.pixelSize: 18; font.weight: Font.DemiBold }
                     Row {
                         anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
                         spacing: 10
@@ -156,7 +156,7 @@ Rectangle {
                 TapHandler { onTapped: rl.spin() }
             }
             Text { visible: rl.phase === "empty"; text: qsTr("No installed game fits all of that. Loosen a filter and spin again.")
-                   color: rl.theme.error; font.pixelSize: 17 }
+                   color: rl.theme.error; font.pixelSize: 18 }
         }
 
         // The reel.
@@ -185,8 +185,8 @@ Rectangle {
                     readonly property bool win: rl.phase === "done" && index === rl.winner
                     scale: win ? 1.0 : 0.86
                     opacity: rl.phase === "done" && !win ? 0.35 : 1
-                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 400; easing.type: Easing.OutBack } }
-                    Behavior on opacity { NumberAnimation { duration: 400 } }
+                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 450; easing.type: Easing.OutBack } }
+                    Behavior on opacity { NumberAnimation { duration: 450 } }
                     RoundedArt {
                         anchors.fill: parent; radius: 8
                         ArtImage { anchors.fill: parent; sources: modelData.covers || []; sourceSize.width: 400 }
@@ -216,7 +216,7 @@ Rectangle {
             visible: rl.phase === "done"
             Layout.alignment: Qt.AlignHCenter
             spacing: 8
-            Text { Layout.alignment: Qt.AlignHCenter; text: rl.won.title || ""; color: rl.theme.onSurface; font.pixelSize: 40; font.weight: Font.Bold }
+            Text { Layout.alignment: Qt.AlignHCenter; text: rl.won.title || ""; color: rl.theme.onSurface; font.pixelSize: 34; font.weight: Font.Bold }
             Text { Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: rl.width * 0.7; horizontalAlignment: Text.AlignHCenter
                    text: rl.won.why || ""; color: rl.theme.onSurfaceVariant; font.pixelSize: 18; wrapMode: Text.WordWrap }
         }
@@ -236,7 +236,7 @@ Rectangle {
                     Rectangle { visible: !pad.connected || modelData.b === ""; height: 26; radius: 6; width: kt.implicitWidth + 16
                                 color: Qt.alpha(rl.theme.surfaceContainerHighest, 0.9); border.width: 1; border.color: rl.theme.outlineVariant
                                 Text { id: kt; anchors.centerIn: parent; text: modelData.k; color: rl.theme.onSurface; font.pixelSize: 12; font.weight: Font.DemiBold } }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: rl.theme.onSurfaceVariant; font.pixelSize: 15 }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: rl.theme.onSurfaceVariant; font.pixelSize: 16 }
                 }
             }
         }

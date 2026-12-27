@@ -155,12 +155,6 @@ class DlcMixin:
             return finish
         self._bg(work)
 
-    @Slot(str, str)
-    def installDlc(self, key, dlc_id):
-        """Install one owned DLC into the copy `key` (the game's own, or your copy of it on another
-        store); it runs as a job on that copy, with progress like an install."""
-        self.installDlcs([{"key": key, "id": dlc_id}])
-
     @Slot("QVariantList")
     def installDlcs(self, items):
         """Install owned DLC: [{"key": copy key, "id": DLC id}]. Each copy installs its DLC one

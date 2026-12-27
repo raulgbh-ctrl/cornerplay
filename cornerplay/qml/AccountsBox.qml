@@ -40,7 +40,7 @@ KDialog {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 4
-                        Text { text: modelData.name; color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        Text { text: modelData.name; color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold }
                         Row {
                             spacing: 7
                             Layout.fillWidth: true
@@ -48,7 +48,7 @@ KDialog {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 8; height: 8; radius: 4
                                 color: modelData.problem || (modelData.loggedIn && app.signins[modelData.id] === "expired") ? theme.error
-                                       : modelData.loggedIn ? "#6fd08c" : theme.outline
+                                       : modelData.loggedIn ? theme.good : theme.outline
                             }
                             Text {
                                 width: parent.parent.width - 15

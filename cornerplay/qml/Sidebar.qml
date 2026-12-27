@@ -11,7 +11,7 @@ Rectangle {
     id: sidebar
     Layout.fillHeight: true
     Layout.preferredWidth: win.rail ? 68 : 236
-    Behavior on Layout.preferredWidth { enabled: !app.still; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on Layout.preferredWidth { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
     clip: true
     color: theme.surfaceContainerLow
 
@@ -86,7 +86,7 @@ Rectangle {
                         if (p > 0) { x.strokeStyle = c; x.beginPath(); x.arc(14, 14, 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); x.stroke() }
                     }
                 }
-                Rectangle { visible: footCard.playing; anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: "#6dc04b"
+                Rectangle { visible: footCard.playing; anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: theme.good
                             SequentialAnimation on opacity { running: footCard.visible && !!footCard.playing && !app.still; loops: Animation.Infinite
                                 NumberAnimation { to: 0.35; duration: 900 } NumberAnimation { to: 1; duration: 900 } } }
             }
@@ -140,7 +140,7 @@ Rectangle {
                 visible: dlRail.running && dlRail.running.progress >= 0
                 anchors { top: parent.bottom; topMargin: 3; horizontalCenter: parent.horizontalCenter }
                 text: dlRail.running ? Math.floor(dlRail.running.progress) + "%" : ""
-                color: theme.onSurfaceVariant; font.pixelSize: 10; font.weight: Font.DemiBold
+                color: theme.onSurfaceVariant; font.pixelSize: 11; font.weight: Font.DemiBold
             }
             Rectangle {
                 visible: dlRail.list.length > 1
@@ -148,7 +148,7 @@ Rectangle {
                 width: Math.max(16, dlRailCount.implicitWidth + 8); height: 16; radius: 8
                 color: theme.primary
                 Text { id: dlRailCount; anchors.centerIn: parent; text: dlRail.list.length; color: theme.onPrimary
-                       font.pixelSize: 10; font.weight: Font.Bold }
+                       font.pixelSize: 11; font.weight: Font.Bold }
             }
             HoverHandler { id: dlRailHover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: win.need(downloadsBoxLoader).open() }
@@ -237,7 +237,7 @@ Rectangle {
                                 Rectangle { visible: !!tm.modelData.alert && healthBox.bad > 0
                                             anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                                             height: 18; width: badText.implicitWidth + 12; radius: 6; color: theme.error
-                                            Text { id: badText; anchors.centerIn: parent; text: healthBox.bad + qsTr(" to fix"); color: "white"; font.pixelSize: 10; font.weight: Font.Bold } }
+                                            Text { id: badText; anchors.centerIn: parent; text: healthBox.bad + qsTr(" to fix"); color: "white"; font.pixelSize: 11; font.weight: Font.Bold } }
                                 HoverHandler { id: tmHover; cursorShape: Qt.PointingHandCursor }
                                 TapHandler { onTapped: { toolsMenu.close(); tm.modelData.run() } }
                             }
@@ -331,7 +331,7 @@ Rectangle {
             PanelLight { lamp: win.lamp; radius: nav.radius }
             // Selected: a soft wash of the accent and the bar on its edge.
             property color sel: win.heroAccent || theme.primary
-            Behavior on sel { ColorAnimation { duration: 500 } }
+            Behavior on sel { ColorAnimation { duration: 450 } }
             color: (active ? win.tileOn : navHover.hovered ? theme.surfaceContainerHighest : win.rail ? theme.surfaceContainerHigh : "transparent")
             border.width: 0; border.color: Qt.alpha(sel, 0.45)
             Behavior on color { enabled: !app.still; ColorAnimation { duration: 120 } }
@@ -347,8 +347,8 @@ Rectangle {
                 store: nav.store
                 opacity: nav.dim ? 0.35 : 1
                 scale: navHover.hovered && !app.still ? 1.12 : 1
-                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
-                Behavior on anchors.verticalCenterOffset { enabled: !app.still; NumberAnimation { duration: 140 } }
+                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
+                Behavior on anchors.verticalCenterOffset { enabled: !app.still; NumberAnimation { duration: 120 } }
             }
             Icon {
                 visible: nav.dot === "" && nav.tileGlyph === "" && nav.icon !== ""

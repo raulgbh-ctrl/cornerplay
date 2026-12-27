@@ -2,7 +2,7 @@
 mode > Phone remote is on).
 
 The phone opens http://<this PC>:47110/ (a QR code on the TV has the address and the code),
-types the 6-digit code once (it is kept in a cookie), and gets:
+types the 6-digit code once, and gets:
   - a remote: d-pad, A / B / X / Y, Guide, quick access, LB / RB, and a box that types
     (searching from the sofa without the on-screen keyboard)
   - game night: the games up for tonight, one vote per phone
@@ -98,6 +98,11 @@ class Server:
         self._httpd = None
         self._thread = None
 
+    def new_code(self):
+        """Forgetting the phones: the code they were given opens nothing any more either."""
+        self.code = f"{secrets.randbelow(10 ** 6):06d}"
+        self._fails.clear()
+
     @property
     def url(self):
         return f"http://{lan_ip()}:{self.port}/"
@@ -139,16 +144,14 @@ class Server:
                 ip = self.client_address[0]
                 if server._fails.get(ip, 0) >= 10:
                     return False
-                given, token = "", ""
+                token = ""
                 for part in (self.headers.get("Cookie") or "").split(";"):
                     k, _, v = part.strip().partition("=")
-                    if k == "cp":
-                        given = v
-                    elif k == "cpt":
+                    if k == "cpt":
                         token = v
                 if not query.get("c") and token and paired(token):
                     return True  # a paired phone (typed the code once, on an earlier day)
-                given = (query.get("c") or [given])[0]
+                given = (query.get("c") or [""])[0]
                 if given and secrets.compare_digest(given, server.code):
                     return True
                 if given:
@@ -177,9 +180,8 @@ class Server:
                     return self._send(200, "text/html; charset=utf-8", LOGIN.encode())
                 cookie = []
                 if q.get("c"):  # just typed the code: remember this phone for next time (a year)
-                    cookie = [("Set-Cookie", f"cp={server.code}; Path=/; SameSite=Strict; Max-Age=2592000"),
-                              ("Set-Cookie", f"cpt={pair(_browser(self.headers.get('User-Agent')))}; Path=/; "
-                                             "SameSite=Strict; HttpOnly; Max-Age=31536000")]
+                    cookie = [("Set-Cookie", f"cpt={pair(_browser(self.headers.get('User-Agent')))}; Path=/; "
+                                            "SameSite=Strict; HttpOnly; Max-Age=31536000")]
                 if u.path == "/":
                     return self._send(200, "text/html; charset=utf-8", PAGE.encode(), cookie)
                 if u.path == "/state":

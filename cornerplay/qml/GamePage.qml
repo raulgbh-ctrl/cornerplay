@@ -75,6 +75,7 @@ KDialog {
         target: app
         function onGameColourReady(key, colour) { if (key === win.selectedKey) detail.accent = colour }
         function onDetailsReady(key, d) { if (key === win.selectedKey) detail.info = d }
+        function onHealChanged(key) { if (key === win.selectedKey) detail.heal = app.healState(key) }
         function onScreenshotsReady(key, rows) { if (key === win.selectedKey) detail.shots = rows }
         function onAchievementsReady(key, d) { if (key === win.selectedKey) detail.ach = d }
         function onDlcsReady(key, rows, note) { if (key === win.selectedKey) detail.dlcCount = rows.filter(r => r.primary !== false).length }
@@ -84,6 +85,7 @@ KDialog {
     }
     // Description, genres, developer and year (see details.py); filled in when they arrive.
     property var info: ({})
+    property var heal: ({})     // Fix it for me at work (heal.py): {at, of, label}
     property var shots: []      // your own screenshots of it (screenshots.py)
     property var ach: ({})      // achievements (Steam, GOG, Xbox): {done, total}, Xbox adds score
     property int dlcCount: -1   // -1 until known
@@ -98,6 +100,7 @@ KDialog {
         accent = app.gameColour(win.selectedKey); info = app.gameDetails(win.selectedKey)
         ach = app.achievements(win.selectedKey)
         about.reset()
+        heal = app.healState(win.selectedKey)
         dlcCount = -1
         shots = []
         app.loadScreenshots(win.selectedKey)
@@ -119,7 +122,7 @@ KDialog {
     height: win.height
     rise: 0
     Overlay.modal: Item { }
-    padding: Math.max(28, Math.round((width - 1100) / 2))
+    padding: Math.round(96 * Math.max(.55, height / 900))   // the edge the logo and Play stand on (StageWords)
     topPadding: 0
     readonly property real pageTop: height + 40 + about.implicitHeight + 56 + (media.implicitHeight > 0 ? media.implicitHeight + 56 : 0)
     bottomPadding: 0
@@ -203,7 +206,7 @@ KDialog {
                     Layout.preferredWidth: 32; Layout.preferredHeight: 46; radius: 4
                     ArtImage { anchors.fill: parent; sources: win.selected.covers || []; sourceSize.width: 80 }
                 }
-                Text { text: win.selected.title || ""; color: theme.onSurface; font.pixelSize: 21; font.weight: Font.DemiBold
+                Text { text: win.selected.title || ""; color: theme.onSurface; font.pixelSize: 22; font.weight: Font.DemiBold
                        font.family: detail.face || app.titleFamily; elide: Text.ElideRight; Layout.maximumWidth: 320 }
                 AchRing { visible: (detail.ach.total || 0) > 0; done: detail.ach.done || 0; total: detail.ach.total || 0; size: 36 }
                 Item {  // the sections, where there is room for them: Play always is
@@ -304,7 +307,7 @@ KDialog {
                         visible: modelData.linux
                         implicitWidth: lxText.implicitWidth + 12; implicitHeight: 20; radius: 6
                         color: theme.primaryContainer
-                        Text { id: lxText; anchors.centerIn: parent; text: "Linux"; color: theme.onPrimaryContainer; font.pixelSize: 10; font.weight: Font.DemiBold }
+                        Text { id: lxText; anchors.centerIn: parent; text: "Linux"; color: theme.onPrimaryContainer; font.pixelSize: 11; font.weight: Font.DemiBold }
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -333,7 +336,7 @@ KDialog {
         Layout.fillWidth: true
         implicitHeight: fitCol.implicitHeight + 32
         radius: 8
-        readonly property color tone: ({ great: "#7bd88f", ok: "#7bd88f", borderline: "#ffcc66", low: "#ff7a6b", no: "#ff7a6b" })[detail.fit.level] || theme.outline
+        readonly property color tone: ({ great: theme.good, ok: theme.good, borderline: "#ffcc66", low: "#ff7a6b", no: "#ff7a6b" })[detail.fit.level] || theme.outline
         color: theme.surfaceContainerHigh
         ColumnLayout {
             id: fitCol
@@ -345,7 +348,7 @@ KDialog {
                 Text {
                     text: ({ great: qsTr("Runs well on this PC"), ok: qsTr("Should run on this PC"), borderline: qsTr("Borderline on this PC: lower settings"),
                              low: qsTr("Probably too much for this PC"), no: qsTr("Players report it does not run on Linux"), unknown: qsTr("On this PC") })[detail.fit.level] || ""
-                    color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold
+                    color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold
                 }
                 Text { visible: !!(detail.fit.system || {}).gpu; color: theme.outline; font.pixelSize: 12; elide: Text.ElideRight
                        Layout.fillWidth: true
@@ -377,7 +380,7 @@ KDialog {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            Rectangle { width: 8; height: 8; radius: 4; color: peer.modelData.perf ? "#7bd88f" : "#ffcc66" }
+                            Rectangle { width: 8; height: 8; radius: 4; color: peer.modelData.perf ? theme.good : "#ffcc66" }
                             Text { text: peer.modelData.gpu; color: theme.onSurface; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight
                                    Layout.maximumWidth: 260 }
                             Text { text: (peer.modelData.match === "same" ? qsTr("your graphics card") : qsTr("a similar card"))
@@ -413,7 +416,7 @@ KDialog {
             Text {
                 visible: (detail.fit.peers || []).length > 0
                 text: qsTr("From ProtonDB reports (open data, updated monthly)")
-                color: theme.outline; font.pixelSize: 10
+                color: theme.outline; font.pixelSize: 11
             }
             // Anti-cheat that works on Linux, but its Proton runtime (a free Steam tool) is missing.
             RowLayout {
@@ -449,7 +452,7 @@ KDialog {
                     Layout.fillWidth: true
                     spacing: 10
                     Text { text: modelData.level === "low" ? "\u2715" : modelData.level === "borderline" ? "!" : "\u2713"
-                           color: ({ great: "#7bd88f", ok: "#7bd88f", borderline: "#ffcc66", low: "#ff7a6b" })[modelData.level]
+                           color: ({ great: theme.good, ok: theme.good, borderline: "#ffcc66", low: "#ff7a6b" })[modelData.level]
                            font.pixelSize: 13; font.weight: Font.Bold; Layout.preferredWidth: 14 }
                     Text { text: qsTr(modelData.part); color: theme.onSurfaceVariant; font.pixelSize: 13; Layout.preferredWidth: 110 }
                     Text { Layout.fillWidth: true; elide: Text.ElideRight; color: theme.onSurface; font.pixelSize: 13
@@ -463,7 +466,7 @@ KDialog {
                     required property var modelData
                     spacing: 10
                     Text { text: modelData.level === "low" ? "\u2715" : modelData.level === "borderline" ? "!" : "\u2713"
-                           color: ({ great: "#7bd88f", ok: "#7bd88f", borderline: "#ffcc66", low: "#ff7a6b" })[modelData.level]
+                           color: ({ great: theme.good, ok: theme.good, borderline: "#ffcc66", low: "#ff7a6b" })[modelData.level]
                            font.pixelSize: 13; font.weight: Font.Bold; Layout.preferredWidth: 14 }
                     Text { text: modelData.text; color: theme.onSurface; font.pixelSize: 13 }
                 }
@@ -530,7 +533,7 @@ KDialog {
                     Column {
                         x: 12; y: 10; spacing: 2
                         Text { text: modelData.minutes >= 60 ? Math.floor(modelData.minutes / 60) + " h " + (modelData.minutes % 60 ? modelData.minutes % 60 + " min" : "") : modelData.minutes + " min"
-                               color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                               color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold }
                         Text { text: modelData.when + "  \u00B7  " + modelData.hour; color: theme.onSurfaceVariant; font.pixelSize: 11 }
                     }
                     // How long, against the longest of these sessions.
@@ -686,7 +689,7 @@ KDialog {
                         x: 12; y: 10; spacing: 2
                         Row {
                             spacing: 6
-                            Text { text: Math.round(modelData.avgFps) + " fps"; color: theme.onSurface; font.pixelSize: 17; font.weight: Font.Bold }
+                            Text { text: Math.round(modelData.avgFps) + " fps"; color: theme.onSurface; font.pixelSize: 18; font.weight: Font.Bold }
                             Text { anchors.baseline: parent.children[0].baseline; text: qsTr("1% low ") + Math.round(modelData.low1)
                                    color: theme.onSurfaceVariant; font.pixelSize: 11 }
                         }
@@ -765,7 +768,7 @@ KDialog {
                             visible: noteBox.modelData.new
                             radius: 6; implicitHeight: 20; implicitWidth: newNote.implicitWidth + 12
                             color: theme.primary
-                            Text { id: newNote; anchors.centerIn: parent; text: qsTr("NEW"); color: theme.onPrimary; font.pixelSize: 10; font.weight: Font.Bold }
+                            Text { id: newNote; anchors.centerIn: parent; text: qsTr("NEW"); color: theme.onPrimary; font.pixelSize: 11; font.weight: Font.Bold }
                         }
                         Text {
                             Layout.fillWidth: true
@@ -874,7 +877,7 @@ KDialog {
                 }
                 Text { y: 176; width: parent.width; text: modelData.title; color: theme.onSurfaceVariant; font.pixelSize: 11; elide: Text.ElideRight }
                 Rectangle { visible: modelData.unplayed; x: 6; y: 6; height: 20; radius: 6; width: newT.implicitWidth + 14; color: "#cc000000"
-                            Text { id: newT; anchors.centerIn: parent; text: qsTr("Not played"); color: "white"; font.pixelSize: 10 } }
+                            Text { id: newT; anchors.centerIn: parent; text: qsTr("Not played"); color: "white"; font.pixelSize: 11 } }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: win.select(modelData.key) }
             }

@@ -20,8 +20,8 @@ KDialog {
     onTabChanged: { prefsScroll.contentY = 0; if (!app.light) tabSwap.restart() }
     ParallelAnimation {
         id: tabSwap
-        NumberAnimation { target: prefsScroll; property: "opacity"; from: 0; to: 1; duration: 220; easing.type: Easing.OutCubic }
-        NumberAnimation { target: prefsSlide; property: "y"; from: 18; to: 0; duration: 260; easing.type: Easing.OutCubic }
+        NumberAnimation { target: prefsScroll; property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { target: prefsSlide; property: "y"; from: 18; to: 0; duration: 240; easing.type: Easing.OutCubic }
     }
     // Search: matching options light up; the first page with a match opens; tabs show counts.
     property string query: ""
@@ -1333,7 +1333,7 @@ KDialog {
                                     id: pinCol
                                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
                                     spacing: 4
-                                    Text { text: app.pairPin; color: theme.primary; font.pixelSize: 30; font.weight: Font.Bold; font.letterSpacing: 6 }
+                                    Text { text: app.pairPin; color: theme.primary; font.pixelSize: 34; font.weight: Font.Bold; font.letterSpacing: 6 }
                                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurface; font.pixelSize: 12
                                            text: qsTr("Type this PIN on %1: Cornerplay > Settings > Advanced > Pair a device, or Sunshine's page > PIN.").arg(app.settingsMap.stream_pc) }
                                 }

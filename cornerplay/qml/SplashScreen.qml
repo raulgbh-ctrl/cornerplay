@@ -84,7 +84,7 @@ Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "CORNERPLAY"
                     color: theme.onSurface
-                    font.family: app.titleFamily; font.pixelSize: 28; font.weight: Font.DemiBold
+                    font.family: app.titleFamily; font.pixelSize: 26; font.weight: Font.DemiBold
                     font.letterSpacing: 9
                 }
                 Rectangle {

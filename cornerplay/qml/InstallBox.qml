@@ -92,9 +92,9 @@ KDialog {
                     columns: 2; columnSpacing: 18; rowSpacing: 4
                     visible: box.info.ready === true && box.sizes[0] > 0
                     Text { text: qsTr("Download"); color: theme.outline; font.pixelSize: 12 }
-                    Text { text: app.niceSize(box.sizes[0]); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold }
+                    Text { text: app.niceSize(box.sizes[0]); color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold }
                     Text { text: qsTr("On disk"); color: theme.outline; font.pixelSize: 12; visible: box.sizes[1] > 0 }
-                    Text { text: app.niceSize(box.sizes[1]); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; visible: box.sizes[1] > 0 }
+                    Text { text: app.niceSize(box.sizes[1]); color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold; visible: box.sizes[1] > 0 }
                 }
                 Row {
                     visible: box.info.ready !== true

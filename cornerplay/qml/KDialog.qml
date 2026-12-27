@@ -76,7 +76,7 @@ Popup {
             x: d.headingIcon ? 54 : 24; y: 21
             text: d.heading
             color: d.theme.onSurface
-            font.pixelSize: 23; font.weight: Font.DemiBold; font.family: app.titleFamily; font.letterSpacing: .5
+            font.pixelSize: 22; font.weight: Font.DemiBold; font.family: app.titleFamily; font.letterSpacing: .5
         }
         Rectangle {  // close
             anchors { right: parent.right; top: parent.top; margins: 16 }
@@ -96,7 +96,7 @@ Popup {
     }
     exit: Transition {
         enabled: !app.light
-        NumberAnimation { property: "opacity"; to: 0; duration: 160; easing.type: Easing.OutCubic }
-        NumberAnimation { property: "scale"; to: app.still ? 1 : 0.98; duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { property: "opacity"; to: 0; duration: 180; easing.type: Easing.OutCubic }
+        NumberAnimation { property: "scale"; to: app.still ? 1 : 0.98; duration: 180; easing.type: Easing.OutCubic }
     }
 }

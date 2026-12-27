@@ -104,3 +104,17 @@ def test_flow_gives_up_and_puts_settings_back(monkeypatch, tmp_path):
             a._heal_after(g.key, 2)
     assert game_options.get(g.key)["proton"] == "GE-Proton" and not game_options.get(g.key).get("env")
     assert a.problems and a.problems[-1]["gaveUp"] and "Tried:" in a.problems[-1]["detail"]
+
+
+def test_stopping_puts_settings_back_and_tries_nothing_more(monkeypatch, tmp_path):
+    a, g = _stub(monkeypatch, tmp_path)
+    game_options.set(g.key, "proton", "GE-Proton")
+    game_options.set(g.key, "env", "DXVK_HUD=1")
+    a.healStart(g.key)
+    started = a._heal[g.key]["started"]
+    assert a.healState(g.key)["at"] == 1 and "PROTON_NO_FSYNC=1" in game_options.get(g.key)["env"]
+    a.healStop(g.key)
+    assert a.healState(g.key) == {}
+    assert game_options.get(g.key)["proton"] == "GE-Proton" and game_options.get(g.key)["env"] == "DXVK_HUD=1"
+    a._heal_check(g.key, started)                               # the timer of the step it was on
+    assert not a._heal_after(g.key, 3) and len(a.plays) == 1    # the game closing starts nothing

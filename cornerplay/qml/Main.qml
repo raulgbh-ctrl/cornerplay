@@ -104,8 +104,8 @@ ApplicationWindow {
     palette { toolTipBase: win.theme.surfaceContainerHighest; toolTipText: win.theme.onSurface; dark: win.theme.surfaceContainerHighest }
     // and in its shapes: every tooltip is one shared popup, dressed once
     Component { id: tipFace; Rectangle { radius: 6; color: win.theme.surfaceContainerHighest; border.width: 1; border.color: Qt.alpha(win.theme.onSurface, .1) } }
-    Component { id: tipIn; Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: app.still ? 0 : 130; easing.type: Easing.OutCubic } } }
-    Component { id: tipOut; Transition { NumberAnimation { property: "opacity"; to: 0; duration: app.still ? 0 : 90 } } }
+    Component { id: tipIn; Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: app.still ? 0 : 120; easing.type: Easing.OutCubic } } }
+    Component { id: tipOut; Transition { NumberAnimation { property: "opacity"; to: 0; duration: app.still ? 0 : 120 } } }
     function dressTips() {
         const t = grid.ToolTip.toolTip
         t.background = tipFace.createObject(grid); t.enter = tipIn.createObject(t); t.exit = tipOut.createObject(t)
@@ -525,7 +525,7 @@ ApplicationWindow {
         active: win.tvUsed
         opacity: win.tv ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 280; easing.type: Easing.InOutQuad } }
+        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.InOutQuad } }
         enabled: win.tv
         focus: win.tv
         sourceComponent: TvView {
@@ -588,7 +588,7 @@ ApplicationWindow {
         spacing: 0
         opacity: win.tv ? 0 : 1
         visible: opacity > 0 && win.contentShown
-        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 280; easing.type: Easing.InOutQuad } }
+        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.InOutQuad } }
         enabled: !win.tv
 
         // ---------------------------------------------------------------- sidebar
@@ -1171,7 +1171,7 @@ ApplicationWindow {
                 theme: win.theme
                 property string key: ""
                 property string title: ""
-                heading: qsTr("Update available")
+                heading: qsTr("Update ready")
                 headingIcon: "arrow-up"
                 width: Math.min(win.width - 60, 440)
                 function ask(k, t) { key = k; title = t; open() }
@@ -1608,8 +1608,8 @@ ApplicationWindow {
                 Component.onCompleted: toastIn.start()
                 ParallelAnimation {
                     id: toastIn
-                    NumberAnimation { target: toast; property: "opacity"; to: 1; duration: app.still ? 0 : 200; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: toastShift; property: "y"; to: 0; duration: app.still ? 0 : 260; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: toast; property: "opacity"; to: 1; duration: app.still ? 0 : 180; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: toastShift; property: "y"; to: 0; duration: app.still ? 0 : 240; easing.type: Easing.OutCubic }
                 }
                 // An icon picked from what the message says.
                 readonly property bool bad: /fail|could not|not (uploaded|synced|added|found|started)|rejected|error/i.test(message)

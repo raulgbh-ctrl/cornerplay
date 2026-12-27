@@ -8,16 +8,26 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 **Added**
 - **Covers tilt again**: in the library, the cover you point at tips toward the mouse, like a game case held in the hand, over a soft glow in the game's own colour, and gives a little when you click.
 - **Metacritic score** on a game's first screen, beside your play time, and on its page in TV mode, for games Steam lists a score for.
+- **Stop trying fixes**: while Fix it for me works through its fixes, the game's page says which one it is on and has a button to stop, on the desktop and in TV mode. The game's settings go back to how they were.
 
 **Changed**
 - **No more light under the mouse**: the glow that followed the pointer, the glint it left on the edges of covers and panels, and the banner that leaned after it are gone.
 - **Calmer covers**: only the cover rises when you point at it, its title stays in line; the page behind no longer changes colour with it.
 - **The details card** beside a cover fades in and out, stands clear of the cover and no longer repeats what the cover's labels say.
 - **Tooltips** have the app's own look, and open beside the narrow side bar instead of over its icons.
+- **Stats** have one main chart, the last two weeks; today, this week and the busiest month stand out in colour.
+- **A game's page** lines up with its first screen: the details and pictures start under the logo and Play, and use the window's width.
+- **The store page** shows prices in plain text instead of red, and only free games have a badge.
+- **The same words everywhere**: "Update ready" and "Play", on the desktop and in TV mode.
 
 **Fixed**
 - **Missing trailers and pictures**: a game from Epic, GOG or Amazon whose Steam page was only found later stayed without its trailer, pictures and scores for up to a month. Games Steam no longer sells (Rocket League, Fall Guys, Death Stranding) have theirs too, and games only Epic sells get them from Epic's own store.
 - **Booster Pack Heroes** opened with Palworld's animation. It now opens as the card game it is: the cards are dealt and turned over.
+- **Saves from your other PC**: for a game that keeps its saves in its own folder they went to the folder that PC has it in, so the game here never saw them. They now go to the game's folder on this PC, also after a game was moved. Both PCs need this version.
+- **Stats** counted "today" as the last 24 hours and "this week" as the last 7 days, so last night showed up under today and the week did not match its bar. Both go by the calendar now.
+- Launch options with a quote left open held the game on its starting screen; it now says what is wrong at once.
+- Two games started at the same moment could get each other's options (Proton version, frame cap).
+- Steam's sale shelf could show the same game twice.
 
 ## 0.37.1 (2026-12-22)
 

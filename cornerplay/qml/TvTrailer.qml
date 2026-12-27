@@ -11,7 +11,7 @@ Item {
     property int skipTo: 0
     readonly property bool showing: player.playbackState === MediaPlayer.PlayingState && player.position > tr.skipTo + 400
     opacity: showing ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+    Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
 
     AudioOutput { id: silent; muted: true }
     MediaPlayer {

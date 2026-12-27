@@ -33,10 +33,12 @@ Rectangle {
     color: theme.background
     visible: false
 
+    property var heal: ({})         // Fix it for me at work (heal.py): {at, of, label}
     readonly property var allShots: shots.concat((info.screenshots || []))
     readonly property var buttons: [
         { id: "main", label: game.installed ? qsTr("Play") : qsTr("Install"), icon: game.installed ? "play" : "download", primary: true },
         ...(!game.installed && game.streamFrom && !game.job ? [{ id: "stream", label: qsTr("Stream from ") + game.streamFrom, icon: "tv" }] : []),
+        ...(heal.at > 0 ? [{ id: "healstop", label: qsTr("Stop trying fixes"), icon: "x" }] : []),
         { id: "options", label: qsTr("Options"), icon: "ellipsis" },
         { id: "fav", label: game.favourite ? qsTr("Favourite") : qsTr("Add to favourites"), icon: game.favourite ? "star-filled" : "star" }
     ].concat(ach.total || (ach.partial && ach.done) ? [{ id: "ach", label: qsTr("Achievements"), icon: "trophy" }] : [])
@@ -45,6 +47,7 @@ Rectangle {
         game = g; info = details || {}; ach = achievements || {}
         shots = []; row = 0; button = 0; shot = 0; viewing = false
         tips = app.perfTips(g.key); tip = Math.max(0, tips.findIndex(t => tipAction(t)))  // the first tip with something to do
+        heal = app.healState(g.key)
         app.loadScreenshots(g.key)
         hiding.stop()
         closing = false
@@ -61,12 +64,12 @@ Rectangle {
     transformOrigin: Item.Center
     ParallelAnimation {
         id: appear
-        NumberAnimation { target: page; property: "opacity"; from: app.still ? 1 : 0; to: 1; duration: 220; easing.type: Easing.OutCubic }
-        NumberAnimation { target: page; property: "scale"; from: app.still ? 1 : 1.04; to: 1; duration: 300; easing.type: Easing.OutCubic }
+        NumberAnimation { target: page; property: "opacity"; from: app.still ? 1 : 0; to: 1; duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { target: page; property: "scale"; from: app.still ? 1 : 1.04; to: 1; duration: 320; easing.type: Easing.OutCubic }
     }
     SequentialAnimation {
         id: hiding
-        NumberAnimation { target: page; property: "opacity"; to: 0; duration: app.still ? 0 : 160 }
+        NumberAnimation { target: page; property: "opacity"; to: 0; duration: app.still ? 0 : 180 }
         ScriptAction { script: { page.visible = false; page.opacity = 1; page.closing = false } }
     }
     function press() {
@@ -78,6 +81,7 @@ Rectangle {
             else if (!game.installed && (game.copies || []).length <= 1) app.install(game.key)
             else options()   // several copies: choose which to play or install
         } else if (b.id === "stream") app.streamGame(game.key)
+        else if (b.id === "healstop") { app.healStop(game.key); button = 0 }
         else if (b.id === "options") options()
         else if (b.id === "fav") { app.toggleFavourite(game.key); game = app.game(game.key) }
         else if (b.id === "ach") achievementsAsked()
@@ -111,6 +115,7 @@ Rectangle {
         function onScreenshotsReady(key, rows) { if (key === page.game.key) page.shots = rows }
         function onGameChanged(key) { if (page.visible && (key === "" || key === page.game.key)) page.game = app.game(page.game.key) }
         function onDetailsReady(key, d) { if (key === page.game.key) page.info = d }
+        function onHealChanged(key) { if (key === page.game.key) page.heal = app.healState(key) }
         function onAchievementsReady(key, d) { if (key === page.game.key) page.ach = d }
         function onAbChanged(key) { if (page.visible && key === page.game.key) { page.tips = app.perfTips(key); page.tip = Math.min(page.tip, Math.max(0, page.tips.length - 1)) } }
     }
@@ -195,7 +200,7 @@ Rectangle {
                 const h = (page.game.playtime || 0) / 3600
                 if (h > 0) parts.push((h >= 10 || h === Math.round(h) ? Math.round(h) : h.toFixed(1)) + qsTr(" h played"))
                 else parts.push(qsTr("Not played yet"))
-                if (page.ach.total) parts.push("🏆 " + page.ach.done + " / " + page.ach.total)
+                if (page.ach.total) parts.push(qsTr("Achievements") + " " + page.ach.done + " / " + page.ach.total)
                 if (page.info.ttbLabel) parts.push(page.info.ttbLabel)
                 if ((page.info.metacritic || {}).score) parts.push("Metacritic " + page.info.metacritic.score)
                 if (page.game.protondb) parts.push("ProtonDB " + ProtonDB.label(page.game.protondb))

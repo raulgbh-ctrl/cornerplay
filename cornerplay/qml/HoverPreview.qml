@@ -25,7 +25,7 @@ Item {
     Behavior on opacity { enabled: !app.still; NumberAnimation { duration: preview.shown ? 180 : 110; easing.type: Easing.OutCubic } }
     transform: Translate {
         x: preview.shown || app.still ? 0 : preview.leftward ? 10 : -10
-        Behavior on x { enabled: !app.still; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on x { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
     }
     RectangularShadow {
         anchors.fill: parent
@@ -44,7 +44,7 @@ Item {
             sources: preview.visible ? (preview.g.heroes || []) : []
             sourceSize.width: 520
             opacity: status === Image.Ready ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { NumberAnimation { duration: 180 } }
         }
         Rectangle {
             visible: preview.art

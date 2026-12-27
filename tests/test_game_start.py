@@ -41,3 +41,18 @@ def test_a_growing_title_does_not_load_its_logo_again_at_every_size():
     """Qt keeps a copy for each size asked for: the logo on a game's page was one per frame while it opened."""
     qml = (Path(launch.__file__).parent.parent / "qml" / "LogoTitle.qml").read_text()
     assert "sourceSize.height: Math.min(720, Math.ceil(Math.max(lt.largest, lt.logoHeight) / 90 / lt.cutH) * 180)" in qml
+
+
+def test_launch_options_with_an_open_quote_fail_the_start(monkeypatch):
+    """Not left on "starting" for 20 seconds."""
+    mixin = next(c for c in vars(launch).values() if isinstance(c, type) and "_play" in vars(c))
+    g, states, toasts = Game(store="custom", id="x", title="X"), [], []
+    monkeypatch.setattr(launch.settings, "get", lambda k: False)
+    monkeypatch.setattr(launch.family, "rules", lambda who: {"only": ""})
+    store = types.SimpleNamespace(launch=lambda g: Command(["true"]))
+    me = types.SimpleNamespace(_guard=lambda k: (g, store), _starting={}, START_GRACE=12, _family_block=lambda: "", _sync_ok={},
+                               _vulkan_warning=lambda g: None, _prelaunch=lambda g: None, _options_for=lambda g: {"args": '-name "Two'},
+                               _shares_saves=lambda g: False, _launch_state=lambda k, s: states.append(s), _start=lambda *a: states.append("ok"),
+                               toast=types.SimpleNamespace(emit=toasts.append), _bg=lambda fn: fn()())
+    mixin._play(me, "custom:x", "download")
+    assert states == ["start", "fail"] and "quote" in toasts[-1]

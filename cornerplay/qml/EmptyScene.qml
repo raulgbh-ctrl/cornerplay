@@ -170,7 +170,7 @@ Item {
             id: zz
             text: "z"
             color: es.accent
-            font.pixelSize: 20; font.weight: Font.Bold; font.family: "Nunito"
+            font.pixelSize: 22; font.weight: Font.Bold; font.family: "Nunito"
             x: 126; y: 58
             SequentialAnimation on y {
                 running: zz.visible && !app.still; loops: Animation.Infinite

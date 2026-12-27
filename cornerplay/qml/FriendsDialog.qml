@@ -73,19 +73,19 @@ KDialog {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
                         width: 36; height: 36; radius: 8; clip: true
                         color: theme.surfaceContainerHighest
-                        Text { anchors.centerIn: parent; text: (fr.modelData.name || "?").charAt(0).toUpperCase(); color: theme.onSurface; font.pixelSize: 15; font.weight: Font.Bold }
+                        Text { anchors.centerIn: parent; text: (fr.modelData.name || "?").charAt(0).toUpperCase(); color: theme.onSurface; font.pixelSize: 16; font.weight: Font.Bold }
                         Image { anchors.fill: parent; source: fr.modelData.avatar || ""; visible: status === Image.Ready; fillMode: Image.PreserveAspectCrop; sourceSize.width: 72 }
                     }
                     Rectangle { x: av.x + av.width - 10; y: av.y + av.height - 10; width: 11; height: 11; radius: 6
                                 border.width: 2; border.color: theme.surfaceContainer
-                                color: fr.modelData.playing ? "#7bd88f" : fr.modelData.state === "online" ? "#57b5ff" : fr.modelData.state === "offline" ? theme.outline : "#ffcc66" }
+                                color: fr.modelData.playing ? theme.good : fr.modelData.state === "online" ? "#57b5ff" : fr.modelData.state === "offline" ? theme.outline : "#ffcc66" }
                     Column {
                         x: 54; width: parent.width - 54 - 34
                         anchors.verticalCenter: parent.verticalCenter
                         Text { width: parent.width; text: fr.modelData.name; color: theme.onSurface; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight }
                         Text { width: parent.width; elide: Text.ElideRight; font.pixelSize: 11
                                text: fr.modelData.playing ? qsTr("Playing ") + fr.modelData.playing : qsTr(fr.modelData.state)
-                               color: fr.modelData.playing ? "#7bd88f" : theme.onSurfaceVariant }
+                               color: fr.modelData.playing ? theme.good : theme.onSurfaceVariant }
                     }
                     Icon { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                            name: fr.on ? "check" : "plus"; size: 15; color: fr.on ? theme.primary : theme.outline }
@@ -129,9 +129,9 @@ KDialog {
                         x: 68; width: parent.width - 68 - sgButtons.width - 20
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 3
-                        Text { width: parent.width; text: sg.modelData.title; color: theme.onSurface; font.pixelSize: 15; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { width: parent.width; text: sg.modelData.title; color: theme.onSurface; font.pixelSize: 16; font.weight: Font.DemiBold; elide: Text.ElideRight }
                         Text { width: parent.width; elide: Text.ElideRight; font.pixelSize: 12
-                               color: sg.modelData.all ? "#7bd88f" : theme.onSurfaceVariant
+                               color: sg.modelData.all ? theme.good : theme.onSurfaceVariant
                                text: (sg.modelData.all ? qsTr("Everyone has it") : qsTr("Has it: ") + sg.modelData.owners.map(friendsPage.nameOf).join(", "))
                                      + "  \u00B7  " + Math.round(sg.modelData.hours) + qsTr(" h between them") }
                         Text { text: sg.modelData.installed ? qsTr("Installed") : qsTr("Not installed"); color: theme.outline; font.pixelSize: 11 }

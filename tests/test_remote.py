@@ -33,7 +33,7 @@ def test_needs_the_code_then_presses_keys():
         assert _post(base + f"/key?c={s.code}", {"k": "a"})["ok"]
         assert _post(base + f"/text?c={s.code}", {"t": "hol"})["ok"]
         assert got["keys"] == ["a"] and got["text"] == ["hol"]
-        cookie = {"Cookie": f"cp={s.code}"}
+        cookie = {"Cookie": f"cpt={remote.pair('phone')}"}
         assert _post(base + "/vote", {"key": "steam:1"}, cookie)["ok"]
         # A page on another site cannot drive it through the phone's browser.
         try:
@@ -109,11 +109,16 @@ def test_a_phone_stays_paired_after_a_restart_until_forgotten():
         s.stop()
     s2, _, base2 = _srv()  # a new code
     try:
-        req = lambda p: urllib.request.urlopen(urllib.request.Request(base2 + p, headers={"Cookie": f"cp=000000; cpt={token}"}), timeout=5)
+        req = lambda p: urllib.request.urlopen(urllib.request.Request(base2 + p, headers={"Cookie": f"cp={s2.code}; cpt={token}"}), timeout=5)
         assert "Type the code" not in req("/").read().decode()
         assert json.loads(req("/state").read()) == {"playing": "X"}
         remote.forget_phones()
-        assert "Type the code" in req("/").read().decode()
+        for _ in range(12):  # its page goes on asking; the code an older Cornerplay left on it does not count
+            assert "Type the code" in req("/state").read().decode()
+        old = s2.code
+        s2.new_code()
+        assert old != s2.code and "Type the code" in urllib.request.urlopen(base2 + f"/?c={old}", timeout=5).read().decode()
+        assert "Type the code" not in urllib.request.urlopen(base2 + f"/?c={s2.code}", timeout=5).read().decode()  # not locked out
     finally:
         s2.stop()
 

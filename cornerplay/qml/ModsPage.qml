@@ -56,7 +56,7 @@ KDialog {
         property color tone: page.theme.outline
         radius: 6; implicitHeight: 20; implicitWidth: pillText.implicitWidth + 12
         color: "transparent"; border.width: 1; border.color: tone
-        Text { id: pillText; anchors.centerIn: parent; text: parent.text; color: parent.tone; font.pixelSize: 10; font.weight: Font.DemiBold }
+        Text { id: pillText; anchors.centerIn: parent; text: parent.text; color: parent.tone; font.pixelSize: 11; font.weight: Font.DemiBold }
     }
 
     contentItem: ColumnLayout {

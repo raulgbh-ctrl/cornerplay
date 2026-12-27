@@ -119,7 +119,7 @@ Window {
         anchors.fill: parent
         color: "black"
         opacity: qa.open ? 0.35 : 0
-        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 200 } }
+        Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 180 } }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: qa.hide() }
     }
     Rectangle {
@@ -127,7 +127,7 @@ Window {
         width: qa.paneWidth
         height: qa.height
         x: qa.open ? qa.width - width : qa.width
-        Behavior on x { enabled: !app.still; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on x { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
         color: Qt.alpha(qa.theme.surfaceContainerLow, 0.96)
         Rectangle { width: 1; height: parent.height; color: Qt.alpha("white", 0.08) }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: w => w.accepted = true }
@@ -164,7 +164,7 @@ Window {
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: Qt.formatTime(qa.now, Qt.locale(app.uiLocale).timeFormat(Locale.ShortFormat)); color: qa.theme.onSurface
-                       font.pixelSize: 24; font.weight: Font.Medium }
+                       font.pixelSize: 26; font.weight: Font.Medium }
                 Item { Layout.fillWidth: true }
                 Repeater {
                     model: {
@@ -178,7 +178,7 @@ Window {
                     Icon { required property var modelData; name: modelData; size: 20; color: qa.theme.onSurfaceVariant }
                 }
                 Text { visible: qa.batt.level !== undefined; text: (qa.batt.level || 0) + "%" + (qa.batt.charging ? " ⚡" : "")
-                       color: (qa.batt.level || 100) <= 15 && !qa.batt.charging ? qa.theme.error : qa.theme.onSurfaceVariant; font.pixelSize: 17 }
+                       color: (qa.batt.level || 100) <= 15 && !qa.batt.charging ? qa.theme.error : qa.theme.onSurfaceVariant; font.pixelSize: 18 }
             }
             // What is being played, and for how long.
             ColumnLayout {
