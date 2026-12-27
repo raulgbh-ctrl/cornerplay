@@ -46,7 +46,7 @@ def test_a_picture_that_is_open_stands_still():
     assert "loops:" not in art and not re.search(r"\b(Frame|Timer)\w* \{[^}]*repeat: true", art)
     assert not re.search(r"\bfloat t;", shader), "the effect is given no time that runs on"
     assert "NumberAnimation on go { running: sp.alive && sp.mark !== \"\" && sp.near > 0" in (qml / "StagePlay.qml").read_text(), "nor does its button move"
-    assert "win.lamp.over(" in (qml / "LibraryArea.qml").read_text(), "but its light follows the pointer"
+    assert not any("lamp.move(" in f.read_text() or "lamp.over(" in f.read_text() for f in qml.glob("*.qml")), "and no light follows the pointer"
 
 
 @pytest.mark.parametrize("title, text, where", [

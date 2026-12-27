@@ -145,3 +145,14 @@ def test_the_library_is_only_gone_through_for_a_game_seen_for_the_first_time():
         raise AssertionError("asked for")
         yield
     identity.of("Nothing Known Either", "sea", library=titles())
+
+
+def test_a_game_of_card_packs_does_not_open_like_palworld():
+    """Steam's players call it a creature collector, a world with one way in: it opened with Palworld's sphere."""
+    tags = [[1084988, 595], [916648, 566], [9, 563], [3964, 514], [1646, 406]]
+    text = "Rip open booster packs and pull your next foil hero in Booster Pack Heroes."
+    world = themes.of_game(tags, "Booster Pack Heroes", [], text)[0]
+    assert world == "cards"
+    identity._all()["booster pack heroes"] = {"emblem": "nest-eggs", "moves": "tumble", "pace": 1, "seed": 710, "hand": False, "world": "pals", "way": 494, "props": []}
+    got = identity.of("Booster Pack Heroes", world, tags, text=text)      # what was kept from before gives way
+    assert (got["world"], got["way"], got["emblem"]) == ("cards", 0, "box-unpacking")

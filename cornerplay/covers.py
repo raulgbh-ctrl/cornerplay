@@ -94,9 +94,22 @@ def search_terms(title: str) -> list:
     return list(dict.fromkeys(t for t in (plain(title), plain(base_title(title))) if t))
 
 
+# Games Steam no longer sells, or sells under another name: no search finds them, but their pages, trailers
+# and scores are still there. Each id was checked against the name Steam gives it.
+STEAM_IDS = {norm(t): i for t, i in {
+    "Batman - The Telltale Series": 498240, "Telltale Batman Season 1": 498240, "Telltale Batman Season 2": 675260,
+    "Betrayer": 243120, "Death Stranding": 1190460, "Fall Guys": 1097150, "Home - A Unique Horror Adventure": 215670,
+    "Kamaeru": 1978150, "LEGO 2K Drive": 1451810, "LOVE": 269270, "MultiVersus": 1818750, "Nightingale - Legacy Mode": 1928980,
+    "Pine": 1042780, "Rocket League": 252950, "Snakebird Complete": 357300, "Surviving Mars": 464920,
+    "Trine 4": 690640, "WRC Generations": 1953520}.items()}
+
+
 def _steam_match(title: str):
     """The app in Steam's store with this title: its search entry, {} for a definite miss, None when a search failed."""
     want = {norm(title), norm(base_title(title))}
+    known = next((STEAM_IDS[w] for w in want if w in STEAM_IDS), None)
+    if known:
+        return {"id": known}
     for term in search_terms(title):
         r = requests.get("https://store.steampowered.com/api/storesearch/",
                          params={"term": term, "cc": "us", "l": "en"}, timeout=15)
@@ -105,6 +118,14 @@ def _steam_match(title: str):
         hit = next((i for i in r.json().get("items", []) if i.get("type") == "app" and norm(i.get("name", "")) in want), None)
         if hit:
             return hit
+    for term in search_terms(title):  # the community's search knows some that the shop's leaves out
+        r = requests.get("https://steamcommunity.com/actions/SearchApps/" + quote(term, safe=""), timeout=15)
+        if r.status_code != 200:
+            return None
+        found = r.json()
+        hit = next((i for i in (found if isinstance(found, list) else []) if norm(i.get("name", "")) in want), None)
+        if hit:
+            return {"id": int(hit["appid"]), "name": hit["name"]}
     return {}
 
 
@@ -367,6 +388,8 @@ def _cached_lookups(kind, titles, fn):
     now = time.time()
 
     def known(k):
+        if k in cache and not cache[k] and kind == "appid" and not cache.get(k + "#community"):
+            return False  # a miss from before Steam's community was asked
         return k in cache and (bool(cache[k]) or now - cache.get(k + "#t", 0) < LOOKUP_TTL)
     todo = sorted({t for t in titles if not known(f"{kind}:{norm(t)}")})
     if todo:
@@ -383,6 +406,8 @@ def _cached_lookups(kind, titles, fn):
                 if v is not None:  # None = the lookup failed; try again next refresh
                     found[f"{kind}:{norm(t)}"] = v
                     found[f"{kind}:{norm(t)}#t"] = now
+                    if kind == "appid" and not v:
+                        found[f"{kind}:{norm(t)}#community"] = 1
         if found:
             with _lock:
                 merged = read_json(CACHE_FILE) or {}

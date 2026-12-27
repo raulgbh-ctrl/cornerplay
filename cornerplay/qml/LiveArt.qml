@@ -8,7 +8,7 @@ Item {
     property var sources: []
     property string title: ""          // the big title inside the picture (monolith); "" for none
     property real dive: 0              // how far the camera has moved into the picture
-    property point look: Qt.point(0, 0)  // where the light is, -1 to 1 each way: it follows the pointer (LivingLight.qml)
+    property point look: Qt.point(0, 0)  // where the light is, -1 to 1 each way: TV mode moves it
     property string side: ""           // the words' side; "" lets the picture choose
     property real scrim: 1             // how dark it gets behind the words
     property real warmth: 0            // late at night

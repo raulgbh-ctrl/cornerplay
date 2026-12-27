@@ -5,6 +5,20 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Added**
+- **Covers tilt again**: in the library, the cover you point at tips toward the mouse, like a game case held in the hand, over a soft glow in the game's own colour, and gives a little when you click.
+- **Metacritic score** on a game's first screen, beside your play time, and on its page in TV mode, for games Steam lists a score for.
+
+**Changed**
+- **No more light under the mouse**: the glow that followed the pointer, the glint it left on the edges of covers and panels, and the banner that leaned after it are gone.
+- **Calmer covers**: only the cover rises when you point at it, its title stays in line; the page behind no longer changes colour with it.
+- **The details card** beside a cover fades in and out, stands clear of the cover and no longer repeats what the cover's labels say.
+- **Tooltips** have the app's own look, and open beside the narrow side bar instead of over its icons.
+
+**Fixed**
+- **Missing trailers and pictures**: a game from Epic, GOG or Amazon whose Steam page was only found later stayed without its trailer, pictures and scores for up to a month. Games Steam no longer sells (Rocket League, Fall Guys, Death Stranding) have theirs too, and games only Epic sells get them from Epic's own store.
+- **Booster Pack Heroes** opened with Palworld's animation. It now opens as the card game it is: the cards are dealt and turned over.
+
 ## 0.37.1 (2026-12-22)
 
 **Changed**

@@ -63,6 +63,34 @@ Item {
     // at once, and nearly all of them only ever show their picture and title.
     property bool touched: false   // pointed at or selected at least once: its chips and Play button exist
     onLitChanged: if (lit) touched = true
+    // Tilt: the cover tips toward the pointer, like a game case held in the hand (-1 to 1 each way). The desktop library's.
+    property bool tilt: false
+    readonly property bool tilting: tilt && hover.hovered && !away && !app.still && !app.light && GraphicsInfo.api !== GraphicsInfo.Software
+    property var tips: null        // its two turns, made the first time it is pointed at
+    readonly property bool leaning: !!tips && (tips[0].angle !== 0 || tips[1].angle !== 0)
+    property bool tipped: false    // a step after tilting: made level first, so the first tilt eases in like the rest
+    onTiltingChanged: {
+        if (tilting && !tips) { tips = [tipY.createObject(frame), tipX.createObject(frame)]; frame.transform = [tips[0], tips[1], rise] }
+        tipped = tilting
+    }
+    Component {
+        id: tipY
+        Rotation {
+            origin.x: frame.width / 2; origin.y: frame.height / 2
+            axis { x: 0; y: 1; z: 0 }
+            angle: card.tipped ? Math.max(-1, Math.min(1, hover.point.position.x / Math.max(1, card.width) * 2 - 1)) * 7 : 0
+            Behavior on angle { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        }
+    }
+    Component {
+        id: tipX
+        Rotation {
+            origin.x: frame.width / 2; origin.y: frame.height / 2
+            axis { x: 1; y: 0; z: 0 }
+            angle: card.tipped ? Math.max(-1, Math.min(1, hover.point.position.y / Math.max(1, card.height) * 2 - 1)) * -6 : 0
+            Behavior on angle { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        }
+    }
     property bool late: false      // the art takes its time: the title and the sweeping light stand in for it
     readonly property bool waiting: img.status !== Image.Ready
     onWaitingChanged: if (!waiting) late = false
@@ -81,10 +109,25 @@ Item {
     property bool away: false     // its cover is in the air, on the way to the game's page or back
     property bool caption: false
     property string captionSub: ""
-    transform: Translate {
-        property real lift: card.bare && card.hovered && !app.still ? -5 : 0
-        Behavior on lift { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-        y: lift
+    readonly property bool held: tap.pressed && !onQuick   // it gives a little under a click
+
+    // Pointed at, a cover stands in a soft pool of its game's own colour. (On this dark ground a shadow would not show.)
+    z: poolLoader.item && poolLoader.item.visible ? -1 : 0   // the pool lies under the covers on both sides
+    Loader {
+        id: poolLoader
+        anchors.fill: frame
+        active: card.touched && card.tilt && card.bare && !app.light && GraphicsInfo.api !== GraphicsInfo.Software
+        sourceComponent: Component { RectangularShadow {
+            id: pool
+            property bool on: false   // set once it is there, so that it fades in the first time too
+            Component.onCompleted: on = Qt.binding(() => card.hovered && !card.away)
+            property string tone: app.gameColour(card.key) || ""   // "" until it is worked out
+            Connections { target: app; function onGameColourReady(key, colour) { if (key === card.key) pool.tone = colour } }
+            opacity: on && tone !== "" ? .42 : 0; visible: opacity > 0
+            Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+            radius: frame.radius; blur: 46; spread: -2; offset.y: 9
+            color: tone || "transparent"
+        } }
     }
 
     Loader {
@@ -140,7 +183,13 @@ Item {
         radius: card.cornerRadius
         color: theme.surfaceContainerHigh
         // TV mode's focus reads from across the room: a bigger step than the desktop's hover.
-        scale: !card.lit || app.still || card.bare ? 1.0 : card.focusScale
+        scale: app.still ? 1 : card.bare ? (card.held ? .975 : 1) : card.lit ? card.focusScale : 1
+        // Only the cover comes up: its title stays in line with the others.
+        transform: Translate {
+            id: rise
+            y: card.bare && card.hovered && !app.still ? -5 : 0
+            Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        }
         Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
         // Box view: the case's spine, with the title running up it.
@@ -174,7 +223,7 @@ Item {
             anchors.leftMargin: card.spine
             layer.enabled: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
             layer.smooth: true   // it is drawn a little larger while pointed at
-            layer.effect: RoundCut { radius: frame.radius }
+            layer.effect: RoundCut { radius: frame.radius; inset: card.leaning ? .5 : 0 }
 
             // Placeholder shown until (or instead of) a cover.
             Rectangle {
@@ -578,7 +627,7 @@ Item {
                     readonly property bool shown: extra.on && card.quickAction && card.hovered && card.job === "" && !card.picking
                     visible: opacity > 0
                     opacity: shown ? 1 : 0
-                    scale: shown ? (quickHover.hovered ? 1.08 : 1) : 0.8
+                    scale: !shown ? .8 : quickTap.pressed ? .94 : quickHover.hovered ? 1.08 : 1
                     Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
                     Behavior on scale { enabled: !app.still; NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
                     anchors { right: parent.right; bottom: parent.bottom; margins: 10; bottomMargin: card.achieved > 0 ? 20 : 10 }
@@ -594,6 +643,7 @@ Item {
                     }
                     HoverHandler { id: quickHover; enabled: card.interactive; cursorShape: Qt.PointingHandCursor }
                     TapHandler {
+                        id: quickTap
                         enabled: card.interactive
                         gesturePolicy: TapHandler.WithinBounds
                         grabPermissions: PointerHandler.CanTakeOverFromAnything
@@ -710,6 +760,7 @@ Item {
     HoverHandler { id: hover; enabled: card.interactive; cursorShape: Qt.PointingHandCursor }
     readonly property bool onQuick: !!extras.item && extras.item.quickHovered   // the pointer is on its Play button
     TapHandler {
+        id: tap
         enabled: card.interactive
         acceptedModifiers: Qt.NoModifier
         onSingleTapped: if (card.interactive && !card.onQuick) { if (card.picking) card.pickRequested(false); else card.opened() }

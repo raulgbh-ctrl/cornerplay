@@ -26,7 +26,7 @@ ColumnLayout {
         ShaderEffect {
             id: roomLight
             width: parent.width; height: win.height
-            visible: !win.tv && win.lit
+            visible: !win.tv && win.lamp.strength > 0
             property real lit: win.lamp.strength
             property real reach: 300 + 700 * win.lamp.surge
             property size size: Qt.size(width, height)
@@ -282,19 +282,6 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
 
-        // A soft glow in the colour of the game under the pointer.
-        Rectangle {
-            id: glowRect
-            anchors.fill: parent
-            visible: !app.light
-            property color glow: win.hoverAccent || "transparent"
-            Behavior on glow { ColorAnimation { duration: 500 } }
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.alpha(glowRect.glow, 0.10) }
-                GradientStop { position: 0.6; color: Qt.alpha(glowRect.glow, 0.03) }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
-        }
         // Changing store or list: the covers slide in and fade, rather than snapping.
         Connections {
             target: library
@@ -398,7 +385,7 @@ ColumnLayout {
             cacheBuffer: app.light ? 0 : cellHeight * 2
             // The hover card belongs to the cover under the pointer: it goes when the grid
             // scrolls, is searched or filtered, or the view changes.
-            function dropPreview() { previewTimer.stop(); preview.visible = false }
+            function dropPreview() { previewTimer.stop(); preview.shown = false }
             onCountChanged: { dropPreview(); Qt.callLater(relay) }
             // With the transitions below, GridView (Qt 6.12) does not lay out again when covers leave or
             // come: a hidden game kept its place, empty, until something else moved the grid.
@@ -409,7 +396,7 @@ ColumnLayout {
             property real scrolledTo: 0
             onContentYChanged: {
                 const at = contentY - originY
-                if (preview.visible && Math.abs(at - scrolledTo) > 2) dropPreview()
+                if (preview.shown && Math.abs(at - scrolledTo) > 2) dropPreview()
                 scrolledTo = at
             }
             onVisibleChanged: dropPreview()
@@ -488,15 +475,12 @@ ColumnLayout {
                             id: liveHero
                             anchors.fill: parent
                             clip: true
-                            readonly property bool inView: grid.contentY - grid.originY < 700 && !win.tv
                             sources: hero.visible && !win.tv ? (hero.info.heroes || []) : []
                             title: hero.info.title || ""
                             entrance: !win.detailOpen   // it changes under a game's page, which closes into it: up at once
                             onShownChanged: if (shown) win.heroShown = shown   // a game's page starts from this picture
                             warmth: win.lamp.night
                             alive: !app.still; moving: !win.tv && !(win.detail && win.detail.visible)
-                            look: { if (!inView) return Qt.point(0, 0)
-                                    const p = hero.mapToItem(null, 0, 0); return win.lamp.over(p.x, p.y, width, height) }
                         }
                         Rectangle {  // fold the banner away
                             z: 2  // above the cover, which starts close to this corner
@@ -567,6 +551,7 @@ ColumnLayout {
                 }
             }
             delegate: GameCard {
+                tilt: true
                 id: gridCard
                 width: grid.cellWidth
                 height: grid.cellHeight
@@ -597,8 +582,8 @@ ColumnLayout {
                 onWantsAnimChanged: if (wantsAnim) win.askAnim(key)
                 onHoveredChanged: {
                     grid.hoverIndex = hovered ? index : (grid.hoverIndex === index ? -1 : grid.hoverIndex)
-                    if (hovered) { win.hoverKey = key; win.hoverAccent = app.gameColour(key); previewTimer.restart() }
-                    else if (win.hoverKey === key) { previewTimer.stop(); preview.visible = false
+                    if (hovered) { win.hoverKey = key; previewTimer.restart() }
+                    else if (win.hoverKey === key) { previewTimer.stop(); preview.shown = false
                                                      trailerWait.stop(); win.trailerKey = ""; win.trailerUrl = "" }
                 }
                 onOpened: { if (!win.pointerOk()) return; grid.currentIndex = index; flyer.from(key, gridCard); win.select(key) }

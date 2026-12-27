@@ -197,6 +197,7 @@ Rectangle {
                 else parts.push(qsTr("Not played yet"))
                 if (page.ach.total) parts.push("🏆 " + page.ach.done + " / " + page.ach.total)
                 if (page.info.ttbLabel) parts.push(page.info.ttbLabel)
+                if ((page.info.metacritic || {}).score) parts.push("Metacritic " + page.info.metacritic.score)
                 if (page.game.protondb) parts.push("ProtonDB " + ProtonDB.label(page.game.protondb))
                 return parts.filter(p => p).join("   ·   ")
             }

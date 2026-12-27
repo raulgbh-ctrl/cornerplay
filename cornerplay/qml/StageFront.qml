@@ -8,6 +8,7 @@ Item {
     required property var win
     required property var stage    // the LiveStage behind it
     readonly property var g: win.selected
+    readonly property int critics: (page.info.metacritic || {}).score || 0
     readonly property alias cover: coverBox
     readonly property real past: Math.min(1, page.flick.contentY / Math.max(1, height * .55))
     opacity: 1 - past
@@ -23,7 +24,8 @@ Item {
         grown: sf.page.grown
         keep: coverBox.flip ? 0 : (coverBox.width + 64) * sf.page.grown
         game: sf.page.visible ? sf.g : ({})
-        status: [sf.g.update ? qsTr("Update ready") : "", app.playedText(sf.g.playtime || 0, sf.g.lastPlayed || 0) || (sf.g.installed ? qsTr("Not played yet") : "")].filter(t => t).join("  ·  ")
+        status: [sf.g.update ? qsTr("Update ready") : "", app.playedText(sf.g.playtime || 0, sf.g.lastPlayed || 0) || (sf.g.installed ? qsTr("Not played yet") : ""),
+                 sf.critics ? "Metacritic " + sf.critics : ""].filter(t => t).join("  ·  ")
         onPlay: sf.page.start()
         onCancel: app.cancel(sf.win.selectedKey)
     }

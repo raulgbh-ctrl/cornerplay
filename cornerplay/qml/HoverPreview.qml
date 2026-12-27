@@ -9,7 +9,10 @@ import QtQuick.Dialogs
 Item {
     id: preview
     property var g: ({})
-    visible: false
+    property bool shown: false
+    property bool leftward: false   // it stands on the cover's left
+    visible: opacity > 0
+    enabled: false                  // only to look at: the pointer goes through to the covers
     z: 50
     width: 260
     // Room for the wide art only once it has loaded: a link that fails (or is slow) left an
@@ -17,10 +20,13 @@ Item {
     readonly property bool art: (g.heroes || []).length > 0 && previewArt.status === Image.Ready
     height: pcol.implicitHeight + 26 + (art ? 78 : 0)
     Behavior on height { enabled: !app.still && preview.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-    opacity: visible ? 1 : 0
-    scale: visible ? 1 : 0.96
-    Behavior on opacity { NumberAnimation { duration: 140 } }
-    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    // It comes out from the cover's side, and fades away rather than going at once.
+    opacity: shown ? 1 : 0
+    Behavior on opacity { enabled: !app.still; NumberAnimation { duration: preview.shown ? 180 : 110; easing.type: Easing.OutCubic } }
+    transform: Translate {
+        x: preview.shown || app.still ? 0 : preview.leftward ? 10 : -10
+        Behavior on x { enabled: !app.still; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    }
     RectangularShadow {
         anchors.fill: parent
         visible: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
@@ -59,16 +65,18 @@ Item {
         Behavior on y { enabled: !app.still && preview.visible; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         width: parent.width - 32
         spacing: 6
-        Text { width: parent.width; text: preview.g.title || ""; color: theme.onSurface; font.pixelSize: 15; font.weight: Font.Bold; wrapMode: Text.WordWrap }
+        Text { width: parent.width; text: preview.g.title || ""; color: theme.onSurface; font.pixelSize: 18; font.weight: Font.DemiBold; font.family: app.titleFamily; wrapMode: Text.WordWrap }
         Row { spacing: 6
-              StoreTile { anchors.verticalCenter: parent.verticalCenter; size: 16; store: preview.g.store || "" }
-              Text { text: (preview.g.storeName || "") + (preview.g.installed ? qsTr("  ·  installed") : qsTr("  ·  not installed")); color: theme.onSurfaceVariant; font.pixelSize: 12 } }
+              // the store and the ProtonDB rating only when the cover beside it does not say them
+              StoreTile { visible: !app.settingsMap.show_badges; anchors.verticalCenter: parent.verticalCenter; size: 16; store: preview.g.store || "" }
+              Text { text: app.settingsMap.show_badges ? (preview.g.installed ? qsTr("Installed") : qsTr("Not installed"))
+                           : (preview.g.storeName || "") + (preview.g.installed ? qsTr("  ·  installed") : qsTr("  ·  not installed")); color: theme.onSurfaceVariant; font.pixelSize: 12 } }
         Text { width: parent.width; visible: text !== ""; text: preview.g.key ? app.playedText(preview.g.playtime, preview.g.lastPlayed) : ""
                color: theme.onSurfaceVariant; font.pixelSize: 12; wrapMode: Text.WordWrap }
         Text { visible: !!preview.g.status || !!preview.g.rating; color: theme.onSurfaceVariant; font.pixelSize: 12
                text: [({ playing: qsTr("Playing"), want: qsTr("Want to play"), finished: qsTr("Finished"), dropped: qsTr("Dropped") })[preview.g.status] || "",
                       preview.g.rating ? "\u2605".repeat(preview.g.rating) : ""].filter(x => x).join("   ") }
-        Text { visible: !!preview.g.protondb; color: theme.onSurfaceVariant; font.pixelSize: 12
+        Text { visible: !!preview.g.protondb && !app.settingsMap.show_protondb; color: theme.onSurfaceVariant; font.pixelSize: 12
                text: qsTr("ProtonDB: ") + (preview.g.protondb || "").charAt(0).toUpperCase() + (preview.g.protondb || "").slice(1) }
     }
 }

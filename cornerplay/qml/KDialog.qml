@@ -57,8 +57,7 @@ Popup {
         border.color: d.theme.surfaceContainerHighest
         // The window's light runs along its edges too.
         readonly property var lamp: ApplicationWindow.window ? ApplicationWindow.window.lamp || null : null
-        HoverHandler { enabled: !!frame.lamp; onPointChanged: if (hovered) frame.lamp.move(point.scenePosition) }
-        Loader { anchors.fill: parent; active: !!frame.lamp && frame.lamp.on && d.visible; sourceComponent: PanelLight { lamp: frame.lamp; radius: 10 } }
+        Loader { anchors.fill: parent; active: !!frame.lamp && frame.lamp.strength > 0 && d.visible; sourceComponent: PanelLight { lamp: frame.lamp; radius: 10 } }
         RectangularShadow {
             z: -1
             anchors.fill: parent

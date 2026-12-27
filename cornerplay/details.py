@@ -1,7 +1,8 @@
 """A game's description, genres, developer, release year, screenshots and trailer.
 
 Sources: GOG's own product page for GOG games, Steam's store page for every game with
-a known Steam app id, and the store's own short text (Epic) as a last resort.
+a known Steam app id, Epic's own page for what Steam does not sell, and the store's own
+short text (Epic) as a last resort.
 Cached for a month in ~/.cache/cornerplay/game_details.json.
 """
 import html
@@ -11,6 +12,7 @@ import time
 
 from . import timetobeat
 from .config import CACHE_DIR, read_json, write_json
+from .covers import base_title
 from .net import requests
 
 FILE = CACHE_DIR / "game_details.json"
@@ -52,6 +54,22 @@ def cached(key):
     return d
 
 
+def _sources(game, appid):
+    """Where a game's trailer and pictures are looked for: kept with what was found."""
+    return f"{appid or ''}+{game.store}"
+
+
+def due(game, appid):
+    """Is it time to fetch this game's details? Also when its trailer or pictures are missing and there is
+    somewhere new to look: its Steam id became known since, or a store did not answer the last time."""
+    d = cached(game.key)
+    if d is None:
+        return True
+    if d.get("trailer") and d.get("screenshots") or d.get("asked") == _sources(game, appid):
+        return False
+    return time.time() - d.get("t", 0) > 3600
+
+
 ACRONYMS = {"RPG", "JRPG", "ARPG", "FPS", "RTS", "MMO", "MMORPG", "PVP", "PVE", "CO-OP", "VR", "AI", "TV", "UK", "USA", "DLC",
             "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "2D", "3D", "4K", "HD"}
 
@@ -91,7 +109,10 @@ def _steam(appid):
     r = requests.get("https://store.steampowered.com/api/appdetails", timeout=15,
                      params={"appids": appid, "l": "english", "cc": "us",
                              "filters": "basic,genres,release_date,developers,screenshots,movies,categories,metacritic"})
-    entry = (r.json() or {}).get(str(appid)) or {}
+    answer = r.json()
+    if not answer:  # too many questions at once: Steam says "null", which is not "no such game"
+        raise ValueError("Steam did not answer")
+    entry = answer.get(str(appid)) or {}
     if not entry.get("success"):
         return None
     d = entry.get("data") or {}
@@ -201,6 +222,36 @@ def _gog(gid):
             "year": released[:4], "screenshots": shots, "trailer": ""}
 
 
+def epic_slugs(title):
+    """The addresses a game's page may have in Epic's store: its whole name, then without the edition
+    and without what follows a colon."""
+    def slug(t):
+        return re.sub(r"[^a-z0-9]+", "-", re.sub(r"[™®©'’]", "", t.lower())).strip("-")
+    return [s for s in dict.fromkeys(slug(t) for t in (title, base_title(title), title.split(":")[0])) if s]
+
+
+def _epic(game):
+    """The trailer and pictures on a game's page in Epic's store; {} when it has none there. The page
+    must be of the game's own namespace: another game can stand at the address its name makes."""
+    ns = game.extra.get("epic_ns")
+    for slug in epic_slugs(game.title) if ns else ():
+        r = requests.get("https://store-content.ak.epicgames.com/api/en-US/content/products/" + slug, timeout=15)
+        if r.status_code == 404:
+            continue
+        d = r.json()
+        pages = d.get("pages") or []
+        if ns not in [d.get("namespace")] + [p.get("namespace") for p in pages]:
+            continue
+        home = next((p for p in pages if p.get("type") == "productHome"), pages[0] if pages else {}).get("data") or {}
+        items = (home.get("carousel") or {}).get("items") or []
+        films = [u for i in items for u in re.findall(r'https://[^"\\\s]+', (i.get("video") or {}).get("recipes") or "")]
+        trailer = next((u for end in (".m3u8", ".mp4") for u in films if u.endswith(end)), "")
+        pics = [(i.get("image") or {}).get("src") for i in items] + [i.get("src") for i in (home.get("gallery") or {}).get("galleryImages") or []]
+        return {"trailer": trailer, "trailerSmall": small_variant(trailer),
+                "screenshots": [{"thumb": u + "?w=748&resize=1", "full": u} for u in dict.fromkeys(pics) if u][:12]}
+    return {}
+
+
 def _minecraft():
     """Minecraft's pictures, from its page in Microsoft's store (the public catalogue)."""
     d = requests.get("https://displaycatalog.mp.microsoft.com/v7.0/products", timeout=15,
@@ -214,7 +265,7 @@ def _minecraft():
 
 def fetch(game, appid):
     """Blocking (worker thread): find the details, cache them, return the dict ({} if none found)."""
-    found, steam = None, None
+    found, steam, answered = None, None, True
     try:
         if game.store == "gog":
             found = _gog(game.id)
@@ -222,12 +273,12 @@ def fetch(game, appid):
             found = _minecraft()
             found["description"] += "\n\n" + game.extra.get("description", "")
     except (requests.RequestException, ValueError, KeyError, AttributeError, IndexError, TypeError):
-        pass
+        answered = False
     try:
         if appid:
             steam = _steam(appid)
     except (requests.RequestException, ValueError, KeyError, AttributeError):
-        pass
+        answered = False
     if steam:  # the store's own page first; Steam fills whatever it lacks (and has the trailers)
         found = dict(steam, **{k: v for k, v in (found or {}).items() if v})
         for name, fn in (("reviews", _reviews), ("deck", _deck)):  # ratings, for any store's copy
@@ -235,11 +286,21 @@ def fetch(game, appid):
                 found[name] = fn(appid)
             except (requests.RequestException, ValueError, KeyError, AttributeError, TypeError):
                 pass
+    if game.store == "epic" and not ((found or {}).get("trailer") and found.get("screenshots")):
+        try:
+            more = {k: v for k, v in _epic(game).items() if v and not (found or {}).get(k)}
+            if more:
+                found = dict(found or {"genres": [], "developer": "", "year": ""}, **more)
+        except (requests.RequestException, ValueError, KeyError, AttributeError, IndexError, TypeError):
+            answered = False
+    if not answered:  # what an earlier look found is not lost to a bad connection
+        found = dict(cached(game.key) or {}, **{k: v for k, v in (found or {}).items() if v})
+        found.pop("asked", None)
     if not found or not found.get("description"):
         own = clean(game.extra.get("description", ""))
         if own:
             found = dict(found or {"genres": [], "developer": "", "year": ""}, description=own)
-    result = dict(found or {}, t=time.time(), v=VERSION)
+    result = dict(found or {}, t=time.time(), v=VERSION, **({"asked": _sources(game, appid)} if answered else {}))
     ttb = timetobeat.fetch(game.title, appid)
     if ttb is not None:
         result["ttb"] = ttb

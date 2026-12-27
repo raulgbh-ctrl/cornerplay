@@ -33,7 +33,7 @@ def web(monkeypatch):
 
 @pytest.mark.parametrize("title, name", [
     ("Dishonored - Definitive Edition", "Dishonored"), ("Deus Ex - Mankind Divided", "Deus Ex: Mankind Divided"),
-    ("LEGO\u00ae 2K Drive", "LEGO 2K Drive"), ("Lure of the Temptress (1992)", "Lure of the Temptress"),
+    ("LEGO\u00ae Bricktales", "LEGO Bricktales"), ("Lure of the Temptress (1992)", "Lure of the Temptress"),
     ("Besiege + The Splintered Sea DLC", "Besiege"), ("Trackmania Starter Access", "Trackmania")])
 def test_a_game_sold_under_a_longer_name_is_found_on_steam(web, title, name):
     web[1]["names"] = ["Another Game", name]

@@ -6,7 +6,7 @@ ShaderEffect {
     required property var lamp   // LivingLight
     anchors.fill: parent
     enabled: false               // never takes a click
-    visible: lamp.on
+    visible: lamp.strength > 0
     property real radius: 8
     property real lit: lamp.strength
     property real reach: 300 + 700 * lamp.surge

@@ -160,7 +160,6 @@ KDialog {
             dive: app.still ? 0 : gone * .7
             warmth: win.lamp.night
             alive: !app.still; moving: detailFlick.contentY < height * .8 && !win.tv
-            look: win.lamp.over(x, y, width, height)
             Rectangle { z: 2; anchors.fill: parent; color: theme.surfaceContainer; opacity: Math.min(.91, stage.gone * 1.35) }   // a breath of it stays behind the details
         }
         clip: true  // the art drifts up out of the page as it scrolls
@@ -171,7 +170,6 @@ KDialog {
             x: 0; y: -detailFlick.contentY
             width: detail.width; height: detail.height
             page: detail; win: detail.win; stage: stage
-            HoverHandler { onPointChanged: if (hovered) win.lamp.move(point.scenePosition) }
         }
         Rectangle {  // Back to the library (Esc too)
             parent: detailFlick.parent

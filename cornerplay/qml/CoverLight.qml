@@ -9,7 +9,7 @@ ShaderEffect {
     function here() { return cl.mapToItem(null, 0, 0) }
     enabled: false                 // never takes a click
     opacity: view.opacity
-    visible: lamp.on && view.visible && view.count > 0
+    visible: lamp.strength > 0 && view.visible && view.count > 0
     property real lit: lamp.strength
     property real reach: 300 + 700 * lamp.surge
     property real shade: .20

@@ -152,6 +152,13 @@ def test_only_the_cover_flies_not_the_lines_under_it():
     assert "card.coverItem || card" in _qml("CoverFlight.qml")
 
 
+def test_pointing_at_a_cover_moves_the_cover_alone():
+    """Its title jumped up with it, out of line with the others, and the whole page took on its colour."""
+    card = _qml("GameCard.qml")
+    assert "id: rise" in card.split("id: frame", 1)[1] and "tips[1], rise]" in card, "the tilt keeps the rise"
+    assert "hoverAccent" not in _qml("Main.qml") + _qml("LibraryArea.qml")
+
+
 LOGO = """
 import sys, tempfile
 from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot

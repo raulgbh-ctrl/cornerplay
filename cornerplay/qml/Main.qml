@@ -86,7 +86,7 @@ ApplicationWindow {
         if (screenBeforeTv && Qt.application.screens.indexOf(screenBeforeTv) !== -1) win.screen = screenBeforeTv
         screenBeforeTv = null
     }
-    Component.onCompleted: if (tv) placeForTv()   // started straight in TV mode (--tv)
+    Component.onCompleted: { if (tv) placeForTv(); Qt.callLater(dressTips) }   // started straight in TV mode (--tv)
     // TV mode stays full screen. A game's window opening on the same workspace takes full screen
     // from it (Hyprland's misc:on_focus_under_fullscreen, other compositors alike), and nothing
     // asked for it back: after the game, TV mode was a small window. Asked again once no game
@@ -102,6 +102,20 @@ ApplicationWindow {
     Connections { target: app; function onNowPlayingChanged() { if (win.tv && (app.nowPlaying || []).length === 0) refull.restart() } }
     // tooltips, in the room's colours
     palette { toolTipBase: win.theme.surfaceContainerHighest; toolTipText: win.theme.onSurface; dark: win.theme.surfaceContainerHighest }
+    // and in its shapes: every tooltip is one shared popup, dressed once
+    Component { id: tipFace; Rectangle { radius: 6; color: win.theme.surfaceContainerHighest; border.width: 1; border.color: Qt.alpha(win.theme.onSurface, .1) } }
+    Component { id: tipIn; Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: app.still ? 0 : 130; easing.type: Easing.OutCubic } } }
+    Component { id: tipOut; Transition { NumberAnimation { property: "opacity"; to: 0; duration: app.still ? 0 : 90 } } }
+    function dressTips() {
+        const t = grid.ToolTip.toolTip
+        t.background = tipFace.createObject(grid); t.enter = tipIn.createObject(t); t.exit = tipOut.createObject(t)
+        t.leftPadding = t.rightPadding = 10; t.topPadding = t.bottomPadding = 7
+        t.font.pixelSize = 12
+        // over its button; beside it in the narrow side bar, where it lay on the button above
+        const beside = () => !!t.parent && win.rail && t.parent.mapToItem(null, t.parent.width, 0).x < 72
+        t.x = Qt.binding(() => !t.parent ? 0 : beside() ? t.parent.width + 10 : (t.parent.width - t.implicitWidth) / 2)
+        t.y = Qt.binding(() => t.parent && beside() ? (t.parent.height - t.implicitHeight) / 2 : -t.implicitHeight - 5)
+    }
     property string selectedKey: ""
     // Dialogs built on first use (see their Loaders): null until then. win.need(loader) builds
     // one (synchronously) and returns it; reads elsewhere check for null first.
@@ -246,11 +260,9 @@ ApplicationWindow {
         if (i === -1) now.push(id); else now.splice(i, 1)
         app.setSetting("home_collapsed", now)
     }
-    // The cover under the pointer: its colour tints the library; resting on it shows a preview.
+    // The cover under the pointer: resting on it shows a preview.
     property bool showFilters: false
     property string hoverKey: ""
-    property string hoverAccent: ""
-    Connections { target: app; function onGameColourReady(key, colour) { if (key === win.hoverKey) win.hoverAccent = colour } }
     Timer {
         id: previewTimer
         interval: 1200  // only when you linger: passing over the grid shows nothing extra
@@ -259,12 +271,13 @@ ApplicationWindow {
             if (!card || popupOpen || !win.cardsLive) return
             if (!app.settingsMap.hover_preview || (win.stageKey === win.hoverKey && grid.contentY - grid.originY < 300)) return  // the banner shows it already
             preview.g = app.game(win.hoverKey)
-            const right = card.mapToItem(win.contentItem, card.width - 4, 18)
-            const left = card.mapToItem(win.contentItem, 4, 18)
+            const right = card.mapToItem(win.contentItem, card.width + 4, 18)   // a little off the cover, which leans
+            const left = card.mapToItem(win.contentItem, -4, 18)
             const libLeft = grid.mapToItem(win.contentItem, 0, 0).x
-            preview.x = right.x + preview.width < win.width - 8 ? right.x : Math.max(libLeft + 4, left.x - preview.width)
+            preview.leftward = right.x + preview.width >= win.width - 8
+            preview.x = !preview.leftward ? right.x : Math.max(libLeft + 4, left.x - preview.width)
             preview.y = Math.max(12, Math.min(right.y, win.height - preview.height - 12))  // always inside the window
-            preview.visible = true
+            preview.shown = true
         }
     }
     function storeInfo(id) {
@@ -442,7 +455,6 @@ ApplicationWindow {
     readonly property real chrome: detail && detail.visible ? (!detail.fading ? 1 - detail.covers : detail.early ? 1 - detail.covers * detail.opacity : 1) : 1
     LivingLight { id: lamp; on: win.lit; still: app.still; colour: win.heroAccent || win.theme.primary
                   Behavior on night { NumberAnimation { duration: 4000 } } }
-    HoverHandler { enabled: !win.tv; onPointChanged: if (hovered) lamp.move(point.scenePosition) }
     Timer {
         interval: 600000; repeat: true; triggeredOnStart: true; running: true
         onTriggered: { const h = new Date().getHours(); lamp.night = app.settingsMap.evening_warmth !== false && (h >= 22 || h < 6) ? 1 : 0 }

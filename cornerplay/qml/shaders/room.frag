@@ -1,5 +1,5 @@
 #version 440
-// The window's light on the page behind the covers: a soft pool that follows the pointer.
+// The window's light on the page behind the covers: a soft pool, while an achievement lights the room.
 layout(location=0) in vec2 qt_TexCoord0;
 layout(location=0) out vec4 fragColor;
 layout(std140, binding=0) uniform buf { mat4 qt_Matrix; float qt_Opacity; float lit; float reach; vec2 size; vec2 light; vec4 glow; };

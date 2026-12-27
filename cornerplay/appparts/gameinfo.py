@@ -42,18 +42,17 @@ class GameInfoMixin:
         g = self.model.find(key)
         if not g or g.id == "battlenet-app":
             return {}
-        d = details.cached(key)
-        if d is not None:
+        d, appid = details.cached(key), _appid(g)
+        if not details.due(g, appid):
             return d
         if key not in self._details_pending:
             self._details_pending.add(key)
-            appid = _appid(g)
 
             def work():
                 d = details.fetch(g, appid)
                 return lambda: (self._details_pending.discard(key), self.detailsReady.emit(key, d))
             self._bg(work)
-        return {}
+        return d or {}
 
     @Slot(str, result="QVariantList")
     def similarGames(self, key):
@@ -93,7 +92,7 @@ class GameInfoMixin:
         if getattr(self, "_prefetching", False) or self.demo:
             return
         todo = [self.model.rep(grp) for grp in self.model.groups]
-        todo = [g for g in todo if details.cached(g.key) is None and g.id != "battlenet-app"]
+        todo = [g for g in todo if g.id != "battlenet-app" and details.due(g, _appid(g))]
         if not todo:
             return
         self._prefetching = True
