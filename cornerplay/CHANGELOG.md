@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.38.0 (2026-12-27)
+
 **Added**
 - **Covers tilt again**: in the library, the cover you point at tips toward the mouse, like a game case held in the hand, over a soft glow in the game's own colour, and gives a little when you click.
 - **Metacritic score** on a game's first screen, beside your play time, and on its page in TV mode, for games Steam lists a score for.
