@@ -5,6 +5,8 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+## 0.39.0 (2026-12-30)
+
 **Added**
 - **Epic play time**: the hours Epic counted for your account, on any PC, are added to the ones you play through Cornerplay.
 - **Steam updates**: an installed Steam game with an update waiting has the "Update ready" mark and an Update button. Play never asks about it, as Steam updates its games itself before they start.
