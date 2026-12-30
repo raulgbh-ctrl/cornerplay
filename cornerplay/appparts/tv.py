@@ -17,6 +17,7 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication
 
 import sys
 
+from ..net import why
 from .. import pkgs, syscontrol, host, shelves
 from ..config import CONFIG_DIR as CONFIG_DIR_STREAM, DATA_DIR as DATA_DIR_STREAM, LOG_DIR, read_json, settings
 from ..appcore import (_covers, _battery)
@@ -467,7 +468,7 @@ class TvMixin:
             try:
                 msg = fn() if fn else None
             except Exception as e:
-                msg = f"{type(e).__name__}: {e}"
+                msg = f"That did not work: {why(e)}"
             fresh = syscontrol.state(scan) if refresh else None
 
             def done():

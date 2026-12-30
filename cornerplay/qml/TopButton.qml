@@ -25,7 +25,7 @@ Rectangle {
     Icon {
         id: tbIcon
         anchors.centerIn: parent; name: tb.icon; size: 19
-        color: tb.on || tbHover.hovered ? "white" : app.theme.onSurfaceVariant
+        color: tb.on ? app.theme.onPrimaryContainer : tbHover.hovered ? app.theme.onSurface : app.theme.onSurfaceVariant
         RotationAnimation on rotation { running: tb.busy && !app.still; from: 0; to: 360; duration: 1100; loops: Animation.Infinite
                                         onRunningChanged: if (!running) tbIcon.rotation = 0 }
     }

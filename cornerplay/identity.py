@@ -160,25 +160,6 @@ def _best(title, text, tags, taken):
     return max(((s, n) for n, s in _scores(title, text, tags).items() if n not in taken), default=(0, ""))
 
 
-def _props(title, world, tags, text, emblem):
-    """Three more shapes that belong to a game, beside its emblem: what else it speaks of, then what is found in its world."""
-    out, used = [], set(emblem.split("-"))
-
-    def take(name):
-        words = {w for w in name.split("-") if len(w) > 2}
-        if len(out) < 3 and name in _shapes()[0] and name not in BLAND and not words & used:
-            out.append(name)
-            used.update(words)
-    for s, n in sorted(((s, n) for n, s in _scores(title, text, tags).items() if s >= .8), reverse=True)[:12]:
-        if len(out) < 2:      # one at least is the world's
-            take(n)
-    pool = sorted({*_spare().get(world, ()), *(e for w, e, _m in _table().values() if w == world)}) or sorted(_shapes()[0])
-    at = zlib.crc32(plain(title).encode()) >> 3
-    for k in range(len(pool)):
-        take(pool[(at + k * 7) % len(pool)] if len(pool) % 7 else pool[(at + k) % len(pool)])
-    return out
-
-
 def _of_world(world, title, taken):
     """An emblem that suits the world, for a game that says nothing: another one for every title."""
     names, _lead = _shapes()
@@ -210,8 +191,7 @@ def make(title, world, tags=(), names=(), text="", taken=()):
     for tag, votes in tags:
         if tag in PACE and top:
             pace *= 1 + (PACE[tag] - 1) * votes / top
-    return {"emblem": emblem, "moves": moves, "pace": round(max(.65, min(1.4, pace * (.94 + .12 * (seed >> 9 & 255) / 255))), 3), "seed": (seed >> 17) % 997, "hand": bool(hand), "world": world, "way": _way(title),
-            "props": _props(title, world, names, text, emblem)}
+    return {"emblem": emblem, "moves": moves, "pace": round(max(.65, min(1.4, pace * (.94 + .12 * (seed >> 9 & 255) / 255))), 3), "seed": (seed >> 17) % 997, "hand": bool(hand), "world": world, "way": _way(title)}
 
 
 @lru_cache(128)
@@ -262,8 +242,8 @@ def of(title, world, tags=(), names=(), text="", sure=True, library=()):
         kept, at = _all(), plain(title)
         got, hand = kept.get(at), by_hand(title)
         if got and (got.get("own") or (hand and got["emblem"] == hand[1] and got["moves"] == hand[2]) or (not hand and not got.get("hand"))):
-            if got.get("world") != world or not {"props", "way"} <= got.keys():      # it has moved to another world, or was chosen before there were any
-                got.update(props=_props(title, world, names, text, got["emblem"]), way=_way(title), world=world)
+            if got.get("world") != world or "way" not in got:      # it has moved to another world, or was chosen before there were any
+                got.update(way=_way(title), world=world)
                 if sure:
                     _write()
             return got
@@ -298,4 +278,4 @@ def wear(facts, who):
     """themes.dress()'s facts with the identity in it, as the stage wants it."""
     if not who:
         return facts
-    return dict(facts, emblem=picture(who["emblem"]), emblemName=who["emblem"], props=picture(*who["props"]), propList=[picture(p) for p in who["props"]], moves=MOVES.index(who["moves"]), pace=who["pace"], seed=who["seed"], way=who["way"])
+    return dict(facts, emblem=picture(who["emblem"]), emblemName=who["emblem"], moves=MOVES.index(who["moves"]), pace=who["pace"], seed=who["seed"], way=who["way"])

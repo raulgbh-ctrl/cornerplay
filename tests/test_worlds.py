@@ -50,10 +50,12 @@ def test_each_new_world_has_all_of_its_parts():
 
 def test_every_button_shape_is_drawn():
     play = (QML / "StagePlay.qml").read_text()
-    shapes = set(re.findall(r'\w+: "(\w+)"', play[play.index("shapes: ({"):play.index("// what it is made of")]))
-    plain = {"block", "neon", "film", "plate", "card", "crate", "bars", "sight", "bill", "plan", "score", "tape", "ring"}      # a rounded or a square block, with marks
-    for s in shapes - plain:
-        assert f'if (shape === "{s}")' in play, s
+    worlds = dict(re.findall(r'(\w+): "(\w+)"', play[play.index("shapes: ({"):play.index("lettered_: ({")]))
+    drawn = {"cut", "notch", "point", "pill", "soft", "slant", "pixel", "cube"}
+    assert set(worlds.values()) == drawn and all(f'shape === "{s}"' in play for s in drawn - {"soft"})      # soft is the last else
+    assert not set(worlds) - set(themes.STYLES)
+    lettered = dict(re.findall(r'(\w+): "(\w+)"', play[play.index("lettered_: ({"):play.index("readonly property bool named")]))
+    assert {f[1] for f in lettering.FACES.values()} <= set(lettered) and set(lettered.values()) <= drawn
 
 
 def test_every_way_the_name_comes_in_is_drawn():
@@ -62,3 +64,11 @@ def test_every_way_the_name_comes_in_is_drawn():
     used = set(map(int, re.findall(r": (\d+)", ways)))
     assert all(f"is({n}.0)" in shader for n in used - {16})   # 16 is the last else
     assert not themes.STYLES.keys() - set(re.findall(r"(\w+): \d+", ways)) if isinstance(themes.STYLES, dict) else True
+
+
+def test_the_words_ask_the_stage_only_for_what_it_has():
+    has = set(re.findall(r"property \w+ (\w+)", (QML / "LiveStage.qml").read_text())) | {"width", "height", "visible"}
+    for name, stage in (("StageWords.qml", r"\bsw\.stage"), ("LaunchCard.qml", r"\binto"), ("TvView.qml", r"\bliveTv")):
+        text = (QML / name).read_text()
+        asked = set(re.findall(stage + r"\.(\w+)\b(?!\()", text)) - set(re.findall(r"property \w+ (\w+)", text))
+        assert asked and not asked - has, (name, asked - has)

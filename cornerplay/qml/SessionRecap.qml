@@ -59,8 +59,7 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 6
-            Text { Layout.fillWidth: true; text: qsTr("Good session"); color: theme.primary; font.pixelSize: 11; font.weight: Font.Bold
-                   font.letterSpacing: 1.2; font.capitalization: Font.AllUppercase }
+            SmallHeading { Layout.fillWidth: true; text: qsTr("Good session") }
             Text { Layout.fillWidth: true; text: recap.d.title || ""; color: theme.onSurface; font.pixelSize: 16
                    font.family: app.titleFamily; font.weight: Font.DemiBold; elide: Text.ElideRight }
             Text { Layout.fillWidth: true; color: theme.onSurfaceVariant; font.pixelSize: 13; wrapMode: Text.WordWrap
@@ -95,11 +94,11 @@ Item {
             }
             RowLayout {
                 spacing: 8
-                KButton { theme: win.theme; implicitHeight: 32; iconName: "check"
+                KButton { theme: win.theme; implicitHeight: 32
                           text: recap.d.status === "finished" ? qsTr("Finished") : qsTr("I finished it")
                           primary: recap.d.status === "finished"
                           onClicked: { app.setStatus(recap.key, "finished"); recap.d = Object.assign({}, recap.d, { status: "finished" }); recapLife.restart() } }
-                KButton { theme: win.theme; implicitHeight: 32; iconName: "bookmark"; text: qsTr("Note")
+                KButton { theme: win.theme; implicitHeight: 32; text: qsTr("Note")
                           onClicked: { recapNote.visible = true; recapNote.text = app.game(recap.key).note || ""; recapNote.forceActiveFocus() } }
                 Item { Layout.fillWidth: true }
                 KButton { theme: win.theme; implicitHeight: 32; flat: true; iconName: "x"; onClicked: recap.shown = false }

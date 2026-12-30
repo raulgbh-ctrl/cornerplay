@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 from . import host
+from .net import why
 
 DESKTOP = "/usr/share/wayland-sessions/cornerplay.desktop"
 SCRIPT = "/usr/local/bin/cornerplay-session"
@@ -95,7 +96,7 @@ def set_autologin(on: bool) -> str:
     try:
         r = subprocess.run(host.argv(cmd), capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return type(e).__name__
+        return why(e)
     return "" if r.returncode == 0 else ((r.stderr or "").strip().splitlines() or ["not allowed"])[-1][-160:]
 
 
@@ -174,7 +175,7 @@ def install() -> str:
     try:
         r = subprocess.run(host.argv(["pkexec", "sh", "-c", script]), capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return type(e).__name__
+        return why(e)
     return "" if r.returncode == 0 else ((r.stderr or "").strip().splitlines() or ["not allowed"])[-1][-160:]
 
 
@@ -182,7 +183,7 @@ def remove() -> str:
     try:
         r = subprocess.run(host.argv(["pkexec", "rm", "-f", DESKTOP, SCRIPT]), capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return type(e).__name__
+        return why(e)
     return "" if r.returncode == 0 else ((r.stderr or "").strip().splitlines() or ["not allowed"])[-1][-160:]
 
 

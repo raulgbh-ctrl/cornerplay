@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -219,6 +220,7 @@ DEFAULTS = {
     "pad_layout": "",          # games' controller layout (padlayout.py): "", "swap_ab", "nintendo", "southpaw", "shoulders"
     "pad_glyphs": "",          # button prompts: "" (from the controller), "xbox", "playstation", "nintendo"
     "pad_shape": "",           # Test your controller's drawing: "" (from the controller) or a gamepad.SHAPES name
+    "tools_for": "",           # the Cornerplay version that last updated legendary, gogdl and nile
     "pad_swap_confirm": False, # Cornerplay's menus: B chooses and A goes back (the Nintendo / Japanese way)
 }
 
@@ -232,18 +234,22 @@ _HEROIC_BIN_DIRS = [
                  "app.asar.unpacked", "build", "bin", "x64", "win32"),
 ]
 
-BACKEND_REPOS = {"legendary": "Heroic-Games-Launcher/legendary", "gogdl": "Heroic-Games-Launcher/heroic-gogdl",
+BACKEND_REPOS = {"legendary": "legendary-gl/legendary", "gogdl": "Heroic-Games-Launcher/heroic-gogdl",
                  "nile": "imLinguin/nile"}
+
+
+def backend_asset(name, system):
+    """Accepts a store tool's release file for "linux" or "windows" (64-bit PC): legendary
+    writes x64 where the others write x86_64."""
+    names = {f"{name}_{system}_{arch}{'.exe' if system == 'windows' else ''}" for arch in ("x86_64", "x64")}
+    return names.__contains__
 
 
 class Settings:
     def __init__(self):
         self.path = CONFIG_DIR / "settings.json"
-        self.data = dict(DEFAULTS)
-        try:
-            self.data.update(json.loads(self.path.read_text()))
-        except (OSError, ValueError):
-            pass
+        saved = read_json(self.path)
+        self.data = {**DEFAULTS, **(saved if isinstance(saved, dict) else {})}
         # Light and dark that followed the desktop are gone: the accent that showed in the dark stays.
         if self.data.pop("theme_auto", "") and self.data.get("theme_dark"):
             self.data["theme_mode"] = self.data["theme_dark"]
@@ -282,10 +288,43 @@ def find_tool(name: str) -> str | None:
     return None
 
 
+def _irreplaceable(path):
+    """Settings, games' options, notes, playtime, games you added: no store has them, so the copy
+    before the last change is kept beside them. (Not sign-ins: signing out must leave nothing.)"""
+    return ((path.name in ("settings.json", "games.json", "personal.json", "custom_games.json")
+             or path.name.startswith(("playtime-", "sessions-")))
+            and (CONFIG_DIR in path.parents or DATA_DIR in path.parents))
+
+
+def _kept(path):
+    return path.with_name(path.name + ".bak")
+
+
+def _keep(path):
+    """Before path is replaced: what it holds becomes the copy, once it is surely on the disk (a power
+    cut can empty what was written in the last seconds) and unless it is damaged itself."""
+    try:
+        if time.time() - path.stat().st_mtime > 60 and path.read_bytes()[:1] in (b"{", b"["):
+            _kept(path).unlink(missing_ok=True)
+            os.link(path, _kept(path))
+    except OSError:  # not there yet, or a drive without links
+        pass
+
+
 def read_json(path, default=None):
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
+        if isinstance(data, (dict, list)) or not _irreplaceable(Path(path)):
+            return data
+    except OSError:
+        return default
+    except ValueError:
+        if not _irreplaceable(Path(path)):
+            return default
+    print(f"{Path(path).name} is damaged: reading the copy before it", file=sys.stderr)
+    try:
+        return json.loads(_kept(Path(path)).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return default
 
@@ -312,6 +351,8 @@ def write_private(path, text: str, private=True):
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
         os.chmod(tmp, 0o600 if private else 0o644)
+        if _irreplaceable(path):
+            _keep(path)
         tmp.replace(path)
     except BaseException:
         tmp.unlink(missing_ok=True)
@@ -356,7 +397,8 @@ class GameOptions:
 
     def __init__(self):
         self.path = CONFIG_DIR / "games.json"
-        self.data = read_json(self.path, {}) or {}
+        saved = read_json(self.path)
+        self.data = saved if isinstance(saved, dict) else {}
         self.times_path = CONFIG_DIR / "games_changed.json"  # when each game's options last changed (gamesync.py)
         self.times = read_json(self.times_path, {}) or {}
         self.listeners = []  # called after a change (the app syncs it out to other PCs)

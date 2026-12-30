@@ -39,7 +39,7 @@ KDialog {
                 spacing: 8
                 KButton { visible: !!tvPlayBox.t.installCmd; theme: win.theme; text: qsTr("Copy the command"); iconName: "copy"
                           onClicked: app.copyText(tvPlayBox.t.installCmd) }
-                KButton { theme: win.theme; text: qsTr("Try again"); iconName: "refresh-cw"; onClicked: app.playOnTv(tvPlayBox.t.key) }
+                KButton { theme: win.theme; text: qsTr("Try again"); onClicked: app.playOnTv(tvPlayBox.t.key) }
             }
         }
         ColumnLayout {
@@ -47,7 +47,7 @@ KDialog {
             spacing: 8
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.error; font.pixelSize: 13
                    text: qsTr("It could not be set up: %1").arg(tvPlayBox.t.message || "") }
-            KButton { theme: win.theme; text: qsTr("Try again"); iconName: "refresh-cw"; onClicked: app.playOnTv(tvPlayBox.t.key) }
+            KButton { theme: win.theme; text: qsTr("Try again"); onClicked: app.playOnTv(tvPlayBox.t.key) }
         }
         // Ready: the game is in Moonlight's list. How to get there from the TV.
         ColumnLayout {
@@ -87,7 +87,7 @@ KDialog {
                 KField { id: tvPin; theme: win.theme; Layout.preferredWidth: 110; placeholderText: qsTr("PIN"); inputMethodHints: Qt.ImhDigitsOnly
                          onAccepted: app.tvPair(tvPin.text, tvName.text) }
                 KField { id: tvName; theme: win.theme; Layout.fillWidth: true; placeholderText: qsTr("Name it (Living room TV)") }
-                KButton { theme: win.theme; primary: tvPlayBox.devices.length === 0; text: qsTr("Pair"); iconName: "link"
+                KButton { theme: win.theme; primary: tvPlayBox.devices.length === 0; text: qsTr("Pair")
                           enabled: tvPin.text.length === 4; onClicked: { app.tvPair(tvPin.text, tvName.text); tvPin.text = "" } }
             }
             Text { visible: !tvPlayBox.t.qr; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.outline; font.pixelSize: 12

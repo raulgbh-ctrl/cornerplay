@@ -4,8 +4,7 @@ Signing in to Steam in Cornerplay's sign-in window leaves the cookies of a norma
 session (steampowered.com, steamcommunity.com, login.steampowered.com). Kept in
 ~/.config/cornerplay/steam_web.json, readable only by you; the password is never seen.
 
-With them Cornerplay asks the Steam store for the same short-lived web API token its own
-pages use (pointssummary/ajaxgetasyncconfig), and with that token reads:
+The store's session cookie holds a web API token good for a day. With it Cornerplay reads:
   - the games the account owns (IPlayerService/GetOwnedGames, as with a key);
   - the games Steam Family lends it (IFamilyGroupsService/GetSharedLibraryApps).
 When the token has run out, login.steampowered.com/jwt/refresh renews the store session from
@@ -24,7 +23,6 @@ NAMES_FILE = CACHE_DIR / "steam_people.json"   # steamid -> profile name (the fa
 LOGIN_URL = "https://store.steampowered.com/login/?redir=account%2F"
 DOMAINS = ("steampowered.com", "steamcommunity.com")
 API = "https://api.steampowered.com"
-TOKEN_URL = "https://store.steampowered.com/pointssummary/ajaxgetasyncconfig"
 REFRESH_URL = "https://login.steampowered.com/jwt/refresh?redir=https%3A%2F%2Fstore.steampowered.com%2F"
 
 
@@ -98,13 +96,17 @@ def _session(cookies):
 
 
 def _ask_token(s):
-    r = s.get(TOKEN_URL, timeout=20)
-    r.raise_for_status()
-    try:  # a run-out store session gets the sign-in page back, not JSON: renew it (token())
-        data = r.json().get("data")
-    except ValueError:
+    """The token in the store's cookie ("<steamid>||<token>"), or "" when Steam turns it down."""
+    value = next((c.value for c in s.cookies
+                  if c.name == "steamLoginSecure" and c.domain.lstrip(".") == "store.steampowered.com"), "")
+    sid, _, tok = unquote(value).partition("||")
+    if not tok:
         return ""
-    return data.get("webapi_token", "") if isinstance(data, dict) else ""
+    try:
+        _get("IFamilyGroupsService/GetFamilyGroupForUser/v1/", {"access_token": tok, "steamid": sid})
+    except NotSignedIn:
+        return ""
+    return tok
 
 
 def token() -> str:
@@ -141,6 +143,7 @@ def owned(tok: str, sid: str) -> list:
     """[{"appid", "name", "playtime_forever", "rtime_last_played"}] the account owns."""
     return _get("IPlayerService/GetOwnedGames/v1/", {
         "access_token": tok, "steamid": sid, "include_appinfo": 1, "include_played_free_games": 1,
+        "skip_unvetted_apps": 0,  # else Steam leaves out games it has not reviewed yet
     }).get("games") or []
 
 

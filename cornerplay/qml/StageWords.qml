@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 // The words on a stage, set in the game's own style: its name, the one button and a short line.
 // The banner and a game's page both use it, so the words stand in the same place as the picture grows.
@@ -16,7 +17,12 @@ Item {
     readonly property bool mono: stage.mono
     readonly property bool hush: style === "hush" && !stage.aside
     readonly property bool flip: !mono && !hush && stage.words === "right"
-    readonly property real u: Math.max(.55, height / (560 + 340 * grown))
+    // Growing with a game's page, the words are set once, at the size they end up at, and scaled on the way:
+    // set anew for every frame, each new letter size made Qt build the typeface again (40-80 ms of stumbling).
+    property real full: 0                // the height it grows to; 0: it does not grow
+    readonly property real wanted: Math.max(.55, height / (560 + 340 * grown))
+    readonly property real u: full > 0 ? Math.max(.55, full / 900) : wanted
+    readonly property real k: wanted / u
     // the game's own logo decides how its button and line are set; until it is known, the picture's style
     readonly property var own: logo.own
     readonly property color key: own.colour || stage.key
@@ -25,8 +31,8 @@ Item {
     readonly property real far: app.still ? 0 : ({ slash: 260, poster: 120 })[style] || 0
     visible: (stage.staged || stage.late) && opacity > 0
     property real show: 1                // 0 while the same words stand on something over it
-    opacity: Math.min(1, enter * 1.6) * show
-    transform: Translate { x: (1 - sw.enter) * (sw.flip ? 1 : -1) * sw.far; y: app.still || sw.far ? 0 : (1 - sw.enter) * 26 }
+    opacity: Math.min(1, enter * (acts ? 10 : 1.6)) * show
+    transform: Translate { x: sw.acts ? 0 : (1 - sw.enter) * (sw.flip ? 1 : -1) * sw.far; y: app.still || sw.far || sw.acts ? 0 : (1 - sw.enter) * 26 }
 
     // The name comes up in the manner of the game's world (logoin.frag), once its picture has begun to.
     readonly property var ways: ({ hell: 1, ash: 1, nuclear: 1, war: 1, snow: 2, north: 2, blossom: 3, wash: 3, fiesta: 3, glitch: 4, hud: 4, rain: 4, pixels: 5, sea: 6, pirate: 6, dread: 6, abyss: 6,
@@ -39,18 +45,19 @@ Item {
         16: [10, 24], 17: [14, 8], 18: [19, 9], 19: [18, 20], 20: [13, 12], 21: [4, 23], 22: [11, 3], 23: [15, 10], 24: [10, 1] })
     readonly property bool acts: stage.entrance && !stage.late && !mono && !app.still && !app.light && GraphicsInfo.api !== GraphicsInfo.Software
     property real came: 1
-    readonly property bool cue: came === 0 && enter >= .35 && (logo.hasLogo ? logo.measured : !logo.pending)
-    function wait() { if (acts && enter < .35 && came !== 0) { arrive.stop(); came = 0 } }
+    readonly property bool cue: came === 0 && enter >= .1 && (logo.hasLogo ? logo.measured : !logo.pending)
+    function wait() { if (acts && enter < .1 && came !== 0) { arrive.stop(); came = 0 } }
     onEnterChanged: wait()
     onActsChanged: if (!acts) { arrive.stop(); came = 1 } else wait()
     onCueChanged: if (cue) Qt.callLater(() => { if (sw.cue) arrive.restart() })   // not within the change that asked for it
     Component.onCompleted: wait()
-    NumberAnimation { id: arrive; target: sw; property: "came"; from: .001; to: 1; duration: 1150; easing.type: Easing.InOutSine }
+    NumberAnimation { id: arrive; target: sw; property: "came"; from: .001; to: 1; duration: 760; easing.type: Easing.OutSine }
     Loader {
         id: comes
         active: sw.came < 1
         readonly property real pad: Math.round(30 * sw.u)
-        x: col.x + logo.x - pad; y: col.y + logo.y - pad; width: logo.width + 2 * pad; height: logo.height + 2 * pad
+        x: col.x + (logo.x - pad) * sw.k; y: col.y + (logo.y - pad) * sw.k; width: logo.width + 2 * pad; height: logo.height + 2 * pad
+        scale: sw.k; transformOrigin: Item.TopLeft
         sourceComponent: ShaderEffect {
             property var source: ShaderEffectSource { sourceItem: logo; hideSource: true; sourceRect: Qt.rect(-comes.pad, -comes.pad, comes.width, comes.height) }
             property real way: { const w = sw.ways[sw.stage.style] || 10, more = sw.alike[w] || []; return [w, w, ...more][sw.stage.seed % (more.length + 2)] }
@@ -64,15 +71,16 @@ Item {
     Binding { target: sw.stage; property: "lettering"; value: sw.own }   // the title standing in the picture, too
     Rectangle {  // poster: a flat block beside the words
         visible: (sw.stage.style || "poster") === "poster"
-        width: 12 * sw.u; height: col.height; y: col.y; x: sw.flip ? col.x + col.width + 24 * sw.u : col.x - 36 * sw.u
+        width: 12 * sw.wanted; height: col.height * sw.k; y: col.y; x: sw.flip ? col.x + col.width * sw.k + 24 * sw.wanted : col.x - 36 * sw.wanted
         color: sw.key
     }
     Column {
         id: col
-        width: sw.hush ? sw.width * .6 : sw.mono ? sw.width * .55 : sw.width * .33
+        width: (sw.hush ? sw.width * .6 : sw.mono ? sw.width * .55 : sw.width * .33) / sw.k
+        scale: sw.k; transformOrigin: Item.TopLeft
         spacing: 22 * sw.u
-        x: sw.hush ? (sw.width - width) / 2 : sw.mono ? 80 * sw.u : sw.flip ? sw.width - width - 96 * sw.u : 96 * sw.u
-        y: sw.hush || sw.mono ? sw.height - height - (34 + 70 * sw.grown) * sw.u : (sw.height - height) * sw.stage.rise
+        x: sw.hush ? (sw.width - width * sw.k) / 2 : sw.mono ? 80 * sw.wanted : sw.flip ? sw.width - width * sw.k - 96 * sw.wanted : 96 * sw.wanted
+        y: sw.hush || sw.mono ? sw.height - height * sw.k - (34 + 70 * sw.grown) * sw.wanted : (sw.height - height * sw.k) * sw.stage.rise
         LogoTitle {
             id: logo
             study: true
@@ -89,54 +97,49 @@ Item {
             maxWidth: Math.round(Math.min(col.width, 520 * sw.u))
         }
         Row {
-            spacing: 22 * Math.min(1, sw.u * 1.2)
+            id: act
+            // the name first, then what to do with it; it can be pressed before it has come up
+            readonly property real after: Math.max(0, Math.min(1, (sw.came - .6) / .4))
+            opacity: after
+            transform: Translate { y: app.still ? 0 : (1 - act.after) * 10 * sw.u }
+            spacing: 22 * Math.min(1, sw.wanted * 1.2) / sw.k
             x: sw.hush ? (col.width - width) / 2 : 0   // not an anchor: letting go of one leaves it where it was
             StagePlay {
                 id: playBtn
-                visible: !sw.game.job
-                unit: 56 / 46 * sw.u; iconName: ""
-                style: sw.style; colour: sw.key; own: sw.own; kind: sw.stage.style; live: sw.stage.awake; emblem: sw.stage.emblem; props: sw.stage.props; seed: sw.stage.seed; moves: sw.stage.moves
+                enabled: !busy
+                unit: 56 / 46 * sw.u
+                job: sw.game.job || ""; progress: sw.game.progress ?? -1
+                style: sw.style; colour: sw.key; own: sw.own; kind: sw.stage.style
                 text: sw.label
                 onClicked: sw.play()
             }
             KButton {
                 id: cancelBtn
+                anchors.verticalCenter: parent.verticalCenter
                 theme: app.theme
                 visible: !!sw.game.job
                 text: qsTr("Cancel"); iconName: "x"
                 onClicked: sw.cancel()
             }
-            Item {
+            Column {   // how long, then the rest: two short lines stay on the calm side of the picture
                 id: line
                 anchors.verticalCenter: parent.verticalCenter
-                // never past the edge, nor under the cover: a second line in a small window
-                readonly property real edge: sw.width - sw.keep - 20
-                readonly property real room: (sw.hush ? 2 * (edge - sw.width / 2) : edge - col.x) - (playBtn.visible ? playBtn.width : cancelBtn.width) - parent.spacing
-                // no room for all of it: the last part goes, before a second line. It fades, as the page's room changes while it grows and folds.
-                readonly property int cut: sw.game.job ? -1 : sw.status.lastIndexOf("  ·  ")
-                readonly property bool fits: head.implicitWidth + tail.implicitWidth <= room
-                property real more: fits ? 1 : 0
-                Behavior on more { enabled: !app.still && sw.grown > 0 && sw.grown < 1; NumberAnimation { duration: 140 } }
-                width: Math.min(head.implicitWidth + tail.implicitWidth * more, Math.max(90, room)); height: head.height
-                Text {
-                    id: head
-                    width: Math.min(implicitWidth, Math.max(90, line.room))
-                    wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-                    text: sw.game.job ? (sw.game.job === "uninstall" ? qsTr("Removing…") : sw.game.progress < 0 ? qsTr("Starting…")
-                                         : (sw.game.job === "update" ? qsTr("Updating  ") : qsTr("Installing  ")) + Math.floor(sw.game.progress || 0) + "%")
-                                      // a Minecraft instance shows Minecraft's logo: its own name goes here
-                                      : (sw.game.store === "prism" && (sw.game.title || "").toLowerCase().indexOf("minecraft") < 0 ? sw.game.title + "  ·  " : "") + (line.cut > 0 ? sw.status.slice(0, line.cut) : sw.status)
-                    color: "white"; font.family: sw.face; font.weight: Font.DemiBold; font.pixelSize: Math.round(22 * sw.u)
+                spacing: Math.round(2 * sw.u)
+                readonly property var parts: (sw.game.job && sw.game.jobDetail || sw.status).split("  ·  ").filter(x => x)
+                readonly property real room: Math.max(90, (sw.width - sw.keep - 20 - col.x) / sw.k - playBtn.width - act.spacing - (cancelBtn.visible ? cancelBtn.width + act.spacing : 0))
+                component Line: Text {
+                    width: Math.min(implicitWidth, line.room); elide: Text.ElideRight
+                    visible: text !== ""
+                    color: "white"; font.family: sw.face; font.weight: Font.DemiBold; font.pixelSize: Math.round(20 * sw.u)
                     font.variableAxes: ["Lora", "Outfit", "Oxanium", "Baloo 2", "Pixelify Sans"].indexOf(sw.face) >= 0 ? ({ "wght": 650 }) : ({})
-                    style: Text.Raised; styleColor: Qt.alpha("black", .5)
                 }
-                Text {
-                    id: tail
-                    x: head.implicitWidth
-                    opacity: line.more; visible: opacity > 0
-                    text: line.cut > 0 ? sw.status.slice(line.cut) : ""
-                    color: head.color; font: head.font; style: head.style; styleColor: head.styleColor
+                Line {
+                    // a Minecraft instance shows Minecraft's logo: its own name goes here
+                    text: (!sw.game.job && sw.game.store === "prism" && (sw.game.title || "").toLowerCase().indexOf("minecraft") < 0 ? sw.game.title + "  ·  " : "") + (line.parts[0] || "")
                 }
+                Line { text: line.parts.slice(1).join("  ·  "); opacity: .88 }
+                layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software && !app.light
+                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "black"; shadowOpacity: 1; shadowBlur: 1; blurMax: 20; shadowScale: 1.04; shadowVerticalOffset: 1; autoPaddingEnabled: true }
             }
         }
     }

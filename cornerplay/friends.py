@@ -8,7 +8,7 @@ are cached for a day, their status for a minute.
 import time
 
 from .config import CACHE_DIR, read_json, settings, write_json
-from .net import redact, requests
+from .net import requests, why
 
 API = "https://api.steampowered.com"
 CACHE = CACHE_DIR / "friends.json"
@@ -26,7 +26,7 @@ def _get(path, **params):
     try:
         r = requests.get(API + path, params=dict(params, key=key, format="json"), timeout=20)
     except requests.RequestException as e:
-        raise FriendsError(f"Could not reach Steam ({redact(e)})") from None
+        raise FriendsError(f"Could not reach Steam: {why(e)}") from None
     if r.status_code in (401, 403):
         raise FriendsError("Steam did not accept the Web API key, or your friends list is private")
     if not r.ok:
@@ -58,7 +58,7 @@ def owned(steamid, max_age=86400):
     if hit and time.time() - hit.get("t", 0) < max_age:
         return hit.get("games") or {}
     try:
-        data = _get("/IPlayerService/GetOwnedGames/v1/", steamid=steamid, include_played_free_games=1)
+        data = _get("/IPlayerService/GetOwnedGames/v1/", steamid=steamid, include_played_free_games=1, skip_unvetted_apps=0)
         games = {str(g["appid"]): round(g.get("playtime_forever", 0) / 60, 1)
                  for g in (data.get("response") or {}).get("games") or []}
     except FriendsError:

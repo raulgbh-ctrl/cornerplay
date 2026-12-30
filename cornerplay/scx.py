@@ -14,6 +14,7 @@ import re
 import subprocess
 
 from . import host
+from .net import why
 
 RULE = "/etc/polkit-1/rules.d/50-cornerplay-scx.rules"
 RULE_TEXT = """// Cornerplay: switch sched-ext schedulers while playing, without a password, for
@@ -56,7 +57,7 @@ def install_rule() -> str:
         r = subprocess.run(host.argv(["pkexec", "sh", "-c", f"cat > {RULE} && chmod 644 {RULE}"]),
                            input=RULE_TEXT, capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return type(e).__name__
+        return why(e)
     return "" if r.returncode == 0 else ((r.stderr or "").strip().splitlines() or ["not allowed"])[-1][-160:]
 
 

@@ -47,8 +47,7 @@ KDialog {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 spacing: 8
-                Text { text: modelData.title; color: theme.primary; font.pixelSize: 13; font.weight: Font.Bold
-                       font.letterSpacing: 1.2; font.capitalization: Font.AllUppercase }
+                SmallHeading { text: modelData.title }
                 Repeater {
                     model: modelData.keys
                     RowLayout {

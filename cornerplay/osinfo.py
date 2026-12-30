@@ -41,6 +41,12 @@ def run_dir():
     return os.environ.get("XDG_RUNTIME_DIR") or os.path.join(tempfile.gettempdir(), f"cornerplay-{os.getuid()}")
 
 
+def in_moonshine() -> bool:
+    """Running inside a Moonshine stream: a screen of its own, without the desktop's window
+    manager (whose variables are still handed down)."""
+    return bool(os.environ.get("MOONSHINE_CLIENT_WIDTH"))
+
+
 def machine() -> str:
     """The CPU architecture: "x86_64", "aarch64"... (os.uname is not on Windows)."""
     import platform

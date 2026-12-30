@@ -313,8 +313,8 @@ def xbox_list(title_id):
     backend could not be asked (not signed in, offline)."""
     import json
     import subprocess
-    from .xodus import backend
-    exe = backend()
+    from .xodus import quiet_backend
+    exe = quiet_backend()
     if not exe or not title_id:
         return None
     try:

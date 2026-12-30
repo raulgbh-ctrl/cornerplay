@@ -18,13 +18,9 @@ Item {
     readonly property var front: aFront ? slotA.item : slotB.item
     // what the words around it need to know
     readonly property bool staged: !!front && front.staged
-    readonly property bool awake: !!front && front.awake
     readonly property string style: staged ? front.style : ""
     readonly property string base: staged ? front.base : ""
-    readonly property string emblem: staged ? front.facts.emblem || "" : ""   // its own, a picture in white (identity.py)
-    readonly property var props: staged ? front.facts.propList || [] : []
     readonly property int seed: staged ? front.facts.seed || 0 : 0
-    readonly property int moves: staged ? front.facts.moves ?? -1 : -1
     readonly property string words: front ? front.words : "left"
     readonly property real rise: front && front.facts.rise || .56   // how far down the calm place for them is
     readonly property bool aside: !!front && !!front.facts.aside     // the middle is taken: a face, the thing itself

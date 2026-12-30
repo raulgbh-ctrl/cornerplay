@@ -290,7 +290,7 @@ Rectangle {
                         Row {
                             spacing: 10
                             Icon { anchors.verticalCenter: parent.verticalCenter; size: page.u * 2.2; color: page.theme.onSurfaceVariant
-                                   name: ({ slower: "history", hot: "zap", uneven: "gauge", proton: "sparkles", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info" }
+                                   name: ({ slower: "history", hot: "zap", uneven: "gauge", proton: "settings-2", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info" }
                             Text { anchors.verticalCenter: parent.verticalCenter; width: tipCol.width - page.u * 2.2 - 10
                                    text: tipCard.modelData.title; color: page.theme.onSurface; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                                    font.pixelSize: Math.round(page.u * 1.8); font.weight: Font.DemiBold }

@@ -19,7 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
-from .net import QUITTING, requests
+from .net import QUITTING, requests, why
 from .search import compact
 
 from .config import CACHE_DIR, read_json, settings, write_json
@@ -269,7 +269,7 @@ def fill_all(games) -> str:
     try:
         add_backup_art(games)
     except Exception as e:  # art is never worth failing a refresh
-        warning = warning or f"Artwork: {type(e).__name__}: {e}"
+        warning = warning or f"Could not get artwork: {why(e)}"
     return warning
 
 

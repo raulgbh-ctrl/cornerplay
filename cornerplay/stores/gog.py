@@ -8,7 +8,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlparse
 
-from ..net import requests
+from ..net import requests, why
 
 from pathlib import Path
 
@@ -89,7 +89,7 @@ class Gog(Store):
                 "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET,
                 "grant_type": "authorization_code", "redirect_uri": REDIRECT, "code": code}, timeout=20)
         except requests.RequestException as e:
-            raise StoreError(f"Could not reach GOG ({type(e).__name__})")
+            raise StoreError(f"Could not reach GOG: {why(e)}")
         if not r.ok:
             raise StoreError("GOG rejected the code (codes expire quickly, try again)")
         self._save(r.json())
@@ -241,7 +241,7 @@ class Gog(Store):
             items = gog_items(game.id)  # a pack's DLC come from the game inside it
             owned = gog_owned(self) if items else set()  # asked at most every 10 minutes
         except (requests.RequestException, ValueError) as e:
-            raise StoreError(f"Could not reach GOG ({type(e).__name__})")
+            raise StoreError(f"Could not reach GOG: {why(e)}")
         prices = self._prices([str(d.get("id")) for d in items])
         # gogdl leaves a goggame-<id>.info file in the game's folder for each DLC it installed
         installed = {os.path.basename(p)[8:-5] for p in glob.glob(os.path.join(game.install_path or "/nonexistent",

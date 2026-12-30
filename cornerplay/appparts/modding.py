@@ -9,6 +9,7 @@ from PySide6.QtCore import (Signal, Slot)
 
 
 
+from ..net import why
 from .. import mods, workshop
 from ..appcore import (_short_date, _appid)
 
@@ -137,7 +138,7 @@ class ModsMixin:
             try:
                 rows = find(gid, query.strip())
             except Exception as e:
-                rows, err = [], f"Couldn't search for mods ({type(e).__name__})"
+                rows, err = [], f"Couldn't search for mods: {why(e)}"
                 return lambda: (self.modSearchReady.emit(key, query, rows), self.toast.emit(err))
             have = mods.load(gid)["mods"]
             rows = [dict(r, installed=r["id"] in have) for r in rows]
@@ -169,7 +170,7 @@ class ModsMixin:
             except mods.ModError as e:
                 msg = str(e)
             except Exception as e:
-                msg = f"Mods: {type(e).__name__}: {e}"
+                msg = f"Mods: {why(e)}"
 
             def done():
                 self.modBusy.emit(key, "")
@@ -260,7 +261,7 @@ class ModsMixin:
             except mods.ModError as e:
                 msg = str(e)
             except Exception as e:
-                msg = f"Couldn't reach Nexus Mods ({type(e).__name__})"
+                msg = f"Couldn't reach Nexus Mods: {why(e)}"
             return lambda: (self.toast.emit(msg), self.loadMods(key, False))
         self._bg(work)
 

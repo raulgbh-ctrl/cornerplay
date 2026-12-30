@@ -84,6 +84,24 @@ class SystemMixin:
                      {"PYTHONPATH": str(Path(__file__).resolve().parent.parent.parent)}, "", "fetch-backends")
         QTimer.singleShot(20000, self.checkHealth)
 
+    _tools_checked = False
+
+    def _update_tools(self):
+        """Once after each Cornerplay update: the store tools Cornerplay downloaded go to their
+        newest release too. An old legendary cannot read the games Epic packs in newer ways."""
+        from ..config import BACKEND_REPOS, BIN_DIR
+        from ..osinfo import exe
+        if (self.demo or self._tools_checked or self.procs or settings.get("tools_for") == __version__
+                or not any((BIN_DIR / exe(name)).exists() for name in BACKEND_REPOS)):
+            return
+        self._tools_checked = True
+
+        def work():
+            from ..__main__ import fetch_backends
+            if self._network_ok() and fetch_backends() == 0:  # else: at the next start
+                return lambda: settings.set("tools_for", __version__)
+        self._bg(work)
+
     @Slot(str, result=str)
     def installHint(self, thing):
         """How to install a program on this distribution ("sudo apt-get install gamescope", ...)."""

@@ -250,7 +250,7 @@ KDialog {
                              model: [{ label: qsTr("Off"), value: "default" }].concat((app.padKeysInfo().templates || []).map(t => ({ label: t.name, value: t.id })))
                                     .concat([{ label: qsTr("My layout"), value: "custom" }])
                              onActivated: app.setGameOption(gameOpts.key, "pad_keys", currentValue) }
-                    KButton { theme: win.theme; text: qsTr("Edit my layout"); iconName: "gamepad-2"; onClicked: win.need(keysEditLoader).show() }
+                    KButton { theme: win.theme; text: qsTr("Edit my layout"); onClicked: win.need(keysEditLoader).show() }
                 }
             }
             // Sound output: this game's sound on headphones, speakers or the TV (audioout.py).
@@ -416,13 +416,12 @@ KDialog {
             // Its banner, opening and Play button follow what the game is about (identity.py); this says otherwise.
             Row2 {
                 label: qsTr("Look")
-                hint: qsTr("The world its banner and Play button take after, and the emblem that goes with it. Normally the game's own story, tags and artwork decide.")
+                hint: qsTr("The world its banner and Play button take after. Normally the game's own story, tags and artwork decide.")
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
                     KCombo { id: optLook; theme: win.theme; Layout.fillWidth: true; model: [{ label: qsTr("Chosen by the game"), value: "default" }].concat(app.looks())
                              onActivated: { app.setGameOption(gameOpts.key, "look", currentValue); app.lookChanged(gameOpts.key) } }
-                    KButton { theme: win.theme; text: qsTr("Another emblem"); onClicked: app.anotherEmblem(gameOpts.key) }
                     KButton { theme: win.theme; text: qsTr("Reset"); onClicked: { optLook.select("default"); app.setGameOption(gameOpts.key, "look", "default"); app.resetLook(gameOpts.key) } }
                 }
             }
@@ -514,11 +513,11 @@ KDialog {
             }
             // When a game misbehaves.
             Row2 {
-                visible: !!gameOpts.game.installed && gameOpts.game.store !== "steam"
+                visible: !!gameOpts.game.installed
                 label: qsTr("Fix it")
                 hint: gameOpts.resetArmed
                       ? qsTr("A fresh Proton prefix starts Windows settings from scratch. The old one is kept beside it (renamed), so saves stored there are not lost.")
-                      : ["epic", "gog", "amazon"].includes(gameOpts.game.store)
+                      : ["steam", "epic", "gog", "amazon"].includes(gameOpts.game.store)
                         ? qsTr("Repair checks every file and downloads the broken or missing ones.")
                         : gameOpts.compat && !gameOpts.runsNative
                           ? qsTr("Reset Proton prefix gives the game a fresh Windows setup, for when it stopped starting after a change.")
@@ -526,14 +525,14 @@ KDialog {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
-                    KButton { theme: win.theme; visible: ["epic", "gog", "amazon"].includes(gameOpts.game.store)
-                              text: qsTr("Repair files"); iconName: "refresh-cw"
+                    KButton { theme: win.theme; visible: ["steam", "epic", "gog", "amazon"].includes(gameOpts.game.store)
+                              text: qsTr("Repair files")
                               onClicked: { app.verifyGame(gameOpts.key); gameOpts.close() } }
                     KButton { theme: win.theme; visible: gameOpts.compat && !gameOpts.runsNative; danger: gameOpts.resetArmed
                               text: gameOpts.resetArmed ? qsTr("Really reset?") : qsTr("Reset Proton prefix"); iconName: "trash-2"
                               onClicked: { if (!gameOpts.resetArmed) { gameOpts.resetArmed = true; return }
                                            gameOpts.resetArmed = false; app.resetPrefix(gameOpts.key) } }
-                    KButton { theme: win.theme; text: qsTr("Open log"); iconName: "folder-open"; onClicked: app.openLog(gameOpts.key) }
+                    KButton { theme: win.theme; visible: gameOpts.game.store !== "steam"; text: qsTr("Open log"); iconName: "folder-open"; onClicked: app.openLog(gameOpts.key) }
                 }
             }
             Row2 {

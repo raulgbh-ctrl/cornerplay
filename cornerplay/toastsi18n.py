@@ -35,10 +35,12 @@ TEMPLATES = [
     '%1 is already there',
     '%1 is back as it was before the update',
     '%1 is back in your library',
+    '%1 is checking the files of %2',
     '%1 is free on Epic until %2. Get it from Home or the Store page.',
     '%1 is here, but nothing takes a snapshot when you update: install %2',
     '%1 is queued: it starts when the current download finishes',
     '%1 is taking over the install of %2',
+    '%1 is taking over the update of %2',
     "%1 isn't in your library",
     '%1 needs you%2 before %3 can start',
     "%1 no longer takes this PC's code: link it again in Settings > People & sync",
@@ -105,6 +107,7 @@ TEMPLATES = [
     'Cornerplay %1 is installed. Restart to use it.',
     'Cornerplay (TV) session updated',
     'Cornerplay cannot reach this game: close it from the game itself',
+    'Cornerplay is not allowed to write there',
     'Cornerplay no longer starts with the PC',
     'Cornerplay starts in the tray when you log in',
     'Could not change starting with the PC: %1',
@@ -324,6 +327,13 @@ TEMPLATES = [
     'Woke %1 (it can take a few seconds to start)',
     'Wrong code for %1: it is under Settings > People & sync on that PC',
     'Your library, settings and sign-ins are here. Cornerplay restarts to load them…',
+    'a file it needs is missing',
+    'check the internet connection, then try again',
+    'something went wrong: try again, and if it stays, copy a report in Settings > Health check',
+    'the drive is full',
+    'the site has a problem of its own: try again later',
+    'the site refused the request: try again later',
+    'too many requests just now: try again in a few minutes',
 ]
 
 
@@ -357,10 +367,12 @@ def _names():
             QCoreApplication.translate("toast", '%1 is already there'),
             QCoreApplication.translate("toast", '%1 is back as it was before the update'),
             QCoreApplication.translate("toast", '%1 is back in your library'),
+            QCoreApplication.translate("toast", '%1 is checking the files of %2'),
             QCoreApplication.translate("toast", '%1 is free on Epic until %2. Get it from Home or the Store page.'),
             QCoreApplication.translate("toast", '%1 is here, but nothing takes a snapshot when you update: install %2'),
             QCoreApplication.translate("toast", '%1 is queued: it starts when the current download finishes'),
             QCoreApplication.translate("toast", '%1 is taking over the install of %2'),
+            QCoreApplication.translate("toast", '%1 is taking over the update of %2'),
             QCoreApplication.translate("toast", "%1 isn't in your library"),
             QCoreApplication.translate("toast", '%1 needs you%2 before %3 can start'),
             QCoreApplication.translate("toast", "%1 no longer takes this PC's code: link it again in Settings > People & sync"),
@@ -427,6 +439,7 @@ def _names():
             QCoreApplication.translate("toast", 'Cornerplay %1 is installed. Restart to use it.'),
             QCoreApplication.translate("toast", 'Cornerplay (TV) session updated'),
             QCoreApplication.translate("toast", 'Cornerplay cannot reach this game: close it from the game itself'),
+            QCoreApplication.translate("toast", 'Cornerplay is not allowed to write there'),
             QCoreApplication.translate("toast", 'Cornerplay no longer starts with the PC'),
             QCoreApplication.translate("toast", 'Cornerplay starts in the tray when you log in'),
             QCoreApplication.translate("toast", 'Could not change starting with the PC: %1'),
@@ -645,7 +658,14 @@ def _names():
             QCoreApplication.translate("toast", 'Windows sees %1, but nothing can read it. Close DS4Windows, Steam Input or whatever else holds it, then plug it in again'),
             QCoreApplication.translate("toast", 'Woke %1 (it can take a few seconds to start)'),
             QCoreApplication.translate("toast", 'Wrong code for %1: it is under Settings > People & sync on that PC'),
-            QCoreApplication.translate("toast", 'Your library, settings and sign-ins are here. Cornerplay restarts to load them…'))
+            QCoreApplication.translate("toast", 'Your library, settings and sign-ins are here. Cornerplay restarts to load them…'),
+            QCoreApplication.translate("toast", 'a file it needs is missing'),
+            QCoreApplication.translate("toast", 'check the internet connection, then try again'),
+            QCoreApplication.translate("toast", 'something went wrong: try again, and if it stays, copy a report in Settings > Health check'),
+            QCoreApplication.translate("toast", 'the drive is full'),
+            QCoreApplication.translate("toast", 'the site has a problem of its own: try again later'),
+            QCoreApplication.translate("toast", 'the site refused the request: try again later'),
+            QCoreApplication.translate("toast", 'too many requests just now: try again in a few minutes'))
 
 
 _compiled = None
@@ -676,6 +696,6 @@ def translate(message):
             if out == t:
                 return message
             for k, v in m.groupdict().items():
-                out = out.replace('%' + k[1:], v)
+                out = out.replace('%' + k[1:], QCoreApplication.translate("toast", v))
             return out
     return message

@@ -49,8 +49,7 @@ KDialog {
             Layout.fillWidth: false
             Layout.fillHeight: true
             spacing: 8
-            Text { text: qsTr("Who's in?"); color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold
-                   font.letterSpacing: 1.1; font.capitalization: Font.AllUppercase }
+            SmallHeading { text: qsTr("Who's in?") }
             Text { visible: friendsPage.problem !== ""; Layout.fillWidth: true; wrapMode: Text.WordWrap
                    text: friendsPage.problem; color: theme.onSurfaceVariant; font.pixelSize: 13 }
             BusyIndicator { visible: friendsPage.loading; running: visible; Layout.alignment: Qt.AlignHCenter }
@@ -100,9 +99,8 @@ KDialog {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 8
-            Text {
+            SmallHeading {
                 text: Object.keys(friendsPage.picked).length ? qsTr("Multiplayer games you share") : qsTr("Pick who's in to see the games you share")
-                color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.1; font.capitalization: Font.AllUppercase
             }
             Text { visible: Object.keys(friendsPage.picked).length > 0 && !friendsPage.gamesLoading && friendsPage.games.length === 0
                    Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 13
@@ -140,7 +138,7 @@ KDialog {
                         id: sgButtons
                         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         spacing: 6
-                        KButton { theme: win.theme; implicitHeight: 34; iconName: "external-link"; text: qsTr("Copy invite")
+                        KButton { theme: win.theme; implicitHeight: 34; iconName: "copy"; text: qsTr("Copy invite")
                                   onClicked: app.copyInvite(sg.modelData.appid, sg.modelData.title) }
                         KButton { theme: win.theme; implicitHeight: 34; primary: true; iconName: sg.modelData.installed ? "play" : "download"
                                   text: sg.modelData.installed ? qsTr("Play") : qsTr("Install"); enabled: !!sg.modelData.key

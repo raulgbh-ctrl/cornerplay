@@ -100,7 +100,7 @@ KDialog {
                 }
                 KButton {
                     visible: !shotGame.full && shotGame.modelData.shots.length > shotGame.cols * 2
-                    theme: win.theme; implicitHeight: 32; iconName: "chevron-down"
+                    theme: win.theme; implicitHeight: 32
                     text: qsTr("Show all ") + shotGame.modelData.count
                     onClicked: { const o = Object.assign({}, shotsPage.expanded); o[shotGame.modelData.title] = true; shotsPage.expanded = o }
                 }

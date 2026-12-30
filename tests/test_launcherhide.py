@@ -167,3 +167,24 @@ def test_steam_games_started_from_the_app_get_a_hider(monkeypatch):
     holder._hide_steam(me, types.SimpleNamespace(store="epic", id="x", title="E"))   # other stores: session.py's job
     holder._hide_steam(me, types.SimpleNamespace(store="steam", id="abc", title="Shortcut"))  # not a Steam app id
     assert len(made) == 1
+
+
+def test_a_stream_closes_steams_main_window_and_nothing_else(monkeypatch):
+    """Moonshine keeps any Steam window in front of Cornerplay, and there is no Hyprland to hide it."""
+    titles, closed = {"1": "Steam", "2": "Steam Guard", "3": ""}, []
+
+    def xdotool(*args):
+        if args[0] == "search":
+            return "\n".join(titles)
+        return titles.get(args[1], "")
+    monkeypatch.setattr(lh, "_xdotool", xdotool)
+    monkeypatch.setattr(lh, "_close_x11", lambda wid: (closed.append(wid), titles.pop(str(wid))))
+    monkeypatch.setattr(lh.shutil, "which", lambda n: "/usr/bin/" + n)
+    monkeypatch.delenv("MOONSHINE_CLIENT_WIDTH", raising=False)
+    lh.clear_stream(lh.get("steam"), seconds=0.05, poll=0.01)
+    assert closed == []  # on the desktop: not its business
+    monkeypatch.setenv("MOONSHINE_CLIENT_WIDTH", "1920")
+    monkeypatch.setenv("HYPRLAND_INSTANCE_SIGNATURE", "handed-down")
+    assert not hypr.running()
+    lh.clear_stream(lh.get("steam"), seconds=0.05, poll=0.01)
+    assert closed == [1]

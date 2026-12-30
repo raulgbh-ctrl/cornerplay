@@ -21,7 +21,7 @@ Rectangle {
     readonly property var filters: [
         { id: "length", label: qsTr("Time"), icon: "clock",
           options: [{ v: "", t: qsTr("Any") }, { v: "quick", t: qsTr("Half an hour") }, { v: "short", t: qsTr("About an hour") }, { v: "long", t: qsTr("A long evening") }] },
-        { id: "mood", label: qsTr("Mood"), icon: "sparkles",
+        { id: "mood", label: qsTr("Mood"), icon: "music",
           options: [{ v: "", t: qsTr("Any") }, { v: "relaxing", t: qsTr("Relaxing") }, { v: "intense", t: qsTr("Intense") }] },
         { id: "company", label: qsTr("Players"), icon: "user-round",
           options: [{ v: "", t: qsTr("Just me") }, { v: "together", t: qsTr("Together on one screen") }] },
@@ -98,7 +98,7 @@ Rectangle {
         spacing: 24
         RowLayout {
             spacing: 14
-            Icon { name: "sparkles"; size: 30; color: rl.theme.onSurfaceVariant }
+            Icon { name: "refresh-cw"; size: 30; color: rl.theme.onSurfaceVariant }
             Text { text: qsTr("Can't decide?"); color: rl.theme.onSurface; font.pixelSize: 34; font.weight: Font.Bold }
         }
 

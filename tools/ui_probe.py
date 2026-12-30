@@ -211,6 +211,10 @@ def step9(tab):
 def step10():
     win = window()
     out["prefs_query"] = win.property("prefsQuery")
+    folds = [f for f in win.findChildren(QObject, "settingsFold")]
+    out["folds_found"] = sorted(f.property("title") for f in folds if f.property("shown"))
+    win.property("prefs").setProperty("query", "")
+    out["folds_open"] = sorted(f.property("title") for f in folds if f.property("shown"))
     win.property("prefs").close()
     out["warnings"] = warnings[:20]
     print(json.dumps(out))

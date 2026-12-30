@@ -380,8 +380,7 @@ Popup {
                             required property var modelData
                             width: parent.width
                             spacing: 8
-                            Text { text: modelData.name; color: store.theme.onSurfaceVariant; font.pixelSize: 13; font.weight: Font.DemiBold
-                                   font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
+                            SmallHeading { text: modelData.name }
                             Flow {
                                 width: parent.width
                                 spacing: 12

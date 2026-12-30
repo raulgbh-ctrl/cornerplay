@@ -78,7 +78,7 @@ KDialog {
         }
         RowLayout {
             spacing: 8
-            KButton { theme: win.theme; text: qsTr("Check again"); iconName: "refresh-cw"; enabled: !healthBox.busy; onClicked: healthBox.show() }
+            KButton { theme: win.theme; text: qsTr("Check again"); enabled: !healthBox.busy; onClicked: healthBox.show() }
             KButton { theme: win.theme; text: qsTr("Copy a report"); iconName: "copy"; enabled: !healthBox.busy; onClicked: app.copyAppReport() }
         }
     }

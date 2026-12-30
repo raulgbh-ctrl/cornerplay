@@ -104,12 +104,31 @@ elif cmd == "game-activity":
 """)
     exe.chmod(0o755)
     monkeypatch.setattr(xodus, "backend", lambda: str(exe))
+    monkeypatch.setattr(xodus, "_keyring_locked", lambda: False)
     assert achievements.xbox_fetch("1") == {"done": 1, "total": 2, "score": 10, "scoreTotal": 50}
     assert achievements.cached("xbox:1")["total"] == 2 and achievements.progress("xbox:1") == 0.5
     played = xodus.activity(["1", "2"])
     from datetime import datetime, timezone
     when = int(datetime(2026, 11, 20, 10, tzinfo=timezone.utc).timestamp())
     assert played == {"1": (5400, when)}  # never played: left out
+
+
+def test_background_checks_never_ask_for_the_keyring_password(monkeypatch):
+    """A locked keyring (a stream has a session of its own): the backend is left alone, since it
+    would put a password prompt over the app. What somebody asked for still runs it."""
+    from cornerplay import achievements, nexus, xodus
+    ran = []
+
+    def run_backend(argv, **_kw):
+        ran.append(argv[1])
+        raise OSError
+    monkeypatch.setattr(xodus, "backend", lambda: "/x/xodus-cli")
+    monkeypatch.setattr(xodus.subprocess, "run", run_backend)
+    monkeypatch.setattr(xodus, "_keyring_locked", lambda: True)
+    assert nexus.owned() == [] and xodus.read_profile() == {} and xodus.activity(["77"]) == {}
+    assert achievements.xbox_fetch("77") is None and ran == []
+    nexus.owned(force=True)
+    assert ran == ["library"]
 
 
 @pytest.mark.skipif(os.name == "nt", reason="the fake backend is a script with a #! line")

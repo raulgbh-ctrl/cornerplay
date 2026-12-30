@@ -4,7 +4,7 @@ import os
 import time
 from pathlib import Path
 
-from ..net import redact, requests
+from ..net import redact, requests, why
 
 from .. import host, pkgs
 from .. import vdf
@@ -214,12 +214,15 @@ class Steam(Store):
                 if not appid or appid in TOOL_IDS or name.startswith(TOOL_PREFIXES):
                     continue
                 try:
-                    done = int(st.get("StateFlags", "0")) & 4 != 0
+                    flags = int(st.get("StateFlags", "0"))
                 except ValueError:
-                    done = False
+                    flags = 0
+                done = flags & 4 != 0
                 path = os.path.join(lib, "steamapps", "common", st.get("installdir", ""))
                 games[appid] = self._game(appid, name or f"App {appid}", done, path)
                 games[appid].extra["source"] = "installed"  # "account" once the Web API lists it
+                if done and flags & _UPDATE_REQUIRED and not download_state(st):  # known, not downloading yet
+                    games[appid].extra["update"] = True
                 try:
                     games[appid].extra["size"] = int(st.get("SizeOnDisk", 0) or 0)
                 except ValueError:
@@ -254,7 +257,7 @@ class Steam(Store):
                 r = requests.get(
                     "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/",
                     params={"key": key, "steamid": steamid, "include_appinfo": 1,
-                            "include_played_free_games": 1, "format": "json"},
+                            "include_played_free_games": 1, "skip_unvetted_apps": 0, "format": "json"},
                     timeout=20,
                 )
                 r.raise_for_status()
@@ -356,7 +359,7 @@ class Steam(Store):
         try:  # no country given: Steam answers in the player's own currency
             return steam_rows(game.id, set(game.extra.get("dlc_installed") or []), bool(self.client()))
         except (requests.RequestException, ValueError) as e:
-            raise StoreError(f"Could not reach the Steam store ({type(e).__name__})")
+            raise StoreError(f"Could not reach the Steam store: {why(e)}")
 
     def _url(self, url, *flags):
         client = self.client()
@@ -370,6 +373,11 @@ class Steam(Store):
     def uninstall(self, game):
         return self._url(f"steam://uninstall/{game.id}")
 
+    def verify(self, game):
+        return self._url(f"steam://validate/{game.id}")
+
+    update = verify  # Steam has no link that only updates: checking the files fetches the new ones too
+
     def launch(self, game):
         # -silent: a Steam that was closed starts in the tray, its main window never opens
         # (Linux and Windows); a sign-in or an error still shows. Settings > Games can turn it off.
@@ -377,7 +385,7 @@ class Steam(Store):
 
 
 # Steam's EAppState flags (appmanifest StateFlags)
-_UPDATE_RUNNING, _UPDATE_PAUSED, _UPDATE_STARTED = 256, 512, 1024
+_UPDATE_REQUIRED, _UPDATE_RUNNING, _UPDATE_PAUSED, _UPDATE_STARTED = 2, 256, 512, 1024
 _WORKING = 256 | 1024 | 131072 | 262144 | 524288 | 1048576 | 2097152 | 4194304  # validating … committing
 
 

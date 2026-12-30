@@ -8,6 +8,7 @@ from PySide6.QtCore import (Property, Signal, Slot)
 
 
 
+from ..net import why
 from .. import storesearch, humbleshop, steambundles, wishlist, covers, epicfree
 from ..config import settings
 from ..appcore import (_t, _short_date, _appid, _can_notify, _desktop_notify)
@@ -178,7 +179,7 @@ class ShopMixin:
                     wanted |= {bid for bid, name in rows if t and len(t) >= 3 and t in name.lower()}
                 found = steambundles.bundles(sorted(wanted), cc)
             except Exception as e:
-                msg = f"Steam bundles: {type(e).__name__}"
+                msg = f"Could not look up Steam bundles: {why(e)}"
                 return lambda: self.toast.emit(msg)
             wish_ids = {int(w) for w in wish}
             for b in found.values():

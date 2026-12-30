@@ -15,6 +15,7 @@ import shutil
 import subprocess
 
 from . import host
+from .net import why
 
 
 def low_priority(argv: list) -> list:
@@ -74,7 +75,7 @@ def compress(path) -> dict:
         r = subprocess.run(host.argv(low_priority(["btrfs", "filesystem", "defragment", "-r", "-czstd", path])),
                            capture_output=True, text=True, timeout=6 * 3600)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return {"ok": False, "saved": 0, "error": type(e).__name__}
+        return {"ok": False, "saved": 0, "error": why(e)}
     sync(path)
     try:
         saved = max(0, shutil.disk_usage(path).free - before)

@@ -34,4 +34,6 @@ def test_a_to_z_strip_and_the_rail_in_the_window(tmp_path):
     assert not out["cards"][1] and not out["hero_hidden"], "a hidden game leaves the grid and the banner"
     assert not out["prefs_before"] and out["prefs_open"], "Settings is built when first opened"
     assert out["prefs_query"] == "controller", "Settings' search reaches the rows (Row2, Toggle)"
+    assert "Controllers" in out["folds_found"] and "Colour" not in out["folds_found"], "a search opens the groups with a match, and only those"
+    assert out["folds_open"] == ["Colour", "Cornerplay", "Downloads and installs", "People", "TV mode", "While you play"], "after it, each tab's first group"
     assert out["warnings"] == [], "\n".join(out["warnings"])

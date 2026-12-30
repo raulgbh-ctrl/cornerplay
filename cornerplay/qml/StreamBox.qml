@@ -53,9 +53,9 @@ KDialog {
             }
             Flow {
                 Layout.fillWidth: true; spacing: 8
-                KButton { visible: !streamBox.noMoonlight; theme: win.theme; primary: true; text: qsTr("Pair with it"); iconName: "link"; onClicked: app.pairWithPc() }
+                KButton { visible: !streamBox.noMoonlight; theme: win.theme; primary: true; text: qsTr("Pair with it"); onClicked: app.pairWithPc() }
                 KButton { visible: !!app.settingsMap.stream_mac; theme: win.theme; text: qsTr("Wake it"); onClicked: app.wakePc() }
-                KButton { theme: win.theme; text: qsTr("Try again"); iconName: "refresh-cw"; onClicked: app.loadHostApps() }
+                KButton { theme: win.theme; text: qsTr("Try again"); onClicked: app.loadHostApps() }
             }
             Rectangle {
                 visible: app.pairPin !== ""

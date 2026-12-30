@@ -239,9 +239,10 @@ ApplicationWindow {
         else app.install(key)
     }
     // Play, unless an update is waiting: then ask whether to update first or play what is installed.
+    // Not for Steam's games: Steam updates them itself before they start.
     function playOrUpdate(key) {
         const g = app.game(key)
-        if (g && g.installed && g.update && !g.job) { win.need(updateAskLoader).ask(key, g.title || ""); return }
+        if (g && g.installed && g.update && !g.job && !g.external) { win.need(updateAskLoader).ask(key, g.title || ""); return }
         app.play(key)
     }
     function activate(key) {
@@ -450,7 +451,7 @@ ApplicationWindow {
     readonly property alias lamp: lamp
     readonly property color tile: "#1a1314"       // its flat icon tiles
     readonly property color panel: "#130d0e"      // its buttons and the search field
-    readonly property color tileOn: Qt.darker(lamp.glow, 2.6)
+    readonly property color tileOn: win.theme.primaryContainer   // whatever is chosen
     // A game's page grows out of the banner: what stands around it steps back meanwhile.
     readonly property real chrome: detail && detail.visible ? (!detail.fading ? 1 - detail.covers : detail.early ? 1 - detail.covers * detail.opacity : 1) : 1
     LivingLight { id: lamp; on: win.lit; still: app.still; colour: win.heroAccent || win.theme.primary
@@ -633,7 +634,7 @@ ApplicationWindow {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: theme.onSurfaceVariant; font.pixelSize: 12
                 text: qsTr("Using it keeps a backup of this PC's saves first (a game's More > Save backups brings them back).")
             }
-            KButton { theme: win.theme; primary: true; Layout.fillWidth: true; iconName: "cloud"
+            KButton { theme: win.theme; primary: true; Layout.fillWidth: true
                       text: qsTr("Use the save from ") + (newerSave.info.name || "") + qsTr(" and play")
                       onClicked: { newerSave.close(); app.useSharedSave(newerSave.key, newerSave.info.path) } }
             KButton { theme: win.theme; Layout.fillWidth: true; iconName: "play"; text: qsTr("Keep this PC's save and play")
@@ -647,7 +648,7 @@ ApplicationWindow {
         objectName: "whatsNewBox"
         theme: win.theme
         heading: notes.length ? qsTr("What's new in Cornerplay %1").arg(notes[0].version) : ""
-        headingIcon: "sparkles"
+        headingIcon: "info"
         width: Math.min(win.width - 60, 620)
         property var notes: []
         property bool checked: false
@@ -703,7 +704,7 @@ ApplicationWindow {
             }
             KField { id: familyPinField; theme: win.theme; Layout.fillWidth: true; echoMode: TextInput.Password; placeholderText: qsTr("PIN")
                      inputMethodHints: Qt.ImhDigitsOnly; Keys.onReturnPressed: pinBox.go() }
-            KButton { theme: win.theme; primary: true; Layout.fillWidth: true; iconName: "lock"; text: qsTr("Unlock"); onClicked: pinBox.go() }
+            KButton { theme: win.theme; primary: true; Layout.fillWidth: true; text: qsTr("Unlock"); onClicked: pinBox.go() }
         }
     }
 
@@ -742,7 +743,7 @@ ApplicationWindow {
                 Layout.alignment: Qt.AlignRight
                 spacing: 8
                 KButton { theme: win.theme; text: qsTr("Keep it"); onClicked: denuvoAsk.close() }
-                KButton { theme: win.theme; primary: true; text: qsTr("Change it"); iconName: "check"
+                KButton { theme: win.theme; primary: true; text: qsTr("Change it")
                           onClicked: { const f = denuvoAsk.run; denuvoAsk.done = true; denuvoAsk.close(); if (f) f() } }
             }
         }
@@ -1531,7 +1532,7 @@ ApplicationWindow {
             focus: true
             Keys.onLeftPressed: viewer.step(-1)
             Keys.onRightPressed: viewer.step(1)
-            readonly property var shot: viewer.shots.length ? viewer.shots[viewer.at] : ({})
+            readonly property var shot: viewer.shots[viewer.at] || ({})
             Image {  // the small version shows at once; the full one replaces it when it arrives
                 anchors.fill: parent; anchors.margins: 70
                 source: parent.shot.thumb || ""

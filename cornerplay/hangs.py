@@ -1,16 +1,18 @@
 """When the window stops answering: every thread's Python stack goes to LOG_DIR/threads.txt.
 
-- On its own: Python's own watchdog (faulthandler.dump_traceback_later, a C thread that needs no
-  Python lock) is re-armed by every heartbeat of the UI thread; when the event loop has not turned
-  for SLOW seconds it writes every thread's stack. It works even when a thread holds Python's lock
-  through a long Qt call, which froze the old Python watchdog thread too, so those freezes left no
-  trace. Once the window answers again a line with the time and the stall's length follows.
+- On its own: a thread of ours looks at the UI thread's heartbeats; when the event loop has not
+  turned for SLOW seconds it writes every thread's stack, once a freeze. It holds Python's lock as
+  it does, so no other thread runs meanwhile. Python's own watchdog (faulthandler.dump_traceback_later)
+  does not: it read frames that a running thread had just freed, and Cornerplay crashed, mostly as it
+  started slowly on Windows. The price: when a thread holds that lock through a long Qt call, the stacks
+  are written only as it lets go; Qt's own stack (below) still comes from the middle of it.
+  Once the window answers again a line with the time and the stall's length follows.
 - Qt's own stack (Linux, when elfutils' eu-stack is there): most freezes sit inside Qt (the
   Python stack only shows app.exec), so a small helper process gets one heartbeat byte per beat
   through a pipe and, after NATIVE seconds without one, writes the UI thread's native stack
   (eu-stack) once per freeze. Nothing in this process has to run for that, and only that helper
   may read this process's memory (PR_SET_PTRACER; Yama's default otherwise refuses it).
-- By hand: `kill -USR1 <pid>` writes one at any time (not on Windows).
+- By hand: `kill -USR1 <pid>` writes one at any time (not on Windows; without the lock, so it can crash too).
 """
 import faulthandler
 import os
@@ -18,6 +20,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 from .config import LOG_DIR
@@ -28,6 +31,7 @@ BEAT = 250     # ms between the UI thread's heartbeats
 _file = None
 _last = None  # the UI thread's last heartbeat; None until start() arms the watchdog
 _timer = None
+_watch = None    # set to end the watching thread; None while nothing is watched
 _native = None   # write end of the pipe to the native-stack helper, or None
 _helper = None   # its Popen: kept, it ends by itself when this process does (end of file on the pipe)
 NATIVE = 3.0     # seconds without a heartbeat before the helper takes Qt's stack
@@ -54,17 +58,40 @@ def dump(reason):
     f.flush()
 
 
+def _watcher(stop):
+    seen = None  # the heartbeat before the freeze written last
+    wait = SLOW
+    while not stop.wait(wait):
+        last = _last
+        wait = SLOW if last is None or last == seen else last + SLOW - time.monotonic()
+        if wait <= 0:
+            seen, wait = last, SLOW
+            try:
+                faulthandler.dump_traceback(file=_file, all_threads=True)
+            except (AttributeError, OSError, ValueError, RuntimeError):  # the log is closed, or the disk is full
+                pass
+
+
+def _unwatch():
+    global _watch
+    if _watch is not None:
+        _watch.set()
+        _watch = None
+
+
 def _beat():
-    global _last
+    global _last, _watch
     now = time.monotonic()
     stalled = 0.0 if _last is None else now - _last  # the first beat only arms: nothing was watched before it
     _last = now
     f = _open()
-    if stalled >= SLOW:  # the watchdog wrote the stacks of this stall just above
+    if stalled >= SLOW:  # the watcher wrote the stacks of this stall just above
         f.write(f"===== {time.strftime('%Y-%m-%d %H:%M:%S')}  pid {os.getpid()}  "
                 f"the window did not answer for {stalled:.1f} s (stacks above)\n")
         f.flush()
-    faulthandler.dump_traceback_later(SLOW, repeat=False, file=f)  # re-armed: fires only if no beat comes
+    if _watch is None:
+        _watch = threading.Event()
+        threading.Thread(target=_watcher, args=(_watch,), name="freeze-watch", daemon=True).start()
     if _native is not None:
         try:
             os.write(_native, b".")
@@ -118,7 +145,7 @@ def pause():
     if _timer is None or not _timer.isActive():
         return
     _timer.stop()
-    faulthandler.cancel_dump_traceback_later()
+    _unwatch()
     _last = None
     if _native is not None:
         try:
@@ -149,7 +176,7 @@ def _stop():
     """At exit: no stack dump may fire on a closed file, the helper ends (end of file on its
     pipe; waited for, so nothing is left running) and the log file is closed."""
     global _native, _file
-    faulthandler.cancel_dump_traceback_later()
+    _unwatch()
     if hasattr(signal, "SIGUSR1"):
         faulthandler.unregister(signal.SIGUSR1)
     if _native is not None:

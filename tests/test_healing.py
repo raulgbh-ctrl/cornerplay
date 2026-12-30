@@ -52,7 +52,6 @@ def _stub(monkeypatch, tmp_path):
     """The HealMixin on a small stand-in for the app: starts are recorded, timers run at once."""
     from cornerplay.appparts import heal as H
     monkeypatch.setattr(healing, "LEARNED", tmp_path / "learned.json")
-    monkeypatch.setattr(H.runner, "proton_versions", lambda: PROTONS)
     monkeypatch.setattr(H.QTimer, "singleShot", staticmethod(lambda ms, fn: None if ms >= healing.OK_AFTER_S * 1000 else fn()))
     g = types.SimpleNamespace(key="epic:x", title="X", store="epic", installed=True, extra={})
 
@@ -67,6 +66,7 @@ def _stub(monkeypatch, tmp_path):
             self.toast = types.SimpleNamespace(emit=self.toasts.append)
             self.launchProblem = types.SimpleNamespace(emit=lambda k, p: self.problems.append(p))
 
+        def _protons(self): return PROTONS
         def _touch(self, key): pass
         def _play(self, key, mode): self.plays.append(dict(game_options.get(key)))
         def verifyGame(self, key): self.procs[key] = True

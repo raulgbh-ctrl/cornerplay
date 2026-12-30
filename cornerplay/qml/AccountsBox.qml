@@ -99,14 +99,12 @@ KDialog {
                         theme: win.theme
                         visible: modelData.id === "battlenet" && typeof webLogin !== "undefined" && webLogin
                         text: app.blizzardLinked ? qsTr("Unlink account") : qsTr("Link account")
-                        iconName: app.blizzardLinked ? "log-out" : "log-in"
                         onClicked: app.blizzardLinked ? app.blizzardUnlink() : app.blizzardLink()
                     }
                     KButton {
                         theme: win.theme
                         visible: modelData.loginKind === "paste" && modelData.loggedIn
                         text: qsTr("Sign out")
-                        iconName: "log-out"
                         onClicked: app.logout(modelData.id)
                     }
                     KButton {
@@ -117,8 +115,6 @@ KDialog {
                         // Xbox before it is set up: Connect installs Nexus Launcher (Linux) first.
                         text: modelData.id === "xbox" && !modelData.loggedIn ? qsTr("Connect")
                               : modelData.loginKind === "external" ? qsTr("Open") : qsTr("Sign in")
-                        iconName: modelData.id === "xbox" && !modelData.loggedIn ? "log-in"
-                                  : modelData.loginKind === "external" ? "external-link" : "log-in"
                         onClicked: app.loginBegin(modelData.id)
                     }
                 }
@@ -144,7 +140,7 @@ KDialog {
                       ? qsTr("Cornerplay renews these sign-ins in the background every few hours, so a game never stops to ask for one.")
                       : qsTr("Background renewal of sign-ins is off (Settings > Games).")
             }
-            KButton { theme: win.theme; text: qsTr("Check now"); iconName: "refresh-cw"; onClicked: app.refreshSignins() }
+            KButton { theme: win.theme; text: qsTr("Check now"); onClicked: app.refreshSignins() }
         }
     }
 }

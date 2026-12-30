@@ -41,10 +41,10 @@ KDialog {
         Accessible.onPressAction: picked()
         height: 32; radius: 6
         width: chText.implicitWidth + 28
-        color: on ? theme.primary : chHover.hovered ? theme.surfaceContainerHigh : "transparent"
+        color: on ? theme.primaryContainer : chHover.hovered ? theme.surfaceContainerHigh : "transparent"
         border.width: on ? 0 : 1; border.color: theme.outlineVariant
         Text { id: chText; anchors.centerIn: parent; text: parent.label; font.pixelSize: 13
-               color: parent.on ? theme.onPrimary : theme.onSurfaceVariant }
+               color: parent.on ? theme.onPrimaryContainer : theme.onSurfaceVariant }
         HoverHandler { id: chHover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: parent.picked() }
     }
@@ -100,14 +100,13 @@ KDialog {
                     spacing: 8
                     KButton { theme: win.theme; primary: true; text: picker.g.installed ? qsTr("Play") : qsTr("Install"); iconName: picker.g.installed ? "play" : "download"
                               onClicked: { const k = picker.g.key; const inst = picker.g.installed; picker.close(); inst ? win.activate(k) : win.install(k) } }
-                    KButton { theme: win.theme; text: qsTr("Three more"); iconName: "refresh-cw"; onClicked: picker.roll() }
+                    KButton { theme: win.theme; text: qsTr("Three more"); onClicked: picker.roll() }
                     KButton { theme: win.theme; text: qsTr("Details"); onClicked: { const k = picker.g.key; picker.close(); win.select(k) } }
                 }
             }
         }
         // The other two: a click makes one the main pick.
-        Text { visible: picker.picks.length > 1; text: qsTr("Or maybe"); color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold
-               font.letterSpacing: 1.1; font.capitalization: Font.AllUppercase }
+        SmallHeading { visible: picker.picks.length > 1; text: qsTr("Or maybe") }
         RowLayout {
             visible: picker.picks.length > 1
             Layout.fillWidth: true

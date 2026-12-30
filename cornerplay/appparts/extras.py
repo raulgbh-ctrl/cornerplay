@@ -13,6 +13,7 @@ from PySide6.QtGui import QDesktopServices
 
 
 
+from ..net import why
 from .. import family
 from .. import personal, storage, covers, details
 from ..config import settings
@@ -151,7 +152,7 @@ class ExtrasMixin:
             try:
                 index, err = pluginstore.fetch_index(), ""
             except Exception as e:  # noqa: BLE001 - offline, GitHub down: say so in Settings
-                index, err = None, f"Could not load the plugin list ({type(e).__name__})"
+                index, err = None, f"Could not load the plugin list: {why(e)}"
 
             def done():
                 self._plugin_index, self._plugin_store_error = index, err
@@ -171,7 +172,7 @@ class ExtrasMixin:
             try:
                 title, err = pluginstore.install(entry), ""
             except Exception as e:  # noqa: BLE001 - a bad download or zip: nothing was installed
-                title, err = entry["title"], str(e) if isinstance(e, pluginstore.StoreError) else f"{type(e).__name__}: {e}"
+                title, err = entry["title"], why(e)
 
             def done():
                 self.pluginsChanged.emit()

@@ -55,10 +55,10 @@ KDialog {
             spacing: 16
             Row {
                 spacing: 8
-                Chip { label: qsTr("Overview"); icon: "trophy"; active: statsBox.page === 0; onPicked: statsBox.page = 0 }
-                Chip { label: qsTr("Your year"); icon: "sparkles"; active: statsBox.page === 1; onPicked: statsBox.page = 1 }
-                Chip { label: qsTr("Journal"); icon: "history"; active: statsBox.page === 2; onPicked: statsBox.go(2) }
-                Chip { label: qsTr("Challenges"); icon: "zap"; active: statsBox.page === 3; onPicked: statsBox.go(3) }
+                Chip { label: qsTr("Overview"); active: statsBox.page === 0; onPicked: statsBox.page = 0 }
+                Chip { label: qsTr("Your year"); active: statsBox.page === 1; onPicked: statsBox.page = 1 }
+                Chip { label: qsTr("Journal"); active: statsBox.page === 2; onPicked: statsBox.go(2) }
+                Chip { label: qsTr("Challenges"); active: statsBox.page === 3; onPicked: statsBox.go(3) }
             }
             // Challenges: a goal for this month (each person their own, synced), and how far along.
             ColumnLayout {
@@ -196,7 +196,7 @@ KDialog {
                             id: streakRow
                             anchors.centerIn: parent
                             spacing: 6
-                            Icon { anchors.verticalCenter: parent.verticalCenter; name: "sparkles"; size: 13
+                            Icon { anchors.verticalCenter: parent.verticalCenter; name: "calendar"; size: 13
                                    color: (parent.parent.st.current || 0) > 1 ? theme.primary : theme.outline }
                             Text { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; color: theme.onSurface
                                    text: ((parent.parent.st.current || 0) > 1 ? parent.parent.st.current + qsTr(" days in a row") + "  \u00B7  " : "")
@@ -223,6 +223,7 @@ KDialog {
                                 readonly property bool today: index === days14.vals.length - 1
                                 width: (parent.width - 13 * 6) / 14
                                 height: parent.height
+                                HoverHandler { id: dayHover }
                                 Rectangle {
                                     id: dayFill
                                     anchors.bottom: dayName.top; anchors.bottomMargin: 6
@@ -232,7 +233,7 @@ KDialog {
                                     color: dayBar.modelData <= 0 ? Qt.alpha(theme.onSurface, 0.08) : dayBar.today ? theme.primary : statsBox.past
                                 }
                                 Text {
-                                    visible: dayBar.modelData > 0
+                                    visible: dayBar.modelData > 0 && (dayBar.today || dayBar.modelData === Math.max(...days14.vals) || dayHover.hovered)
                                     anchors { bottom: dayFill.top; bottomMargin: 3; horizontalCenter: parent.horizontalCenter }
                                     text: statsBox.hours(dayBar.modelData)
                                     color: dayBar.today ? theme.onSurface : theme.onSurfaceVariant; font.pixelSize: 11
@@ -275,8 +276,9 @@ KDialog {
                                 readonly property bool now: index === (statsBox.d.weeks || []).length - 1
                                 width: (parent.width - 11 * 6) / 12
                                 height: parent.height
+                                HoverHandler { id: wkHover }
                                 Text { id: wkHours; anchors.horizontalCenter: parent.horizontalCenter; y: wkBar.y - height - 2
-                                       visible: modelData.hours > 0; color: parent.now ? theme.onSurface : theme.outline; font.pixelSize: 11
+                                       visible: modelData.hours > 0 && (parent.now || modelData.hours === Math.max(...statsBox.d.weeks.map(w => w.hours)) || wkHover.hovered); color: parent.now ? theme.onSurface : theme.outline; font.pixelSize: 11
                                        text: statsBox.hours(modelData.hours) }
                                 Rectangle {
                                     id: wkBar
@@ -370,7 +372,7 @@ KDialog {
                 visible: statsBox.page === 1
                 spacing: 16
                 readonly property var yr: statsBox.yr
-                KButton { theme: win.theme; iconName: "play"; enabled: !app.videoBusy && (statsBox.yr.hours || 0) > 0
+                KButton { theme: win.theme; enabled: !app.videoBusy && (statsBox.yr.hours || 0) > 0
                           text: app.videoBusy ? qsTr("Making the video…") : qsTr("Make a video of this year")
                           onClicked: app.makeYearVideo(statsBox.yr.year) }
                 Flow {

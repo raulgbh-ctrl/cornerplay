@@ -128,10 +128,20 @@ def check_qml():
     return 1 if bad else 0
 
 
+def _tool_has(path, tag):
+    """The store tool at path is already the release called tag ("v1.4.1", "0.21.1")."""
+    import subprocess
+    try:
+        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return tag.lstrip("v") in out.replace('"', " ").split()
+
+
 def fetch_backends():
-    """Download the legendary / gogdl / nile release binaries into Cornerplay's data dir,
-    each checked against the SHA-256 GitHub lists for it."""
-    from .config import BACKEND_REPOS, BIN_DIR, find_tool
+    """Download the newest legendary / gogdl / nile release binaries into Cornerplay's data dir,
+    each checked against the SHA-256 GitHub lists for it. One that is up to date stays."""
+    from .config import BACKEND_REPOS, BIN_DIR, backend_asset, find_tool
     from .host import BUNDLED_BIN
     from .net import download_checked, github_asset
     from .osinfo import WINDOWS, exe
@@ -142,8 +152,10 @@ def fetch_backends():
             print(f"{name}: already available at {existing}")
             continue
         try:
-            asset = f"{name}_windows_x86_64.exe" if WINDOWS else f"{name}_linux_x86_64"
-            tag, url, sha = github_asset(repo, lambda n, asset=asset: n == asset)
+            tag, url, sha = github_asset(repo, backend_asset(name, "windows" if WINDOWS else "linux"))
+            if existing and _tool_has(existing, tag):
+                print(f"{name} {tag}: up to date")
+                continue
             print(f"{name} {tag}: downloading {url}" + ("" if sha else " (no checksum published)"))
             print(f"{name}: installed to {download_checked(url, BIN_DIR / exe(name), sha, mode=0o755)}")
         except Exception as e:

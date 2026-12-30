@@ -10,6 +10,7 @@ Item {
     readonly property var g: win.selected
     readonly property int critics: (page.info.metacritic || {}).score || 0
     readonly property alias cover: coverBox
+    readonly property alias words: words
     readonly property real past: Math.min(1, page.flick.contentY / Math.max(1, height * .55))
     opacity: 1 - past
     visible: opacity > 0
@@ -19,9 +20,10 @@ Item {
         return Qt.rect(left ? 64 : width - 64 - coverBox.width, height - coverBox.height - 60, coverBox.width, coverBox.height)
     }
     StageWords {
+        id: words
         x: sf.stage.x; y: sf.stage.y; width: sf.stage.width; height: sf.stage.height   // they stand in the picture as it grows
         stage: sf.stage
-        grown: sf.page.grown
+        grown: sf.page.grown; full: sf.height
         keep: coverBox.flip ? 0 : (coverBox.width + 64) * sf.page.grown
         game: sf.page.visible ? sf.g : ({})
         status: [sf.g.update ? qsTr("Update ready") : "", app.playedText(sf.g.playtime || 0, sf.g.lastPlayed || 0) || (sf.g.installed ? qsTr("Not played yet") : ""),

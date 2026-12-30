@@ -156,7 +156,30 @@ def anticheat_runtimes() -> dict:
     return found
 
 
-def wine_env(store: str, game_id: str, umu_id: str = "umu-default") -> dict:
+UMU_STORES = {"epic": "egs", "gog": "gog", "amazon": "amazon", "battlenet": "battlenet", "humble": "humble"}
+
+
+def fixes_id(store: str, game_id: str) -> str:
+    """The id GE-Proton and UMU-Proton know a game by ("umu-397540" for Epic's Borderlands 3),
+    which turns on the fixes they carry for it. From the list inside the Proton build the game
+    uses, or the newest one here when umu picks the build; "umu-default" when it is not listed."""
+    import csv
+    from . import protons
+    chosen = os.path.expanduser((opt("proton") or "").strip())
+    builds = [chosen] if os.path.isdir(chosen) else [p["path"] for p in protons.find()]
+    lists = [f for f in (os.path.join(b, "protonfixes", "umu-database.csv") for b in builds) if os.path.isfile(f)]
+    try:
+        with open(max(lists, key=os.path.getmtime), newline="", encoding="utf-8") as f:
+            for row in csv.reader(f):  # title, store, the store's id, umu id, ...
+                if (len(row) > 3 and row[1] == UMU_STORES.get(store) and row[2].lower() == str(game_id).lower()
+                        and re.fullmatch(r"umu-\w+", row[3])):
+                    return row[3]
+    except (OSError, ValueError, csv.Error):
+        pass  # no such list on this PC: the game starts without them, as any unlisted one does
+    return "umu-default"
+
+
+def wine_env(store: str, game_id: str, umu_id: str = "") -> dict:
     """Environment for umu-run / wine for one game. On Windows: only what the user set."""
     if WINDOWS:
         env = parse_env(settings.get("env"))
@@ -166,8 +189,8 @@ def wine_env(store: str, game_id: str, umu_id: str = "umu-default") -> dict:
     env.update(anticheat_runtimes())
     kind, _ = compat()
     if kind == "umu":
-        env["GAMEID"] = umu_id
-        env["STORE"] = {"epic": "egs", "gog": "gog", "amazon": "amazon", "battlenet": "battlenet"}.get(store, "none")
+        env["GAMEID"] = umu_id or fixes_id(store, game_id)
+        env["STORE"] = UMU_STORES.get(store, "none")
         proton = (opt("proton") or "").strip()
         if proton:
             env["PROTONPATH"] = os.path.expanduser(proton)

@@ -14,6 +14,7 @@ from PySide6.QtGui import QGuiApplication
 
 
 
+from ..net import why
 from .. import installinfo, savebackup, importer, storage, shelves, playtime, runner
 from ..config import LOG_DIR, game_options, read_json, settings, write_json
 from ..runner import StoreError
@@ -453,6 +454,8 @@ class InstallsMixin:
             self.toast.emit(str(e))
             return
         if store.external_installs or g.extra.get("owned_only"):
+            if g.store == "battlenet":
+                self._show_battlenet()  # its Install button is what you need to see
             self._detach(cmd.argv, cmd.env, cmd.cwd, key)
             if g.store == "xbox" and not g.installed and not self.onWindows:
                 # Nexus cannot be told which game to show (Windows opens its Store page instead)
@@ -473,6 +476,10 @@ class InstallsMixin:
                 cmd = store.update(g)
         except StoreError as e:
             self.toast.emit(str(e))
+            return
+        if store.external_installs:
+            self._detach(cmd.argv, cmd.env, cmd.cwd, key)
+            self.toast.emit(f"{store.name} is taking over the update of {g.title}")
             return
         if g.store in ("epic", "gog", "amazon"):  # btrfs: a free safety copy first (safety.py)
             from .. import safety
@@ -516,7 +523,7 @@ class InstallsMixin:
             try:
                 r = safety.share_prefix_files(str(settings.games_dir / "prefixes"))
             except Exception as e:  # its own thread: say so rather than go quiet
-                r = {"files": 0, "saved": 0, "error": f"{type(e).__name__}: {e}"}
+                r = {"files": 0, "saved": 0, "error": why(e)}
 
             def done():
                 if r["error"]:

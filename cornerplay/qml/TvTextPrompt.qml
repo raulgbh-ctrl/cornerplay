@@ -42,7 +42,7 @@ Item {
         id: box
         anchors.centerIn: parent
         width: Math.min(parent.width - 64, 940)
-        height: col.implicitHeight + 48
+        height: inside.implicitHeight + 48
         radius: 8
         color: Qt.alpha(tp.theme.surfaceContainer, 0.97)
         border.width: 1; border.color: Qt.alpha("white", 0.1)
@@ -55,7 +55,7 @@ Item {
             color: Qt.alpha("black", 0.55)
         }
         ColumnLayout {
-            id: col
+            id: inside   // not "col": that hid the board's own, and no arrow key worked
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 24 }
             spacing: 14
             RowLayout {
@@ -115,10 +115,11 @@ Item {
                     "1234567890".split("").map(k => [k, 1]),
                     "!@#$%^&*()".split("").map(k => [k, 1]),
                     "-_=+[]{}\\|".split("").map(k => [k, 1]),
-                    [["shift", 1.5]].concat(";:'\",.<>".split("").map(k => [k, 1])).concat([["/", 0.5], ["del", 1]]),
+                    ";:'\",.<>/".split("").map(k => [k, 1]).concat([["del", 1]]),
                     [["sym", 2], ["space", 4], ["?", 1], ["~", 1], ["done", 2]]
                 ]
                 readonly property var rows: tp.symbols ? syms : letters
+                onRowsChanged: col = Math.min(col, rows[row].length - 1)
                 property int row: 1
                 property int col: 0
                 readonly property var current: (rows[row] || [])[col] || ["", 1]

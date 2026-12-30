@@ -45,7 +45,6 @@ KDialog {
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     theme: win.theme
                     text: savesBox.armed === "pc:" + modelData.machine ? qsTr("Really put back?") : qsTr("Use this one")
-                    iconName: "download"
                     onClicked: { if (savesBox.armed !== "pc:" + modelData.machine) { savesBox.armed = "pc:" + modelData.machine; return }
                                  savesBox.armed = ""; app.takeSavesFrom(savesBox.key, modelData.machine) }
                 }
@@ -80,14 +79,13 @@ KDialog {
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     theme: win.theme
                     text: savesBox.armed === modelData.name ? qsTr("Really put back?") : qsTr("Restore")
-                    iconName: "refresh-cw"
                     onClicked: { if (savesBox.armed !== modelData.name) { savesBox.armed = modelData.name; return }
                                  savesBox.armed = ""; app.restoreSaves(savesBox.key, modelData.name) }
                 }
                 KButton {
                     id: pinBtn
                     anchors { right: restoreBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                    theme: win.theme; iconName: "bookmark"; primary: !!modelData.pinned
+                    theme: win.theme; primary: !!modelData.pinned; iconName: "bookmark"
                     ToolTip.visible: hovered; ToolTip.text: modelData.pinned ? qsTr("Pinned: kept for good. Unpin") : qsTr("Pin: keep this one for good")
                     onClicked: app.pinSaves(savesBox.key, modelData.name, !modelData.pinned)
                 }
@@ -97,7 +95,7 @@ KDialog {
         }
         RowLayout {
             spacing: 8
-            KButton { theme: win.theme; primary: true; text: qsTr("Back up now"); iconName: "download"; enabled: !!savesBox.meta.known
+            KButton { theme: win.theme; primary: true; text: qsTr("Back up now"); enabled: !!savesBox.meta.known
                       onClicked: app.backupSavesNow(savesBox.key) }
             KButton { theme: win.theme; text: qsTr("Open folder"); iconName: "folder-open"; onClicked: app.openSaveBackups(savesBox.key) }
         }

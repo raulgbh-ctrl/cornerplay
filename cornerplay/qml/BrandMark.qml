@@ -86,6 +86,6 @@ Item {
             Spread { ring: ring2; wait: 90 }
             Spread { ring: ring3; wait: 180 }
         }
-        ScaleAnimator { target: tri; from: 0; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+        ScaleAnimator { target: tri; from: 0; to: 1; duration: 320; easing.type: Easing.OutCubic }
     }
 }

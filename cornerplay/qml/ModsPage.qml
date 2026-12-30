@@ -16,7 +16,7 @@ KDialog {
     property var workshopRows: []   // the game's Steam Workshop subscriptions (workshop.py)
     property bool workshopLoaded: false
     heading: v.game ? qsTr("Mods for %1").arg(v.game) : qsTr("Mods")
-    headingIcon: "sparkles"
+    headingIcon: "sliders-horizontal"
     width: Math.min(parent ? parent.width - 80 : 900, 920)
     height: Math.min(parent ? parent.height - 80 : 760, 780)
     closePolicy: Popup.CloseOnEscape
@@ -96,7 +96,6 @@ KDialog {
                 theme: page.theme
                 visible: page.busy === "" && (page.v.enabledCount || 0) > 0 && page.v.installed
                 text: qsTr("Play without mods")
-                iconName: "eye-off"
                 ToolTip.visible: hovered
                 ToolTip.text: qsTr("Takes every mod file out of the game folder; switching any mod on puts them back")
                 onClicked: app.turnOffMods(page.gameKey)
@@ -204,7 +203,7 @@ KDialog {
                 KButton {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !page.v.workshopOnly
-                    theme: page.theme; primary: true; iconName: "search"
+                    theme: page.theme; primary: true
                     text: qsTr("Find mods on ") + page.sourceName
                     onClicked: { page.tab = 1; if (!page.found.length && !page.searching) page.search() }
                 }

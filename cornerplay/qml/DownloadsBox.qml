@@ -95,7 +95,7 @@ KDialog {
                               onClicked: { app.installTonight(modelData.key, false); win.install(modelData.key) } }
                     KButton { theme: win.theme; visible: modelData.pausable && modelData.state !== "paused" && modelData.state !== "tonight"; text: qsTr("Pause")
                               onClicked: app.pauseDownload(modelData.key) }
-                    KButton { theme: win.theme; primary: true; visible: modelData.state === "paused"; text: qsTr("Resume"); iconName: "download"
+                    KButton { theme: win.theme; primary: true; visible: modelData.state === "paused"; text: qsTr("Resume")
                               onClicked: app.resumeDownload(modelData.key) }
                     KButton { theme: win.theme; iconName: "x"; text: ""; ToolTip.visible: hovered; ToolTip.text: qsTr("Cancel")
                               onClicked: app.cancel(modelData.key) }

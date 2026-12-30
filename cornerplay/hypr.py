@@ -12,12 +12,13 @@ import subprocess
 from pathlib import Path
 
 from . import host
+from .osinfo import in_moonshine
 
 _lua = None
 
 
 def running() -> bool:
-    return bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")) and bool(host.which("hyprctl"))
+    return bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")) and not in_moonshine() and bool(host.which("hyprctl"))
 
 
 def ctl(*args, timeout=5):

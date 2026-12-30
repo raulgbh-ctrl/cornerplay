@@ -10,6 +10,7 @@ from PySide6.QtCore import (QUrl,
 
 
 
+from ..net import why
 from .. import steamcompat, steaminput, proton, runner, steamgames, steamshortcut
 from ..config import game_options, settings, write_json
 from ..appcore import (LIBRARY_CACHE, _t)
@@ -138,13 +139,31 @@ class ProtonMixin:
     _proton_found = (-1e9, [])   # when the disk was last searched, and what it had
 
     def _protons(self):
-        """runner.proton_versions(), looked up at most once a minute: it reads a few dozen folders, and a
-        game's page asks each time it opens. Installing one, or opening the options, looks again."""
+        """runner.proton_versions(), looked up again after a minute, in the background: it reads a few
+        dozen folders, a game's page asks each time it opens, and a disk that was asleep held it up for
+        3 seconds. Only the very first look can be waited for (_look_for_protons at start), and the
+        one after installing a Proton."""
         when, found = self._proton_found
-        if time.monotonic() - when > 60:
+        if not found:
             found = runner.proton_versions()
             self._proton_found = (time.monotonic(), found)
+        elif time.monotonic() - when > 60:
+            self._look_for_protons()
         return list(found)
+
+    def _look_for_protons(self):
+        self._proton_found = (time.monotonic(), self._proton_found[1])  # one look at a time
+
+        def work():
+            found = runner.proton_versions()
+
+            def done():
+                changed = found != self._proton_found[1]
+                self._proton_found = (time.monotonic(), found)
+                if changed:
+                    self.protonsChanged.emit()
+            return done
+        self._bg(work)
 
     def _protons_moved(self):
         self._proton_found = (-1e9, [])
@@ -185,7 +204,7 @@ class ProtonMixin:
             try:
                 tag, url, _ = proton.latest_cachyos()
             except Exception as e:
-                return lambda msg=f"Could not check: {type(e).__name__}": self._set_cachy(error=msg)
+                return lambda msg=f"Could not check: {why(e)}": self._set_cachy(error=msg)
             stem = os.path.basename(url).removesuffix(".tar.xz")
             have = proton.installed_cachyos()
             return lambda: self._set_cachy(latest=tag.replace("cachyos-", ""), installed=have[0] if have else "",
@@ -221,7 +240,7 @@ class ProtonMixin:
             try:
                 tag, _, _ = proton.latest_ge()
             except Exception as e:
-                return lambda msg=f"Could not check: {type(e).__name__}": self._set_ge(error=msg)
+                return lambda msg=f"Could not check: {why(e)}": self._set_ge(error=msg)
             have = proton.installed_ge()
             return lambda: self._set_ge(latest=tag, installed=have[0] if have else "", error="",
                                         upToDate=bool(have) and have[0].startswith(tag))
@@ -469,4 +488,4 @@ class ProtonMixin:
 
     @Slot()
     def rescanProtons(self):
-        self._protons_moved()
+        self._look_for_protons()

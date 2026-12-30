@@ -147,7 +147,7 @@ ColumnLayout {
             visible: page.modInfo.gid !== undefined
             readonly property int n: (page.modInfo.enabled || 0) + (page.modInfo.workshop || 0)
             text: n ? qsTr("Mods \u00B7 ") + n : qsTr("Mods")
-            iconName: "sparkles"
+            iconName: "sliders-horizontal"
             onClicked: win.need(win.parts.modsPageLoader).show(win.selectedKey)
         }
         KButton {

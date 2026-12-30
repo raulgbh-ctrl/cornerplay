@@ -56,14 +56,12 @@ Rectangle {
     }
     ParallelAnimation {
         id: splashIn
-        ScaleAnimator { target: splashIcon; from: 0.85; to: 1.0; duration: 520; easing.type: Easing.OutBack }
         OpacityAnimator { target: splashIcon; from: 0; to: 1; duration: 360 }
         OpacityAnimator { target: splashName; from: 0; to: 1; duration: 600 }
-        NumberAnimation { target: nameLine; property: "width"; from: 0; to: 150; duration: 700; easing.type: Easing.OutCubic }
     }
     Column {
         anchors.centerIn: parent
-        spacing: 22
+        spacing: 24
         BrandMark {
             id: splashIcon
             objectName: "splashIcon"
@@ -71,29 +69,14 @@ Rectangle {
             size: 108
             opacity: app.light ? 1 : 0  // faded in by splashIn
         }
-        Item {  // the name, in condensed, tracked capitals
+        Text {
             id: splashName
             anchors.horizontalCenter: parent.horizontalCenter
-            width: nameCol.width
-            height: nameCol.height
             opacity: app.light ? 1 : 0
-            Column {
-                id: nameCol
-                spacing: 10
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "CORNERPLAY"
-                    color: theme.onSurface
-                    font.family: app.titleFamily; font.pixelSize: 26; font.weight: Font.DemiBold
-                    font.letterSpacing: 9
-                }
-                Rectangle {
-                    id: nameLine
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: app.light ? 150 : 0; height: 2; radius: 1
-                    color: theme.primary
-                }
-            }
+            text: "CORNERPLAY"
+            color: theme.onSurface
+            font.family: app.titleFamily; font.pixelSize: 26; font.weight: Font.DemiBold
+            font.letterSpacing: 4
         }
     }
 }

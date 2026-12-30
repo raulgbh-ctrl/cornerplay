@@ -23,7 +23,7 @@ import time
 from urllib.parse import quote
 
 from ..config import CACHE_DIR, CONFIG_DIR, read_json, settings, write_json, write_private
-from ..net import redact, requests
+from ..net import redact, requests, why
 from ..osinfo import python_argv
 from ..runner import StoreError, extras, perf_env, user_env, wine_env, wrapper_argv
 from .base import Command, Game, Store
@@ -116,7 +116,7 @@ def _find_actions(page, jar):
             found.update((name, aid) for aid, name in _REF.findall(
                 requests.get(SITE + src, timeout=30, headers={"User-Agent": UA}).text))
     except requests.RequestException as e:
-        raise StoreError(f"Could not reach Humble Bundle ({type(e).__name__})") from None
+        raise StoreError(f"Could not reach Humble Bundle: {why(e)}") from None
     return found
 
 
@@ -159,7 +159,7 @@ def call(name, fields, page="", value=None):
                               headers={"User-Agent": UA, "Accept": "text/x-component", "Next-Action": aid,
                                        "Origin": SITE, "Referer": url})
         except requests.RequestException as e:
-            raise StoreError(f"Could not reach Humble Bundle ({type(e).__name__})") from None
+            raise StoreError(f"Could not reach Humble Bundle: {why(e)}") from None
         if r.status_code == 409 and not fresh:
             continue  # a new Humble build: its actions have new ids
         if r.status_code in (401, 403):

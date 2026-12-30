@@ -11,7 +11,7 @@ POST /games/overview/v2 gives the current best deal and the historical low for u
 ITAD game ids never change: they are kept in ~/.cache/cornerplay/itad.json.
 """
 from .config import CACHE_DIR, read_json, write_json
-from .net import requests
+from .net import requests, why
 
 API = "https://api.isthereanydeal.com"
 FILE = CACHE_DIR / "itad.json"
@@ -89,7 +89,7 @@ def prices(titles, key, country):
         return {}, ("IsThereAnyDeal: the API key was not accepted" if code in (401, 403) else f"IsThereAnyDeal: HTTP {code}")
     except (requests.RequestException, ValueError) as e:
         write_json(FILE, cache)
-        return {}, f"IsThereAnyDeal: {type(e).__name__}"
+        return {}, f"IsThereAnyDeal: {why(e)}"
     write_json(FILE, cache)
     out = {}
     for t in titles:
@@ -121,7 +121,7 @@ def enrich(items, key, country, alert_cut=50):
                     else f"IsThereAnyDeal: HTTP {code}")
     except (requests.RequestException, ValueError) as e:
         write_json(FILE, cache)
-        return [], f"IsThereAnyDeal: {type(e).__name__}"
+        return [], f"IsThereAnyDeal: {why(e)}"
     first = "announced" not in cache  # the very first look only records (no burst of old deals)
     announced = set(cache.get("announced") or [])
     lows = cache.setdefault("lows", {})  # gid -> lowest amount seen in an alert, so a lower one is news

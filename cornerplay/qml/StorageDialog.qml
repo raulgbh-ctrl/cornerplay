@@ -48,7 +48,7 @@ KDialog {
                     Layout.fillWidth: true
                     Text { text: modelData.label + "  (" + modelData.mount + ")"; color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideMiddle }
                     Text { text: modelData.freeText + qsTr(" free of ") + modelData.totalText; color: theme.onSurfaceVariant; font.pixelSize: 12 }
-                    KButton { theme: win.theme; text: qsTr("Test speed"); iconName: "gauge"; onClicked: app.testDriveSpeed(modelData.mount) }
+                    KButton { theme: win.theme; text: qsTr("Test speed"); onClicked: app.testDriveSpeed(modelData.mount) }
                 }
                 Rectangle {
                     Layout.fillWidth: true
@@ -85,7 +85,6 @@ KDialog {
                 readonly property var keys: storage.shown.filter(g => g.store !== "steam" && g.store !== "battlenet").map(g => g.key)
                 readonly property real bytes: storage.shown.filter(g => g.store !== "steam" && g.store !== "battlenet").reduce((a, g) => a + g.bytes, 0)
                 text: armed ? qsTr("Sure? %1 games").arg(keys.length) : qsTr("Put away all (%1)").arg((bytes / 1073741824).toFixed(bytes > 10737418240 ? 0 : 1) + " GB")
-                iconName: "download"
                 onClicked: { if (!armed) { armed = true; return } armed = false; app.putAway(keys); storage.tidy = false }
             }
             // btrfs: identical Windows files shared between Proton prefixes (safety.py).
@@ -103,7 +102,6 @@ KDialog {
                 theme: win.theme
                 visible: app.canCompress && !storage.tidy
                 text: qsTr("Compress unplayed games")
-                iconName: "hard-drive"
                 ToolTip.visible: hovered; ToolTip.delay: 400
                 ToolTip.text: qsTr("Rewrites the files of games you have not played for a month with btrfs compression: often 20–40% less space, the games run as before. With btrfs snapshots of your games folder it uses more space until those go.")
                 onClicked: app.compressIdle()
@@ -290,14 +288,12 @@ KDialog {
                         theme: win.theme
                         visible: !!live.job
                         text: qsTr("Cancel")
-                        iconName: "x"
                         onClicked: app.cancel(modelData.key)
                     }
                     KButton {
                         theme: win.theme
                         visible: storage.tidy && !live.job && modelData.store !== "battlenet" && modelData.store !== "steam"
                         text: qsTr("Put away")
-                        iconName: "download"
                         onClicked: app.putAway([modelData.key])
                     }
                     KButton {

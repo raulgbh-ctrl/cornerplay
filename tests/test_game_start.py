@@ -37,6 +37,23 @@ def test_proton_versions_are_looked_up_once_until_one_is_installed(monkeypatch):
     assert len(looked) == 2
 
 
+def test_an_old_proton_list_is_looked_up_again_out_of_the_way(monkeypatch):
+    """A disk that was asleep held the window up for 3 seconds as a game's page opened."""
+    mixin = next(c for c in vars(protonmix).values() if isinstance(c, type) and "_protons" in vars(c))
+    disk, jobs, told = [["a"]], [], []
+    monkeypatch.setattr(protonmix.runner, "proton_versions", lambda: disk[0])
+    me = types.SimpleNamespace(_proton_found=(-1e9, ["old"]), protonsChanged=types.SimpleNamespace(emit=lambda: told.append(1)), _bg=jobs.append)
+    me._look_for_protons = lambda: mixin._look_for_protons(me)
+    assert mixin._protons(me) == ["old"] and mixin._protons(me) == ["old"]   # at once, and asked for once
+    assert len(jobs) == 1
+    jobs[0]()()
+    assert told == [1] and mixin._protons(me) == ["a"]
+    me._proton_found = (-1e9, ["a"])
+    mixin._protons(me)
+    jobs[1]()()
+    assert told == [1]   # the same again: nothing is redrawn
+
+
 def test_a_growing_title_does_not_load_its_logo_again_at_every_size():
     """Qt keeps a copy for each size asked for: the logo on a game's page was one per frame while it opened."""
     qml = (Path(launch.__file__).parent.parent / "qml" / "LogoTitle.qml").read_text()

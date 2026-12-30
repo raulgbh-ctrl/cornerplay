@@ -232,11 +232,12 @@ KDialog {
                         }
                     }
                 }
-                KButton {
-                    theme: detail.tint; primary: true
-                    visible: !win.selected.job
-                    text: win.selected.installed ? qsTr("Play") : qsTr("Install")
-                    iconName: win.selected.installed ? "play" : "download"
+                StagePlay {   // the one on the first screen, smaller
+                    enabled: !busy
+                    unit: 38 / 46
+                    job: win.selected.job || ""; progress: win.selected.progress ?? -1
+                    style: front.words.style; colour: front.words.key; own: front.words.own; kind: stage.style
+                    text: front.words.label
                     onClicked: detail.start()
                 }
             }
@@ -355,10 +356,9 @@ KDialog {
                        text: "  " + ((detail.fit.system || {}).gpu || "") + "  \u00B7  " + Math.round((detail.fit.system || {}).ram || 0) + qsTr(" GB RAM") }
             }
             // Players with a graphics card like this PC's who got it running (ProtonDB's open data).
-            Text {
+            SmallHeading {
                 visible: (detail.fit.peers || []).length > 0
                 text: qsTr("Players with a PC like yours")
-                color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.1; font.capitalization: Font.AllUppercase
                 Layout.topMargin: 4
             }
             Repeater {
@@ -472,11 +472,10 @@ KDialog {
                 }
             }
             // Tweaks: suggested ones first, each one click on or off (it applies at the next start).
-            Text {
+            SmallHeading {
                 visible: (detail.fit.tweaks || []).length > 0
                 Layout.topMargin: 6
                 text: qsTr("If it misbehaves, try")
-                color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.1; font.capitalization: Font.AllUppercase
             }
             Flow {
                 visible: (detail.fit.tweaks || []).length > 0
@@ -495,7 +494,7 @@ KDialog {
                             id: twRow
                             anchors.centerIn: parent
                             spacing: 6
-                            Icon { anchors.verticalCenter: parent.verticalCenter; size: 13; name: tw.modelData.on ? "check" : tw.modelData.suggested ? "sparkles" : "plus"
+                            Icon { anchors.verticalCenter: parent.verticalCenter; size: 13; name: tw.modelData.on ? "check" : tw.modelData.suggested ? "star" : "plus"
                                    color: tw.modelData.on || tw.modelData.suggested ? theme.primary : theme.onSurfaceVariant }
                             Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr(tw.modelData.label); color: theme.onSurface; font.pixelSize: 12 }
                         }
@@ -599,7 +598,7 @@ KDialog {
                     color: theme.onSurface; font.pixelSize: 13
                 }
                 KButton { theme: detail.tint; primary: true; text: qsTr("Play"); iconName: "play"; onClicked: { app.uiSound("desk:select"); app.play(win.selectedKey) } }
-                KButton { theme: detail.tint; text: qsTr("Stop the test"); iconName: "x"; onClicked: app.abStop(win.selectedKey) }
+                KButton { theme: detail.tint; text: qsTr("Stop the test"); onClicked: app.abStop(win.selectedKey) }
             }
             // Done: the two side by side, and the verdict.
             GridLayout {
@@ -626,7 +625,7 @@ KDialog {
                 visible: abBox.t.step === "done"
                 spacing: 10
                 KButton { theme: detail.tint; primary: true; visible: !!abBox.t.verdict && !abBox.t.verdict.same
-                          text: qsTr("Keep %1").arg(abBox.nm((abBox.t.verdict || {}).keep)); iconName: "check"
+                          text: qsTr("Keep %1").arg(abBox.nm((abBox.t.verdict || {}).keep))
                           onClicked: app.abKeep(win.selectedKey, abBox.t.verdict.keep) }
                 KButton { theme: detail.tint; text: qsTr("Done"); onClicked: app.abStop(win.selectedKey) }
             }
@@ -653,7 +652,7 @@ KDialog {
                     id: tipRow
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
                     spacing: 12
-                    Icon { name: ({ slower: "history", hot: "zap", uneven: "gauge", proton: "sparkles", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info"
+                    Icon { name: ({ slower: "history", hot: "zap", uneven: "gauge", proton: "settings-2", abtest: "refresh-cw", load: "download" })[tipCard.modelData.id] || "info"
                            size: 18; color: theme.onSurfaceVariant; Layout.alignment: Qt.AlignTop }
                     ColumnLayout {
                         Layout.fillWidth: true; spacing: 2

@@ -79,3 +79,21 @@ def test_expired_session_is_remembered_until_a_token_works(tmp_path, monkeypatch
         pass
     assert steamweb.signed_in() and steamweb.expired()
     assert steamweb.token() == "tok" and not steamweb.expired()
+
+
+def test_the_token_is_the_store_sessions_own_and_steam_must_accept_it(monkeypatch):
+    """Steam's page that handed out tokens is gone (Dec 2026), which failed every sign-in."""
+    sid = "76561198000000001"
+    s = steamweb._session([
+        {"name": "steamLoginSecure", "value": f"{sid}%7C%7Ccommunity", "domain": "steamcommunity.com", "path": "/"},
+        {"name": "steamLoginSecure", "value": f"{sid}%7C%7Cstore", "domain": "store.steampowered.com", "path": "/"}])
+    asked = []
+    monkeypatch.setattr(steamweb, "_get", lambda path, params, timeout=20: asked.append(params) or {})
+    assert steamweb._ask_token(s) == "store"
+    assert (asked[0]["access_token"], asked[0]["steamid"]) == ("store", sid)
+
+    def refused(*a, **k):
+        raise steamweb.NotSignedIn("401")
+    monkeypatch.setattr(steamweb, "_get", refused)
+    assert steamweb._ask_token(s) == ""  # run out: token() renews it
+    assert steamweb._ask_token(steamweb._session([])) == ""

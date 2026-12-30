@@ -12,7 +12,7 @@ Button {
     property string iconName: ""   // a name from cornerplay/icons/ui
     implicitHeight: 38
     leftPadding: iconName && !text ? 11 : 16
-    rightPadding: iconName && !text ? 11 : 18
+    rightPadding: leftPadding
     font.pixelSize: 13
     font.weight: Font.DemiBold
     // Screen readers: the text, or for an icon-only button the icon's name ("external-link" reads "external link").

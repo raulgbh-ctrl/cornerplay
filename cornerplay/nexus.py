@@ -139,7 +139,8 @@ def owned(force: bool = False) -> list:
     cached = read_json(cache) or {}
     if not force and time.time() - cached.get("t", 0) < OWNED_TTL:
         return list(cached.get("ids") or [])
-    exe = backend()
+    from .xodus import quiet_backend
+    exe = backend() if force else quiet_backend()
     if not exe:
         return list(cached.get("ids") or [])
     try:

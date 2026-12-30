@@ -11,12 +11,16 @@ their program (steam.exe, Battle.net.exe) and hidden with ShowWindow (winwindows
 Linux desktops: the apps simply show, as before (Steam still starts with -silent, which keeps
 its main window closed).
 """
+import ctypes
 import re
+import shutil
+import struct
+import subprocess
 import threading
 import time
 
 from . import hypr, winwindows
-from .osinfo import WINDOWS
+from .osinfo import WINDOWS, in_moonshine
 
 ASK_WAIT = 10  # seconds a sign-in window may show before it counts as waiting for you
 AFTER_UP = 5        # seconds hiding goes on after the game is up (no way to see its window)
@@ -162,6 +166,50 @@ def put_away(spec) -> int:
         else:
             _bring(w, _here(), focus=False)
     return len(gone)
+
+
+def _xdotool(*args) -> str:
+    try:
+        return subprocess.run(["xdotool", *args], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def _close_x11(wid: int) -> None:
+    """What a window's own close button does. xdotool's windowquit asks the window manager, which
+    a stream does not have; xcb and not Xlib, whose errors (a window just gone) end the program."""
+    x = ctypes.CDLL("libxcb.so.1")
+    x.xcb_connect.restype = x.xcb_intern_atom_reply.restype = ctypes.c_void_p
+    c = ctypes.c_void_p(x.xcb_connect(None, None))
+    try:
+        if x.xcb_connection_has_error(c):
+            return
+        atoms = []
+        for name in (b"WM_PROTOCOLS", b"WM_DELETE_WINDOW"):
+            r = x.xcb_intern_atom_reply(c, x.xcb_intern_atom(c, 0, ctypes.c_uint16(len(name)), name), None)
+            if not r:
+                return
+            atoms.append(ctypes.c_uint32.from_address(r + 8).value)  # the reply is malloc'ed: 32 bytes, left
+        x.xcb_send_event(c, 0, ctypes.c_uint32(wid), 0, struct.pack("=BBHII5I", 33, 32, 0, wid, *atoms, 0, 0, 0, 0))
+        x.xcb_flush(c)
+    finally:
+        x.xcb_disconnect(c)
+
+
+def clear_stream(spec, seconds=15, poll=0.5) -> None:
+    """After a game in a Moonshine stream: close the app's main window, as its close button would,
+    whenever it shows in the next seconds. The stream keeps a Steam window in front of Cornerplay
+    for as long as it is open, whatever Cornerplay does; sign-ins and errors stay.
+    shortcut: needs xdotool, without it the window stays; speak X11 here if people miss it."""
+    if not in_moonshine() or not shutil.which("xdotool"):
+        return
+    classes = "^(" + "|".join(re.escape(c) for c in spec.classes) + ")$"
+    end = time.time() + seconds
+    while time.time() < end:
+        for wid in _xdotool("search", "--onlyvisible", "--class", classes).split():
+            if _xdotool("getwindowname", wid).strip().lower() in spec.quiet:
+                _close_x11(int(wid))
+        time.sleep(poll)
 
 
 class Hider:

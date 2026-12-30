@@ -244,7 +244,7 @@ KDialog {
             Item { Layout.fillWidth: true }
             KButton { theme: box.theme; text: qsTr("Cancel"); onClicked: box.close() }
             KButton {
-                theme: box.theme; iconName: "moon"; text: qsTr("Tonight")
+                theme: box.theme; text: qsTr("Tonight")
                 onClicked: { box.go(true); box.close() }
             }
             KButton {

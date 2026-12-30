@@ -7,6 +7,7 @@ Item {
     id: la
     property var sources: []
     property string title: ""          // the big title inside the picture (monolith); "" for none
+    readonly property real dpr: app.dpr   // asked once: each frame of the page growing used to ask Python again
     property real dive: 0              // how far the camera has moved into the picture
     property point look: Qt.point(0, 0)  // where the light is, -1 to 1 each way: TV mode moves it
     property string side: ""           // the words' side; "" lets the picture choose
@@ -33,7 +34,6 @@ Item {
     property bool waited: false        // the picture is here but nothing is known about it yet
     property real reveal: 0
     signal arrived()
-    onArrived: wake()
     readonly property var looks: ({
         slash:    { mode: 0, zoom: 1.22, amount: .040, ms: 620,  ease: Easing.OutQuart,   fog: .30, lit: 1.0 },
         hush:     { mode: 1, zoom: 1.04, amount: .018, ms: 1200, ease: Easing.InOutSine,  fog: .12, lit: .55 },
@@ -124,11 +124,8 @@ Item {
         ["skies", "speed"] })
     readonly property var opens: { const ways = doors[style] || []; return looks[ways[(facts.way ?? 0) % Math.max(1, ways.length)]] || how }
 
-    // Once it is open it stands still. While somebody is there (a new picture, or alive) its Play button may stir.
+    // Once it is open it stands still.
     property bool moving: true         // false: covered by something, no use
-    property bool awake: false
-    function wake() { if (alive) { awake = true; alone.restart() } }
-    Timer { id: alone; interval: 15000; onTriggered: la.awake = false }
     readonly property string shown: artImg.status === Image.Ready ? String(artImg.source) : ""
     onReadyChanged: if (ready && reveal === 0) enter()
     Component.onCompleted: if (ready && reveal === 0) enter()
@@ -160,7 +157,7 @@ Item {
         id: artImg
         anchors.fill: parent
         sources: la.instead ? [la.instead].concat(la.sources) : la.sources
-        sourceSize.width: Math.min(3840, Math.max(640, Math.ceil(la.width * app.dpr / 320) * 320))
+        sourceSize.width: Math.min(3840, Math.max(640, Math.ceil(la.width * la.dpr / 320) * 320))
         // the shader reads it; without facts it is shown itself
         visible: !la.shaded && status === Image.Ready
         opacity: la.reveal
@@ -198,8 +195,6 @@ Item {
             GradientStop { position: 1; color: Qt.alpha(app.theme.background, la.words === "left" ? 0 : .92) }
         }
     }
-    Image { id: markImg; source: la.gpu ? la.facts.emblem || "" : ""; visible: false; mipmap: true; sourceSize: Qt.size(256, 256) }   // the game's own emblem (identity.py)
-    Image { id: propsImg; source: la.gpu ? la.facts.props || "" : ""; visible: false; mipmap: true; sourceSize: Qt.size(768, 256) }     // three more things that belong to it
     Image { id: depthImg; source: la.gpu ? la.facts.depth || "" : ""; visible: false; asynchronous: false }
 
     // The title that stands inside the picture.
@@ -242,10 +237,7 @@ Item {
         property real mode: la.how.mode + (la.facts.blocky ? 200 : 0)   // pixel art has sparks of pixels
         property real entry: la.opens.mode
         property real wide: width / Math.max(1, height)
-        property real px: 1 / Math.max(1, height * app.dpr)
-        property var emblem: markImg
-        property var props: propsImg
-        property real moves: markImg.status === Image.Ready && propsImg.status === Image.Ready ? f.moves ?? -1 : -1
+        property real px: 1 / Math.max(1, height * la.dpr)
         property real seed: f.seed || 0
         property real low: f.low || 0
         property real gain: f.gain || 1

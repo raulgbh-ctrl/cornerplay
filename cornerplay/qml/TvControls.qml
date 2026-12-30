@@ -90,7 +90,7 @@ QtObject {
                              { v: "nis", t: "NVIDIA NIS" }, { v: "pixel", t: qsTr("Sharp pixels") }],
                    set: v => app.setSystem("gs_filter", v) })
         if (g.filter === "fsr" || g.filter === "nis")
-            out.push({ group: group, kind: "slider", label: qsTr("Sharpness"), icon: "sparkles", num: g.sharpness, min: 0, max: 20, step: 1,
+            out.push({ group: group, kind: "slider", label: qsTr("Sharpness"), icon: "contrast", num: g.sharpness, min: 0, max: 20, step: 1,
                        unit: "", set: v => app.setSystem("gs_sharpness", v) })
         out.push({ group: group, kind: "choice", label: qsTr("Scaling mode"), icon: "maximize", cur: g.scaler,
                    options: [{ v: "auto", t: qsTr("Auto") }, { v: "integer", t: qsTr("Integer") }, { v: "fit", t: qsTr("Fit") },
@@ -284,10 +284,10 @@ QtObject {
             setting(group, qsTr("Sounds"), "music", "tv_sounds", qsTr("Soft clicks when moving and choosing")),
             setting(group, qsTr("Music"), "music", "tv_music", qsTr("A calm ambient loop on the home screen")),
             setting(group, qsTr("Trailers"), "play", "tv_trailers", qsTr("The focused game's trailer, muted, after a moment")),
-            setting(group, qsTr("Animated art"), "sparkles", "tv_animated", qsTr("Moving covers and banners when plugged in")),
+            setting(group, qsTr("Animated art"), "images", "tv_animated", qsTr("Moving covers and banners when plugged in")),
             setting(group, qsTr("Rumble"), "gamepad-2", "tv_rumble", qsTr("A light buzz when moving and choosing")),
             setting(group, qsTr("Reflections"), "eye", "tv_reflection"),
-            setting(group, qsTr("Start-up animation"), "sparkles", "tv_intro"),
+            setting(group, qsTr("Start-up animation"), "play", "tv_intro"),
             setting(group, qsTr("Who's playing?"), "user-round", "tv_who", qsTr("Ask at start when several people use this PC")),
             { group: group, kind: "choice", label: qsTr("Room lights"), icon: "sun", cur: st.lights || "",
               options: [{ v: "", t: qsTr("Off") }, { v: "openrgb", t: "OpenRGB" }, { v: "hue", t: "Philips Hue" }],

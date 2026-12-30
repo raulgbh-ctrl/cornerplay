@@ -172,7 +172,7 @@ ColumnLayout {
             library.tags = t
         }
         Repeater {
-            model: [{ t: "unplayed", l: qsTr("Never played"), i: "sparkles" }, { t: "linux", l: qsTr("Linux version"), i: "" },
+            model: [{ t: "unplayed", l: qsTr("Never played"), i: "clock" }, { t: "linux", l: qsTr("Linux version"), i: "" },
                     { t: "controller", l: qsTr("Full controller support"), i: "gamepad-2" }, { t: "couch", l: qsTr("Play together (same screen)"), i: "user-round" }, { t: "protondb", l: qsTr("Runs well (ProtonDB Gold+)"), i: "check" },
                     { t: "dupes", l: qsTr("Owned on 2+ stores"), i: "copy" }, { t: "dlc", l: qsTr("Has DLC to get"), i: "puzzle" }]
             Chip2 { required property var modelData; label: modelData.l
@@ -218,7 +218,7 @@ ColumnLayout {
                     text: qsTr("Playing ") + modelData.title + "  ·  " + (mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + qsTr(" min") : mins + qsTr(" min"))
                     color: theme.onSurface; font.pixelSize: 14; font.weight: Font.DemiBold
                 }
-                KButton { theme: win.theme; text: qsTr("Quit game"); iconName: "x"; onClicked: app.quitGame(modelData.key, false) }
+                KButton { theme: win.theme; text: qsTr("Quit game"); onClicked: app.quitGame(modelData.key, false) }
                 KButton { theme: win.theme; danger: true; text: qsTr("Force close"); onClicked: app.quitGame(modelData.key, true) }
             }
         }
@@ -243,8 +243,7 @@ ColumnLayout {
                       : qsTr("Cornerplay is also installed outside Flatpak. Bring over its library, settings and sign-ins?")
                 color: theme.onPrimaryContainer; font.pixelSize: 14; font.weight: Font.DemiBold
             }
-            KButton { theme: win.theme; primary: true; visible: !app.hostImport.busy; text: qsTr("Bring over")
-                      iconName: "download"; onClicked: app.importFromHost() }
+            KButton { theme: win.theme; primary: true; visible: !app.hostImport.busy; text: qsTr("Bring over"); onClicked: app.importFromHost() }
             KButton { theme: win.theme; visible: !app.hostImport.busy; text: qsTr("Not now"); onClicked: app.dismissHostImport() }
         }
     }
@@ -272,7 +271,7 @@ ColumnLayout {
             KButton { theme: win.theme; visible: !app.appUpdate.installed && !app.appUpdate.busy; text: qsTr("What's new"); onClicked: app.openUrl(app.appUpdate.url) }
             KButton { theme: win.theme; primary: true; visible: !app.appUpdate.busy
                       text: app.appUpdate.installed ? qsTr("Restart") : qsTr("Update")
-                      iconName: app.appUpdate.installed ? "refresh-cw" : "download"
+                      iconName: app.appUpdate.installed ? "" : "download"
                       onClicked: app.appUpdate.installed ? app.restartApp() : app.installUpdate() }
             KButton { theme: win.theme; visible: !app.appUpdate.busy; iconName: "x"; text: ""; onClicked: app.dismissUpdate() }
         }
@@ -921,10 +920,10 @@ ColumnLayout {
                 visible: !app.refreshing && !library.showHidden
                 KButton { theme: win.theme; primary: true; visible: app.totalCount === 0; text: qsTr("Connect stores"); onClicked: accounts.open() }
                 KButton { theme: win.theme; visible: app.totalCount === 0; text: qsTr("Add a game"); iconName: "plus"; onClicked: win.need(addBoxLoader).show() }
-                KButton { theme: win.theme; visible: !!library.search; text: qsTr("Clear search"); iconName: "x"; onClicked: search.text = "" }
+                KButton { theme: win.theme; visible: !!library.search; text: qsTr("Clear search"); onClicked: search.text = "" }
                 KButton { theme: win.theme; visible: ((library && library.tags) || []).length > 0; text: qsTr("Clear filters"); onClicked: library.tags = [] }
                 KButton { theme: win.theme; visible: library.installedOnly; text: qsTr("Show all games"); onClicked: library.installedOnly = false }
-                KButton { theme: win.theme; visible: !!library.storeFilter || !!library.shelf; text: qsTr("All games"); iconName: "library"
+                KButton { theme: win.theme; visible: !!library.storeFilter || !!library.shelf; text: qsTr("All games")
                           onClicked: { library.storeFilter = ""; library.shelf = "" } }
             }
         }

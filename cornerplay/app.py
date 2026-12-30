@@ -19,7 +19,8 @@ from PySide6.QtQml import QJSValue
 
 from . import syscontrol, search, couch, statsdata, personal, covers, details, shelves, playtime, protondb, proton, saves, session, theme as themes
 from .config import CACHE_DIR, DEFAULTS, LANGUAGES, LOG_DIR, game_options, read_json, settings, write_json
-from .net import redact
+from .net import redact, why
+from .osinfo import in_moonshine
 from .runner import StoreError
 from .stores.base import Game, PartialResult, drop_side_builds
 from .stores import battlenet
@@ -188,7 +189,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
         self._check_sessions()
         # Steam games run outside Cornerplay's sessions: look for them every so often, so they
         # show as playing (and in the tray), and their sessions reach the weekly stats.
-        self._steam_watch = QTimer(self, interval=15000)
+        self._steam_watch = QTimer(self, interval=3000 if in_moonshine() else 15000)  # a stream: Steam's window is in the way until then
         self._steam_watch.timeout.connect(self._check_steam_running)
         if not demo:
             self._steam_watch.start()
@@ -207,6 +208,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
             # The fallback covers a window that never shows. Nothing cached: refresh at once.
             self._first_refresh_done = False
             QTimer.singleShot(2500 if cached else 0, self._first_refresh)
+            QTimer.singleShot(1000, self._look_for_protons)  # known before a game's page asks
         self._extras_start()
 
     def _first_refresh(self):
@@ -294,7 +296,10 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
     # Button and menu icons (Lucide, ISC licence), stroke="currentColor"; see qml/Icon.qml.
     _ui_icons = {p.stem: re.sub(r"<!--.*?-->", "", p.read_text(), flags=re.S).strip()
                  for p in (Path(__file__).parent / "icons" / "ui").glob("*.svg")}
-    uiIcons = Property("QVariantMap", lambda s: s._ui_icons, constant=True)
+
+    @Slot(str, result=str)
+    def uiIcon(self, name):  # qml/icons.js keeps the answers
+        return self._ui_icons.get(name, "")
 
     RUMBLE = {"move": (0.0, 0.12, 28), "select": (0.25, 0.35, 60), "back": (0.15, 0.0, 45)}  # low, high, ms
 
@@ -472,7 +477,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
         except StoreError as e:
             error = f"{store.name}: {e}"
         except Exception as e:
-            error = f"{store.name}: {type(e).__name__}: {e}"
+            error = f"{store.name}: {why(e)}"
         error = redact(error)
         if games and store.id != "custom":  # test servers, betas, soundtracks listed as games
             kept = {i: g for i, g in enumerate(games)}
@@ -482,7 +487,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
             try:
                 error = error or covers.fill(games)
             except Exception as e:  # cover art is never worth failing a refresh
-                error = error or redact(f"Cover lookup: {type(e).__name__}: {e}")
+                error = error or f"Could not look up covers: {why(e)}"
         self._fetched.emit(store.id, games, error)
         # The library is on screen now. Backup covers, banners and logos can take a while the
         # first time (each game is matched to Steam once), so they fill in afterwards.
@@ -551,6 +556,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
             self._auto_steam()
             self._announce_updates()
             self._keepalive_start()
+            self._update_tools()
 
     def _bnet_progress(self, games):
         """Battle.net downloads its games itself: show its progress (from product.db) on their
@@ -664,7 +670,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
             except StoreError as e:
                 done = lambda msg=str(e): self.toast.emit(msg)
             except Exception as e:
-                done = lambda msg=f"{type(e).__name__}: {e}": self.toast.emit(msg)
+                done = lambda msg=f"That did not work: {why(e)}": self.toast.emit(msg)
             if done:
                 self._after.emit(done)
         try:
@@ -794,7 +800,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
                 speech.fetch()
                 msg = "Voice ready: Read aloud works now"
             except Exception as e:
-                msg = f"Could not get a voice: {e}"
+                msg = f"Could not get a voice: {why(e)}"
 
             def done():
                 self._sys_busy.discard("voice")
@@ -1108,7 +1114,7 @@ class AioLaunch(QObject, SharedSignals, SystemMixin, InstallsMixin, SelfMixin, L
                 ("epic", "504230", "Celeste", False), ("gog", "1174180", "Red Dead Redemption 2", False),
                 ("gog", "588650", "Dead Cells", True), ("gog", "646570", "Slay the Spire", False),
                 ("amazon", "268910", "Cuphead", True), ("amazon", "105600", "Terraria", False),
-                ("battlenet", "battlenet-app", "Battle.net", True), ("battlenet", "pro", "Overwatch 2", True),
+                ("battlenet", "battlenet-app", "Battle.net", True), ("battlenet", "pro", "Overwatch", True),
                 ("battlenet", "fenris", "Diablo IV", True)]
         rows += [("gog", "1091500", "Cyberpunk 2077", True), ("epic", "1091500", "Cyberpunk 2077", False),
                  ("gog", "292030", "The Witcher 3: Wild Hunt", True)]

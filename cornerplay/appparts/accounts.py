@@ -8,6 +8,7 @@ from PySide6.QtCore import (QByteArray, QObject,
 
 
 
+from ..net import why
 from .. import steamweb
 from .. import pkgs
 from ..config import settings
@@ -22,13 +23,17 @@ class AccountsMixin:
     # --- Blizzard account (owned Battle.net games) -------------------------
     BLIZZARD_LOGIN = "https://account.battle.net/oauth2/authorization/account-settings"
 
-    blizzardLinked = Property(bool, lambda s: battlenet.owned() is not None, notify=SharedSignals.storesChanged)
+    # Run out: not linked, so Accounts offers "Link account" again (the games stay listed).
+    blizzardLinked = Property(bool, lambda s: not (battlenet.owned() or {"expired": True}).get("expired"),
+                              notify=SharedSignals.storesChanged)
+    _blizzard_signing_in = False  # the sign-in window waits to hear how it went
 
     @Slot()
     def blizzardLink(self):
         if not self.web_login:
             self.toast.emit(f"Linking a Blizzard account needs Qt WebEngine ({pkgs.hint('webengine')})")
             return
+        self._blizzard_signing_in = True
         self.loginWeb.emit("blizzard", "Blizzard", self.BLIZZARD_LOGIN)
 
     @Slot(str)
@@ -39,7 +44,8 @@ class AccountsMixin:
             raw = json.loads(payload)
         except ValueError:
             return self.blizzardFailed("Blizzard sent something Cornerplay could not read")
-        first = battlenet.owned() is None
+        first = battlenet.owned() is None or self._blizzard_signing_in
+        self._blizzard_signing_in = False
         games = battlenet.save_owned(raw)
         if first:
             self.loginDone.emit("blizzard", True, f"Blizzard account linked: {len(games)} games found")
@@ -47,7 +53,7 @@ class AccountsMixin:
 
     @Slot(str)
     def blizzardFailed(self, reason):
-        if battlenet.owned() is None:
+        if battlenet.owned() is None or self._blizzard_signing_in:
             self.loginDone.emit("blizzard", False, reason)  # still in the sign-in window
         elif "expired" in reason:
             if battlenet.mark_expired():  # told once; Accounts keeps saying it
@@ -181,7 +187,7 @@ class AccountsMixin:
                 return lambda msg=str(e): self.loginDone.emit("steamweb", False, msg)
             except Exception as e:
                 steamweb.forget()
-                return lambda msg=f"Steam: {type(e).__name__}": self.loginDone.emit("steamweb", False, msg)
+                return lambda msg=f"Could not sign in to Steam: {why(e)}": self.loginDone.emit("steamweb", False, msg)
             name = steamweb.person(sid) if sid else ""
             steamweb.save(jar, name)
 

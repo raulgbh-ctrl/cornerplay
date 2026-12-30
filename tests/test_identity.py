@@ -86,10 +86,11 @@ def test_the_shapes_come_with_their_licence_and_stay_small():
         assert all(re.match(r"[Mm]", z.read(n).decode().lstrip()) for n in z.namelist()[::200])
 
 
-def test_every_move_is_drawn():
-    """An emblem moves on the Play button, while that is pointed at."""
-    button = (Path(identity.__file__).parent / "qml/StagePlay.qml").read_text()
-    assert len(identity.MOVES) == 8 and all(f"sp.moves === {n}" in button for n in range(8))
+def test_the_emblem_stays_off_the_stage():
+    """The opening, the Play button and the launch are the game's own art and name."""
+    qml = Path(identity.__file__).parent / "qml"
+    for name in ("LaunchCard.qml", "LiveStage.qml", "StagePlay.qml", "StageWords.qml", "LiveArt.qml", "shaders/stage.frag"):
+        assert "emblem" not in (qml / name).read_text(encoding="utf-8"), name
 
 
 def test_the_windows_build_takes_the_emblems_along():
@@ -97,32 +98,15 @@ def test_the_windows_build_takes_the_emblems_along():
     assert all(f'"{n}"' in spec for n in ("identities.txt", "emblems.zip", "emblems-license.txt"))
 
 
-def test_every_game_has_three_more_things_that_belong_to_it():
-    names, _lead = identity._shapes()
-    for world in themes.STYLES:
-        for title in ("Someone", "Another One"):
-            it = identity.make(title, world)
-            assert len(set(it["props"])) == 3 and it["emblem"] not in it["props"] and set(it["props"]) <= names - identity.BLAND, world
-    facts = identity.wear({"style": "blocks"}, identity.make("Minecraft", "blocks"))
-    assert len(facts["propList"]) == 3 and all(p.startswith("data:image/svg+xml") for p in [facts["props"], *facts["propList"]])
-
-
-def test_games_of_one_world_differ_in_what_they_show():
-    sets = [(i["emblem"], *i["props"]) for i in (identity.of(f"Nothing Known {n}", "fallen") for n in range(40))]
-    assert len(set(sets)) == 40
-
-
 def test_an_older_file_keeps_what_was_chosen_and_gets_the_new_parts(monkeypatch):
     chosen = identity.another("Someone New", "sea")
     kept = json.loads(identity.KEPT.read_text())
     for v in kept["games"].values():
-        del v["props"]
+        del v["way"]
     identity.KEPT.write_text(json.dumps(kept))
     monkeypatch.setattr(identity, "_kept", None)
     now = identity.of("Someone New", "sea")
-    assert now["emblem"] == chosen["emblem"] and len(now["props"]) == 3 and "props" in identity.KEPT.read_text()
-    monkeypatch.setattr(identity, "_kept", None)
-    assert identity.another("Someone New", "sea")["props"]
+    assert now["emblem"] == chosen["emblem"] and "way" in now and "way" in identity.KEPT.read_text()
 
 
 def test_a_new_game_does_not_take_the_emblem_of_one_in_the_library():
@@ -130,12 +114,11 @@ def test_a_new_game_does_not_take_the_emblem_of_one_in_the_library():
     assert theirs not in {identity.of(f"Nothing Known {n}", "blocks", library=("Minecraft",))["emblem"] for n in range(80)}
 
 
-def test_a_game_put_in_another_world_gets_the_things_of_that_world():
+def test_a_game_put_in_another_world_keeps_its_emblem():
     first = dict(identity.of("Nothing Known At All", "sea"))
     then = identity.of("Nothing Known At All", "kitchen")
     assert then["emblem"] == first["emblem"]      # its own stays with it
-    assert then["props"] == identity._props("Nothing Known At All", "kitchen", (), "", first["emblem"]) != first["props"]
-    assert identity.of("Nothing Known At All", "sea")["props"] == first["props"]
+    assert then["world"] == "kitchen"
 
 
 def test_the_library_is_only_gone_through_for_a_game_seen_for_the_first_time():
@@ -153,6 +136,6 @@ def test_a_game_of_card_packs_does_not_open_like_palworld():
     text = "Rip open booster packs and pull your next foil hero in Booster Pack Heroes."
     world = themes.of_game(tags, "Booster Pack Heroes", [], text)[0]
     assert world == "cards"
-    identity._all()["booster pack heroes"] = {"emblem": "nest-eggs", "moves": "tumble", "pace": 1, "seed": 710, "hand": False, "world": "pals", "way": 494, "props": []}
+    identity._all()["booster pack heroes"] = {"emblem": "nest-eggs", "moves": "tumble", "pace": 1, "seed": 710, "hand": False, "world": "pals", "way": 494}
     got = identity.of("Booster Pack Heroes", world, tags, text=text)      # what was kept from before gives way
     assert (got["world"], got["way"], got["emblem"]) == ("cards", 0, "box-unpacking")

@@ -55,7 +55,7 @@ Slider {
             opacity: s.pressed || s.visualFocus ? 1 : 0
             scale: s.pressed || s.visualFocus ? 1 : 0.6
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 180 } }
-            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         }
         Rectangle {
             id: knob
@@ -63,7 +63,7 @@ Slider {
             width: 16; height: 16; radius: 5
             color: s.enabled ? s.theme.onSurface : s.theme.outline
             scale: s.pressed ? 1.15 : s.hovered ? 1.08 : 1
-            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         }
 
         Rectangle {  // the value, shown while dragging
@@ -77,7 +77,7 @@ Slider {
             scale: s.pressed ? 1 : 0.7
             transformOrigin: Item.Bottom
             Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 120 } }
-            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+            Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             Text {
                 id: bubbleText
                 anchors.centerIn: parent

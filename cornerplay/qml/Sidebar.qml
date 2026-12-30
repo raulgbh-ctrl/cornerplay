@@ -22,13 +22,13 @@ Rectangle {
         const to = (store, shelfId) => () => { if (win.storePage) win.storePage.close()
             library.showHidden = false; library.installedOnly = false; library.storeFilter = store; library.shelf = shelfId }
         for (const s of win.orderedStores) if (win.storeShown(s) && win.sideOn(s.id))
-            out.push({ id: s.id, group: qsTr("STORES"), name: s.name, icon: "", store: s.id, count: s.count, run: to(s.id, ""),
+            out.push({ id: s.id, group: qsTr("Stores"), name: s.name, icon: "", store: s.id, count: s.count, run: to(s.id, ""),
                        active: plain && !win.storeOpen && shelf === "" && library.storeFilter === s.id })
-        for (const [id, name, icon] of [["playing", qsTr("Recently played"), "history"], ["added", qsTr("Recently added"), "sparkles"], ["together", qsTr("Play together"), "gamepad-2"]])
-            if (win.sideOn(id)) out.push({ id: id, group: qsTr("SHELVES"), name: name, icon: icon, store: "", count: 0, run: to("", id), active: plain && !win.storeOpen && shelf === id })
+        for (const [id, name, icon] of [["playing", qsTr("Recently played"), "history"], ["added", qsTr("Recently added"), "calendar"], ["together", qsTr("Play together"), "gamepad-2"]])
+            if (win.sideOn(id)) out.push({ id: id, group: qsTr("Shelves"), name: name, icon: icon, store: "", count: 0, run: to("", id), active: plain && !win.storeOpen && shelf === id })
         if (win.sideOn("friends"))
-            out.push({ id: "friends", group: qsTr("SHELVES"), name: qsTr("Play with friends"), icon: "users", store: "", count: 0, active: false, run: () => win.need(friendsPageLoader).show() })
-        const mine = qsTr("YOUR LISTS")
+            out.push({ id: "friends", group: qsTr("Shelves"), name: qsTr("Play with friends"), icon: "users", store: "", count: 0, active: false, run: () => win.need(friendsPageLoader).show() })
+        const mine = qsTr("Your lists")
         for (const f of app.smartLists)
             out.push({ id: "smart:" + f.name, group: mine, name: f.name, icon: "filter", store: "", count: f.count, run: () => win.applySmart(f),
                        active: !!win.smartActive && win.smartActive.name === f.name })
@@ -298,10 +298,10 @@ Rectangle {
                     readonly property bool on: modelData === app.profile
                     height: 28; radius: 6
                     width: whoText.implicitWidth + 24
-                    color: on ? theme.primary : "transparent"
+                    color: on ? theme.primaryContainer : "transparent"
                     border.width: on ? 0 : 1; border.color: theme.outlineVariant
                     Text { id: whoText; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: 12; font.weight: Font.DemiBold
-                           color: parent.on ? theme.onPrimary : theme.onSurfaceVariant }
+                           color: parent.on ? theme.onPrimaryContainer : theme.onSurfaceVariant }
                     TapHandler { onTapped: app.switchProfile(parent.modelData) }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                 }
@@ -339,7 +339,7 @@ Rectangle {
                 visible: nav.dot !== "" || nav.tileGlyph !== ""
                 glyph: nav.tileGlyph
                 tint: nav.glyph === "" && nav.tileGlyph !== "" ? win.tile : nav.tint
-                plain: true; ink: nav.active ? "white" : theme.outline   // one quiet ink for every store
+                plain: true; ink: nav.active ? theme.onPrimaryContainer : theme.outline   // one quiet ink for every store
                 border.width: 0; border.color: theme.primary  // the page you are on
                 x: win.rail ? Math.round((parent.width - size) / 2) : 10; anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: navHover.hovered && !app.light ? -1 : 0
@@ -347,7 +347,7 @@ Rectangle {
                 store: nav.store
                 opacity: nav.dim ? 0.35 : 1
                 scale: navHover.hovered && !app.still ? 1.12 : 1
-                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
+                Behavior on scale { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                 Behavior on anchors.verticalCenterOffset { enabled: !app.still; NumberAnimation { duration: 120 } }
             }
             Icon {
@@ -444,15 +444,15 @@ Rectangle {
         }
 
         // Shelves: ready-made views of the library, always there (the sidebar was empty without lists).
-        Text {  // hidden with every shelf under it (Settings can hide each one)
+        SmallHeading {  // hidden with every shelf under it (Settings can hide each one)
             visible: !win.rail && ["playing", "added", "together", "friends"].some(id => win.sideOn(id))
             Layout.fillWidth: true
             Layout.topMargin: 14; Layout.leftMargin: 14; Layout.bottomMargin: 2
-            text: qsTr("SHELVES"); color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.2
+            text: qsTr("Shelves")
         }
         Repeater {
             model: [{ id: "playing", label: qsTr("Recently played"), icon: "history" },
-                    { id: "added", label: qsTr("Recently added"), icon: "sparkles" },
+                    { id: "added", label: qsTr("Recently added"), icon: "calendar" },
                     { id: "together", label: qsTr("Play together"), icon: "gamepad-2" }]
             NavItem {
                 required property var modelData
@@ -476,7 +476,7 @@ Rectangle {
             visible: !win.rail && (app.sidebarShelves.some(x => x.count > 0 || x.id !== "fav") || app.sidebarStatuses.length > 0 || app.smartLists.length > 0)
             Layout.fillWidth: true
             Layout.topMargin: 14; Layout.leftMargin: 14; Layout.rightMargin: 6; Layout.bottomMargin: 2
-            Text { Layout.fillWidth: true; text: qsTr("YOUR LISTS"); color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.2 }
+            SmallHeading { Layout.fillWidth: true; text: qsTr("Your lists") }
             Rectangle {
                 width: 24; height: 24; radius: 6
                 color: addHover.hovered ? theme.surfaceContainerHigh : "transparent"
@@ -564,10 +564,10 @@ Rectangle {
                                 required property int index
                                 readonly property bool pinned: win.sidePinned.indexOf(modelData.id) !== -1
                                 width: placesCol.width
-                                Text {
+                                SmallHeading {
                                     visible: place.index === 0 || sidebar.places[place.index - 1].group !== place.modelData.group
                                     leftPadding: 12; topPadding: place.index === 0 ? 8 : 14; bottomPadding: 6
-                                    text: place.modelData.group; color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.2
+                                    text: place.modelData.group
                                 }
                                 Rectangle {
                                     width: parent.width; height: 38; radius: 8
@@ -576,7 +576,7 @@ Rectangle {
                                     Accessible.onPressAction: placeTap.go()
                                     StoreTile { x: 9; anchors.verticalCenter: parent.verticalCenter; size: 22; plain: true
                                                 store: place.modelData.store; glyph: place.modelData.icon
-                                                ink: place.modelData.active ? "white" : theme.onSurfaceVariant }
+                                                ink: place.modelData.active ? theme.onPrimaryContainer : theme.onSurfaceVariant }
                                     Text { anchors { left: parent.left; leftMargin: 40; right: placeCount.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                                            text: place.modelData.name; elide: Text.ElideRight; color: theme.onSurface; font.pixelSize: 13 }
                                     Text { id: placeCount; anchors { right: parent.right; rightMargin: 42; verticalCenter: parent.verticalCenter }

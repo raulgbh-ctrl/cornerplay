@@ -117,8 +117,8 @@ ListView {
             verticalAlignment: Text.AlignBottom
             bottomPadding: 8
             leftPadding: 4
-            text: (cell.row.group || "").toUpperCase()
-            color: rl.theme.outline; font.pixelSize: 13; font.weight: Font.DemiBold; font.letterSpacing: 1.4
+            text: cell.row.group || ""
+            color: rl.theme.onSurfaceVariant; font.pixelSize: 14; font.weight: Font.DemiBold
         }
         Rectangle {
             id: body
@@ -253,7 +253,7 @@ ListView {
                     x: Math.max(0, Math.min(track.width - width, track.width * parent.frac - width / 2))
                     Behavior on x { enabled: !app.still; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     scale: cell.lit ? 1.1 : 1
-                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     Rectangle {
                         anchors.centerIn: parent; anchors.verticalCenterOffset: 1.5
                         width: 24; height: 24; radius: 6

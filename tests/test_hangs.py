@@ -26,10 +26,16 @@ def test_a_stall_holding_pythons_lock_still_writes_the_stacks(tmp_path, monkeypa
         hangs._beat()          # a quick beat after: nothing more written
         assert (tmp_path / "threads.txt").read_text() == text
     finally:
-        import faulthandler
-        faulthandler.cancel_dump_traceback_later()
+        hangs._unwatch()
         if hangs._file:
             hangs._file.close()
+
+
+def test_nothing_runs_while_the_stacks_are_read():
+    """Python's own timer reads them without the lock: frames freed meanwhile crashed Cornerplay (0xC0000005)."""
+    from pathlib import Path
+    for f in Path(hangs.__file__).parent.rglob("*.py"):
+        assert "dump_traceback_later(" not in f.read_text(encoding="utf-8"), f
 
 
 def test_start_up_time_shows_in_health_check(monkeypatch):
@@ -71,9 +77,8 @@ def test_a_long_freeze_writes_qts_own_stack(tmp_path, monkeypatch):
         assert text.count("Qt's stack of the UI thread") == 1, text[-2000:]
         assert "#0 " in text or "#1 " in text, text[-2000:]  # native frames, not a refusal
     finally:
-        import faulthandler
         import os
-        faulthandler.cancel_dump_traceback_later()
+        hangs._unwatch()
         os.close(hangs._native)  # end of file: the helper ends
         helper.wait(10)
         if hangs._file:

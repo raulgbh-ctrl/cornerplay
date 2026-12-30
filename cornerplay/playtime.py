@@ -76,9 +76,11 @@ def record(key: str, started: float, ended: float | None = None, log_only: bool 
 
 
 def of(game, data: dict) -> tuple[int, int]:
-    """(seconds played, last played) for a Game, from Cornerplay's record and Steam's."""
+    """(seconds played, last played) for a Game, from Cornerplay's record and the store's. Epic's
+    count is added: its launcher never hears of the hours played through Cornerplay."""
     own = data.get(game.key) or {}
-    return (max(int(own.get("seconds", 0)), int(game.extra.get("steam_playtime", 0))),
+    return (max(int(own.get("seconds", 0)), int(game.extra.get("steam_playtime", 0)))
+            + int(game.extra.get("epic_playtime", 0)),
             max(int(own.get("last", 0)), int(game.extra.get("steam_last_played", 0))))
 
 

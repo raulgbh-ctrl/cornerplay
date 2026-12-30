@@ -11,7 +11,7 @@ import locale
 import time
 
 from .config import CACHE_DIR, read_json, write_json
-from .net import requests
+from .net import requests, why
 
 FILE = CACHE_DIR / "wishlist.json"
 TTL = 6 * 3600
@@ -124,12 +124,12 @@ def get(steamid="", gog_token_fn=None, force=False, itad_key="", alert_cut=50):
         try:
             items += _steam(steamid, cc)
         except (requests.RequestException, ValueError, KeyError) as e:
-            errors.append(f"Steam wishlist: {type(e).__name__}")
+            errors.append(f"Steam wishlist: {why(e)}")
     if gog_token_fn:
         try:
             items += _gog(gog_token_fn(), cc)
         except Exception as e:
-            errors.append(f"GOG wishlist: {type(e).__name__}")
+            errors.append(f"GOG wishlist: {why(e)}")
     items = [i for i in items if i["title"]]
     items.sort(key=lambda i: (-i["discount"], i["title"].lower()))
     seen = set(saved.get("announced") or [])

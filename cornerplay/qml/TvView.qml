@@ -197,7 +197,7 @@ FocusScope {
     // Play, unless an update is waiting: then a sheet asks whether to update first or play now.
     function playOrUpdate(key) {
         const g = app.game(key)
-        if (!(g && g.installed && g.update && !g.job)) { app.play(key); return }
+        if (!(g && g.installed && g.update && !g.job && !g.external)) { app.play(key); return }
         const grp = qsTr("%1 has an update waiting").arg(g.title)
         pickList = [{ group: grp, label: qsTr("Update first"), icon: "arrow-up", value: "", act: "do", run: () => { pickSheet.hide(); app.update(key) } },
                     { group: grp, label: qsTr("Play now"), icon: "play", value: qsTr("This version"), act: "do", run: () => { pickSheet.hide(); app.play(key) } }]
@@ -595,6 +595,9 @@ FocusScope {
             Row {
                 id: topStatus
                 spacing: 18
+                // read over any picture, like the words beside Play
+                layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software && !app.light
+                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "black"; shadowOpacity: 1; shadowBlur: 1; blurMax: 20; shadowScale: 1.04; shadowVerticalOffset: 1; autoPaddingEnabled: true }
                 property var batt: ({})
                 property string clock: ""
                 function tick() {
@@ -606,8 +609,8 @@ FocusScope {
                     visible: app.sleepTimerLeft > 0
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 6
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "moon"; size: 20; color: theme.onSurfaceVariant }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("%1 min").arg(app.sleepTimerLeft); color: theme.onSurfaceVariant; font.pixelSize: 18 }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "moon"; size: 20; color: "white" }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("%1 min").arg(app.sleepTimerLeft); color: "white"; font.pixelSize: 18 }
                 }
                 Row {
                     visible: topStatus.batt.level !== undefined
@@ -617,9 +620,9 @@ FocusScope {
                         anchors.verticalCenter: parent.verticalCenter
                         name: topStatus.batt.charging ? "battery-charging" : "battery"
                         size: 24
-                        color: (topStatus.batt.level || 100) <= 15 && !topStatus.batt.charging ? theme.error : theme.onSurfaceVariant
+                        color: (topStatus.batt.level || 100) <= 15 && !topStatus.batt.charging ? theme.error : "white"
                     }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: (topStatus.batt.level || 0) + "%"; color: theme.onSurfaceVariant; font.pixelSize: 18 }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: (topStatus.batt.level || 0) + "%"; color: "white"; font.pixelSize: 18 }
                 }
                 Rectangle {
                     visible: app.nowPlaying.length > 0
@@ -628,7 +631,7 @@ FocusScope {
                     width: playingText.implicitWidth + 44
                     color: Qt.alpha(tv.tint.primary, 0.2)
                     border.width: 1; border.color: tv.tint.primary
-                    Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 14; color: theme.onSurfaceVariant }
+                    Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 14; color: "white" }
                     Text { id: playingText; x: 34; anchors.verticalCenter: parent.verticalCenter
                            text: app.nowPlaying.length ? app.nowPlaying[0].title : ""; color: theme.onSurface; font.pixelSize: 16 }
                 }
@@ -643,12 +646,12 @@ FocusScope {
                                font.pixelSize: 18; font.weight: Font.Bold }
                     }
                     Text { visible: app.profiles.length > 1; anchors.verticalCenter: parent.verticalCenter
-                           text: app.profile; color: theme.onSurfaceVariant; font.pixelSize: 18 }
+                           text: app.profile; color: "white"; font.pixelSize: 18 }
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: topStatus.clock
-                    color: theme.onSurfaceVariant
+                    color: "white"
                     font.pixelSize: 22
                 }
             }
@@ -692,61 +695,22 @@ FocusScope {
                     logoHeight: Math.round(Math.min(170, Math.max(80, Math.min(tv.height * 0.15, infoArea.height * 0.3))))
                     maxWidth: Math.min(width, 640)
                 }
-                // One quiet line: where it is and how much you played it.
-                Text {
-                    id: metaRow
-                    visible: text !== ""
-                    color: theme.onSurfaceVariant
-                    font.pixelSize: 18
-                    textFormat: Text.StyledText
-                    text: {
-                        if (!tv.cur.key) return ""
-                        const stores = tv.cur.copies.length ? tv.cur.copies.map(c => c.storeName).join(", ") : tv.cur.storeName
-                        // an update in its green, as on the covers and the desktop
-                        const state = tv.cur.job ? "" : !tv.cur.installed ? qsTr("Not installed")
-                                    : tv.cur.update ? "<font color='#3fb27f'>" + qsTr("Update ready") + "</font>" : ""
-                        const played = app.playedText(tv.cur.playtime, tv.cur.lastPlayed)
-                        return [stores, state, tv.cur.playtime ? played : ""].filter(t => !!t).join("   \u00B7   ")
-                    }
-                }
                 // The two things you can do, with the button that does them.
                 Row {
                     id: actionsRow
                     Layout.topMargin: 6
                     spacing: 14
                     visible: !!tv.cur.key
-                    Rectangle {
-                        id: playBtn
-                        readonly property string label: tv.cur.job ? ({ install: qsTr("Installing"), update: qsTr("Updating"), dlc: qsTr("Installing DLC"), move: qsTr("Moving"), verify: qsTr("Checking files"), fix: qsTr("Fixing"), queued: qsTr("Queued"), paused: qsTr("Paused") }[tv.cur.job] || qsTr("Removing"))
-                                                                       + (tv.cur.job !== "uninstall" ? " " + Math.max(0, Math.floor(tv.cur.progress || 0)) + "%" : "")
-                                                        : tv.cur.installed ? qsTr("Play") : qsTr("Install")
-                        height: 56; radius: 8
-                        width: playRow.implicitWidth + (dressed ? dress.leftPadding + dress.rightPadding : 44)
-                        // shaped and set like the game's own logo (StagePlay, lettering.py)
-                        readonly property bool dressed: !!titleBlock.own.family && !tv.cur.job
-                        color: dressed ? "transparent" : tv.tint.primary
+                    Item {
+                        width: dress.width; height: dress.height
                         StagePlay {
                             id: dress
-                            anchors.fill: parent; visible: playBtn.dressed; enabled: false
-                            own: titleBlock.own; kind: liveTv.style; live: liveTv.awake; moves: liveTv.moves; seed: liveTv.seed; emblem: liveTv.emblem; colour: own.colour || tv.accent; unit: 56 / 46; text: ""; iconName: ""
-                        }
-                        Rectangle {  // install progress fills the button
-                            visible: !!tv.cur.job
-                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-                            width: parent.width * Math.max(0, Math.min(1, (tv.cur.progress || 0) / 100))
-                            radius: parent.radius
-                            color: Qt.alpha(tv.tint.onPrimary, 0.18)
-                        }
-                        Row {
-                            id: playRow
-                            anchors.centerIn: parent; anchors.horizontalCenterOffset: playBtn.dressed ? (dress.leftPadding - dress.rightPadding) / 2 : 0; anchors.verticalCenterOffset: playBtn.dressed ? dress.sits : 0
-                            spacing: 10
-                            PadButton { visible: pad.connected || pad.deck; anchors.verticalCenter: parent.verticalCenter; button: "a"; style: pad.style; size: 28 }
-                            Image { visible: playBtn.dressed && dress.mark !== ""; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; source: dress.mark; sourceSize: Qt.size(96, 96); mipmap: true }
-                            Icon { visible: !pad.connected && !pad.deck && !(playBtn.dressed && dress.mark !== ""); anchors.verticalCenter: parent.verticalCenter; name: tv.cur.installed ? "play" : "download"; size: 22; color: playBtn.dressed ? dress.ink : tv.tint.onPrimary }
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: playBtn.dressed && dress.caps ? playBtn.label.toUpperCase() : playBtn.label
-                                   color: playBtn.dressed ? dress.ink : tv.tint.onPrimary
-                                   font: playBtn.dressed ? dress.lettered : Qt.font({ family: Qt.application.font.family, pixelSize: 21, weight: Font.DemiBold }) }
+                            enabled: false   // the keys and the tap below press it; it must not take the shelf's focus
+                            style: liveTv.base || "poster"; own: titleBlock.own; kind: liveTv.style; colour: own.colour || tv.accent; unit: 56 / 46
+                            text: tv.cur.installed ? qsTr("Play") : qsTr("Install")
+                            job: tv.cur.job || ""; progress: tv.cur.progress ?? -1
+                            lead: pad.connected || pad.deck ? padA : null
+                            Component { id: padA; PadButton { button: "a"; style: pad.style; size: 28 } }
                         }
                         TapHandler { enabled: tv.homeLive; onTapped: if (tv.pointerOk()) tv.accept() }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -762,18 +726,32 @@ FocusScope {
                             anchors.centerIn: parent
                             spacing: 10
                             PadButton { visible: pad.connected; anchors.verticalCenter: parent.verticalCenter; button: "x"; style: pad.style; size: 28 }
-                            Icon { visible: !pad.connected; anchors.verticalCenter: parent.verticalCenter; name: "ellipsis"; size: 22; color: theme.onSurface }
                             Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("More"); color: theme.onSurface; font.pixelSize: 22; font.weight: Font.Medium }
                         }
                         TapHandler { enabled: tv.homeLive; onTapped: if (tv.pointerOk()) tv.openPage() }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
-                    Text {  // download speed and time left, beside the progress in the button
-                        visible: !!tv.cur.job && !!tv.cur.jobDetail
+                    Column {   // as beside Play on the desktop (StageWords), to be read from the sofa
+                        id: facts
+                        readonly property string face: titleBlock.own.small || Qt.application.font.family
                         anchors.verticalCenter: parent.verticalCenter
-                        text: tv.cur.jobDetail || ""
-                        color: theme.onSurfaceVariant
-                        font.pixelSize: 18
+                        spacing: 2
+                        readonly property string state: tv.cur.job ? tv.cur.jobDetail || "" : !tv.cur.installed ? qsTr("Not installed") : tv.cur.update ? qsTr("Update ready") : ""
+                        readonly property var lines: {
+                            if (!tv.cur.key) return []
+                            const stores = tv.cur.copies.length ? tv.cur.copies.map(c => c.storeName).join(", ") : tv.cur.storeName
+                            return [state, ...(tv.cur.playtime ? app.playedText(tv.cur.playtime, tv.cur.lastPlayed).split("  \u00B7  ").slice(0, state ? 1 : 2) : []), stores].filter(t => !!t)
+                        }
+                        component Line: Text {
+                            width: Math.min(implicitWidth, words.width - facts.x); elide: Text.ElideRight
+                            visible: text !== ""
+                            color: "white"; font.pixelSize: 24; font.weight: Font.DemiBold; font.family: facts.face
+                            font.variableAxes: ["Lora", "Outfit", "Oxanium", "Baloo 2", "Pixelify Sans"].indexOf(facts.face) >= 0 ? ({ "wght": 650 }) : ({})
+                        }
+                        Line { text: facts.lines[0] || ""; color: tv.cur.update && !tv.cur.job ? theme.good : "white" }
+                        Line { text: facts.lines.slice(1).join("  \u00B7  "); opacity: .88 }
+                        layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software && !app.light
+                        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "black"; shadowOpacity: 1; shadowBlur: 1; blurMax: 20; shadowScale: 1.04; shadowVerticalOffset: 1; autoPaddingEnabled: true }
                     }
                 }
             }
@@ -1069,7 +1047,7 @@ FocusScope {
             id: introAnim
             ParallelAnimation {
                 OpacityAnimator { target: introIcon; from: 0; to: 1; duration: 600; easing.type: Easing.OutCubic }
-                ScaleAnimator { target: introIcon; from: 0.8; to: 1; duration: 900; easing.type: Easing.OutBack }
+                ScaleAnimator { target: introIcon; from: 0.8; to: 1; duration: 900; easing.type: Easing.OutCubic }
             }
             OpacityAnimator { target: introName; from: 0; to: 1; duration: 450 }
             PauseAnimation { duration: 600 }
@@ -1435,66 +1413,7 @@ FocusScope {
             anchors.fill: parent
             anchors.margins: Math.round(Math.min(64, tv.width * 0.04))
             spacing: Math.round(Math.min(56, tv.width * 0.035))
-        Item { Layout.fillWidth: true }  // the game's own page shows behind: no second copy of it here
-        ColumnLayout {
-            visible: false
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 14
-            LogoTitle {
-                study: tv.visible   // a dark logo is lit here too
-                Layout.fillWidth: true
-                logos: tv.cur.logos || []
-                title: tv.cur.title || ""
-                color: theme.onSurface
-                pixelSize: Math.round(Math.min(56, Math.max(34, tv.height * 0.05)))
-                logoHeight: Math.round(Math.min(150, Math.max(70, tv.height * 0.13)))
-                maxWidth: Math.min(width, 620)
-            }
-            Text {
-                Layout.fillWidth: true
-                text: [tv.cur.storeName || "", tv.cur.installed ? qsTr("Installed") : qsTr("Not installed"),
-                       tv.cur.key ? app.playedText(tv.cur.playtime, tv.cur.lastPlayed) : "",
-                       tv.info.developer || "", tv.info.year || ""].filter(x => x).join("   \u00B7   ")
-                color: theme.onSurfaceVariant; font.pixelSize: 18; wrapMode: Text.WordWrap
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 8
-                Repeater {
-                    model: tv.info.genres || []
-                    Rectangle { required property string modelData; height: 30; radius: 6; width: pgT.implicitWidth + 26
-                                color: "transparent"; border.width: 1; border.color: tv.tint.primary
-                                Text { id: pgT; anchors.centerIn: parent; text: parent.modelData; color: theme.onSurface; font.pixelSize: 14 } }
-                }
-            }
-            Flickable {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.minimumHeight: 80
-                clip: true
-                contentHeight: pgAbout.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
-                Text { id: pgAbout; width: parent.width; text: tv.info.description || ""; textFormat: Text.PlainText; color: theme.onSurface; opacity: 0.85
-                       font.pixelSize: 18; lineHeight: 1.3; wrapMode: Text.WordWrap }
-            }
-            ListView {
-                visible: (tv.info.screenshots || []).length > 0 && tv.height >= 640
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(Math.floor((width - 24) / 3) * 9 / 16)
-                orientation: ListView.Horizontal
-                spacing: 12
-                interactive: false
-                clip: true
-                model: tv.info.screenshots || []
-                delegate: RoundedArt {
-                    required property var modelData
-                    // three across, sized to the column (none cut off at the edge)
-                    width: Math.floor((ListView.view.width - 24) / 3); height: Math.round(width * 9 / 16); radius: 8
-                    Image { anchors.fill: parent; source: modelData.thumb || ""; sourceSize.width: Math.ceil(width * app.dpr); fillMode: Image.PreserveAspectCrop; asynchronous: true }
-                }
-            }
-        }
+        Item { Layout.fillWidth: true }  // the game's own page shows behind
         ColumnLayout {
             Layout.preferredWidth: Math.min(520, tv.width * 0.38)
             Layout.maximumWidth: Math.min(520, tv.width * 0.38)
@@ -1594,7 +1513,7 @@ FocusScope {
     }
     function moreRows() {
         return [
-            { label: qsTr("Can't decide?"), icon: "sparkles", act: "roulette" },
+            { label: qsTr("Can't decide?"), icon: "refresh-cw", act: "roulette" },
             { label: qsTr("Game night"), icon: "user-round", act: "night" },
             ...(app.settingsMap.stream_pc ? [{ label: qsTr("Play on ") + app.settingsMap.stream_pc, icon: "tv", act: "stream" }] : []),
             { label: qsTr("Your stats"), icon: "trophy", act: "stats" },
@@ -1798,7 +1717,7 @@ FocusScope {
         const close = () => problemSheet.hide()
         out.push({ group: qsTr("What happened"), label: p.cause || qsTr("It closed right away"), icon: "x", sub: p.detail || "" })
         if (!p.gaveUp && app.canHeal(k))
-            out.push({ group: g, label: qsTr("Fix it for me"), icon: "sparkles", act: "do",
+            out.push({ group: g, label: qsTr("Fix it for me"), icon: "settings-2", act: "do",
                        sub: qsTr("Tries the fixes that suit this one by one, starting the game after each"),
                        run: () => { close(); app.healStart(k) } })
         const fix = String(p.fix || "")
@@ -1915,7 +1834,7 @@ FocusScope {
             }
             if (g.installed) {
                 const fx = qsTr("If it misbehaves")
-                if (["epic", "gog", "amazon"].includes(g.store))
+                if (["steam", "epic", "gog", "amazon"].includes(g.store))
                     out.push({ group: fx, label: qsTr("Repair files"), icon: "refresh-cw", sub: qsTr("Checks every file and downloads the broken ones"),
                                act: "do", run: () => { optSheet.hide(); app.verifyGame(k) } })
                 if (compat)

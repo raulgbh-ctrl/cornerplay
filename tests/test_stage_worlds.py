@@ -34,7 +34,7 @@ def test_every_uniform_of_the_effect_is_given():
 
 def test_games_of_one_world_do_not_open_alike():
     numbers = {int(n) for n in re.findall(r"\bown\((\d+)\.0\)", SOURCE)}
-    assert {1, 3, 6, 15} <= numbers, "side, the way the emblem arrives, its lean, where the light comes from"
+    assert {1, 15} <= numbers, "side, where the light comes from"
     assert len({identity.make(t, "siege")["seed"] for t, v in identity._table().items() if v[0] == "siege"}) > 25
 
 
@@ -52,6 +52,18 @@ def test_the_worlds_with_many_games_have_more_than_one_way_in():
     for n, w in ways.items():
         made = stage_worlds.world(SOURCE, n, w)
         assert len(w) == 1 or all(f"by({k}.0)" in made for k in w), n
+
+
+def test_every_opening_starts_from_the_picture():
+    main = SOURCE[SOURCE.index("void main"):]
+    assert "c = mix(unlit, c, a)" in main, "the picture waits where a piece has not come yet"
+    burst = re.search(r"if \(reveal > 0\.18 && reveal < 1\.0 && \((.*?)\)\) \{", main)[1]
+    assert {int(n) for n in re.findall(r"is\((\d+)\.0\)", burst)} == {19, 20, 22, 27, 28, 35}, "only these worlds are full of something that flies"
+
+
+def test_the_name_comes_before_play():
+    words = (QML / "StageWords.qml").read_text(encoding="utf-8")
+    assert "after: Math.max(0, Math.min(1, (sw.came - .6) / .4))" in words and "opacity: after" in words
 
 
 def test_iconic_games_open_the_way_their_world_does():

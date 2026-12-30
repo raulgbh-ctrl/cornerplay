@@ -52,14 +52,14 @@ KDialog {
             spacing: 8
             // Fix it for me (healing.py): tries the fixes that suit this, starting the game after each
             KButton { theme: win.theme; primary: true; visible: !problemBox.p.gaveUp && problemBox.canHeal
-                      text: qsTr("Fix it for me"); iconName: "sparkles"
+                      text: qsTr("Fix it for me")
                       onClicked: { app.healStart(problemBox.key); problemBox.close() } }
-            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "repair"; text: qsTr("Repair files"); iconName: "refresh-cw"
+            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "repair"; text: qsTr("Repair files")
                       onClicked: { app.fixProblem(problemBox.key, "repair"); problemBox.close() } }
             KButton { theme: win.theme; primary: true; visible: String(problemBox.p.fix || "").startsWith("winetricks:")
                       text: problemBox.p.fixLabel || qsTr("Install it"); iconName: "download"
                       onClicked: { app.fixProblem(problemBox.key, problemBox.p.fix); problemBox.close() } }
-            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "userns"; text: qsTr("Allow it"); iconName: "check"
+            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "userns"; text: qsTr("Allow it")
                       onClicked: { app.fixProblem(problemBox.key, "userns"); problemBox.close() } }
             KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "steam"; text: qsTr("Start Steam"); iconName: "play"
                       onClicked: { app.fixProblem(problemBox.key, "steam"); problemBox.close() } }
@@ -68,10 +68,10 @@ KDialog {
             KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "dotnet"; text: qsTr("Install .NET"); iconName: "download"
                       onClicked: { app.fixProblem(problemBox.key, "dotnet"); problemBox.close() } }
             KButton { theme: win.theme; primary: problemBox.p.fix === "proton"; visible: problemBox.p.fix === "proton" || problemBox.p.fix === "vcrun"
-                      text: qsTr("Try another Proton"); iconName: "settings-2"; onClicked: { problemBox.close(); win.need(gameOptsLoader).show(problemBox.key) } }
-            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "native"; text: qsTr("Use the Windows version"); iconName: "settings-2"
+                      text: qsTr("Try another Proton"); onClicked: { problemBox.close(); win.need(gameOptsLoader).show(problemBox.key) } }
+            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "native"; text: qsTr("Use the Windows version")
                       onClicked: { problemBox.close(); win.need(gameOptsLoader).show(problemBox.key) } }
-            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "vulkan"; text: qsTr("Open Health check"); iconName: "check"
+            KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "vulkan"; text: qsTr("Open Health check")
                       onClicked: { problemBox.close(); healthBox.show() } }
             KButton { theme: win.theme; primary: true; visible: problemBox.p.fix === "storage"; text: qsTr("Free up space"); iconName: "trash-2"
                       onClicked: { problemBox.close(); win.need(storageLoader).tidy = true; win.need(storageLoader).show() } }

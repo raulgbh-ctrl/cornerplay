@@ -15,14 +15,16 @@ requests = _LazyRequests()
 
 
 # ---------------------------------------------------------------- safety helpers
+import errno as _errno
 import re as _re
+import sys as _sys
 import threading as _threading
 
 # Set when Cornerplay quits: loops of lookups skip what is left (each skipped one counts as
 # "failed, try again next time", so nothing wrong is cached) and the process ends sooner.
 QUITTING = _threading.Event()
 
-_SECRET_QUERY = _re.compile(r"(?i)([?&](?:key|api_key|apikey|token|access_token|refresh_token|code|client_secret|secret|password)=)[^&\s'\"]+")
+_SECRET_QUERY = _re.compile(r"(?i)((?:[?&](?:key|api_key|apikey|token|access_token|refresh_token|code|client_secret|secret|password)|-AUTH_PASSWORD)=)[^&\s'\"]+")
 _BEARER = _re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]+")
 
 
@@ -30,6 +32,36 @@ def redact(text) -> str:
     """An error message without the secrets that URLs and headers carry (API keys in query
     strings, bearer tokens): requests puts the full URL into its errors, and those reach toasts."""
     return _BEARER.sub(r"\1•••", _SECRET_QUERY.sub(r"\1•••", str(text)))
+
+
+WHY = {"offline": "check the internet connection, then try again",
+       "busy": "too many requests just now: try again in a few minutes",
+       "down": "the site has a problem of its own: try again later",
+       "refused": "the site refused the request: try again later",
+       "denied": "Cornerplay is not allowed to write there",
+       "full": "the drive is full",
+       "missing": "a file it needs is missing",
+       "other": "something went wrong: try again, and if it stays, copy a report in Settings > Health check"}
+
+
+def why(e) -> str:
+    """What went wrong, in words for a toast. The technical part goes to the log (stderr)."""
+    print(f"{type(e).__name__}: {redact(e)}", file=_sys.stderr, flush=True)
+    if type(e).__module__.startswith("cornerplay") and str(e):   # our own errors are written for people
+        return redact(e)
+    status = getattr(getattr(e, "response", None), "status_code", None) or getattr(e, "code", None)
+    if isinstance(status, int) and status >= 400:
+        return WHY["busy" if status == 429 else "down" if status >= 500 else "refused"]
+    if isinstance(e, PermissionError):
+        return WHY["denied"]
+    if isinstance(e, FileNotFoundError):
+        return WHY["missing"]
+    if isinstance(e, OSError) and e.errno == _errno.ENOSPC:
+        return WHY["full"]
+    lib = type(e).__module__.partition(".")[0]
+    if isinstance(e, (ConnectionError, TimeoutError)) or isinstance(e, OSError) and not isinstance(e, ValueError) and lib in ("requests", "urllib", "urllib3", "socket"):
+        return WHY["offline"]
+    return WHY["other"]
 
 
 GITHUB_API = "https://api.github.com/repos/{}/releases/latest"

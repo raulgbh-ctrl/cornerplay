@@ -7,6 +7,7 @@ from PySide6.QtCore import (QTimer, Slot)
 
 
 
+from ..net import why
 from .. import dlcfinder
 from .. import wishlist, shelves, runner
 from ..config import settings
@@ -75,9 +76,7 @@ class DlcMixin:
             try:
                 rows, error = self._dlc_rows(g, first=early)
             except Exception as e:  # noqa: BLE001 - the window must not wait forever
-                import traceback
-                traceback.print_exc()
-                return lambda msg=f"Could not look up DLC ({type(e).__name__})": (
+                return lambda msg=f"Could not look up DLC: {why(e)}": (
                     self.dlcsReady.emit(key, [], msg), self.dlcsSearching.emit(key, False))
             note = store.dlc_note if any(r.get("store") == g.store for r in rows) else ""
             if (rows or not error) and not self.demo:  # the demo's made-up DLC never reach the real counts

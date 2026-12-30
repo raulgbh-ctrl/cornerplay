@@ -439,7 +439,7 @@ Item {
                             GradientStop { position: 1; color: Qt.alpha("black", 0.9) }
                         }
                         Text {
-                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12; bottomMargin: 11
+                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12; bottomMargin: card.achieved > 0 ? 20 : 11   // over the achievements bar
                                       rightMargin: extras.item && extras.item.quickShown ? extras.item.quickWidth + 20 : 12 }
                             text: card.title
                             color: "white"
@@ -629,7 +629,7 @@ Item {
                     opacity: shown ? 1 : 0
                     scale: !shown ? .8 : quickTap.pressed ? .94 : quickHover.hovered ? 1.08 : 1
                     Behavior on opacity { enabled: !app.still; NumberAnimation { duration: 140 } }
-                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+                    Behavior on scale { enabled: !app.still; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                     anchors { right: parent.right; bottom: parent.bottom; margins: 10; bottomMargin: card.achieved > 0 ? 20 : 10 }
                     width: Math.max(34, Math.min(44, Math.round(frame.width * 0.2))); height: width; radius: 8
                     color: quickHover.hovered ? Qt.lighter(card.theme.primary, 1.08) : card.theme.primary

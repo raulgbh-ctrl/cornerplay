@@ -5,7 +5,9 @@ Blizzard has no public library API, so games are installed inside the
 Battle.net app. Cornerplay installs/starts that app and reads its product database
 to show each installed game as its own tile.
 """
+import json
 import os
+import time
 from pathlib import Path
 
 from ..config import CACHE_DIR, CONFIG_DIR, game_options, read_json, write_json
@@ -28,7 +30,7 @@ PRODUCTS = {
     "fenris": ("Diablo IV", "Fen"),
     "osi": ("Diablo II: Resurrected", "OSI"),
     "anbs": ("Diablo Immortal", "ANBS"),
-    "pro": ("Overwatch 2", "Pro"),
+    "pro": ("Overwatch", "Pro"),
     "hs_beta": ("Hearthstone", "WTCG"),
     "s1": ("StarCraft: Remastered", "S1"),
     "s2": ("StarCraft II", "S2"),
@@ -50,6 +52,7 @@ PRODUCTS = {
 UID_BY_LAUNCH = {}
 for _uid, (_t, _code) in PRODUCTS.items():
     UID_BY_LAUNCH.setdefault(_code.lower(), _uid)
+UID_BY_LAUNCH.update(pro="prometheus", d3="diablo3")  # these two are listed above by product code
 # Games the Blizzard account still lists that are no longer sold or played through Battle.net.
 MOVED = {1146311730}  # Destiny 2: on Steam since 2019
 # Games that also start without Battle.net (their own sign-in screen), by uid: the program,
@@ -66,8 +69,8 @@ NOT_GAMES = {"agent", "bna", "battle.net", "battlenet"}
 OWNED_FILE = CONFIG_DIR / "blizzard_owned.json"
 TITLE_IDS = {
     5730135: ("World of Warcraft", "WoW"), 17459: ("Diablo III", "D3"), 21298: ("StarCraft II", "S2"),
-    21297: ("StarCraft: Remastered", "S1"), 1465140039: ("Hearthstone", "WTCG"),
-    1214607983: ("Heroes of the Storm", "Hero"), 5272175: ("Overwatch 2", "Pro"),
+    21297: ("StarCraft: Remastered", "S1"), 1398030674: ("StarCraft: Remastered", "S1"), 1465140039: ("Hearthstone", "WTCG"),
+    1214607983: ("Heroes of the Storm", "Hero"), 5272175: ("Overwatch", "Pro"),
     1447645266: ("Call of Duty: Black Ops 4", "VIPR"), 1329875278: ("Call of Duty: Modern Warfare", "ODIN"),
     22323: ("Warcraft III: Reforged", "W3"), 1279351378: ("Call of Duty: MW2 Campaign Remastered", "LAZR"),
     1514493267: ("Call of Duty: Black Ops Cold War", "ZEUS"), 1464615513: ("Crash Bandicoot 4", "WLBY"),
@@ -85,6 +88,45 @@ STEAM_BY_LAUNCH = {"Pro": 2357570, "Fen": 2344520, "OSI": 2536520, "AUKS": 19380
                    "ODIN": 2000950, "ZEUS": 1985810, "WLBY": 1378990, "ARK": 1449110}
 
 
+def _read_catalog(folder):
+    """The Battle.net app's own list of what it sells, from its cache: {"codes": {launch code:
+    {"title", "title_id", "uid"}}, "uids": {uid: (title, launch code)}}. It names the games newer
+    than the tables above. The cache holds many small files; those with "products" are the list."""
+    codes, uids, files = {}, {}, []
+    for path in Path(folder).glob("*/*/*"):
+        try:
+            files.append((path.stat().st_mtime, path))
+        except OSError:
+            pass  # Battle.net tidied it away just now
+    for _when, path in sorted(files):  # the newest wins
+        try:
+            with open(path, "rb") as f:
+                first = f.read(1)
+                if first != b"{":
+                    continue  # a picture
+                data = json.loads(first + f.read())
+            words = (data.get("strings") or {}).get("default") or {}
+            for product in data.get("products") or []:
+                code, base = product["id"], product.get("base") or {}
+                kinds = base.get("types") or {}
+                title = words.get(base.get("name"), "")
+                if title and base.get("title_id") and not code.endswith("CN"):  # no id: not on sale; CN: China's own
+                    uid = base.get("uid") or (kinds.get("retail") or {}).get("uid") or ""
+                    codes[code] = {"title": _plain(title), "title_id": base["title_id"], "uid": uid}
+                    uids[uid.lower()] = (_plain(title), code)
+                for kind in kinds.values():  # World of Warcraft's Classic versions
+                    if kind.get("override_product_id") and words.get(kind.get("name")):
+                        uids[kind.get("uid", "").lower()] = (_plain(words[kind["name"]]), kind["override_product_id"])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue  # not one of its lists, or a shape Cornerplay does not know
+    uids.pop("", None)
+    return {"codes": codes, "uids": uids}
+
+
+def _plain(title):
+    return title.replace("\u2122", "").replace("\u00ae", "").strip()
+
+
 def owned():
     """The owned-games list the account site last gave, or None when no Blizzard account is linked."""
     data = read_json(OWNED_FILE)
@@ -93,7 +135,6 @@ def owned():
 
 def save_owned(raw):
     """Keep what the account site returned: {"games": [gameAccounts…], "classic": [classicGames…]}."""
-    import time
     games = []
     for a in raw.get("games") or []:
         try:
@@ -201,8 +242,21 @@ class BattleNet(Store):
             raise StoreError("Install the Battle.net app first (its tile is in the library)")
         return {"command": [*wrapper_argv(gamescope=False), exe], "env": self.env()}
 
+    _catalog = (0.0, "", {})  # (when, folder, list): the library is read every few seconds during a download
+
+    def catalog(self):
+        base = (os.environ.get("LOCALAPPDATA", "") if WINDOWS
+                else os.path.join(self.drive_c(), "users/steamuser/AppData/Local"))
+        folder = os.path.join(base, "Battle.net", "Cache")
+        when, where, data = BattleNet._catalog
+        if where != folder or time.time() - when > 600:
+            data = _read_catalog(folder)
+            BattleNet._catalog = (time.time(), folder, data)
+        return data
+
     def fetch(self):
         exe = self.launcher_exe()
+        catalog = self.catalog()
         games = [Game(store=self.id, id=LAUNCHER_ID, title="Battle.net", installed=bool(exe),
                       install_path=os.path.dirname(exe) if exe else "",
                       cover=LAUNCHER_COVER, cover_fallback=LAUNCHER_COVER)]
@@ -211,7 +265,7 @@ class BattleNet(Store):
                 uid, code, path = p["uid"], p["code"], p["path"]
                 if code.lower() in NOT_GAMES or uid.lower() in NOT_GAMES:
                     continue
-                title, launch = PRODUCTS.get(code.lower()) or PRODUCTS.get(uid.lower()) or (
+                title, launch = PRODUCTS.get(code.lower()) or PRODUCTS.get(uid.lower()) or catalog["uids"].get(uid.lower()) or (
                     os.path.basename(path.replace("\\", "/").rstrip("/")) or uid, code)
                 extra = {"launch": launch, "uid": uid, **({"steam_appid": STEAM_APPIDS[code.lower()]}
                                                          if code.lower() in STEAM_APPIDS else {})}
@@ -228,12 +282,18 @@ class BattleNet(Store):
             if o.get("title_id") in MOVED:
                 continue
             launch, title = o.get("launch", ""), o.get("title", "")
+            if launch:
+                title = TITLE_IDS.get(o.get("title_id"), (title,))[0]
+            else:  # newer than TITLE_IDS: two games can share an id, so the name decides then
+                same = [c for c, g in catalog["codes"].items() if o.get("title_id") and g["title_id"] == o["title_id"]]
+                launch = next((c for c in same if catalog["codes"][c]["title"] == _plain(title)), same[0] if len(same) == 1 else "")
             if (launch and launch.lower() in have) or title.lower() in have:
                 continue
             have |= {launch.lower(), title.lower()} - {""}
             extra = {"launch": launch, "owned_only": True}
-            if launch.lower() in UID_BY_LAUNCH:
-                extra["uid"] = UID_BY_LAUNCH[launch.lower()]
+            uid = UID_BY_LAUNCH.get(launch.lower()) or catalog["codes"].get(launch, {}).get("uid")
+            if uid:
+                extra["uid"] = uid
             if launch in STEAM_BY_LAUNCH:
                 extra["steam_appid"] = STEAM_BY_LAUNCH[launch]
             games.append(Game(store=self.id, id="owned-" + (launch or str(o.get("title_id") or title)),
@@ -297,7 +357,10 @@ class BattleNet(Store):
         keep_signed_in(self.prefix())
         argv = [*wrapper_argv(gamescope=False), exe]
         if game.id != LAUNCHER_ID:
-            argv.append("--exec=launch " + game.extra.get("launch", game.id))
+            launch, uid = game.extra.get("launch", game.id), game.extra.get("uid", "")
+            # WoW's Classic versions share one launch code, which starts the current one: the others go by uid.
+            argv.append("--exec=launch_uid " + uid if launch in ("WoWC", "WoWF") and uid not in ("", "wow_classic")
+                        else "--exec=launch " + launch)
         return Command(argv, env=self.env(), cwd=os.path.dirname(exe))
 
     def direct_exe(self, game):
@@ -355,9 +418,7 @@ def agent_progress(db_path, tail=262144):
     `GET /install/<uid>` polls, so the newest one in its log is the live figure. Only the end
     of the newest log is read: it grows by about a megabyte an hour while it downloads."""
     import glob
-    import json
     import re
-    import time
     from datetime import datetime, timezone
     logs = glob.glob(os.path.join(os.path.dirname(db_path), "Agent.*", "Logs", "Agent-*.log"))
     if not logs:
@@ -560,7 +621,6 @@ def close_launcher(store) -> bool:
 def keep_signed_in(prefix):
     """Battle.net keeps you signed in between starts (its "AutoLogin"); set it when it is off.
     Only while Battle.net is closed: it writes its config back when it quits."""
-    import json
     path = (os.path.join(os.environ.get("APPDATA", ""), "Battle.net", "Battle.net.config") if WINDOWS
             else os.path.join(prefix, "drive_c/users/steamuser/AppData/Roaming/Battle.net/Battle.net.config"))
     try:
@@ -589,7 +649,6 @@ def watch(store, game, proc, on_change, wait_start=1800, poll=2.0, grace=12.0, o
     come and go. Returns (started, ended) times, or (0, 0) when it never started: Battle.net
     closed first, or nothing after wait_start seconds (a long patch: still counted from when
     the game appears, if it does in that time)."""
-    import time
     folders = game_folders(store, game)
     begun = time.time()
     seen = last = 0.0

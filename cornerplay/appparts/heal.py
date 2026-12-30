@@ -32,7 +32,7 @@ class HealMixin:
         return {"at": h["at"] + 1, "of": len(h["steps"]), "label": _t(step.get("label", ""))}
 
     def _heal_steps(self, g, found):
-        return healing.ladder(found, game_options.get(g.key), runner.proton_versions(), g.store, healing.load_learned(),
+        return healing.ladder(found, game_options.get(g.key), self._protons(), g.store, healing.load_learned(),
                               settings.get("proton") or "")
 
     @Slot(str)

@@ -18,8 +18,8 @@ Item {
     property bool study: false
     property string kind: ""        // how its stage is dressed: sets the name of a game without a logo
     property bool centred: false
-    readonly property var made: kind !== "" && !hasLogo ? app.titleFace(kind) : ({})
-    readonly property var own: hasLogo ? lettering : pending ? ({}) : made   // what stands beside it follows this
+    readonly property var made: kind !== "" && (!hasLogo || lettering.none) ? app.titleFace(kind) : ({})
+    readonly property var own: hasLogo && !lettering.none ? lettering : pending ? ({}) : made   // what stands beside it follows this
     property bool fades: true      // false: it takes over from the same logo, already up
     // The logo is on its way: its place is kept, and the plain title does not flash up before it.
     readonly property bool failed: logo.status === Image.Error && logo.at >= (logos || []).length - 1 || String(logo.source) === ""

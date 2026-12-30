@@ -146,7 +146,7 @@ class RunningMixin:
         if f["cause"] == "proton":
             # back to the Proton it ran well on: the default again, or that version for this game
             default = coach._name(settings.get("proton") or "")
-            value = "default" if f["fromProton"] == default else coach._value_of(f["fromProton"], runner.proton_versions())
+            value = "default" if f["fromProton"] == default else coach._value_of(f["fromProton"], self._protons())
             detail = f"{numbers}, when it moved from {f['fromProton']} to {f['toProton']}."
             if value:
                 action = {"kind": "option", "name": "proton", "value": value, "label": f"Go back to {f['fromProton']}"}
@@ -495,6 +495,10 @@ class RunningMixin:
             cmd = store.verify(g)
         except StoreError as e:
             self.toast.emit(str(e))
+            return
+        if store.external_installs:
+            self._detach(cmd.argv, cmd.env, cmd.cwd, key)
+            self.toast.emit(f"{store.name} is checking the files of {g.title}")
             return
         self._start_job(g, "verify", cmd)
 

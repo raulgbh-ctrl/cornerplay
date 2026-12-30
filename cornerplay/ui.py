@@ -77,20 +77,17 @@ def warm_compiled(stamp=None):
     import subprocess
     from .osinfo import python_argv
     started = qml_newest()
-
-    def low():
-        try:
-            os.nice(15)
-        except (OSError, AttributeError):
-            pass
     try:
         _warming = subprocess.Popen(python_argv("cornerplay", "--check"), stdin=subprocess.DEVNULL,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                    env=dict(os.environ, QT_QPA_PLATFORM="offscreen"),
-                                    preexec_fn=low if os.name == "posix" else None)
+                                    env=dict(os.environ, QT_QPA_PLATFORM="offscreen"))
     except OSError:
         _warming = None
         return None
+    try:  # from here, not by code run in the new process: with other threads about, that can lock up
+        os.setpriority(os.PRIO_PROCESS, _warming.pid, 15)
+    except (OSError, AttributeError):  # it ended already; Windows
+        pass
 
     def done():
         if _warming is None or _warming.poll() is None:

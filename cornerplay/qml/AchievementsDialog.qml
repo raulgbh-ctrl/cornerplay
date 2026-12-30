@@ -109,7 +109,7 @@ KDialog {
             KButton {
                 theme: win.theme
                 visible: achBox.info.why === "steam_key"
-                text: qsTr("Open Settings > Library"); iconName: "settings"
+                text: qsTr("Open Settings > Library")
                 onClicked: { achBox.close(); const p = win.needPrefs(); p.tab = 4; p.open() }
             }
         }

@@ -13,7 +13,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
 
-from cornerplay.config import BACKEND_REPOS  # noqa: E402
+from cornerplay.config import BACKEND_REPOS, backend_asset  # noqa: E402
 from cornerplay.net import download_checked, github_asset, requests  # noqa: E402
 
 # The Windows wheel of the same pysdl2-dll release cornerplay/sdl.py pins.
@@ -27,10 +27,9 @@ def main():
     backends = os.path.join(extra, "backends")
     os.makedirs(backends, exist_ok=True)
     for name, repo in BACKEND_REPOS.items():
-        asset = f"{name}_windows_x86_64.exe"
-        tag, url, sha = github_asset(repo, lambda n, asset=asset: n == asset)
+        tag, url, sha = github_asset(repo, backend_asset(name, "windows"))
         if not sha:
-            raise SystemExit(f"{name}: GitHub lists no checksum for {asset}; not shipping it unchecked")
+            raise SystemExit(f"{name}: GitHub lists no checksum for {url}; not shipping it unchecked")
         path = download_checked(url, os.path.join(backends, f"{name}.exe"), sha)
         print(f"{name} {tag}: {path}")
     r = requests.get(SDL_URL, timeout=120)

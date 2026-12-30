@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
 
-// The launch moment, like a console: when a game starts, its cover lifts into the middle of
-// the window with a glow in its colour, "Getting ready…" and then "Starting…". It steps aside
-// once the game's window takes over (Cornerplay loses focus), or after a moment.
+// The launch moment, like a console: when a game starts, its name comes up over its own picture and
+// light goes across it, "Getting ready…" and then "Starting…". It steps aside once
+// the game's window takes over (Cornerplay loses focus), or after a moment.
 Item {
     id: lc
     objectName: "launchCard"
@@ -37,7 +37,8 @@ Item {
             if (st === "start") lc.show(k)
             else if (k === lc.key) {
                 if (st === "cancel") lc.done()
-                else { lc.state_ = st; fade.interval = st === "ok" ? 4000 : 3500; fade.restart() }
+                else { lc.state_ = st; if (st === "ok" && !app.still) { lift.stop(); name.opacity = 1; name.scale = 1; full.restart() }
+                       fade.interval = st === "ok" ? 4000 : 3500; fade.restart() }
             }
         }
         function onGameColourReady(k, c) { if (k === lc.key && c) lc.glow = c }
@@ -78,7 +79,7 @@ Item {
         entrance: !lc.stay
         scrim: 0
         readonly property bool closing: living && staged && reveal >= 1 && lc.state_ === "ok"
-        onClosingChanged: if (closing) leave()
+        onClosingChanged: if (closing) Qt.callLater(leave)   // (with Reduce motion it is gone at once, which would change what is being read here)
         NumberAnimation on dive { id: going; running: false; from: 0; to: .8; duration: app.still ? 0 : 5000; easing.type: Easing.OutCubic }
     }
     onKeyChanged: if (key !== "" && into.living) going.restart()
@@ -90,89 +91,52 @@ Item {
     }
     Column {
         anchors.centerIn: parent
-        spacing: 26
+        spacing: 32
         Item {
-            id: coverBox
+            id: name
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.round(Math.min(lc.height * 0.36, 260)); height: Math.round(width * 1.46)
-            // A glow in the game's own colour, breathing while it starts.
-            RectangularShadow {
-                anchors.fill: parent
-                visible: !app.light && GraphicsInfo.api !== GraphicsInfo.Software
-                radius: 8; blur: 70; spread: 6
-                color: Qt.alpha(lc.glow, 0.55)
-                SequentialAnimation on opacity {
-                    running: lc.visible && lc.state_ === "start" && !app.still
-                    loops: Animation.Infinite
-                    NumberAnimation { from: 1; to: 0.45; duration: 900; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 0.45; to: 1; duration: 900; easing.type: Easing.InOutSine }
-                }
+            width: logo.width; height: logo.height
+            // It comes in, then the light goes across the name: quickly at first, waiting near the end until the game is there.
+            property real light: 0
+            readonly property bool drawn: lc.visible && !app.light && GraphicsInfo.api !== GraphicsInfo.Software
+            LogoTitle {
+                id: logo
+                study: true
+                width: implicitWidth; height: implicitHeight
+                logos: lc.game.logos || []
+                title: lc.game.title || ""
+                color: "white"
+                kind: into.style; centred: true
+                pixelSize: Math.round(lc.height * .1)
+                logoHeight: Math.round(lc.height * .22); largest: logoHeight
+                maxWidth: Math.round(Math.min(lc.width * .6, lc.height * .8))
             }
-            RoundedArt {
-                anchors.fill: parent
-                radius: 8
-                Rectangle { anchors.fill: parent; color: lc.theme.surfaceContainerHigh }
-                ArtImage { anchors.fill: parent; sources: lc.game.covers || []; sourceSize.width: 520 }
+            ShaderEffect {
+                visible: name.drawn
+                readonly property real pad: 24
+                x: -pad; y: -pad; width: logo.width + 2 * pad; height: logo.height + 2 * pad
+                property var source: ShaderEffectSource { sourceItem: name.drawn ? logo : null; hideSource: name.drawn; sourceRect: Qt.rect(-24, -24, logo.width + 48, logo.height + 48) }
+                property real at: app.still ? 1 : name.light
+                property real shape: width / Math.max(1, height)
+                property color key: lc.glow
+                fragmentShader: "shaders/launch.frag.qsb"
             }
-            Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: 1; border.color: Qt.alpha("white", 0.16) }
             ParallelAnimation {
                 id: lift
-                NumberAnimation { target: coverBox; property: "scale"; from: 0.88; to: 1; duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
-                NumberAnimation { target: coverBox; property: "y"; from: 40; to: 0; duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: [.2, 0, 0, 1, 1, 1] }
+                NumberAnimation { target: name; property: "opacity"; from: 0; to: 1; duration: 320; easing.type: Easing.OutCubic }
+                NumberAnimation { target: name; property: "scale"; from: .96; to: 1; duration: 520; easing.type: Easing.OutCubic }
+                NumberAnimation { target: name; property: "light"; from: 0; to: .72; duration: 6000; easing.type: Easing.OutCubic }
             }
+            NumberAnimation { id: full; target: name; property: "light"; to: 1; duration: 420; easing.type: Easing.InOutSine }
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: lc.game.title || ""
+            text: lc.state_ === "fail" ? qsTr("Could not start it (see the message below)")
+                  : lc.state_ === "ok" ? qsTr("Starting…") : qsTr("Getting ready…")
             color: "white"
-            font.pixelSize: 26; font.weight: Font.Bold
-        }
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 12
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: lc.state_ === "fail" ? qsTr("Could not start it (see the message below)")
-                      : lc.state_ === "ok" ? qsTr("Starting… have fun!") : qsTr("Getting ready…")
-                color: Qt.alpha("white", 0.8)
-                font.pixelSize: 16
-            }
-            Item {   // the game's own emblem fills with its colour while it starts
-                id: loads
-                visible: into.emblem !== "" && lc.state_ !== "fail"; width: 72; height: 72
-                anchors.horizontalCenter: parent.horizontalCenter
-                property real go: 0
-                NumberAnimation on go { running: loads.visible && lc.visible && !app.still; from: 0; to: Math.PI * 2; duration: 2600; loops: Animation.Infinite }
-                rotation: into.moves === 3 || into.moves === 5 ? 14 * Math.sin(go) : into.moves === 4 ? 12 * Math.sin(go) : 0
-                scale: into.moves === 6 ? 1 + .1 * Math.max(0, Math.sin(go * 2)) : 1
-                transform: Translate { x: into.moves === 2 || into.moves === 7 ? 9 * Math.sin(loads.go) : 0; y: into.moves === 0 || into.moves === 7 ? -6 * Math.sin(loads.go * 2) : into.moves === 1 ? 6 * Math.sin(loads.go) : 0 }
-                Image { anchors.fill: parent; source: into.emblem; sourceSize: Qt.size(192, 192); mipmap: true; opacity: .28 }
-                Item {
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    clip: true; height: parent.height * (lc.state_ === "ok" ? 1 : app.still ? .5 : .5 - .5 * Math.cos(loads.go / 2))
-                    Behavior on height { enabled: lc.state_ === "ok" && !app.still; NumberAnimation { duration: 320 } }
-                    Image { anchors.bottom: parent.bottom; width: 72; height: 72; source: into.emblem ? into.emblem.replace("%23fff", encodeURIComponent(Qt.lighter(lc.glow, 1.25).toString())) : ""; sourceSize: Qt.size(192, 192); mipmap: true }
-                }
-            }
-            Rectangle {  // a short bar that glides back and forth while it starts
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 180; height: 4; radius: 2
-                color: Qt.alpha("white", 0.15)
-                visible: lc.state_ !== "fail" && !loads.visible
-                clip: true
-                Rectangle {
-                    width: lc.state_ === "ok" ? parent.width : 60; height: parent.height; radius: 2
-                    color: lc.glow
-                    Behavior on width { NumberAnimation { duration: 320 } }
-                    SequentialAnimation on x {
-                        running: lc.visible && lc.state_ === "start" && !app.still
-                        loops: Animation.Infinite
-                        NumberAnimation { from: 0; to: 120; duration: 900; easing.type: Easing.InOutQuad }
-                        NumberAnimation { from: 120; to: 0; duration: 900; easing.type: Easing.InOutQuad }
-                    }
-                    onWidthChanged: if (lc.state_ === "ok") x = 0
-                }
-            }
+            font.pixelSize: Math.max(18, Math.round(lc.height * .02)); font.weight: Font.DemiBold; font.family: logo.own.small || Qt.application.font.family
+            layer.enabled: name.drawn
+            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "black"; shadowOpacity: 1; shadowBlur: 1; blurMax: 20; shadowScale: 1.04; shadowVerticalOffset: 1; autoPaddingEnabled: true }
         }
     }
 }

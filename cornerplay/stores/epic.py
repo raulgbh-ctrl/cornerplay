@@ -6,11 +6,34 @@ import os
 import time
 from pathlib import Path
 
-from ..config import CACHE_DIR, XDG_CONFIG, find_tool, read_json, settings, write_json
+from ..net import download_checked, requests
+from ..osinfo import WINDOWS
+from ..config import CACHE_DIR, DATA_DIR, XDG_CONFIG, find_tool, read_json, settings, write_json
 from ..runner import StoreError, wine_env, wrapper_flags
 from .base import Command, Game, PartialResult, Store, run
 
 LOGIN_URL = "https://legendary.gl/epiclogin"
+PLAYTIME_URL = "https://library-service.live.use1a.on.epicgames.com/library/api/public/playtime/account/{}/all"
+PLAYTIME_FILE = CACHE_DIR / "epic_playtime.json"
+
+# GTA V and GTA V Enhanced: Rockstar's launcher says you do not own them unless the program that
+# started them is called EpicGamesLauncher.exe. This small stand-in only starts the game and waits
+# for it (MIT, github.com/BananaWorks07/heroic-epic-integration; Heroic uses it for them too).
+GTA_V = ("9d2d0eb64d5c44529cece33fe2a46482", "8769e24080ea413b8ebca3f1b8c50951")
+PARENT = DATA_DIR / "epic-parent" / "EpicGamesLauncher.exe"
+PARENT_URL = "https://github.com/BananaWorks07/heroic-epic-integration/releases/download/v0.4/EpicGamesLauncher.exe"
+PARENT_SHA256 = "1feb21e21e19cbb34e881791c8f2557769f59231e46850915d49a6d0c1ce4583"
+
+
+def _parent():
+    """The stand-in's path, downloaded (and checked) the first time."""
+    if not PARENT.is_file():
+        PARENT.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            download_checked(PARENT_URL, PARENT, PARENT_SHA256)
+        except (OSError, RuntimeError) as e:  # requests' errors are OSErrors
+            raise StoreError(f"its small helper program could not be downloaded ({e})") from e
+    return str(PARENT)
 
 
 PASS = re.compile(r"\b(season|expansion|dlc)\s+pass\b", re.I)
@@ -86,6 +109,22 @@ class Epic(Store):
         except ValueError:
             return {}
 
+    def _playtime(self):
+        """{app name: seconds} Epic's own launcher counted for this account, on any PC. The last
+        answer while Epic cannot be asked."""
+        user = self._user()  # after `legendary list`, which renewed the sign-in
+        account = user.get("account_id", "")
+        try:
+            r = requests.get(PLAYTIME_URL.format(account), timeout=10,
+                             headers={"Authorization": f"bearer {user.get('access_token', '')}"})
+            r.raise_for_status()
+            times = {g["artifactId"]: int(g["totalTime"]) for g in r.json()}
+        except (requests.RequestException, ValueError, KeyError, TypeError):
+            kept = read_json(PLAYTIME_FILE) or {}
+            return kept.get("games", {}) if kept.get("account") == account else {}
+        write_json(PLAYTIME_FILE, {"account": account, "games": times})
+        return times
+
     def fetch(self, force=False):
         installed = self._installed()
         games = {}
@@ -124,6 +163,9 @@ class Epic(Store):
                            "epic_ns": (g.get("metadata") or {}).get("namespace", ""),
                            "source": "account"},
                 )
+            for app, seconds in self._playtime().items():
+                if app in games:
+                    games[app].extra["epic_playtime"] = seconds
         for app, inst in installed.items():
             if app not in games and not inst.get("is_dlc"):
                 games[app] = Game(store=self.id, id=app, title=inst.get("title", app),
@@ -157,7 +199,6 @@ class Epic(Store):
         mine = game.extra.get("dlcs") or []
         rows, seen = [], set()
         from ..dlcfinder import epic_find, epic_rows, find
-        from ..net import requests
         try:
             # the namespace comes with the library (from the next refresh on); else found by title
             ns = game.extra.get("epic_ns") or find("epic", game.title, epic_find)
@@ -229,7 +270,11 @@ class Epic(Store):
         except ValueError:
             raise StoreError(_tail(r) or "legendary could not prepare the launch")
         exe = os.path.join(p.get("game_directory", ""), p.get("game_executable", ""))
-        argv = [*p.get("launch_command", []), exe, *p.get("game_parameters", []),
+        # shortcut: on Linux only; Windows needs the same if anyone reports "not owned" there.
+        parent = [_parent()] if game.id in GTA_V and not WINDOWS else []
+        if parent:  # umu shows Proton the drive of the program it starts: name the game's instead
+            env["STEAM_COMPAT_INSTALL_PATH"] = p.get("game_directory", "")
+        argv = [*p.get("launch_command", []), *parent, exe, *p.get("game_parameters", []),
                 *p.get("user_parameters", []), *p.get("egl_parameters", [])]
         env.update({k: str(v) for k, v in (p.get("environment") or {}).items()})
         return Command(argv, env=env, cwd=p.get("working_directory") or p.get("game_directory", ""))

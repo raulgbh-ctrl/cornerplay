@@ -98,12 +98,11 @@ KDialog {
                 }
             }
             section.property: "kind"
-            section.delegate: Text {
+            section.delegate: SmallHeading {
                 required property string section
                 width: jumpList.width; height: 26
                 verticalAlignment: Text.AlignBottom; leftPadding: 10
-                text: section === "game" ? (jump.q ? qsTr("GAMES") : qsTr("RECENT")) : qsTr("ACTIONS")
-                color: theme.outline; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1.2
+                text: section === "game" ? (jump.q ? qsTr("Games") : qsTr("Recent")) : qsTr("Actions")
             }
             delegate: Rectangle {
                 id: jr

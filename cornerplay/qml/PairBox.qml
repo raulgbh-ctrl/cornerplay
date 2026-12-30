@@ -46,7 +46,7 @@ KDialog {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             KButton { theme: win.theme; text: qsTr("Cancel"); onClicked: pairBox.close() }
-            KButton { theme: win.theme; primary: true; enabled: pinField.text.length === 4; text: qsTr("Pair"); iconName: "link"; onClicked: pairBox.send() }
+            KButton { theme: win.theme; primary: true; enabled: pinField.text.length === 4; text: qsTr("Pair"); onClicked: pairBox.send() }
         }
     }
 }

@@ -49,6 +49,28 @@ def backend() -> str:
     return _nexus_backend()
 
 
+def quiet_backend() -> str:
+    """backend() for checks nobody asked for: "" while the keyring is locked, because reading the
+    account then puts a password prompt over the app (a Moonshine stream has a session of its own,
+    where the desktop's unlocked keyring does not count)."""
+    return "" if _keyring_locked() else backend()
+
+
+def _keyring_locked() -> bool:
+    try:
+        from PySide6.QtDBus import QDBusConnection, QDBusMessage
+    except ImportError:
+        return False
+    msg = QDBusMessage.createMethodCall("org.freedesktop.secrets", "/org/freedesktop/secrets/aliases/default",
+                                        "org.freedesktop.DBus.Properties", "Get")
+    msg.setArguments(["org.freedesktop.Secret.Collection", "Locked"])
+    reply = QDBusConnection.sessionBus().call(msg, timeout=5000)
+    if reply.type() != QDBusMessage.ReplyMessage or not reply.arguments():
+        return False  # no keyring, or none made yet
+    value = reply.arguments()[0]
+    return bool(value.variant() if hasattr(value, "variant") else value)
+
+
 def _release_with_sha512(repo: str, suffix: str):
     """(tag, url, sha512, name) of the newest release asset ending in suffix, checked by the
     .sha512sum file published next to it."""
@@ -573,7 +595,7 @@ def read_profile(force: bool = False) -> dict:
             return json.loads(path.read_text(encoding="utf-8")) or {}
     except (OSError, ValueError):
         pass
-    exe = backend()
+    exe = backend() if force else quiet_backend()
     if not exe:
         return {}
     out = {}
@@ -614,7 +636,7 @@ def activity(title_ids, force: bool = False) -> dict:
     cache = CACHE_DIR / "xbox-activity.json"
     data = read_json(cache) or {}
     now = time.time()
-    exe = backend()
+    exe = backend() if force else quiet_backend()
     changed = False
     for tid in {str(t) for t in title_ids if t}:
         hit = data.get(tid)

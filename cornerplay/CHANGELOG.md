@@ -5,6 +5,37 @@ What changed in each Cornerplay release, newest first. Add to **Unreleased** as 
 
 ## Unreleased
 
+**Added**
+- **Epic play time**: the hours Epic counted for your account, on any PC, are added to the ones you play through Cornerplay.
+- **Steam updates**: an installed Steam game with an update waiting has the "Update ready" mark and an Update button. Play never asks about it, as Steam updates its games itself before they start.
+- **Repair files** for Steam games, in a game's Options and in TV mode: Steam checks the files and fetches the broken ones.
+- **GTA V from Epic** (and GTA V Enhanced) on Linux: Rockstar's launcher wants Epic's launcher to have started the game, so a small stand-in, downloaded the first time you play it, does that. GTA Online stays closed to Linux: Rockstar's anti-cheat does not allow it.
+
+**Changed**
+- **Games open from their own art**: a game's page begins with its picture, still unlit, and the opening lights it, instead of a drawn wall in front of it. The name comes first, then Play.
+- **Cleaner Play buttons**: eight well-drawn shapes instead of over sixty, in the game's own colour and lettering. While a game installs or updates, its button fills up and says how far it is.
+- **Starting a game** shows its logo filling with light.
+- **Settings fold**: each tab is a short list of groups that open when you need them, and searching opens the ones that match.
+- **Errors in plain words**: what could not be reached and what to do about it, instead of a technical name.
+- **TV mode**: a clock you can read on any picture, and the line beside Play in two short lines, on the desktop too.
+- **Proton's own fixes for your Epic, GOG, Amazon and Humble games**: GE-Proton and UMU-Proton carry fixes for many games (Borderlands 3, GTA V, BioShock), and now recognise them outside Steam too.
+- **A newer Epic tool**: legendary 0.21, from its own project again. It handles the newer ways Epic packs its games. After a Cornerplay update, the store tools it downloaded go to their newest release by themselves.
+- **Battle.net names new games by itself**: titles and launch codes come from the Battle.net app's own list, so games added to Battle.net later show and start properly. Overwatch has its present name.
+
+**Fixed**
+- **Signing in to Steam works again**: Steam removed a page Cornerplay needed, so the sign-in window never closed and a good sign-in was called expired.
+- **A run-out Blizzard link can be renewed**: Accounts offers "Link account" again instead of only "Unlink account", and the sign-in window closes when it is done.
+- **Missing Steam games**: Steam leaves games it has not reviewed yet out of its answer unless asked for them, so some you own were not in the library.
+- **Smoother game pages**: the first time a game's page opened, it stumbled as the picture grew. The name and the Play button are now drawn once and scaled on the way.
+- **Installing from Battle.net while it is kept ready in the background**: its window stayed hidden, so Install seemed to do nothing. It now comes forward.
+- **Typing with a controller in TV mode**: the arrows did not move over the on-screen keyboard. On its symbols page, Delete also stuck out over the edge.
+- **Settings, notes and play time survive a power cut**: Cornerplay keeps the copy from before the last change and reads it when a file is damaged. Before, it started from nothing and saved that over them.
+- **Streaming with Moonshine**: after a Steam game, Steam's window no longer covers Cornerplay, and Cornerplay's own checks no longer bring up the keyring's password question.
+- A game's page no longer waits for a sleeping disk to list the Proton versions.
+- **A rare crash when Cornerplay started slowly**, mostly the first time on Windows: the part that notes down why the window does not answer could read memory that was just freed.
+- Install on Overwatch and Diablo III did not open their pages in the Battle.net app.
+- World of Warcraft Classic Era and the anniversary version asked Battle.net for the current Classic instead of themselves.
+
 ## 0.38.0 (2026-12-27)
 
 **Added**

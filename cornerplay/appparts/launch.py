@@ -13,6 +13,7 @@ from pathlib import Path
 from PySide6.QtCore import (QTimer, Property, Signal, Slot)
 
 
+from .. import net
 from .. import family, osinfo
 from .. import perf, steamrun, health, savebackup, personal, shelves, playtime, runner, saves, session
 from ..config import CACHE_DIR, LOG_DIR, game_options, read_json, settings, write_json
@@ -128,9 +129,10 @@ class LaunchMixin:
     def _show_battlenet(self):
         from .. import bnethide
         store = self.stores.get("battlenet")
-        if not store or not bnethide.available() or not battlenet.launcher_running(store):
+        if not store or not bnethide.available():
             return False
-        return bnethide.show()
+        bnethide.rule(False)  # kept ready in the background, its windows open hidden; the next game hides them again
+        return battlenet.launcher_running(store) and bnethide.show()
 
     def _battlenet_warm(self):
         """Settings > Battle.net ready in the background: started hidden once per run, so its
@@ -287,7 +289,7 @@ class LaunchMixin:
                 if opts.get("args") and g.store in ("epic", "gog", "amazon", "custom", "humble"):
                     cmd.argv += runner.split_args(opts["args"])
             except Exception as e:  # a store said no (sign-in expired, files missing): say so at once
-                msg = str(e) or type(e).__name__
+                msg = net.why(e)
                 return lambda: (self._launch_state(key, "fail"), self.toast.emit(f"Could not start {g.title}: {msg}"))
             return lambda: self._start(g, cmd, saves.enabled_for(g))
         self._bg(work)
@@ -388,6 +390,9 @@ class LaunchMixin:
                     except OSError:
                         pass
                     self._recap(key, now - info["since"])
+                    if settings.get("launchers_hide"):
+                        from .. import launcherhide
+                        self._bg(lambda: launcherhide.clear_stream(launcherhide.LAUNCHERS["steam"]))
                 if changed:
                     self.nowPlayingChanged.emit()
             return apply
