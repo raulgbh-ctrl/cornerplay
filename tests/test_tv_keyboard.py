@@ -50,6 +50,7 @@ for page in ("letters", "symbols"):
         press("PageUp")
     print(page, "fits", all(k.x() + k.width() <= k.parentItem().width() for k in keys()))
     press("PageDown")
+import os; sys.stdout.flush(); os._exit(0)     # taking the window apart at exit warns on Windows
 """
 
 
