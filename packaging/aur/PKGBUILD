@@ -1,6 +1,6 @@
 # Maintainer: raulgbh-ctrl <https://github.com/raulgbh-ctrl>
 pkgname=cornerplay
-pkgver=0.38.0
+pkgver=0.39.0
 pkgrel=1
 pkgdesc="Your cosy corner for every game you own: Steam, Epic, GOG, Amazon, Battle.net, Xbox / Game Pass and Humble Bundle in one library, with a TV mode"
 arch=('any')
@@ -19,7 +19,7 @@ optdepends=(
   'legendary: Epic Games (otherwise Cornerplay downloads its own copy)'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('cd022f54dbba0191499a93f12e610a2eb8cea667a8dd540f9a041b3edf36ee60')
+sha256sums=('392a2cb42d05da38584826dae27621751a8dfb6e57aa471bfceb0518d5da9e4b')
 
 package() {
   cd "$pkgname-$pkgver"
